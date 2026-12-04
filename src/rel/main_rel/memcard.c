@@ -10142,7 +10142,7 @@ void fn_1_B4AC0(void) {
     } while ((s32)v26 == -1);
     v27 = v20->unk_C;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 968;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v20->unk_7 = 0;
@@ -10161,7 +10161,7 @@ void fn_1_B4AC0(void) {
     if ((((fn_1_B4AC0_Detail *)v27)->unk_8 & 0x20) == 0) {
     v27 = ((fn_1_B4AC0_Detail *)v27)->unk_94;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 980;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     }
@@ -10179,7 +10179,7 @@ void fn_1_B4AC0(void) {
     if (v27 != 0) {
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
     v23 = 990;
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v26 = v20->unk_24;
     ((fn_1_B4AC0_Detail *)v26)->unk_DC = 0;
@@ -10187,7 +10187,7 @@ void fn_1_B4AC0(void) {
     }
     v27 = v20->unk_24;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 1004;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v22 = 0;
@@ -10218,7 +10218,7 @@ void fn_1_B4AC0(void) {
     } while ((s32)v26 == -1);
     v27 = v20->unk_C;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 7643;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v20->unk_C = 0;
@@ -10252,7 +10252,7 @@ void fn_1_B4AC0(void) {
     if (v27 != 0) {
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
     v23 = 7670;
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v26 = v20->unk_24;
     ((fn_1_B4AC0_Detail *)v26)->unk_DC = 0;
@@ -10306,7 +10306,7 @@ void fn_1_B4AC0(void) {
     } while ((s32)v26 == -1);
     v27 = v20->unk_C;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 968;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v20->unk_7 = 0;
@@ -10325,7 +10325,7 @@ void fn_1_B4AC0(void) {
     if ((((fn_1_B4AC0_Detail *)v27)->unk_8 & 0x20) == 0) {
     v27 = ((fn_1_B4AC0_Detail *)v27)->unk_94;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 980;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     }
@@ -10343,7 +10343,7 @@ void fn_1_B4AC0(void) {
     if (v27 != 0) {
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
     v23 = 990;
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v26 = v20->unk_24;
     ((fn_1_B4AC0_Detail *)v26)->unk_DC = 0;
@@ -10351,7 +10351,7 @@ void fn_1_B4AC0(void) {
     }
     v27 = v20->unk_24;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 1004;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v22 = 0;
@@ -14899,10 +14899,10 @@ void fn_1_C17D0(void *arg0, MemCardFile *file, MemCardFile *prev) {
 	}
 
 	if ((file->unk_2c) != 0) {
-		fn_1_46B4((u32)(*(void **)&lbl_801A6410), (u32)file->unk_2c, "memcard.c", 0x32E5);
+		fn_1_46B4((u32)lbl_801A6410, (u32)file->unk_2c, "memcard.c", 0x32E5);
 		file->unk_2c = 0;
 	}
-	file->unk_2c = (void *)fn_1_4630(*(void **)&lbl_801A6410, val, "memcard.c", 0x32E8);
+	file->unk_2c = (void *)fn_1_4630((void *)lbl_801A6410, val, "memcard.c", 0x32E8);
 	if (prev->unk_2c != 0) {
 		fn_80008BA8((void *)((u32)(file->unk_2c)), (void *)((u32)prev->unk_2c), val);
 	}
