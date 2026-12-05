@@ -791,13 +791,16 @@ typedef struct {
     s8 unk_28;
     u8 pad_29;
     u8 unk_2A;
-    u8 pad_2B[5];
+    s8 unk_2B;
+    s32 unk_2C;
     s32 unk_30;
     f32 unk_34;
     f32 unk_38;
     s32 unk_3C;
     s32 unk_40;
-    u8 pad_44[0xC];
+    u8 pad_44[4];
+    s32 unk_48;
+    s32 unk_4C;
     s32 unk_50;
     char unk_54[32];
     u8 pad_74[0x24];
@@ -1684,13 +1687,15 @@ struct GhostFileNode {
 /* fn_1_AD264 */
 typedef struct GhostRegs {
     u16 unk_0;
-    u8 pad_2[4];
+    u8 unk_2;
+    u8 unk_3;
+    u8 pad_4[2];
     u16 unk_6;
     u8 pad_8[0x198];
     u16 unk_1A0;
     u8 pad_1A2[0x537E];
     u16 unk_5520;
-    u8 pad_5522[0x4C6];
+    u8 pad_5522[0x4BE];
 } GhostRegs;
 
 /* fn_1_AD264 */
@@ -1805,19 +1810,6 @@ typedef struct MemcardWork {
     u32 unk_5C4C;
     s32 unk_5C50;
 } MemcardWork;
-
-/* fn_1_AECCC */
-typedef struct MemcardDvdState {
-    u16 unk_0;
-    u16 unk_2;
-    u8 pad_4[4];
-    u16 unk_8;
-    u16 unk_A;
-    u8 pad_C[4];
-    u16 unk_10;
-    u16 unk_12;
-    u8 pad_14[0x3C];
-} MemcardDvdState;
 
 /* fn_1_AECCC */
 typedef struct MemcardDvdFileInfo {
@@ -3462,7 +3454,7 @@ static u8 lbl_1_bss_718B8;
 static u8 lbl_1_bss_718B9;
 static s32 lbl_1_bss_718BC;
 Obj_1_bss_718C0 lbl_1_bss_718C0;
-u8 lbl_1_bss_718E0[23008];
+GhostRegs lbl_1_bss_718E0;
 static s32 lbl_1_bss_772C0[2];
 static u8 lbl_1_bss_772C8[0x40];
 static u8 lbl_1_bss_77308;
@@ -4257,38 +4249,36 @@ static void *lbl_1_data_3C714[41] = {(void *)fn_1_AAF18, (void *)fn_1_AB434, (vo
 
 /* fzgx:begin fn_1_AA590 */
 /* VIEWS */
-#define lbl_1_bss_716C8 (*(Ent (*)[2])&lbl_1_bss_716C8)
-#define lbl_1_bss_71810 (*(Ent *)&lbl_1_bss_71810)
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
 void fn_1_AA590(void)
 {
 
     int i;
-    Ent *e = lbl_1_bss_716C8;
+    fn_1_AAB98_Entry *e = lbl_1_bss_716C8;
     lbl_1_bss_71808 = 0;
     lbl_1_bss_7180C = 1;
     for (i = 0; i < 2; i++, e++) {
-        e->c = 0;
-        e->w24 = 0;
-        e->a0 = i;
-        e->b2 = 0xff; e->b3 = 0xff; e->b4 = 0xff; e->b5 = 0xff; e->b6 = 0xff;
-        e->b7 = 0;
-        e->s8_ = -1;
-        e->sa = -1;
-        e->w30 = 0;
-        e->f34 = 0.0f;
-        e->f38 = 0.0f;
-        e->b2a = 0;
-        e->a1 = -3;
-        e->b2b = -3;
-        e->w3c = -1;
-        e->w40 = -1;
-        e->w4c = 0;
-        e->w48 = 0;
-        e->w50 = 0;
+        e->unk_C = 0;
+        e->unk_24 = 0;
+        e->unk_0 = i;
+        e->unk_2 = 0xff; e->unk_3 = 0xff; e->unk_4 = 0xff; e->unk_5 = 0xff; e->unk_6 = 0xff;
+        e->unk_7 = 0;
+        e->unk_8 = -1;
+        e->unk_A = -1;
+        e->unk_30 = 0;
+        e->unk_34 = 0.0f;
+        e->unk_38 = 0.0f;
+        e->unk_2A = 0;
+        e->unk_1 = -3;
+        e->unk_2B = -3;
+        e->unk_3C = -1;
+        e->unk_40 = -1;
+        e->unk_4C = 0;
+        e->unk_48 = 0;
+        e->unk_50 = 0;
     }
     lbl_1_bss_71810 = lbl_1_bss_716C8[0];
-    lbl_1_bss_71810.a0 = 2;
+    lbl_1_bss_71810.unk_0 = 2;
     lbl_1_bss_718B0 = 0xff;
     lbl_1_bss_718B1 = 5;
     lbl_1_bss_718B2 = 0xff;
@@ -4297,13 +4287,11 @@ void fn_1_AA590(void)
     lbl_1_bss_718B9 = 0;
     lbl_1_bss_718BC = 0;
     fn_1_C3378();
-    lbl_1_bss_718C0.unk_0 = (Obj_1_bss_718C0_At0 *)(lbl_1_bss_718E0 + 0x55c2);
+    lbl_1_bss_718C0.unk_0 = (Obj_1_bss_718C0_At0 *)((u8 *)&lbl_1_bss_718E0 + 0x55c2);
     lbl_1_data_3C1E4 = 100;
     lbl_1_bss_772C0[0] = -1;
     lbl_1_bss_772C0[1] = -1;
 }
-#undef lbl_1_bss_716C8
-#undef lbl_1_bss_71810
 #undef lbl_1_bss_718B2
 #undef lbl_1_data_3C1E4
 /* fzgx:end fn_1_AA590 */
@@ -5948,7 +5936,6 @@ void fn_1_AD1E4(Fn1AD1E4State *state, Fn1AD1E4Object *object) {
 /* fzgx:begin fn_1_AD264 */
 /* VIEWS */
 #define lbl_1_bss_716C8 (*(CardTask (*)[2])&lbl_1_bss_716C8)
-#define lbl_1_bss_718E0 (*(GhostRegs *)&lbl_1_bss_718E0)
 /* VIEWS */
 void fn_1_AD264(CardTask *a)
 {
@@ -6785,7 +6772,6 @@ void fn_1_AD264(CardTask *a)
     }
 }
 #undef lbl_1_bss_716C8
-#undef lbl_1_bss_718E0
 /* fzgx:end fn_1_AD264 */
 
 /* fzgx:begin fn_1_AEC34 */
@@ -6825,7 +6811,6 @@ void fn_1_AEC34(Fn1AEC34A *request, Fn1AEC34B *operation) {
 /* fzgx:begin fn_1_AECCC */
 /* VIEWS */
 /* VIEWS */
-#define lbl_1_bss_9F8 (*(MemcardDvdState *)&lbl_1_bss_9F8)
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
 
@@ -6847,7 +6832,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                 if (arg0->unk_24->unk_8 & 0x8000) {
                     arg0->unk_3 = 0x15;
                 } else {
-                    MemcardDvdState *dvd = &lbl_1_bss_9F8;
+                    Obj_1_bss_9F8 *dvd = &lbl_1_bss_9F8;
                     if (((dvd->unk_8 >> 8) & 1) && (arg0->unk_24->unk_8 & 0x800)) {
                         arg0->unk_3 = 0xC;
                         arg0->unk_24->unk_8 &= ~0x800;
@@ -7334,7 +7319,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                 if (arg0->unk_24->unk_8 & 0x8000) {
                     arg0->unk_3 = 2;
                 } else {
-                    MemcardDvdState *dvd = &lbl_1_bss_9F8;
+                    Obj_1_bss_9F8 *dvd = &lbl_1_bss_9F8;
                     if ((dvd->unk_8 >> 8) & 1) {
                         arg0->unk_3 = 2;
                     } else if (((dvd->unk_8 >> 11) & 1) && (arg0->unk_24->unk_8 & 2) == 0) {
@@ -8363,7 +8348,6 @@ void fn_1_B03CC(B03CC_State *arg0) {
         lbl_1_bss_718B4 = arg0->unk_24->unk_4;
     }
 }
-#undef lbl_1_bss_9F8
 /* fzgx:end fn_1_B03CC */
 
 /* fzgx:begin fn_1_B1710 */
@@ -15211,7 +15195,7 @@ s32 fn_1_C24A4(void) {
             request.flags = 4;
             request.type = 1;
             request.flags |= 0x2000;
-            request.data = lbl_1_bss_718E0;
+            request.data = &lbl_1_bss_718E0;
             request.name = &loc_F4;
             fn_1_AA6D8(0, 0, (void *)&request);
         }
@@ -15436,7 +15420,6 @@ s32 fn_1_C24A4(void) {
 
 /* fzgx:begin fn_1_C3378 */
 /* VIEWS */
-#define lbl_1_bss_718E0 (*(Obj_1_bss_718E0 *)&lbl_1_bss_718E0)
 /* the 0x20-byte entries of the block lbl_1_bss_718C0.unk_0 points to; unk_10 is s16 like the table copied into it */
 
 // Sets the save block's defaults: clears it, then copies in the game's controller options, the button settings
@@ -15632,5 +15615,4 @@ void fn_1_C37A0(void) {
     }
     lbl_1_bss_772C8[0] = 0;
 }
-#undef lbl_1_bss_718E0
 /* fzgx:end fn_1_C37A0 */
