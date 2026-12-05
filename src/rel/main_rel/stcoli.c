@@ -1,5 +1,6 @@
 #include "types.h"
 #include "ppc_intrinsics.h"
+#include "psvec_set_xyz.h"
 
 typedef struct Fn1_1384C_Found Fn1_1384C_Found;
 
@@ -312,7 +313,7 @@ extern f32 lbl_1_bss_7AC88;
 extern f32 lbl_1_bss_7AC9C;
 
 void fn_1_13A28(Fn1_13A28 *arg0, s32 arg1);
-void fn_1_14DE8(u32 index);
+void fn_1_14DE8(s32 index);
 
 ColiHeader *lbl_1_bss_3BE0;
 ColiRuntime *lbl_1_bss_3BE4;
@@ -842,22 +843,15 @@ typedef struct StcoliPart {
     u8 pad_4E[2];
 } StcoliPart;
 
-/* WARNING: compiler-diff device, not original code */
-#pragma opt_loop_invariants off
-/* WARNING: compiler-diff device, not original code */
-#pragma opt_propagation off
-
-void fn_1_14DE8(u32 index) {
+void fn_1_14DE8(s32 index) {
     StcoliEntry *entry;
     ColiModelRef *record;
     StcoliPart *part;
-    f32 zero;
-    f32 value;
 
     if (lbl_1_bss_3BE0 == NULL) {
         return;
     }
-    if (index >= 0x24) {
+    if ((u32)index >= 0x24) {
         return;
     }
     entry = lbl_1_data_54B4[index];
@@ -871,24 +865,16 @@ void fn_1_14DE8(u32 index) {
         }
         part = (StcoliPart *)record->base + entry->unk_4;
         if (entry->unk_8) {
-            if ((s32)index == 7) {
-                zero = 0.0f;
-                value = 1.0f;
-                part->unk_C = zero;
-                part->unk_10 = zero;
-                part->unk_14 = value;
+            if (index == 7) {
+                vec_set_xyz(&part->unk_C, 0.0f, 0.0f, 1.0f);
                 part->unk_8 = -part->unk_20;
             } else if (!part->unk_4C) {
                 part->unk_4C = 1;
             }
         }
         if (entry->unk_9) {
-            if ((s32)index == 7) {
-                zero = 0.0f;
-                value = -1.0f;
-                part->unk_28 = zero;
-                part->unk_2C = zero;
-                part->unk_30 = value;
+            if (index == 7) {
+                vec_set_xyz(&part->unk_28, 0.0f, 0.0f, -1.0f);
                 part->unk_24 = part->unk_3C;
             } else if (!part->unk_4D) {
                 part->unk_4D = 1;
@@ -897,6 +883,4 @@ void fn_1_14DE8(u32 index) {
         entry++;
     }
 }
-#pragma opt_propagation reset
-#pragma opt_loop_invariants reset
 /* fzgx:end fn_1_14DE8 */
