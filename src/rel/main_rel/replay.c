@@ -436,13 +436,10 @@ extern u8 fn_1_86810(s32);
 extern void fn_1_3EF14(u32 *);
 extern void fn_80008BEC(u8 *, int, u32);
 
-/* WARNING: compiler-diff device, not original code */
-#pragma opt_dead_assignments off
 void fn_1_F2F84(void) {
     Obj_1_bss_7EFD8 *p_lbl_1_bss_7EFD8;
     u8 *v1;
     s32 v3;
-    struct { s32 value; } v17;  /* WARNING: compiler-diff device, not original code (one-field carrier) */
     u8 *v18;
     s32 bit;
     struct { u8 a[0x14ac]; } loc_8;
@@ -457,9 +454,8 @@ void fn_1_F2F84(void) {
         *((u8 *)p_lbl_1_bss_7EFD8->unk_40 + v3 * 5 + 4) = loc_8.a[v3 + 14];
         result = fn_1_86810(v3);
         {
-            u32 v10 = (u32)p_lbl_1_bss_7EFD8->unk_40;
-            u32 v11 = (v3 + 0x10000) - 270;
-            *(u8 *)(v10 + v11) = result;
+            u8 *buf = (u8 *)p_lbl_1_bss_7EFD8->unk_40;
+            buf[v3 + 0xFEF2] = result;
         }
         *(u16 *)((u8 *)p_lbl_1_bss_7EFD8->unk_40 + v3 * 2 + 0xff10) = 0xffff;
         v3++;
@@ -488,27 +484,26 @@ void fn_1_F2F84(void) {
     lbl_1_bss_7EFD8.unk_27 = 0;
     p_lbl_1_bss_7EFD8->unk_40->unk_98 = fn_1_C39FC();
     p_lbl_1_bss_7EFD8->unk_40->unk_9C = lbl_801A63C0;
-    v17.value = 0;
-    while (v17.value < loc_8.a[9]) {
-        v18 = (u8 *)p_lbl_1_bss_7EFD8->unk_40 + v17.value * 5;
-        if (v17.value < loc_8.a[8]) v18[0] = 1;
+    v3 = 0;
+    while (v3 < loc_8.a[9]) {
+        v18 = (u8 *)p_lbl_1_bss_7EFD8->unk_40 + v3 * 5;
+        if (v3 < loc_8.a[8]) v18[0] = 1;
         else v18[0] = 0;
-        v18[1] = fn_1_3F23C(v17.value);
+        v18[1] = fn_1_3F23C(v3);
         if (v18[0] != 0) {
-            v18[2] = fn_1_3F250(v17.value);
+            v18[2] = fn_1_3F250(v3);
             for (bit = 0; bit < 8; bit++) {
                 if ((u8)(1 << bit) == v18[2]) {
                     v18[2] = bit;
                     break;
                 }
             }
-            v18[3] = fn_1_3F264(v17.value);
+            v18[3] = fn_1_3F264(v3);
         } else v18[3] = 50;
-        v17.value++;
+        v3++;
     }
     lbl_1_bss_7EFD8.unk_1B = 0;
 }
-#pragma opt_dead_assignments reset
 
 typedef signed char s8;
 typedef signed short s16;
@@ -1285,8 +1280,6 @@ struct fn_1_F4810_Arg4 { u8 unk_0; };
 struct fn_1_F4810_Arg5 { u8 unk_0; };
 struct fn_1_F4810_Arg6 { u8 unk_0; };
 
-/* WARNING: compiler-diff device, not original code */
-#pragma opt_propagation off
 static inline s32 read_bits(struct fn_1_F4810_Arg0 *src, u32 *pos, s32 count) {
     s32 value = 0;
     while (count > 0) {
@@ -1300,10 +1293,12 @@ static inline s32 read_bits(struct fn_1_F4810_Arg0 *src, u32 *pos, s32 count) {
 
 static inline s32 read_version_bits(struct fn_1_F4810_Arg0 *src, u32 *pos, s32 count) {
     s32 i;
-    s32 n = count;
-    s32 value = 0;
-    count = count;  /* WARNING: compiler-diff device, not original code (self-assignment) */
-    for (i = 0; i < 7; i++) {
+    s32 n;
+    s32 value;
+
+    n = i = count;
+    value = 0;
+    for (; i > 0; i--) {
         if (src->unk_0[*pos >> 3] & (1 << (*pos & 7)))
             value |= 1 << (n - 1);
         n--;
@@ -1362,5 +1357,4 @@ void fn_1_F4810(struct fn_1_F4810_Arg0 *arg0, struct fn_1_F4810_Arg1 *arg1, u8 *
     arg3->unk_0 = total;
 }
 #pragma opt_loop_invariants reset
-#pragma opt_propagation reset
 
