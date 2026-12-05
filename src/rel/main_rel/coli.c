@@ -1874,16 +1874,6 @@ typedef struct {
     StcoliCurveOwner *owner;
 } StcoliDrawEntity;
 
-/* fn_1_21F18 */
-typedef struct {
-    u8 pad_0[0x8];
-    f32 zero;
-    u8 pad_C[0x14];
-    f32 half;
-    u8 pad_24[0x10];
-    f32 neg_half;
-} StcoliPool6C8_21F18;
-
 /* fn_1_2221C */
 typedef struct {
     s32 type;
@@ -3900,7 +3890,7 @@ void fn_1_181CC(int a, int b, int c);
 void fn_1_181F0(int a, int b, int c);
 void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t);
 void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d);
-void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9);
+void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, s32 arg9);
 void fn_1_18F28(StcoliNode *node, StcoliVec *vec, void *arg3, f32 value);
 void fn_1_18FFC(Vec3 *arg0, Vec3 *arg1, u32 arg2, void *arg3, Vec3 *arg4, void *arg5, void *arg6, s32 arg7, f32 arg8);
 void fn_1_1902C(StcoliNode *root, StcoliVec *vec, void *arg3, f32 value);
@@ -4054,8 +4044,6 @@ static inline s32 FZGX_NONFINITE(f32 f) {
     return (*(u32 *)&f & 0x7F800000) == 0x7F800000;
 }
 
-/* WARNING: compiler-diff device, not original code */
-#pragma opt_common_subs off
 
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_lifetimes off
@@ -4086,9 +4074,10 @@ s32 fn_1_14F18(Vec3 *pos, void *arg1, Vec3 *dir, f32 *outT,
     if (denom > 0.0f && !(flags & 0x400000)) {
         return 0;
     }
-    planeDot = poly->n.x * pos->x;
-    planeDot = poly->n.y * pos->y + planeDot;
-    planeDot = poly->n.z * pos->z + planeDot;
+    n = &poly->n;
+    planeDot = n->x * pos->x;
+    planeDot = n->y * pos->y + planeDot;
+    planeDot = n->z * pos->z + planeDot;
     dist = planeDot + poly->d;
     tIn = dist / denom;
     if (1.0f < tIn || FZGX_NONFINITE(tIn)) {
@@ -4135,7 +4124,6 @@ s32 fn_1_14F18(Vec3 *pos, void *arg1, Vec3 *dir, f32 *outT,
     *outT = 1.0f - tOut;
     return 1;
 }
-#pragma opt_common_subs reset
 #pragma opt_lifetimes reset
 /* fzgx:end fn_1_14F18 */
 
@@ -4722,10 +4710,8 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
     Xform2 *xf;
     s32 scaled;
     f32 m;
-    /* WARNING: compiler-diff device, not original code: lab_t0/lab_t0_ carry the fn_8006E250 arguments
-     * (109 words with `fn_8006E250(&pos, &a)`) */
-    void * lab_t0;
-    void * lab_t0_;
+    Vec3 *dst;
+    Vec3 *src;
     f32 dy;
     f32 dx;
     f32 dz;
@@ -4742,7 +4728,9 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
     pos = *arg0;
     /* WARNING: compiler-diff device, not original code. Dead load that register allocation
      * deletes; it shifts the pre-RA schedule so the lbl_1_bss_3BE0 reload lands after the
-     * pos stores, as in retail. Honest form (no load) misses by 10 rows in the prologue. */
+     * pos stores, as in retail. Honest form (no load) misses by 10 rows in the prologue
+     * (retail stores pos.x from r4 before reusing r4 for the reload; ours takes r5). It also
+     * matches placed before `pos = *arg0`; as the declaration's initializer it is 167 words. */
     m = 1.0f;
     cell = ((ColiCourse *)lbl_1_bss_3BE0)->cells;
     for (i = 0; i < ((ColiCourse *)lbl_1_bss_3BE0)->ncells; i++, cell++) {
@@ -4858,21 +4846,21 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
                 lbl_8006E1B0(&pos, &a);
                 lbl_8006DB30();
             } else {
-                lab_t0_ = &pos;
-                lab_t0 = &a;
-                dx = a.x;
-                dx -= pos.x;
-                dy = a.y;
-                dy -= pos.y;
-                dz = a.z;
-                dz -= pos.z;
+                src = &pos;
+                dst = &a;
+                dx = dst->x;
+                dx -= src->x;
+                dy = dst->y;
+                dy -= src->y;
+                dz = dst->z;
+                dz -= src->z;
                 sq = dx * dx;
                 sq += dy * dy;
                 sq += dz * dz;
                 if (sq > (model->radius) * model->radius) {
                     continue;
                 }
-                fn_8006E250(lab_t0_, lab_t0);
+                fn_8006E250(src, dst);
             }
             lbl_8006DAEC();
             scaled = 1.0f != xf->scale.x || 1.0f != xf->scale.y || 1.0f != xf->scale.z;
@@ -6115,11 +6103,7 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
 /* fzgx:end fn_1_18784 */
 
 /* fzgx:begin fn_1_18B40 */
-/* WARNING: compiler-diff device, not original code */
-#pragma opt_loop_invariants off
-/* WARNING: compiler-diff device, not original code */
-#pragma opt_common_subs off
-void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9) {
+void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, s32 arg9) {
     struct fn_1_18B40_Vec saved;
     int i;
     struct fn_1_18B40_Obj *entry;
@@ -6144,8 +6128,6 @@ void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3,
         lbl_8006DB30();
     }
 }
-#pragma opt_common_subs reset
-#pragma opt_loop_invariants reset
 /* fzgx:end fn_1_18B40 */
 
 /* fzgx:begin fn_1_18F28 */
@@ -8830,40 +8812,37 @@ void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *seg, Vec3 *scale, Ctx
 /* fzgx:begin fn_1_1FB80 */
 /* 0x24-byte trigger volume entry */
 
-u32 fn_1_1FB80(void *pos, u32 mask) {
-    /* WARNING: compiler-diff device, not original code */
-    struct { u32 value; } result;
-    struct { s32 value; } i;
-    struct { s32 value; } count;
-    struct { ColiVolume_fn_1_1FB80 *value; } vol;
+static inline u32 coli_volume_hits(void *pos, u32 mask, ColiVolume_fn_1_1FB80 *vol, s32 count) {
+    s32 i;
+    u32 result;
     Vec3 local;
 
-    result.value = 0;
-    i.value = 0;
-    vol.value = 0;
-    count.value = lbl_1_bss_3BE0->unk_9C;
-    vol.value = (ColiVolume_fn_1_1FB80 *)lbl_1_bss_3BE0->unk_A0;
-    for (; i.value < count.value; i.value++, vol.value++) {
-        if (vol.value->flags & mask) {
-            lbl_8006D7DC(vol.value);
-            if (vol.value->rot_z) {
-                mathutil_mtxA_rotate_z(vol.value->rot_z);
+    result = 0;
+    for (i = 0; i < count; i++, vol++) {
+        if (vol->flags & mask) {
+            lbl_8006D7DC(vol);
+            if (vol->rot_z) {
+                mathutil_mtxA_rotate_z(vol->rot_z);
             }
-            if (vol.value->rot_y) {
-                mathutil_mtxA_rotate_y(vol.value->rot_y);
+            if (vol->rot_y) {
+                mathutil_mtxA_rotate_y(vol->rot_y);
             }
-            if (vol.value->rot_x) {
-                mathutil_mtxA_rotate_x(vol.value->rot_x);
+            if (vol->rot_x) {
+                mathutil_mtxA_rotate_x(vol->rot_x);
             }
-            fn_8006E250((void *)pos, (void *)&local);
-            if (PPC_FABS(local.x) <= 5.0f * vol.value->size_x
-             && PPC_FABS(local.y) <= 5.0f * vol.value->size_y
-             && PPC_FABS(local.z) <= 5.0f * vol.value->size_z) {
-                result.value |= vol.value->flags;
+            fn_8006E250(pos, &local);
+            if (PPC_FABS(local.x) <= 5.0f * vol->size_x
+             && PPC_FABS(local.y) <= 5.0f * vol->size_y
+             && PPC_FABS(local.z) <= 5.0f * vol->size_z) {
+                result |= vol->flags;
             }
         }
     }
-    return result.value;
+    return result;
+}
+
+u32 fn_1_1FB80(void *pos, u32 mask) {
+    return coli_volume_hits(pos, mask, (ColiVolume_fn_1_1FB80 *)lbl_1_bss_3BE0->unk_A0, lbl_1_bss_3BE0->unk_9C);
 }
 /* fzgx:end fn_1_1FB80 */
 
@@ -8871,73 +8850,50 @@ u32 fn_1_1FB80(void *pos, u32 mask) {
 /* 0x24-byte trigger volume entry */
 
 u32 fn_1_1FC98(void *pos, u32 mask) {
-    /* WARNING: compiler-diff device, not original code */
-    struct { u32 value; } result;
-    struct { s32 value; } i;
-    struct { s32 value; } count;
-    struct { ColiVolume_fn_1_1FB80 *value; } vol;
-    Vec3 local;
-
-    result.value = 0;
-    i.value = 0;
-    vol.value = 0;
-    count.value = lbl_1_bss_3BE0->unk_94;
-    vol.value = (ColiVolume_fn_1_1FB80 *)lbl_1_bss_3BE0->unk_98;
-    for (; i.value < count.value; i.value++, vol.value++) {
-        if (vol.value->flags & mask) {
-            lbl_8006D7DC(vol.value);
-            if (vol.value->rot_z) {
-                mathutil_mtxA_rotate_z(vol.value->rot_z);
-            }
-            if (vol.value->rot_y) {
-                mathutil_mtxA_rotate_y(vol.value->rot_y);
-            }
-            if (vol.value->rot_x) {
-                mathutil_mtxA_rotate_x(vol.value->rot_x);
-            }
-            fn_8006E250((void *)pos, (void *)&local);
-            if (PPC_FABS(local.x) <= 5.0f * vol.value->size_x
-             && PPC_FABS(local.y) <= 5.0f * vol.value->size_y
-             && PPC_FABS(local.z) <= 5.0f * vol.value->size_z) {
-                result.value |= vol.value->flags;
-            }
-        }
-    }
-    return result.value;
+    return coli_volume_hits(pos, mask, (ColiVolume_fn_1_1FB80 *)lbl_1_bss_3BE0->unk_98, lbl_1_bss_3BE0->unk_94);
 }
 /* fzgx:end fn_1_1FC98 */
 
 /* fzgx:begin fn_1_1FDB0 */
 static inline f32 fn_1_1FDB0_squared_length(f32 x, f32 y, f32 z) {
- /* WARNING: compiler-diff device, not original code */
- struct { f32 value; } result;
- result.value = x*x;
- result.value += y*y;
- result.value += z*z;
- return result.value;
+ f32 result;
+ result = x*x;
+ result += y*y;
+ result += z*z;
+ return result;
+}
+
+static inline f32 fn_1_1FDB0_len_sq(struct Vec *v) {
+ f32 r, x, y, z;
+ x = v->x;
+ y = v->y;
+ z = v->z;
+ r = x*x;
+ r += y*y;
+ r += z*z;
+ return r;
 }
 
 static inline BOOL fn_1_1FDB0_finite(f32 v) {
  return (*(u32 *)&v & 0x7f800000) != 0x7f800000;
 }
 
-static inline void fn_1_1FDB0_projection(f32 x, f32 y, f32 z, struct Vec *a, f32 *ax_out, f32 *ay_out, f32 *norm_out, f32 *dot_out) {
- /* WARNING: compiler-diff device, not original code */
- struct { f32 value; } norm, dot;
- f32 ax, ay;
- /* WARNING: compiler-diff device, not original code */
- ax = *(volatile f32 *)&a->x;  /* fzgx-allow: S2 volatile view keeps the verified load order */
- dot.value = x*ax;
- norm.value = x*x;
- norm.value += y*y;
- norm.value += z*z;
+static inline void fn_1_1FDB0_projection(struct Vec *d, struct Vec *a, f32 *ax_out, f32 *ay_out, f32 *norm_out, f32 *dot_out) {
+ f32 norm, dot, x, y, z, ax, ay;
+ x = d->x;
+ y = d->y;
+ z = d->z;
+ dot = x * (ax = a->x);
+ norm = x*x;
+ norm += y*y;
+ norm += z*z;
  ay = a->y;
- dot.value += y*ay;
- dot.value += z*a->z;
+ dot += y*ay;
+ dot += z*a->z;
  *ax_out = ax;
  *ay_out = ay;
- *norm_out = norm.value;
- *dot_out = dot.value;
+ *norm_out = norm;
+ *dot_out = dot;
 }
 
 f32 fn_1_1FDB0(struct fn_1_1FDB0_Arg0 *arg0, struct fn_1_1FDB0_Arg1 *arg1, struct fn_1_1FDB0_Arg2 *arg2, struct fn_1_1FDB0_Arg3 *arg3) {
@@ -8946,7 +8902,7 @@ f32 fn_1_1FDB0(struct fn_1_1FDB0_Arg0 *arg0, struct fn_1_1FDB0_Arg1 *arg1, struc
  f32 l, m;
  psvec_sub(arg2,arg1,&d);
  psvec_sub(arg1,arg0,&a);
- fn_1_1FDB0_projection(d.x,d.y,d.z,&a,&ax,&ay,&norm,&dot);
+ fn_1_1FDB0_projection(&d,&a,&ax,&ay,&norm,&dot);
  t = -dot / norm;
  if (!fn_1_1FDB0_finite(t)) {
   *arg3 = *(struct fn_1_1FDB0_Arg3 *)arg1;
@@ -8956,11 +8912,11 @@ f32 fn_1_1FDB0(struct fn_1_1FDB0_Arg0 *arg0, struct fn_1_1FDB0_Arg1 *arg1, struc
   psvec_scale(&d,t,&lbl_801A66CC->delta);
   psvec_add(&a,&lbl_801A66CC->delta,&a);
   psvec_add(arg1,&lbl_801A66CC->delta,arg3);
-  return lbl_8006D0B4(fn_1_1FDB0_squared_length(a.x,a.y,a.z));
+  return lbl_8006D0B4(fn_1_1FDB0_len_sq(&a));
  }
  psvec_sub(arg2,arg0,&b);
- l=fn_1_1FDB0_squared_length(a.x,a.y,a.z);
- m=fn_1_1FDB0_squared_length(b.x,b.y,b.z);
+ l=fn_1_1FDB0_len_sq(&a);
+ m=fn_1_1FDB0_len_sq(&b);
  if (l<m) {
   *arg3=*(struct fn_1_1FDB0_Arg3 *)arg1;
   return lbl_8006D0B4(l);
@@ -9632,9 +9588,6 @@ s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos) {
 /* fzgx:end fn_1_210A8 */
 
 /* fzgx:begin fn_1_214C4 */
-/* WARNING: compiler-diff device, not original code */
-#pragma opt_propagation off
-
 s32 fn_1_214C4(f32 *out, s32 start, f32 x) {
     Obj_1_bss_3BE0_Target *tbl;
     s32 v;
@@ -9682,7 +9635,8 @@ s32 fn_1_214C4(f32 *out, s32 start, f32 x) {
         f32 hi;
         offset = (i & 1) * 4;
         v = *(s32 *)((u8 *)p + offset);
-        sum = v + n;
+        sum = v;
+        sum += n;
         idx = (start + sum) % n;
         if (i & 1) {
             *(s32 *)((u8 *)p + offset) = v - 1;
@@ -9726,7 +9680,6 @@ void fn_1_216C0(void *arg0, void *arg1, void *arg2) {
     local = 0;
     ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)((int *)(&local)), 0));
 }
-#pragma opt_propagation reset
 /* fzgx:end fn_1_216C0 */
 
 /* fzgx:begin fn_1_216F0 */
@@ -9901,8 +9854,6 @@ void fn_1_21950(u32 arg0, f32 left, f32 right) {
 /* fzgx:end fn_1_21950 */
 
 /* fzgx:begin fn_1_21BE4 */
-#pragma opt_propagation reset
-
 void fn_1_21BE4(Fn_1_21BE4 *self, void *arg, f32 t) {
     f32 value2;
     f32 value1;
@@ -10016,36 +9967,25 @@ static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GX_WRITE_F32(z);
 }
 
-/* WARNING: compiler-diff device, not original code */
-extern f32 lbl_1_rodata_6C8[2]; /* the TU's own literal pool, exported by the unit's pool map */
-/* WARNING: compiler-diff device, not original code */
+/* WARNING: compiler-diff device, not original code. Without it the second lbl_8006E1B0 call
+ * reuses the first call's &v as a CSE value and sets r4 before r3 (2 words). */
 #pragma opt_common_subs off
 void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
-    StcoliPool6C8_21F18 *pool;
     Vec3 v;
     Vec3 pts[16];
     Vec3 *p;
     s32 i;
     s32 angle;
-    f32 half;
-    f32 c;
-    f32 zero;
     f32 t;
     StcoliCurveOwner *owner;
     StcoliCurveSrc *src;
 
-    pool = (StcoliPool6C8_21F18 *)lbl_1_rodata_6C8;
     fn_1_18214((void *)entity, (void *)scale, (void *)NULL, time);
-    zero = pool->zero;
-    half = pool->half;
     p = pts;
     for (i = 0, angle = 0; i < 16; i++, angle += 0x1000) {
-        c = half * lbl_8006D188((angle + 0x4000));
-        p->x = half * lbl_8006D188(angle);
-        p->y = c;
-        p->z = zero;
-        p->x *= ((scale)[0]);
-        p->y *= ((scale)[1]);
+        vec_set_xyz(p, 0.5f * lbl_8006D188(angle), 0.5f * lbl_8006D188(angle + 0x4000), 0.0f);
+        p->x *= scale[0];
+        p->y *= scale[1];
         lbl_8006E1B0((void *)p, (void *)p);
         p++;
     }
@@ -10071,20 +10011,10 @@ void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
         } else {
             t = owner->value;
         }
-        {
-            /* WARNING: compiler-diff device, not original code */
-            volatile StcoliPool6C8_21F18 *components = pool;
-            f32 n = components->neg_half;
-            f32 z = components->zero;
-            f32 x;
-            f32 y = n + t;
-            x = components->half;
-            v.z = z;
-            v.x = x;
-            v.y = y;
-            v.x = x * ((scale)[0]);
-            v.y = y * ((scale)[1]);
-        }
+        t = -0.5f + t;
+        vec_set_xyz(&v, 0.5f, t, 0.0f);
+        v.x *= scale[0];
+        v.y *= scale[1];
         lbl_8006E1B0((void *)&v, &pts[0]);
         v.x = -v.x;
         lbl_8006E1B0((void *)&v, &pts[1]);
