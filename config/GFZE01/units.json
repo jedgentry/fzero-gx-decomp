@@ -5277,8 +5277,8 @@
     "tu": "rel/interview/interview.c",
     "pool": {
       "@17": "lbl_17_rodata_20",
-      "@36": "lbl_17_rodata_38",
-      "@68": "lbl_17_data_63E50",
+      "@46": "lbl_17_rodata_38",
+      "@78": "lbl_17_data_63E50",
       "...data.0": "lbl_17_data_0",
       "fzgx_obj_lbl_17_data_0": "lbl_17_data_0",
       "...bss.0": "lbl_17_bss_0",
