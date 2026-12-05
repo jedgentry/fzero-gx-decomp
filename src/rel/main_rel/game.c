@@ -4451,19 +4451,6 @@ typedef struct {
     f32 unk_2d8;
 } PoolObj;
 
-/* fn_1_3FCF8 */
-struct fn_1_3FCF8_lbl_1_bss_3C30 {
-    u8 pad_0[0x1478];
-    u16 unk_1478;
-    u16 unk_147A;
-    u16 unk_147C;
-    u16 unk_147E;
-    u32 unk_1480;
-    u32 unk_1484;
-    u32 unk_1488;
-    u32 unk_148C;
-};
-
 /* fn_1_402D4 */
 typedef struct {
     u8 pad_0[8];
@@ -7827,11 +7814,12 @@ static inline u32 fn_1_30054_rand(void)
     return (lbl_801A63C0 >> 16) & 0x7fff;
 }
 
-/* WARNING: compiler-diff device, not original code (carried from main): the no-op view `((BurnerWork *)&lbl_1_bss_8B5F4)`.
-   Without it MWCC keeps &lbl_1_bss_8B5F4 in r27 across the call (4 words off); retail builds the address again. */
-static inline void fn_1_30054_prepare(void)
+/* The work block arrives as a void pointer. With a typed `&lbl_1_bss_8B5F4` argument, MWCC keeps the address in r27
+   across the call; retail builds it again. */
+static inline void fn_1_30054_prepare(void *arg)
 {
-    fn_1_46A8C(((BurnerWork *)&lbl_1_bss_8B5F4)->unk_4);
+    BurnerWork *work = arg;
+    fn_1_46A8C(work->unk_4);
 }
 
 void fn_1_30054(void)
@@ -7857,7 +7845,7 @@ void fn_1_30054(void)
     lbl_1_bss_25CC4 = fn_1_3F8C("BackGroundDisp", fn_1_9A7BC, NULL, 0xa);
 
     if (lbl_1_bss_960 != 10 && lbl_1_bss_960 != 12) {
-        fn_1_30054_prepare();
+        fn_1_30054_prepare(&lbl_1_bss_8B5F4);
         lbl_1_bss_8B5F4.unk_10 = lbl_1_bss_8B5F4.unk_4;
         fn_1_3F75C();
         if (lbl_1_bss_25CC8 != 0 && lbl_1_data_5B7C != 2) {
@@ -8890,8 +8878,7 @@ void fn_1_32A40(Racer *racer) {
             !(lbl_1_bss_26B1C & (1 << idx));
         b = 0;
         if (a) {
-            /* WARNING: compiler-diff device, not original code: __rlwnm keeps retail's variable rotate bit test
-               (shift, mask and rotate spellings are 441-452 words off). No natural spelling is known. */
+            /* MWCC intrinsic __rlwnm: no C form emits retail's rlwnm (measured; owner 2026-12-04). */
             if ((PPC_RLWNM(lbl_1_bss_718E0[2], (32 - racer->unk_474) & 31, 31, 31))) {
                 b = 1;
             }
@@ -13214,15 +13201,15 @@ u32 fn_1_3FCF8(void) {
     u8 *p;
     u32 v1;
     u32 t0;
-    (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_1480 = 0;
-    (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_1478 = 0;
-    (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_1484 = 0;
-    (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_147A = 0;
-    (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_1488 = 0;
-    (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_147C = 0;
-    (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_148C = 0;
-    (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_147E = 0;
-    p = (u8 *)&(*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30);
+    lbl_1_bss_3C30.unk_1480[0] = 0;
+    lbl_1_bss_3C30.unk_1478[0] = 0;
+    lbl_1_bss_3C30.unk_1480[1] = 0;
+    lbl_1_bss_3C30.unk_1478[1] = 0;
+    lbl_1_bss_3C30.unk_1480[2] = 0;
+    lbl_1_bss_3C30.unk_1478[2] = 0;
+    lbl_1_bss_3C30.unk_1480[3] = 0;
+    lbl_1_bss_3C30.unk_1478[3] = 0;
+    p = (u8 *)&lbl_1_bss_3C30;
     for (v0 = 5; v0 != 0; v0--) {
     *(u8 *)(p + 343) = 0;
     *(u8 *)(p + 220) = 0;

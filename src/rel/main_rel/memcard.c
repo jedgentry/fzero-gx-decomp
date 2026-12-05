@@ -4,7 +4,6 @@
 #define lbl_1_bss_71808 hdr_bss_71808
 #define lbl_1_bss_718B1 hdr_bss_718B1
 #define lbl_1_bss_718B4 hdr_bss_718B4
-#define lbl_1_bss_718C0 hdr_bss_718C0
 #define lbl_1_bss_718E0 hdr_bss_718E0
 #define lbl_1_bss_7730A hdr_bss_7730A
 #define lbl_1_bss_77380 hdr_bss_77380
@@ -41,7 +40,6 @@
 #undef lbl_1_bss_71808
 #undef lbl_1_bss_718B1
 #undef lbl_1_bss_718B4
-#undef lbl_1_bss_718C0
 #undef lbl_1_bss_718E0
 #undef lbl_1_bss_7730A
 #undef lbl_1_bss_77380
@@ -653,27 +651,6 @@ typedef struct DriverDesc {
     u32 unk_48;
 } DriverDesc;
 
-/* fn_1_AA590 */
-typedef struct Ent {
-    u8 a0; s8 a1; u8 b2; u8 b3; u8 b4; u8 b5; u8 b6; u8 b7;
-    s16 s8_; s16 sa; s32 c; u8 pad10[0x14];
-    s32 w24; u8 pad28[2]; u8 b2a; s8 b2b; s32 w2c0;
-    s32 w30; f32 f34; f32 f38; s32 w3c; s32 w40; u8 pad44[4];
-    s32 w48; s32 w4c; s32 w50; u8 pad54[0x4c];
-} Ent;
-
-/* fn_1_AA590 */
-typedef struct G {
-    u8 pad0[8];
-    Ent e[2];
-    s32 n148; s32 n14c;
-    Ent c;
-    u8 b1f0; u8 b1f1; u8 b1f2; u8 pad1f3;
-    s32 w1f4; u8 b1f8; u8 b1f9; u8 pad1fa[2];
-    s32 w1fc; void *p200;
-    u8 pad204[0x5c00 - 0x204];
-    s32 n5c00; s32 n5c04;
-} G;
 
 /* fn_1_AA6D8 */
 typedef struct DriverSub {
@@ -758,7 +735,7 @@ typedef struct DriverData {
 /* fn_1_AAB98 */
 typedef struct {
     u8 unk_0;
-    u8 pad_1;
+    u8 unk_1;
     s16 unk_2;
     s32 unk_4;
     u32 unk_8;
@@ -793,13 +770,16 @@ typedef struct {
     s8 unk_28;
     u8 pad_29;
     u8 unk_2A;
-    u8 pad_2B[5];
+    s8 unk_2B;
+    s32 unk_2C;
     s32 unk_30;
     f32 unk_34;
     f32 unk_38;
     s32 unk_3C;
     s32 unk_40;
-    u8 pad_44[0xC];
+    u8 pad_44[4];
+    s32 unk_48;
+    s32 unk_4C;
     s32 unk_50;
     char unk_54[32];
     u8 pad_74[0x24];
@@ -1622,7 +1602,7 @@ typedef struct CardSlotInfo {
 /* fn_1_AD264 */
 struct CardTask {
     u8 unk_00;
-    u8 unk_01;
+    s8 unk_01;
     u8 unk_02;
     u8 unk_03;
     u8 unk_04;
@@ -1686,19 +1666,18 @@ struct GhostFileNode {
 /* fn_1_AD264 */
 typedef struct GhostRegs {
     u16 unk_0;
-    u8 pad_2[4];
+    u8 unk_2;
+    u8 unk_3;
+    u8 pad_4[2];
     u16 unk_6;
     u8 pad_8[0x198];
     u16 unk_1A0;
     u8 pad_1A2[0x537E];
     u16 unk_5520;
-    u8 pad_5522[0x4C6];
+    u8 pad_5522[0x4BE];
 } GhostRegs;
 
 /* fn_1_AD264 */
-typedef struct MgrRoot {
-    u32 unk_0;
-} MgrRoot;
 
 /* fn_1_AEC34 */
 typedef struct Fn1AEC34A {
@@ -1810,19 +1789,6 @@ typedef struct MemcardWork {
     u32 unk_5C4C;
     s32 unk_5C50;
 } MemcardWork;
-
-/* fn_1_AECCC */
-typedef struct MemcardDvdState {
-    u16 unk_0;
-    u16 unk_2;
-    u8 pad_4[4];
-    u16 unk_8;
-    u16 unk_A;
-    u8 pad_C[4];
-    u16 unk_10;
-    u16 unk_12;
-    u8 pad_14[0x3C];
-} MemcardDvdState;
 
 /* fn_1_AECCC */
 typedef struct MemcardDvdFileInfo {
@@ -2449,7 +2415,6 @@ void *unk_2C;
 } BAFile;
 
 /* fn_1_BA144 */
-struct fn_1_BA144_lbl_801A6410 { u32 unk_0; };
 
 /* fn_1_BA144 */
 typedef struct BAState {
@@ -2485,8 +2450,7 @@ u32 unk_20;
 typedef struct McFile {
     u8 used;            /* 0x00 */
     u8 type;            /* 0x01 */
-    u8 unk_2;
-    u8 pad_3[0x21];
+    char name[0x22];    /* 0x02 */
     u32 size;           /* 0x24 */
     u32 time;           /* 0x28: seconds */
     void *info;         /* 0x2C */
@@ -2722,17 +2686,6 @@ typedef struct {
 
 /* fn_1_C0E00 */
 typedef struct { u8 unk_0; u8 unk_1; u8 text[0x22]; u32 unk_24; u8 pad_28[4]; void *unk_2C; } Slot_C0E00;
-
-/* fn_1_C1394 */
-typedef struct McEntry {
-    u8 unk_0;
-    u8 unk_1;
-    u8 unk_2;
-    u8 pad_3[0x21];
-    u32 unk_24;
-    u32 unk_28;
-    u32 unk_2C;
-} McEntry;
 
 /* fn_1_C1394 */
 typedef struct McName {
@@ -3479,10 +3432,10 @@ static s32 lbl_1_bss_718B4;
 static u8 lbl_1_bss_718B8;
 static u8 lbl_1_bss_718B9;
 static s32 lbl_1_bss_718BC;
-u8 lbl_1_bss_718C0[32];
-u8 lbl_1_bss_718E0[23008];
+Obj_1_bss_718C0 lbl_1_bss_718C0;
+GhostRegs lbl_1_bss_718E0;
 static s32 lbl_1_bss_772C0[2];
-static char lbl_1_bss_772C8[0x40];
+static u8 lbl_1_bss_772C8[0x40];
 static u8 lbl_1_bss_77308;
 static u8 lbl_1_bss_77309;
 static s8 lbl_1_bss_7730A;
@@ -3493,7 +3446,7 @@ static s32 lbl_1_bss_77318;
 static s32 lbl_1_bss_7731C;
 static s32 lbl_1_bss_77320;
 static s32 lbl_1_bss_77324;
-static u8 lbl_1_bss_77328[12];
+static s32 lbl_1_bss_77328[3];
 static s32 lbl_1_bss_77334;
 static u8 lbl_1_bss_77338;
 static u8 lbl_1_bss_77339;
@@ -3504,7 +3457,7 @@ McFile lbl_1_bss_77380[2][128] __attribute__((aligned(32)));
 static void * lbl_1_bss_7A380[2];
 static u64 lbl_1_bss_7A388[2];
 static u8 lbl_1_bss_7A398;
-static u8 lbl_1_bss_7A39C[2032];
+static McFileKey lbl_1_bss_7A39C[2][127];
 static u8 lbl_1_bss_7AB8C;
 static u32 lbl_1_bss_7AB90;
 static char lbl_1_bss_7AB94[0x20];
@@ -4275,41 +4228,36 @@ static void *lbl_1_data_3C714[41] = {(void *)fn_1_AAF18, (void *)fn_1_AB434, (vo
 
 /* fzgx:begin fn_1_AA590 */
 /* VIEWS */
-#define lbl_1_bss_716C8 (*(Ent (*)[2])&lbl_1_bss_716C8)
-#define lbl_1_bss_71808 (*(s32 *)&lbl_1_bss_71808)
-#define lbl_1_bss_71810 (*(Ent *)&lbl_1_bss_71810)
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
-#define lbl_1_bss_718C0 (*(void * *)&lbl_1_bss_718C0)
-#define lbl_1_bss_718E0 (*(u8 *)&lbl_1_bss_718E0)
 void fn_1_AA590(void)
 {
 
     int i;
-    Ent *e = lbl_1_bss_716C8;
+    fn_1_AAB98_Entry *e = lbl_1_bss_716C8;
     lbl_1_bss_71808 = 0;
     lbl_1_bss_7180C = 1;
     for (i = 0; i < 2; i++, e++) {
-        e->c = 0;
-        e->w24 = 0;
-        e->a0 = i;
-        e->b2 = 0xff; e->b3 = 0xff; e->b4 = 0xff; e->b5 = 0xff; e->b6 = 0xff;
-        e->b7 = 0;
-        e->s8_ = -1;
-        e->sa = -1;
-        e->w30 = 0;
-        e->f34 = 0.0f;
-        e->f38 = 0.0f;
-        e->b2a = 0;
-        e->a1 = -3;
-        e->b2b = -3;
-        e->w3c = -1;
-        e->w40 = -1;
-        e->w4c = 0;
-        e->w48 = 0;
-        e->w50 = 0;
+        e->unk_C = 0;
+        e->unk_24 = 0;
+        e->unk_0 = i;
+        e->unk_2 = 0xff; e->unk_3 = 0xff; e->unk_4 = 0xff; e->unk_5 = 0xff; e->unk_6 = 0xff;
+        e->unk_7 = 0;
+        e->unk_8 = -1;
+        e->unk_A = -1;
+        e->unk_30 = 0;
+        e->unk_34 = 0.0f;
+        e->unk_38 = 0.0f;
+        e->unk_2A = 0;
+        e->unk_1 = -3;
+        e->unk_2B = -3;
+        e->unk_3C = -1;
+        e->unk_40 = -1;
+        e->unk_4C = 0;
+        e->unk_48 = 0;
+        e->unk_50 = 0;
     }
     lbl_1_bss_71810 = lbl_1_bss_716C8[0];
-    lbl_1_bss_71810.a0 = 2;
+    lbl_1_bss_71810.unk_0 = 2;
     lbl_1_bss_718B0 = 0xff;
     lbl_1_bss_718B1 = 5;
     lbl_1_bss_718B2 = 0xff;
@@ -4318,28 +4266,20 @@ void fn_1_AA590(void)
     lbl_1_bss_718B9 = 0;
     lbl_1_bss_718BC = 0;
     fn_1_C3378();
-    lbl_1_bss_718C0 = &lbl_1_bss_718E0 + 0x55c2;
+    lbl_1_bss_718C0.unk_0 = (Obj_1_bss_718C0_At0 *)((u8 *)&lbl_1_bss_718E0 + 0x55c2);
     lbl_1_data_3C1E4 = 100;
     lbl_1_bss_772C0[0] = -1;
     lbl_1_bss_772C0[1] = -1;
 }
-#undef lbl_1_bss_716C8
-#undef lbl_1_bss_71808
-#undef lbl_1_bss_71810
 #undef lbl_1_bss_718B2
-#undef lbl_1_bss_718C0
-#undef lbl_1_bss_718E0
 #undef lbl_1_data_3C1E4
 /* fzgx:end fn_1_AA590 */
 
 /* fzgx:begin fn_1_AA6D8 */
 /* VIEWS */
-#define lbl_1_bss_716C0 (*(u8 *)&lbl_1_bss_716C0)
 #define lbl_1_bss_716C8 (*(DriverEntry (*)[2])&lbl_1_bss_716C8)
 #define lbl_1_bss_71810 (*(DriverEntry *)&lbl_1_bss_71810)
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
-#define lbl_1_bss_772C8 (*(char (*)[0x20])&lbl_1_bss_772C8)
-#define lbl_1_data_3C630 (*(u32 (*)[1])&lbl_1_data_3C630)
 #define lbl_1_rodata_4AE0 ((DriverDesc *)&lbl_1_rodata_4AE0)
 void fn_1_AA6D8(u8 kind, u8 slot, DriverParam *param) {
     DriverEntry *entry;
@@ -4474,12 +4414,9 @@ void fn_1_AA6D8(u8 kind, u8 slot, DriverParam *param) {
 
     ((DriverFunc *)(((u8 *)lbl_1_data_3C630)))[kind](param, entry);
 }
-#undef lbl_1_bss_716C0
 #undef lbl_1_bss_716C8
 #undef lbl_1_bss_71810
 #undef lbl_1_bss_718B2
-#undef lbl_1_bss_772C8
-#undef lbl_1_data_3C630
 #undef lbl_1_rodata_4AE0
 /* fzgx:end fn_1_AA6D8 */
 
@@ -4704,7 +4641,7 @@ case -0x7f:
 obj->unk_8 = 0x1f;
 break;
 case -0x77:
-if ((*((s16 *)&lbl_1_bss_960)) == 3) {
+if (lbl_1_bss_960 == 3) {
 obj->unk_8 = 0x4d;
 } else {
 obj->unk_8 = 0x4c;
@@ -5304,7 +5241,6 @@ void fn_1_AC12C(fn_1_AC12C_MemcardRequest *request) {
 
 /* fzgx:begin fn_1_AC188 */
 /* VIEWS */
-#define lbl_1_bss_716C0 (*(u8 *)&lbl_1_bss_716C0)
 void fn_1_AC188(Fn1AC188Target *target) {
     f32 fraction;
     int rounded;
@@ -5621,12 +5557,10 @@ void fn_1_AC960(struct MemcardObject *obj) {
         obj->data->status = 0;
     }
 }
-#undef lbl_1_bss_716C0
 /* fzgx:end fn_1_AC960 */
 
 /* fzgx:begin fn_1_ACA00 */
 /* VIEWS */
-#define lbl_1_bss_716C0 (*(u8 *)&lbl_1_bss_716C0)
 void fn_1_ACA00(Fn1Aca00Target *self) {
     self->flag_2c = 0;
     self->flag_2d = 0;
@@ -5710,12 +5644,12 @@ void fn_1_ACA78(void *arg0) {
         temp_r3_3 = (*(void **)((u8 *)(arg0) + 36));
         (*(s32 *)((u8 *)(temp_r3_3) + 8)) = ((*(s32 *)((u8 *)(temp_r3_3) + 8)) & 0xFFFFFFFB);
         if (var_r30 == 0) {
-            if ((*(s16 *)(&lbl_1_bss_960)) == 1) {
+            if (lbl_1_bss_960 == 1) {
                 (*(s16 *)((u8 *)(arg0) + 8)) = 0x63;
             } else {
                 (*(s16 *)((u8 *)(arg0) + 8)) = 0x61;
             }
-        } else if ((*(s16 *)(&lbl_1_bss_960)) == 1) {
+        } else if (lbl_1_bss_960 == 1) {
             (*(s16 *)((u8 *)(arg0) + 8)) = 0x64;
         } else {
             (*(s16 *)((u8 *)(arg0) + 8)) = 0x62;
@@ -5749,12 +5683,10 @@ void fn_1_ACA78(void *arg0) {
 
 void fn_1_ACD00(void) {
 }
-#undef lbl_1_bss_716C0
 /* fzgx:end fn_1_ACD00 */
 
 /* fzgx:begin fn_1_ACD04 */
 /* VIEWS */
-#define lbl_1_bss_716C0 (*(u8 *)&lbl_1_bss_716C0)
 // Reset completed card work and mark the operation ready for its next state.
 
 void fn_1_ACD04(Fn1Acd04Obj *obj) {
@@ -5915,7 +5847,6 @@ void fn_1_AD098(void) {
 
 void fn_1_AD09C(void) {
 }
-#undef lbl_1_bss_716C0
 /* fzgx:end fn_1_AD09C */
 
 /* fzgx:begin fn_1_AD0A0 */
@@ -5984,14 +5915,7 @@ void fn_1_AD1E4(Fn1AD1E4State *state, Fn1AD1E4Object *object) {
 /* fzgx:begin fn_1_AD264 */
 /* VIEWS */
 #define lbl_1_bss_716C8 (*(CardTask (*)[2])&lbl_1_bss_716C8)
-#define lbl_1_bss_718B4 (*(u32 *)&lbl_1_bss_718B4)
-#define lbl_1_bss_718E0 (*(GhostRegs *)&lbl_1_bss_718E0)
-#define lbl_1_bss_772C8 (*(u8 *)&lbl_1_bss_772C8)
-#define lbl_1_bss_7730A (*(u8 *)&lbl_1_bss_7730A)
 /* VIEWS */
-#define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
-#define lbl_1_bss_9F8 (*(CardSlotInfo *)&lbl_1_bss_9F8)
-#define lbl_801A6410 (*(MgrRoot *)&lbl_801A6410)
 void fn_1_AD264(CardTask *a)
 {
     s32 wait;
@@ -6036,7 +5960,7 @@ void fn_1_AD264(CardTask *a)
             if (a->unk_0C != 0) {
                 while (CARDUnmount(a->unk_00) == -1) {
                 }
-                fn_1_46B4(lbl_801A6410.unk_0, (u32)a->unk_0C, ("memcard.c"), 2681);
+                fn_1_46B4(lbl_801A6410, (u32)a->unk_0C, ("memcard.c"), 2681);
                 a->unk_07 = 0;
                 a->unk_0C = 0;
                 {
@@ -6096,8 +6020,8 @@ void fn_1_AD264(CardTask *a)
         break;
 
     case 3:
-        if ((s8)a->unk_01 == -127) {
-            a->unk_24->unk_04 = (s8)a->unk_01;
+        if (a->unk_01 == -127) {
+            a->unk_24->unk_04 = a->unk_01;
             a->unk_03 = 1;
             break;
         }
@@ -6314,11 +6238,11 @@ void fn_1_AD264(CardTask *a)
                 u8 *pBC;
                 pBC = a->unk_24->unk_BC;
                 p98 = a->unk_24->unk_98;
-                tmp = fn_1_45D0(lbl_801A6410.unk_0, 0x20, (void *)((u32)("memcard.c")), 499);
+                tmp = fn_1_45D0(lbl_801A6410, 0x20, (void *)((u32)("memcard.c")), 499);
                 strncpy((void *)tmp, (void *)((const char *)p98), 0x20);
                 strncpy((void *)((char *)p98), (void *)((const char *)pBC), 0x20);
                 strncpy((void *)((char *)pBC), (void *)tmp, 0x20);
-                fn_1_46B4(lbl_801A6410.unk_0, (u32)tmp, ("memcard.c"), 503);
+                fn_1_46B4(lbl_801A6410, (u32)tmp, ("memcard.c"), 503);
             }
             a->unk_03 = 10;
             break;
@@ -6671,11 +6595,11 @@ void fn_1_AD264(CardTask *a)
                 a->unk_03 = 17;
                 pBC = a->unk_24->unk_BC;
                 p98 = a->unk_24->unk_98;
-                tmp = fn_1_45D0(lbl_801A6410.unk_0, 0x20, (void *)((u32)("memcard.c")), 499);
+                tmp = fn_1_45D0(lbl_801A6410, 0x20, (void *)((u32)("memcard.c")), 499);
                 strncpy((void *)tmp, (void *)((const char *)p98), 0x20);
                 strncpy((void *)((char *)p98), (void *)((const char *)pBC), 0x20);
                 strncpy((void *)((char *)pBC), (void *)tmp, 0x20);
-                fn_1_46B4(lbl_801A6410.unk_0, (u32)tmp, ("memcard.c"), 503);
+                fn_1_46B4(lbl_801A6410, (u32)tmp, ("memcard.c"), 503);
             } else {
                 a->unk_03 = 17;
             }
@@ -6705,11 +6629,11 @@ void fn_1_AD264(CardTask *a)
                 u8 *pBC;
                 pBC = a->unk_24->unk_BC;
                 p98 = a->unk_24->unk_98;
-                tmp = fn_1_45D0(lbl_801A6410.unk_0, 0x20, (void *)((u32)("memcard.c")), 499);
+                tmp = fn_1_45D0(lbl_801A6410, 0x20, (void *)((u32)("memcard.c")), 499);
                 strncpy((void *)tmp, (void *)((const char *)p98), 0x20);
                 strncpy((void *)((char *)p98), (void *)((const char *)pBC), 0x20);
                 strncpy((void *)((char *)pBC), (void *)tmp, 0x20);
-                fn_1_46B4(lbl_801A6410.unk_0, (u32)tmp, ("memcard.c"), 503);
+                fn_1_46B4(lbl_801A6410, (u32)tmp, ("memcard.c"), 503);
                 a->unk_03 = 18;
                 a->unk_24->unk_08 &= ~0x200;
             } else {
@@ -6783,7 +6707,7 @@ void fn_1_AD264(CardTask *a)
                 break;
             }
             lbl_1_bss_718B4 = a->unk_24->unk_04;
-            fn_1_46B4(lbl_801A6410.unk_0, (u32)(*(CardMgr * *)&a->unk_24), ("memcard.c"), 1004);
+            fn_1_46B4(lbl_801A6410, (u32)(*(CardMgr * *)&a->unk_24), ("memcard.c"), 1004);
             a->unk_24 = 0;
             a->unk_02 = 0xFF;
             a->unk_03 = 0xFF;
@@ -6797,11 +6721,11 @@ void fn_1_AD264(CardTask *a)
             a->unk_34 = (0.0f);
             a->unk_38 = (0.0f);
             a->unk_2A &= ~4;
-            lbl_1_bss_772C8 = 0;
+            lbl_1_bss_772C8[0] = 0;
             lbl_1_bss_718B8 = 1;
         } else if (PAD_BIT(lbl_1_bss_9F8.unk_8, 8)) {
             lbl_1_bss_718B4 = a->unk_24->unk_04;
-            fn_1_46B4(lbl_801A6410.unk_0, (u32)(*(CardMgr * *)&a->unk_24), ("memcard.c"), 1004);
+            fn_1_46B4(lbl_801A6410, (u32)(*(CardMgr * *)&a->unk_24), ("memcard.c"), 1004);
             a->unk_24 = 0;
             a->unk_02 = 0xFF;
             a->unk_03 = 0xFF;
@@ -6815,7 +6739,7 @@ void fn_1_AD264(CardTask *a)
             a->unk_34 = (0.0f);
             a->unk_38 = (0.0f);
             a->unk_2A &= ~4;
-            lbl_1_bss_772C8 = 0;
+            lbl_1_bss_772C8[0] = 0;
             lbl_1_bss_718B8 = 1;
         }
         break;
@@ -6826,14 +6750,7 @@ void fn_1_AD264(CardTask *a)
         lbl_1_bss_718B4 = a->unk_24->unk_04;
     }
 }
-#undef lbl_1_bss_960
-#undef lbl_1_bss_9F8
-#undef lbl_801A6410
 #undef lbl_1_bss_716C8
-#undef lbl_1_bss_718B4
-#undef lbl_1_bss_718E0
-#undef lbl_1_bss_772C8
-#undef lbl_1_bss_7730A
 /* fzgx:end fn_1_AD264 */
 
 /* fzgx:begin fn_1_AEC34 */
@@ -6873,7 +6790,6 @@ void fn_1_AEC34(Fn1AEC34A *request, Fn1AEC34B *operation) {
 /* fzgx:begin fn_1_AECCC */
 /* VIEWS */
 /* VIEWS */
-#define lbl_1_bss_9F8 (*(MemcardDvdState *)&lbl_1_bss_9F8)
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
 
@@ -6895,7 +6811,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                 if (arg0->unk_24->unk_8 & 0x8000) {
                     arg0->unk_3 = 0x15;
                 } else {
-                    MemcardDvdState *dvd = &lbl_1_bss_9F8;
+                    Obj_1_bss_9F8 *dvd = &lbl_1_bss_9F8;
                     if (((dvd->unk_8 >> 8) & 1) && (arg0->unk_24->unk_8 & 0x800)) {
                         arg0->unk_3 = 0xC;
                         arg0->unk_24->unk_8 &= ~0x800;
@@ -7382,7 +7298,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                 if (arg0->unk_24->unk_8 & 0x8000) {
                     arg0->unk_3 = 2;
                 } else {
-                    MemcardDvdState *dvd = &lbl_1_bss_9F8;
+                    Obj_1_bss_9F8 *dvd = &lbl_1_bss_9F8;
                     if ((dvd->unk_8 >> 8) & 1) {
                         arg0->unk_3 = 2;
                     } else if (((dvd->unk_8 >> 11) & 1) && (arg0->unk_24->unk_8 & 2) == 0) {
@@ -8411,7 +8327,6 @@ void fn_1_B03CC(B03CC_State *arg0) {
         lbl_1_bss_718B4 = arg0->unk_24->unk_4;
     }
 }
-#undef lbl_1_bss_9F8
 /* fzgx:end fn_1_B03CC */
 
 /* fzgx:begin fn_1_B1710 */
@@ -8422,9 +8337,7 @@ void fn_1_B1710(int unused, void *ptr) {
 
 /* fzgx:begin fn_1_B171C */
 /* VIEWS */
-#define lbl_1_rodata_4AE0 (*(const MemcardKind (*)[6])&lbl_1_rodata_4AE0)
 /* VIEWS */
-#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 static inline void reset_context(CardContext *p) {
  p->unk_24 = 0;
  p->unk_2 = 255; p->unk_3 = 255; p->unk_4 = 255; p->unk_5 = 255; p->unk_6 = 255;
@@ -9183,7 +9096,7 @@ void fn_1_B277C(UnkCtx_1_B277C *ctx) {
                      (ctx->unk_24->unk_94)[3] != ((const u8 *)lbl_1_rodata_4AE0)[0x1ba])) {
                     ctx->unk_03 = 0x21;
 rec = ctx->unk_24->unk_DC + ctx->unk_2D * 0x30 - 0x30;
-                    if (*(s16 *)&lbl_1_bss_960 != 1) {
+                    if (lbl_1_bss_960 != 1) {
                         rec[0] = 1;
                     } else {
                         fn_1_46B4(lbl_801A6410, *(u32 *)(rec + 0x2c), "memcard.c", 0x1933);
@@ -9258,7 +9171,7 @@ rec = ctx->unk_24->unk_DC + ctx->unk_2D * 0x30 - 0x30;
                 rec = w->unk_94 + ctx->unk_2D * 0x30 - 0x30;
                 ctx->unk_03 = 0x21;
                 dc = ctx->unk_24->unk_DC;
-                if (*(s16 *)&lbl_1_bss_960 == 2) {
+                if (lbl_1_bss_960 == 2) {
                     if (rec[1] == 2) {
                         hdr10.m0 = dc[0x2060];
                         hdr10.m1 = dc[0x2061];
@@ -9403,8 +9316,6 @@ rec = ctx->unk_24->unk_DC + ctx->unk_2D * 0x30 - 0x30;
     }
 }
 
-#undef lbl_801A6410
-#undef lbl_1_rodata_4AE0
 /* fzgx:end fn_1_B277C */
 
 /* fzgx:begin fn_1_B38F4 */
@@ -9416,7 +9327,6 @@ void fn_1_B38F4(int unused, void *ptr) {
 /* fzgx:begin fn_1_B3900 */
 /* VIEWS */
 /* VIEWS */
-#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 void fn_1_B3900(u8 *arg0) {
     Obj_1_bss_9F8 *global;
     u8 *state;
@@ -10003,19 +9913,13 @@ void fn_1_B40C0(void *arg0)
     if (s->unk_24 != 0)
         lbl_1_bss_718B4 = s->unk_24->unk_4;
 }
-#undef lbl_801A6410
 /* fzgx:end fn_1_B40C0 */
 
 /* fzgx:begin fn_1_B4AC0 */
 /* VIEWS */
-#define lbl_1_bss_716C0 (*(u8 *)&lbl_1_bss_716C0)
-#define lbl_1_bss_716C8 (*(u8 *)&lbl_1_bss_716C8)
-#define lbl_1_bss_71810 (*(u8 *)&lbl_1_bss_71810)
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
-#define lbl_1_bss_772C8 (*(u8 *)&lbl_1_bss_772C8)
 /* VIEWS */
 #define lbl_1_bss_D58 ((u8 *)&lbl_1_bss_D58)
-#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_loop_invariants off
 
@@ -10174,7 +10078,7 @@ void fn_1_B4AC0(void) {
     } while ((s32)v26 == -1);
     v27 = v20->unk_C;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 968;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v20->unk_7 = 0;
@@ -10193,7 +10097,7 @@ void fn_1_B4AC0(void) {
     if ((((fn_1_B4AC0_Detail *)v27)->unk_8 & 0x20) == 0) {
     v27 = ((fn_1_B4AC0_Detail *)v27)->unk_94;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 980;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     }
@@ -10211,7 +10115,7 @@ void fn_1_B4AC0(void) {
     if (v27 != 0) {
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
     v23 = 990;
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v26 = v20->unk_24;
     ((fn_1_B4AC0_Detail *)v26)->unk_DC = 0;
@@ -10219,7 +10123,7 @@ void fn_1_B4AC0(void) {
     }
     v27 = v20->unk_24;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 1004;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v22 = 0;
@@ -10237,7 +10141,7 @@ void fn_1_B4AC0(void) {
     v20->unk_34 = 0.0f;
     v20->unk_38 = 0.0f;
     v29 = v20->unk_2A;
-    lbl_1_bss_772C8 = v22;
+    lbl_1_bss_772C8[0] = v22;
     v20->unk_2A = (v29 & 0xFFFFFFFB);
     } else {
     if (v20->unk_7 != 0) {
@@ -10250,7 +10154,7 @@ void fn_1_B4AC0(void) {
     } while ((s32)v26 == -1);
     v27 = v20->unk_C;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 7643;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v20->unk_C = 0;
@@ -10284,7 +10188,7 @@ void fn_1_B4AC0(void) {
     if (v27 != 0) {
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
     v23 = 7670;
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v26 = v20->unk_24;
     ((fn_1_B4AC0_Detail *)v26)->unk_DC = 0;
@@ -10338,7 +10242,7 @@ void fn_1_B4AC0(void) {
     } while ((s32)v26 == -1);
     v27 = v20->unk_C;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 968;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v20->unk_7 = 0;
@@ -10357,7 +10261,7 @@ void fn_1_B4AC0(void) {
     if ((((fn_1_B4AC0_Detail *)v27)->unk_8 & 0x20) == 0) {
     v27 = ((fn_1_B4AC0_Detail *)v27)->unk_94;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 980;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     }
@@ -10375,7 +10279,7 @@ void fn_1_B4AC0(void) {
     if (v27 != 0) {
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
     v23 = 990;
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v26 = v20->unk_24;
     ((fn_1_B4AC0_Detail *)v26)->unk_DC = 0;
@@ -10383,7 +10287,7 @@ void fn_1_B4AC0(void) {
     }
     v27 = v20->unk_24;
     v22 = (u32)((u8 *)(u32)((u8 *)((u32 *)"memcard.c")));
-    v26 = *(u32 *)&lbl_801A6410;
+    v26 = (u32)lbl_801A6410;
     v23 = 1004;
     fn_1_46B4(v26, v27, (const char *)v22, v23);
     v22 = 0;
@@ -10401,7 +10305,7 @@ void fn_1_B4AC0(void) {
     v20->unk_34 = 0.0f;
     v20->unk_38 = 0.0f;
     v32 = v20->unk_2A;
-    lbl_1_bss_772C8 = v22;
+    lbl_1_bss_772C8[0] = v22;
     v20->unk_2A = (v32 & 0xFFFFFFFB);
     }
     }
@@ -10413,14 +10317,9 @@ void fn_1_B4AC0(void) {
 
 #pragma opt_loop_invariants reset
 #undef lbl_1_bss_D58
-#undef lbl_801A6410
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
-#undef lbl_1_bss_716C0
-#undef lbl_1_bss_716C8
-#undef lbl_1_bss_71810
 #undef lbl_1_bss_718B2
-#undef lbl_1_bss_772C8
 /* fzgx:end fn_1_B4AC0 */
 
 /* fzgx:begin fn_1_B5258 */
@@ -10451,7 +10350,6 @@ void fn_1_B5258(char *destination, void *unused, const char *source, const char 
 
 /* fzgx:begin fn_1_B5310 */
 /* VIEWS */
-#define lbl_1_bss_71810 (*(McTaskView *)&lbl_1_bss_71810)
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
 /* a message table row: one string per language */
 
@@ -10499,7 +10397,7 @@ void fn_1_B5310(void) {
     }
     fn_1_496FC(320.0f, 152.0f);
     fn_1_4A0D8((void *)lbl_1_data_3B74C[28][lbl_801A66B4]);
-    /* WARNING: compiler-diff device, not original code: retail keeps the rotate by a zero register */
+    /* MWCC intrinsic __rlwnm: no C form emits retail's rlwnm (measured; owner 2026-12-04). */
     pulse = pulse_color(PPC_RLWNM(lbl_1_bss_71810.unk_2A, 0, 31, 31));
     fn_1_496FC(288.0f, 280.0f);
     fn_1_495C8(10);
@@ -10553,13 +10451,10 @@ void fn_1_B5310(void) {
     fn_1_49410();
 }
 
-#undef lbl_1_bss_71810
 #undef lbl_1_bss_718B2
 /* fzgx:end fn_1_B5310 */
 
 /* fzgx:begin fn_1_B5654 */
-/* VIEWS */
-#define lbl_1_bss_716C8 (*(Obj_1_bss_716C8 *)&lbl_1_bss_716C8)
 /* a message table row: one string per language */
 
 /* FILE-SCOPE */ typedef const char *MsgRow[6];
@@ -10574,12 +10469,12 @@ void fn_1_B5654(void) {
     Color to = {0xA0, 0xA0, 0xA0, 0x00};
     Color color;
     Color pulse;
-    Obj_1_bss_716C8 *card;
+    fn_1_AAB98_Entry *card;
     char buf[0x400];
 
     color = fn_80007F70(from, to, 1.0f, lbl_1_bss_71808);
     /* lbl_1_bss_716C8 holds two 0xA0-byte records; the second is used unless the first's unk_4 is 11 */
-    card = lbl_1_bss_716C8.unk_4 == 5 ? &lbl_1_bss_716C8 : (Obj_1_bss_716C8 *)((u8 *)&lbl_1_bss_716C8 + 0xA0);
+    card = lbl_1_bss_716C8[0].unk_4 == 5 ? &lbl_1_bss_716C8[0] : &lbl_1_bss_716C8[1];
     fn_1_49410();
     fn_1_494DC(0x2A);
     fn_1_495C8(9);
@@ -10657,12 +10552,9 @@ void fn_1_B5654(void) {
     fn_1_49410();
 }
 
-#undef lbl_1_bss_716C8
 /* fzgx:end fn_1_B5654 */
 
 /* fzgx:begin fn_1_B5A3C */
-/* VIEWS */
-#define lbl_1_bss_716C8 (*(Obj_1_bss_716C8 *)&lbl_1_bss_716C8)
 /* a message table row: one string per language */
 
 /* FILE-SCOPE */ typedef const char *MsgRow[6];
@@ -10677,12 +10569,12 @@ void fn_1_B5A3C(void) {
     Color to = {0xA0, 0xA0, 0xA0, 0x00};
     Color color;
     Color pulse;
-    Obj_1_bss_716C8 *card;
+    fn_1_AAB98_Entry *card;
     char buf[0x400];
 
     color = fn_80007F70(from, to, 1.0f, lbl_1_bss_71808);
     /* lbl_1_bss_716C8 holds two 0xA0-byte records; the second is used unless the first's unk_4 is 11 */
-    card = lbl_1_bss_716C8.unk_4 == 11 ? &lbl_1_bss_716C8 : (Obj_1_bss_716C8 *)((u8 *)&lbl_1_bss_716C8 + 0xA0);
+    card = lbl_1_bss_716C8[0].unk_4 == 11 ? &lbl_1_bss_716C8[0] : &lbl_1_bss_716C8[1];
     fn_1_49410();
     fn_1_494DC(0x2A);
     fn_1_495C8(9);
@@ -10783,7 +10675,6 @@ void fn_1_B5F00(B5F00Source *source, B5F00Dest *dest) {
     value += increment;
     dest->valueC = value;
 }
-#undef lbl_1_bss_716C8
 /* fzgx:end fn_1_B5F00 */
 
 /* fzgx:begin fn_1_B5F20 */
@@ -11133,8 +11024,6 @@ void fn_1_B5F20(void) {
 /* VIEWS */
 #define lbl_1_bss_71810 (*(u8 (*)[0xA1])&lbl_1_bss_71810)
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
-#define lbl_1_bss_718B4 (*(u32 *)&lbl_1_bss_718B4)
-#define lbl_1_bss_77328 (*(s32 *)&lbl_1_bss_77328)
 /* FILE-SCOPE */ typedef char *StrRow_1_B6B28[6];
 
 /* fzgx-allow: A1 absolute retail data address */
@@ -11264,7 +11153,7 @@ u8 idx;
 s32 ready;
 u32 status0, status1;
 Color tint4, tint3, tint2, tint1;
-if ((*(s16 *)&lbl_1_bss_960) == 9) {
+if (lbl_1_bss_960 == 9) {
 if (fn_1_B7C00() != 0) {
 fn_1_4FD64();
 }
@@ -11400,7 +11289,7 @@ return;
 }
 lbl_1_bss_77324 = 0;
 if ((cards[0].unk_2A | cards[1].unk_2A) & 2) {
-if ((lbl_1_bss_77328) <= 10) { if ((lbl_1_bss_77328) == 0) { fn_1_A2DC4(0xA9010600); } t = (f32)(lbl_1_bss_77328) / 10.0f; fn_1_54278((s32)(320.0f * (1.0f - t) * (1.0f - t)), 0); fn_1_5428C(t * t); } else { fn_1_54278(0, 0); fn_1_5428C(1.0f); } (lbl_1_bss_77328)++ ;
+if ((lbl_1_bss_77328[0]) <= 10) { if ((lbl_1_bss_77328[0]) == 0) { fn_1_A2DC4(0xA9010600); } t = (f32)(lbl_1_bss_77328[0]) / 10.0f; fn_1_54278((s32)(320.0f * (1.0f - t) * (1.0f - t)), 0); fn_1_5428C(t * t); } else { fn_1_54278(0, 0); fn_1_5428C(1.0f); } (lbl_1_bss_77328[0])++ ;
 ready = 0;
 avail = fn_1_B7C00(); if (avail & 1) { if (lbl_1_bss_716C8[0].unk_2 == 2) { if (!(cards[0].unk_2A & 8) && !(cards[0].unk_2A & 4)) { ready |= 1; } } else if (!(cards[0].unk_2A & 4)) { ready |= 1; } } if (avail & 2) { if (lbl_1_bss_716C8[1].unk_2 == 2) { if (!(cards[1].unk_2A & 8) && !(cards[1].unk_2A & 4)) { ready |= 1; } } else if (!(cards[1].unk_2A & 4)) { ready |= 1; } } ;
 if (ready != 0) {
@@ -11410,7 +11299,7 @@ fn_1_4A0D8((void *)buf);
 fn_1_B5F20(); draw_tint_3(white_4, 40.0f); fn_1_54278(0, 0); fn_1_5428C(1.0f) ;
 return;
 }
-lbl_1_bss_77328 = 0;
+lbl_1_bss_77328[0] = 0;
 cardmask = 0;
 bits = 0;
 ids[0] = -1;
@@ -11524,10 +11413,10 @@ fn_1_5428C(1.0f );
 u8 fn_1_B7C00(void) {
     u8 result = 0;
 
-    if (((Obj_1_bss_716C8 *)&lbl_1_bss_716C8)->unk_2 != 0xff) {
+    if (lbl_1_bss_716C8[0].unk_2 != 0xff) {
         result |= 1;
     }
-    if (((Obj_1_bss_716C8 *)&lbl_1_bss_716C8)->pad_A0[2] != 0xff) {
+    if (lbl_1_bss_716C8[1].unk_2 != 0xff) {
         result |= 2;
     }
     if (lbl_1_bss_71810[2] != 0xff) {
@@ -11544,8 +11433,6 @@ u32 fn_1_B7C5C(void) {
 }
 #undef lbl_1_bss_71810
 #undef lbl_1_bss_718B2
-#undef lbl_1_bss_718B4
-#undef lbl_1_bss_77328
 /* fzgx:end fn_1_B7C5C */
 
 /* fzgx:begin fn_1_B7C6C */
@@ -11568,9 +11455,6 @@ s32 fn_1_B7C6C(u32 arg0) {
 /* fzgx:end fn_1_B7C6C */
 
 /* fzgx:begin fn_1_B7CD4 */
-/* VIEWS */
-#define lbl_1_bss_716C8 (*(Obj_1_bss_716C8 *)&lbl_1_bss_716C8)
-#define lbl_1_bss_7730A (*(u8 *)&lbl_1_bss_7730A)
 /* VIEWS */
 u8 fn_1_B7CD4(void) {
     return lbl_1_bss_718B8;
@@ -11596,8 +11480,7 @@ void fn_1_B7CE4(s32 arg0, char *arg1) {
         OSCalendarTime ct;
         u8 buf[0x20];
 
-        strncpy(arg1, ((u8 *)&lbl_1_bss_716C8 +
-                ((s8)lbl_1_bss_7730A * 0xa0) + 0x54), 0x20);
+        strncpy(arg1, lbl_1_bss_716C8[(s8)lbl_1_bss_7730A].unk_54, 0x20);
         OSTicksToCalendarTime(OSGetTime(), &ct);
         sec = ((CalTime_1_B7CE4 *)&ct)->msec % 100;
         sprintf((char *)buf, "%02d/%02d/%02d ",
@@ -11615,7 +11498,7 @@ void fn_1_B7CE4(s32 arg0, char *arg1) {
 static u8 lbl_1_data_3CE68[4] = {0};
 
 void fn_1_B7E14(void *memory_card_state) {
-    strncpy(lbl_1_bss_716C8.pad_54, memory_card_state, 0x20);
+    strncpy(lbl_1_bss_716C8[0].unk_54, memory_card_state, 0x20);
 }
 /* fzgx:end fn_1_B7E14 */
 
@@ -11624,13 +11507,13 @@ void fn_1_B7E14(void *memory_card_state) {
 
 int fn_1_B7E48(void) {
     int result = 0;
-    Obj_1_bss_716C8_At24 *object = lbl_1_bss_716C8.unk_24;
+    fn_1_AAB98_Obj *object = lbl_1_bss_716C8[0].unk_24;
 
     if (object != 0 && (object->unk_8 & 0x200) != 0) {
         result = 1;
     }
 
-    object = *(Obj_1_bss_716C8_At24 **)(lbl_1_bss_716C8.pad_A0 + 0x24);
+    object = lbl_1_bss_716C8[1].unk_24;
     if (object != 0 && (object->unk_8 & 0x200) != 0) {
         result = 1;
     }
@@ -11642,7 +11525,6 @@ int fn_1_B7E48(void) {
 /* fzgx:begin fn_1_B7E98 */
 // Return whether the indexed memory-card entry is not in the unavailable state.
 
-#undef lbl_1_bss_716C8
 int fn_1_B7E98(int index) {
     return lbl_1_bss_716C8[index].unk_1 != -3;
 }
@@ -11658,26 +11540,19 @@ int fn_1_B7EC4(int index) {
     }
     return result;
 }
-#undef lbl_1_bss_7730A
 /* fzgx:end fn_1_B7EC4 */
 
 /* fzgx:begin fn_1_B7EF8 */
 /* VIEWS */
-#define lbl_1_bss_718B9 (*(u8 (*)[7])&lbl_1_bss_718B9)
 // fn_1_B7EF8: Load and return first byte from lbl_1_bss_718B9
 
 s32 fn_1_B7EF8(void) {
-    return lbl_1_bss_718B9[0];
+    return lbl_1_bss_718B9;
 }
-#undef lbl_1_bss_718B9
 /* fzgx:end fn_1_B7EF8 */
 
 /* fzgx:begin fn_1_B7F08 */
 /* VIEWS */
-#define lbl_1_bss_716C8 (*(Obj_1_bss_716C8 *)&lbl_1_bss_716C8)
-#define lbl_1_bss_718B4 (*(u32 *)&lbl_1_bss_718B4)
-#define lbl_1_bss_718C0 (*(Obj_1_bss_718C0 *)&lbl_1_bss_718C0)
-#define lbl_1_bss_7730A (*(u8 *)&lbl_1_bss_7730A)
 u32 fn_1_B7F08(void) {
     return lbl_1_bss_718B4 != 0;
 }
@@ -11695,21 +11570,21 @@ void fn_1_B7F24(void) {
     reset_state.unk_48 = 0;
     reset_state.unk_EC = 0;
     reset_state.unk_E8 = 0;
-    *(s8 *)&lbl_1_bss_7730A = -1;
+    lbl_1_bss_7730A = -1;
 }
 /* fzgx:end fn_1_B7F24 */
 
 /* fzgx:begin fn_1_B7F58 */
 int fn_1_B7F58(s64 *time) {
     s8 index = lbl_1_bss_7730A;
-    Obj_1_bss_716C8 *entry;
+    fn_1_AAB98_Entry *entry;
 
     if (index == -1) {
         *time = 0;
         return 0;
     }
-    entry = (Obj_1_bss_716C8 *)((u8 *)&lbl_1_bss_716C8 + index * 0xa0);
-    if ((s32)entry->unk_50 == 0) {
+    entry = &lbl_1_bss_716C8[index];
+    if (entry->unk_50 == 0) {
         *time = 0;
         return 0;
     }
@@ -11738,7 +11613,6 @@ void fn_1_B7FDC(u8 unused) {
 /* fzgx:begin fn_1_B800C */
 // Loads a memory-card slot, retrying transient operations and cleaning up failures.
 
-#undef lbl_1_bss_716C8
 int fn_1_B800C(s32 index) {
     int status;
     fn_1_AAB98_Entry *card;
@@ -11781,14 +11655,10 @@ void fn_1_B80F0(s32 index) {
     }
 }
 #undef reset_state
-#undef lbl_1_bss_718B4
-#undef lbl_1_bss_718C0
-#undef lbl_1_bss_7730A
 /* fzgx:end fn_1_B80F0 */
 
 /* fzgx:begin fn_1_B8170 */
 /* VIEWS */
-#define lbl_1_bss_716C8 (*(Obj_1_bss_716C8 *)&lbl_1_bss_716C8)
 static inline s32 wait_card(s32 card, void *work, void *entry) {
     s32 result;
 
@@ -11852,13 +11722,11 @@ u32 fn_1_B8170(s32 card) {
     }
     return flags;
 }
-#undef lbl_1_bss_716C8
 /* fzgx:end fn_1_B8170 */
 
 /* fzgx:begin fn_1_B8338 */
 /* VIEWS */
 /* VIEWS */
-#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 static inline s32 fileBlocks(fn_1_AAB98_Entry *c, s32 i)
 {
     s32 freeBytes = c->unk_3C;
@@ -11958,14 +11826,12 @@ s32 fn_1_B8338(s32 chan)
     }
     return 0;
 }
-#undef lbl_801A6410
 /* fzgx:end fn_1_B8338 */
 
 /* fzgx:begin fn_1_B88C4 */
 /* VIEWS */
 #define lbl_1_bss_716C8 (*(Slot (*)[2])&lbl_1_bss_716C8)
 /* VIEWS */
-#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 #define REL_MAIN_REL_MEMCARD_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -12044,7 +11910,6 @@ int fn_1_B88C4(void) {
  (lbl_1_bss_77344[chan.value][5]<0 && !(lbl_1_bss_7733C[chan.value]&32)) || p->files<=0)return 1;
  return 0;
 }
-#undef lbl_801A6410
 #undef REL_MAIN_REL_MEMCARD_H
 #undef REL_MAIN_REL_GLOBALS_H
 #undef lbl_1_bss_716C8
@@ -12052,20 +11917,15 @@ int fn_1_B88C4(void) {
 
 /* fzgx:begin fn_1_B8E84 */
 /* VIEWS */
-#define lbl_1_bss_7733C (*(u32 (*)[17])&lbl_1_bss_7733C)
 void fn_1_B8E84(s32 card, u8 *out_flags, u32 *out_a, u32 *out_b) {
     *out_flags = (1 << card) & lbl_1_bss_7733C[lbl_1_bss_77339];
     *out_a = lbl_1_bss_716C8[lbl_1_bss_77339].unk_3C;
     *out_b = lbl_1_bss_716C8[lbl_1_bss_77339].unk_40;
 }
-#undef lbl_1_bss_7733C
 /* fzgx:end fn_1_B8E84 */
 
 /* fzgx:begin fn_1_B8EDC */
 /* VIEWS */
-#define lbl_1_bss_716C0 (*(u32 (*)[2])&lbl_1_bss_716C0)
-#define lbl_1_bss_77334 (*(u8 *)&lbl_1_bss_77334)
-#define lbl_1_bss_7733C (*(u8 *)&lbl_1_bss_7733C)
 #define lbl_1_bss_77344 (*(u8 *)&lbl_1_bss_77344)
 /* Overlay for the per-slot flag words inside lbl_1_bss_716C0. */
 
@@ -12215,9 +12075,6 @@ if (old < 0) return 1;
 }
 return 0;
 }
-#undef lbl_1_bss_716C0
-#undef lbl_1_bss_77334
-#undef lbl_1_bss_7733C
 #undef lbl_1_bss_77344
 /* fzgx:end fn_1_B8EDC */
 
@@ -12292,8 +12149,6 @@ void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3) {
 
 /* fzgx:begin fn_1_B9BE0 */
 /* VIEWS */
-#define lbl_1_bss_716C8 (*(Obj_1_bss_716C8 *)&lbl_1_bss_716C8)
-#define lbl_1_bss_77380 (*(Obj_1_bss_77380 *)&lbl_1_bss_77380)
 void fn_1_B9BE0(void) {
     fn_1_B9C38(0);
     fn_1_B9C38(1);
@@ -12382,22 +12237,11 @@ void fn_1_B9CCC(s32 index, u32 flags) {
         fn_1_AA6D8(4, (u8)index, (void *)&request);
     }
 }
-#undef lbl_1_bss_716C8
-#undef lbl_1_bss_77380
 /* fzgx:end fn_1_B9CCC */
 
 /* fzgx:begin fn_1_B9DE8 */
 /* VIEWS */
-#define lbl_1_bss_716C8 (*(Obj_1_bss_716C8 *)&lbl_1_bss_716C8)
-#define lbl_1_bss_7A380 (*(u32 *)&lbl_1_bss_7A380)
-#define lbl_1_bss_7A388 (*(u32 (*)[5])&lbl_1_bss_7A388)
-#define lbl_1_data_35AC8 (*(u8 (*)[0x4])&lbl_1_data_35AC8)
-#define lbl_1_data_35B5C (*(u8 (*)[0x40])&lbl_1_data_35B5C)
-#define lbl_1_data_35B9C (*(u8 (*)[0x40])&lbl_1_data_35B9C)
-#define lbl_1_data_35BDC (*(u8 (*)[0x18])&lbl_1_data_35BDC)
 /* VIEWS */
-#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
-#define lbl_801A66B4 (*(u32 *)&lbl_801A66B4)
 #define FILE_STR ((const char *)"memcard.c")
 
 static inline s32 fn_1_B9DE8_mount(void *data, s32 chan) {
@@ -12449,8 +12293,8 @@ static inline void fn_1_B9DE8_unmount(void *data, s32 chan) {
 
 void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
     void *data = &lbl_1_data_35AC8;
-    u32 *lang = &lbl_801A66B4;
-    u32 *flag = &lbl_1_bss_7A380;
+    s32 *lang = &lbl_801A66B4;
+    void **flag = lbl_1_bss_7A380;
     u64 *serial;
     fn_80008BEC((void *)arg0, 0, 0x48);
     arg0->unk_22 = 3;
@@ -12465,27 +12309,14 @@ void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
     fn_1_B9DE8_slot(data, 0);
     fn_1_B9DE8_slot(data, 1);
 }
-#undef lbl_801A6410
-#undef lbl_801A66B4
 #undef FILE_STR
 #undef fn_1_B9DE8_slot
-#undef lbl_1_bss_716C8
-#undef lbl_1_bss_7A380
-#undef lbl_1_bss_7A388
-#undef lbl_1_data_35AC8
-#undef lbl_1_data_35B5C
-#undef lbl_1_data_35B9C
-#undef lbl_1_data_35BDC
 /* fzgx:end fn_1_B9DE8 */
 
 /* fzgx:begin fn_1_BA144 */
 /* VIEWS */
 /* VIEWS */
-#define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
-#define lbl_1_bss_9F8 (*(Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)
-#define lbl_801A6410 (*(struct fn_1_BA144_lbl_801A6410 *)&lbl_801A6410)
 
-#define gMeta (*(u8 (*)[2][127][8])&lbl_1_bss_7A39C)
 
 static inline u8 BA_pending(void) {
 u8 bits = 0;
@@ -12513,9 +12344,9 @@ static inline void BA_clear(s32 chan) {
 s32 i;
 for (i = 0; i < 127; i++) {
 if (lbl_1_bss_77380[chan][i].info)
-fn_1_46B4(lbl_801A6410.unk_0, (u32)lbl_1_bss_77380[chan][i].info, "memcard.c", 0x2776);
+fn_1_46B4(lbl_801A6410, (u32)lbl_1_bss_77380[chan][i].info, "memcard.c", 0x2776);
 lbl_1_bss_77380[chan][i].type = 0;
-lbl_1_bss_77380[chan][i].unk_2 = 0;
+lbl_1_bss_77380[chan][i].name[0] = 0;
 lbl_1_bss_77380[chan][i].size = 0;
 lbl_1_bss_77380[chan][i].time = 0;
 lbl_1_bss_77380[chan][i].info = 0;
@@ -12525,11 +12356,11 @@ lbl_1_bss_77380[chan][i].info = 0;
 static inline s32 BA_start_mount(s32 chan) {
 s32 result;
 fn_1_AAB98_Entry *port = &lbl_1_bss_716C8[chan];
-port->unk_C = fn_1_45D0(lbl_801A6410.unk_0, 0xA000, "memcard.c", 0x256D);
+port->unk_C = fn_1_45D0(lbl_801A6410, 0xA000, "memcard.c", 0x256D);
 do { result = fn_8002DFE0(chan, port->unk_C, 0); } while (result == -1);
 if (result != 0 && result != -6) {
 if (port->unk_C) {
-fn_1_46B4(lbl_801A6410.unk_0, (u32)port->unk_C, "memcard.c", 0x2573);
+fn_1_46B4(lbl_801A6410, (u32)port->unk_C, "memcard.c", 0x2573);
 port->unk_C = 0;
 }
 } else {
@@ -12544,7 +12375,7 @@ static inline void BA_finish_mount(s32 chan) {
 fn_1_AAB98_Entry *port = &lbl_1_bss_716C8[chan];
 while (CARDUnmount(chan) == -1) {}
 if (port->unk_C) {
-fn_1_46B4(lbl_801A6410.unk_0, (u32)port->unk_C, "memcard.c", 0x258C);
+fn_1_46B4(lbl_801A6410, (u32)port->unk_C, "memcard.c", 0x258C);
 port->unk_C = 0;
 }
 }
@@ -12740,34 +12571,34 @@ s32 j;
 for (j = 0; j < 127; j++) {
 if (lbl_1_bss_77380[0][j].type == 5) {
 if (lbl_1_bss_960 == 2)
-fn_80008BA8(gMeta[0][j], lbl_1_bss_77380[0][j].info, 8);
+fn_80008BA8(&lbl_1_bss_7A39C[0][j], lbl_1_bss_77380[0][j].info, 8);
 else {
 fn_1_F4810((void *)lbl_1_bss_77380[0][j].info, (void *)&out14, (void *)&out1c, (void *)&out12, (void *)&out11, (void *)&out10, (void *)&out13, (void *)&out18, (void *)&out20);
-gMeta[0][j][0] = *(u8 *)&out14;
-gMeta[0][j][1] = out11;
-gMeta[0][j][2] = out10;
-gMeta[0][j][3] = *(u8 *)&out1c;
-gMeta[0][j][4] = *(u8 *)&out18;
-gMeta[0][j][5] = out20.a;
-gMeta[0][j][6] = out20.b;
-gMeta[0][j][7] = out20.c;
+lbl_1_bss_7A39C[0][j].unk_0 = *(u8 *)&out14;
+lbl_1_bss_7A39C[0][j].unk_1 = out11;
+lbl_1_bss_7A39C[0][j].unk_2 = out10;
+lbl_1_bss_7A39C[0][j].unk_3 = *(u8 *)&out1c;
+lbl_1_bss_7A39C[0][j].unk_4 = *(u8 *)&out18;
+lbl_1_bss_7A39C[0][j].unk_5 = out20.a;
+lbl_1_bss_7A39C[0][j].unk_6 = out20.b;
+lbl_1_bss_7A39C[0][j].unk_7 = out20.c;
 }
 }
 }
 for (j = 0; j < 127; j++) {
 if (lbl_1_bss_77380[1][j].type == 5) {
 if (lbl_1_bss_960 == 2)
-fn_80008BA8(gMeta[1][j], lbl_1_bss_77380[1][j].info, 8);
+fn_80008BA8(&lbl_1_bss_7A39C[1][j], lbl_1_bss_77380[1][j].info, 8);
 else {
 fn_1_F4810((void *)lbl_1_bss_77380[1][j].info, (void *)&out14, (void *)&out1c, (void *)&out12, (void *)&out11, (void *)&out10, (void *)&out13, (void *)&out18, (void *)&out20);
-gMeta[1][j][0] = *(u8 *)&out14;
-gMeta[1][j][1] = out11;
-gMeta[1][j][2] = out10;
-gMeta[1][j][3] = *(u8 *)&out1c;
-gMeta[1][j][4] = *(u8 *)&out18;
-gMeta[1][j][5] = out20.a;
-gMeta[1][j][6] = out20.b;
-gMeta[1][j][7] = out20.c;
+lbl_1_bss_7A39C[1][j].unk_0 = *(u8 *)&out14;
+lbl_1_bss_7A39C[1][j].unk_1 = out11;
+lbl_1_bss_7A39C[1][j].unk_2 = out10;
+lbl_1_bss_7A39C[1][j].unk_3 = *(u8 *)&out1c;
+lbl_1_bss_7A39C[1][j].unk_4 = *(u8 *)&out18;
+lbl_1_bss_7A39C[1][j].unk_5 = out20.a;
+lbl_1_bss_7A39C[1][j].unk_6 = out20.b;
+lbl_1_bss_7A39C[1][j].unk_7 = out20.c;
 }
 }
 }
@@ -12876,15 +12707,10 @@ break;
 return 2;
 }
 
-#undef lbl_1_bss_960
-#undef lbl_1_bss_9F8
-#undef lbl_801A6410
-#undef gMeta
 /* fzgx:end fn_1_BA144 */
 
 /* fzgx:begin fn_1_BB974 */
 /* VIEWS */
-#define lbl_1_bss_7A39C (*(McFileKey (*)[2][127])&lbl_1_bss_7A39C)
 /* one save file in a card's directory listing */
 
 // Sorts both cards' directory listings: type 2 files first, then type 4, then the rest;
@@ -13016,14 +12842,11 @@ void fn_1_BB974(void *unused) {
         }
     }
 }
-#undef lbl_1_bss_7A39C
 /* fzgx:end fn_1_BB974 */
 
 /* fzgx:begin fn_1_BC29C */
 /* VIEWS */
 #define lbl_1_bss_71810 (*(McTask *)&lbl_1_bss_71810)
-#define lbl_1_bss_7A380 (*(u32 (*)[2])&lbl_1_bss_7A380)
-#define lbl_1_bss_7A39C (*(McFileKey (*)[2][127])&lbl_1_bss_7A39C)
 /* VIEWS */
 #define lbl_1_rodata_26F8 (*(const FontDrawPacket *)&lbl_1_rodata_26F8)
 // Completes the pending memory-card operation and resets the card state when needed.
@@ -13033,7 +12856,7 @@ void fn_1_BC29C(void) {
         fn_1_46B4(lbl_801A6410, lbl_1_bss_7A380[0], "memcard.c", 0x2ad4);
         lbl_1_bss_7A380[0] = 0;
     }
-    if (*(s16 *)&lbl_1_bss_960 != 2) {
+    if (lbl_1_bss_960 != 2) {
         fn_1_1596DC(2);
         fn_1_484CC(2);
     }
@@ -13528,7 +13351,7 @@ void fn_1_BC310(McMenu *menu) {
                 fn_1_49514(tint);
             }
             fn_1_4CF3C(MSG(83), 55.0f);
-            if ((*(s16 *)&lbl_1_bss_960) == 2) {
+            if (lbl_1_bss_960 == 2) {
                 ghost_a = file->info;
                 ghost_b = NULL;
             } else {
@@ -13680,7 +13503,7 @@ void fn_1_BC310(McMenu *menu) {
             s32 lit_panel;
 
             fn_1_496FC(380.0f, panel_y);
-            if ((*(s16 *)&lbl_1_bss_960) == 2 && ((menu->flags & 0x20) || (menu->flags & 4))) {
+            if (lbl_1_bss_960 == 2 && ((menu->flags & 0x20) || (menu->flags & 4))) {
                 lit_panel = 1;
             } else {
                 lit_panel = 0;
@@ -13703,7 +13526,7 @@ void fn_1_BC310(McMenu *menu) {
                                    menu->cursor < menu->count[menu->card] - 1) {
                             Color grey = {0x80, 0x80, 0x80, 0x00};
                             fn_1_49514(grey);
-                        } else if ((*(s16 *)&lbl_1_bss_960) == 2 && (menu->flags & 0x20)) {
+                        } else if (lbl_1_bss_960 == 2 && (menu->flags & 0x20)) {
                             Color grey = {0x80, 0x80, 0x80, 0x00};
                             fn_1_49514(grey);
                         } else {
@@ -13785,7 +13608,7 @@ void fn_1_BC310(McMenu *menu) {
         fn_1_495C8(0);
         fn_1_496FC(64.0f, 340.0f);
         if (lbl_1_bss_77380[menu->card][menu->cursor].type == 2) {
-            if ((*(s16 *)&lbl_1_bss_960) == 2) {
+            if (lbl_1_bss_960 == 2) {
                 ghost_a = lbl_1_bss_77380[menu->card][menu->cursor].info;
                 ghost_b = NULL;
             } else {
@@ -13797,7 +13620,7 @@ void fn_1_BC310(McMenu *menu) {
                 fn_1_BF700(ghost_a->unk_0, 0, 1, 0x166, 0x14A, 1.2f, 1.2f, 0.0600000024f);
                 fn_1_BF9C4(ghost_a->unk_1, 0xFD, 0x15E, 0.75f, 0.0600000024f);
                 fn_1_BFCF8((void *)ghost_a->unk_2, (void *)ghost_a->unk_3, (void *)ghost_a->unk_4, 0x214, 0x176, 1.0f, 0.0600000024f);
-                if ((*(s16 *)&lbl_1_bss_960) == 2) {
+                if (lbl_1_bss_960 == 2) {
                     fn_1_C0374(0x214, 0x160, 0.6f, ghost_a->unk_0, ghost_a->unk_6, ghost_a->unk_7, ghost_a->unk_8, ghost_a->unk_9, 0.0600000024f);
                 } else if (ghost_a->unk_0 >= 0x29 && ghost_a->unk_6 != 0) {
                     fn_1_1358BC(0x214, 0x160, 10, ghost_a->unk_0, lbl_801A66B4, ghost_a->unk_7, ghost_a->unk_8,
@@ -13810,7 +13633,7 @@ void fn_1_BC310(McMenu *menu) {
                 fn_1_BF700(ghost_b->unk_0, 0, 1, 0x166, 0x14A, 1.2f, 1.2f, 0.0600000024f);
                 fn_1_BF9C4(ghost_b->unk_1, 0xFD, 0x15E, 0.75f, 0.0600000024f);
                 fn_1_BFCF8((void *)ghost_b->unk_24, (void *)ghost_b->unk_25, (void *)ghost_b->unk_26, 0x214, 0x176, 1.0f, 0.0600000024f);
-                if ((*(s16 *)&lbl_1_bss_960) == 2) {
+                if (lbl_1_bss_960 == 2) {
                     fn_1_C0374(0x214, 0x160, 0.6f, ghost_b->unk_0, ghost_b->unk_4, ghost_b->unk_5, ghost_b->unk_6, ghost_b->unk_7, 0.0600000024f);
                 } else if (ghost_b->unk_0 >= 0x29 && ghost_b->unk_4 != 0) {
                     fn_1_1358BC(0x214, 0x160, 10, ghost_b->unk_0, lbl_801A66B4, ghost_b->unk_5, ghost_b->unk_6,
@@ -13835,7 +13658,7 @@ void fn_1_BC310(McMenu *menu) {
             key = &lbl_1_bss_7A39C[menu->card][menu->cursor];
             fn_1_BF9C4(key->unk_0, 0xFD, 0x15E, 0.75f, 0.0600000024f);
             fn_1_BF700(key->unk_3, i, 1, 0x16A, 0x14A, 1.2f, 1.2f, 0.0600000024f);
-            if ((*(s16 *)&lbl_1_bss_960) == 2) {
+            if (lbl_1_bss_960 == 2) {
                 fn_1_C0374(0x214, 0x172, 0.6f, key->unk_3, key->unk_4, key->unk_5, key->unk_6, key->unk_7, 0.0600000024f);
             } else if (key->unk_3 >= 0x29 && key->unk_4 != 0) {
                 fn_1_1358BC(0x214, 0x172, 10, key->unk_3, lbl_801A66B4, key->unk_5, key->unk_6, key->unk_7,
@@ -13873,8 +13696,6 @@ void fn_1_BC310(McMenu *menu) {
 #undef WAVE
 #undef ROW_Y
 #undef lbl_1_bss_71810
-#undef lbl_1_bss_7A380
-#undef lbl_1_bss_7A39C
 /* fzgx:end fn_1_BC310 */
 
 /* fzgx:begin fn_1_BE978 */
@@ -14091,7 +13912,6 @@ void fn_1_BED04(s32 x, s32 y, s32 width, s32 height, u32 *color, s32 flip) {
 
 /* fzgx:begin fn_1_BF198 */
 /* VIEWS */
-#define lbl_1_rodata_26F8 (*(f32 (*)[22])&lbl_1_rodata_26F8)
 
 
 void fn_1_BF198(s32 a0, s32 a1, s32 a2, s32 a3, struct BF198_Arg4 *a4)
@@ -14186,7 +14006,6 @@ void fn_1_BF198(s32 a0, s32 a1, s32 a2, s32 a3, struct BF198_Arg4 *a4)
 	fn_1_4F734((FontDrawPacket *)&p);
 }
 
-#undef lbl_1_rodata_26F8
 /* fzgx:end fn_1_BF198 */
 
 /* fzgx:begin fn_1_BF520 */
@@ -14233,7 +14052,7 @@ void fn_1_BF700(s32 index, s32 cell, s32 mode, s32 x, s32 y, f32 scale_x, f32 sc
     s32 n;
     s32 col;
     s32 row;
-    s16 state = *(s16 *)&lbl_1_bss_960;
+    s16 state = lbl_1_bss_960;
 
     if (state != 12 && (u16)(state - 2) > 1) {
         return;
@@ -14243,7 +14062,7 @@ void fn_1_BF700(s32 index, s32 cell, s32 mode, s32 x, s32 y, f32 scale_x, f32 sc
     }
     n = index >= 41 ? 41 : index;
     packet = *(FontDrawPacket *)lbl_1_rodata_26F8;
-    if (*(s16 *)&lbl_1_bss_960 == 3 || *(s16 *)&lbl_1_bss_960 == 12) {
+    if (lbl_1_bss_960 == 3 || lbl_1_bss_960 == 12) {
         packet.image = 0x9012;
     } else {
         packet.image = 0x973A;
@@ -14337,7 +14156,6 @@ void fn_1_BF9C4(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4) {
 
 /* fzgx:begin fn_1_BFBF4 */
 /* VIEWS */
-#define lbl_801A66B4 (*(u32 *)&lbl_801A66B4)
 /* fzgx-allow: S2 pool primer sink */
 
 /* parameter order from the callers (BC310 passes the two ints in r4/r5 and the floats in f1/f2) */
@@ -14357,7 +14175,6 @@ void fn_1_BFBF4(s32 arg0, s32 arg3, s32 arg4, f32 arg1, f32 arg2)
                                     + ((4) * lbl_801A66B4)),
                100.0f);
 }
-#undef lbl_801A66B4
 /* fzgx:end fn_1_BFBF4 */
 
 /* fzgx:begin fn_1_BFCF8 */
@@ -14387,7 +14204,6 @@ void fn_1_BFCF8(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 arg5
 /* VIEWS */
 /* VIEWS */
 #define lbl_1_rodata_26F8 (*(struct fn_1_BFE20_Copy88 *)&lbl_1_rodata_26F8)
-#define lbl_801A66B4 (*(u32 *)&lbl_801A66B4)
 #define CLAMP01(v) ((v) < 0.0f ? 0.0f : ((v) > 1.0f ? 1.0f : (v)))
 
 #define X (4.0f + (f32)(v30 * CLAMP01(arg5)))
@@ -14462,7 +14278,6 @@ void fn_1_C00EC(u8 a, u8 b, s32 x, s32 y, f32 scale) {
 
 #pragma opt_propagation reset
 #undef lbl_1_rodata_26F8
-#undef lbl_801A66B4
 #undef CLAMP01
 #undef X
 /* fzgx:end fn_1_C00EC */
@@ -14494,8 +14309,6 @@ void fn_1_C023C(s32 a, s32 b, f32 value, s32 c, s32 d, s32 e, s32 f, s32 g, f32 
 
 /* fzgx:begin fn_1_C0374 */
 /* VIEWS */
-#define lbl_1_bss_77380 (*(Obj_1_bss_77380 *)&lbl_1_bss_77380)
-#define lbl_1_bss_7AB90 (*(u32 (*)[36])&lbl_1_bss_7AB90)
 /* fzgx-allow: S2 pool primer sink */
 
 void fn_1_C0374(s32 arg0, s32 arg1, f32 value, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, f32 unused) {
@@ -14545,7 +14358,7 @@ void fn_1_C0510(Fn1C0510Obj *obj) {
     time = OSGetTime();
     // fzgx-allow: A1 fixed SDK OS global
     // fzgx-allow: A2 fixed SDK OS global
-    lbl_1_bss_7AB90[0] = __div2i(time, 0, (*(u32 *)0x800000F8) >> 2);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    lbl_1_bss_7AB90 = __div2i(time, 0, (*(u32 *)0x800000F8) >> 2);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
 
     if (obj->first != -1 && obj->second != -1) {
         first = (*(u8 (*)[])&lbl_1_bss_77380) + obj->first * 0x1800 + obj->second * 0x30;
@@ -14574,16 +14387,10 @@ void fn_1_C0510(Fn1C0510Obj *obj) {
         break;
     }
 }
-#undef lbl_1_bss_77380
-#undef lbl_1_bss_7AB90
 /* fzgx:end fn_1_C0510 */
 
 /* fzgx:begin fn_1_C062C */
 /* VIEWS */
-#define lbl_1_bss_77380 (*(Slot_C062C (*)[2][128])&lbl_1_bss_77380)
-#define lbl_1_data_35B5C (*(u8 (*)[0x40])&lbl_1_data_35B5C)
-#define lbl_1_data_35B9C (*(u8 (*)[0x40])&lbl_1_data_35B9C)
-#define lbl_1_data_35BDC (*(u8 (*)[0x6BDC])&lbl_1_data_35BDC)
 void fn_1_C062C(SaveReq *req, Slot_C062C *first, Slot_C062C *second) {
     u8 *buf;
     u32 size2;
@@ -14611,7 +14418,7 @@ void fn_1_C062C(SaveReq *req, Slot_C062C *first, Slot_C062C *second) {
     case 2:
         sprintf(date, (const char *)"%02d/%02d/%02d %02d:%02d", ct.year % 100, ct.mon + 1, ct.mday, ct.hour, ct.min);
         if (req->unk_30[req->unk_1A] - 1 != req->unk_1C) {
-            strcpy((void *)name, (void *)lbl_1_bss_77380[req->unk_1A][req->unk_1C].text);
+            strcpy((void *)name, (void *)lbl_1_bss_77380[req->unk_1A][req->unk_1C].name);
         } else {
             sprintf(name, (const char *)"%08x%08x", (u32)(OSGetTime() >> 32), (u32)OSGetTime());
         }
@@ -14626,7 +14433,7 @@ void fn_1_C062C(SaveReq *req, Slot_C062C *first, Slot_C062C *second) {
         sprintf(date, (const char *)"%02d/%02d/%02d %02d:%02d", ct.year % 100, ct.mon + 1, ct.mday, ct.hour, ct.min);
         size2 = req->unk_C;
         if (req->unk_30[req->unk_1A] - 1 != req->unk_1C) {
-            strcpy((void *)name, (void *)lbl_1_bss_77380[req->unk_1A][req->unk_1C].text);
+            strcpy((void *)name, (void *)lbl_1_bss_77380[req->unk_1A][req->unk_1C].name);
         } else {
             sprintf(name, (const char *)"%05X%05X%06X%08X", size2, size2, (u32)(((OSGetTime() >> 32) << 2) >> 2), OSGetTick());
         }
@@ -14670,15 +14477,10 @@ void fn_1_C062C(SaveReq *req, Slot_C062C *first, Slot_C062C *second) {
     info.date = date;
     fn_1_AA6D8(0, req->unk_16, (void *)&info);
 }
-#undef lbl_1_bss_77380
-#undef lbl_1_data_35B5C
-#undef lbl_1_data_35B9C
-#undef lbl_1_data_35BDC
 /* fzgx:end fn_1_C062C */
 
 /* fzgx:begin fn_1_C0B0C */
 /* VIEWS */
-#define lbl_1_bss_77380 (*(Obj_1_bss_77380 *)&lbl_1_bss_77380)
 // Reads `len` uppercase hexadecimal digits, most significant first.
 
 static inline u32 parse_hex(u8 *text, s32 len) {
@@ -14726,14 +14528,10 @@ void fn_1_C0B0C(MemcardRequest_C0B0C *req, void *unused1, void *unused2) {
         req->unk_8 = 0;
     }
 }
-#undef lbl_1_bss_77380
 /* fzgx:end fn_1_C0B0C */
 
 /* fzgx:begin fn_1_C0E00 */
 /* VIEWS */
-#define lbl_1_data_35B5C (*(u8 (*)[0x40])&lbl_1_data_35B5C)
-#define lbl_1_data_35B9C (*(u8 (*)[0x40])&lbl_1_data_35B9C)
-#define lbl_1_data_35BDC (*(u8 (*)[0x6BDC])&lbl_1_data_35BDC)
 void fn_1_C0E00(SaveReq *req, Slot_C0E00 *first, Slot_C0E00 *second) {
     void *icon;
     u32 c;
@@ -14808,9 +14606,6 @@ void fn_1_C0E00(SaveReq *req, Slot_C0E00 *first, Slot_C0E00 *second) {
     info.date = date;
     fn_1_AA6D8(0, req->unk_16, (void *)&info);
 }
-#undef lbl_1_data_35B5C
-#undef lbl_1_data_35B9C
-#undef lbl_1_data_35BDC
 /* fzgx:end fn_1_C0E00 */
 
 /* fzgx:begin fn_1_C132C */
@@ -14826,13 +14621,11 @@ void fn_1_C132C(Fn1C132CObject *object, u8 *data, void *unused2) {
 
 /* fzgx:begin fn_1_C1394 */
 /* VIEWS */
-#define lbl_1_bss_77380 (*(McEntry (*)[2][128])&lbl_1_bss_77380)
-#define lbl_1_bss_7A380 (*(void * *)&lbl_1_bss_7A380)
 #define lbl_1_bss_7A39C (*(McName (*)[2][127])&lbl_1_bss_7A39C)
 /* sort the used entries of one card by their unk_28 key (bubble sort), names alongside */
 
-static inline void SortEntries(McEntry *entries, McName *names) {
-    McEntry tmp;
+static inline void SortEntries(McFile *entries, McName *names) {
+    McFile tmp;
     McName tmpName;
     s32 j;
     s32 i;
@@ -14840,13 +14633,13 @@ static inline void SortEntries(McEntry *entries, McName *names) {
 
     count = 0;
     for (i = 0; i < 127; i++) {
-        if (entries[i].unk_24 != 0) {
+        if (entries[i].size != 0) {
             count++;
         }
     }
     for (i = 0; i < count - 1; i++) {
         for (j = i + 1; j < count; j++) {
-            if (entries[i].unk_28 > entries[j].unk_28) {
+            if (entries[i].time > entries[j].time) {
                 tmp = entries[i];
                 entries[i] = entries[j];
                 entries[j] = tmp;
@@ -14859,8 +14652,8 @@ static inline void SortEntries(McEntry *entries, McName *names) {
 }
 
 void fn_1_C1394(McState *state) {
-    McEntry *src;
-    McEntry *dst;
+    McFile *src;
+    McFile *dst;
     /* WARNING: compiler-diff device, not original code */
     struct { u32 value; } slot;
     struct { u32 value; } card;
@@ -14881,9 +14674,9 @@ void fn_1_C1394(McState *state) {
     state->unk_1C = -1;
     state->unk_22 = 3;
 
-    if (lbl_1_bss_7A380 != NULL) {
-        fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_7A380, "memcard.c", 0x3291);
-        lbl_1_bss_7A380 = NULL;
+    if (lbl_1_bss_7A380[0] != NULL) {
+        fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_7A380[0], "memcard.c", 0x3291);
+        lbl_1_bss_7A380[0] = NULL;
     }
 
     if ((s32)lbl_1_bss_718B8 == 0) {
@@ -14891,14 +14684,14 @@ void fn_1_C1394(McState *state) {
         if (lbl_1_bss_718B4 == -123) {
             card.value = state->unk_16;
             for (slot.value = 0; (s32)slot.value < 127; slot.value++) {
-                if (lbl_1_bss_77380[card.value][slot.value].unk_2C != 0) {
-                    fn_1_46B4((u32)lbl_801A6410, (u32)((void *)lbl_1_bss_77380[card.value][slot.value].unk_2C), "memcard.c", 0x2776);
+                if (lbl_1_bss_77380[card.value][slot.value].info != 0) {
+                    fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_77380[card.value][slot.value].info, "memcard.c", 0x2776);
                 }
-                lbl_1_bss_77380[card.value][slot.value].unk_1 = 0;
-                lbl_1_bss_77380[card.value][slot.value].unk_2 = 0;
-                lbl_1_bss_77380[card.value][slot.value].unk_24 = 0;
-                lbl_1_bss_77380[card.value][slot.value].unk_28 = 0;
-                lbl_1_bss_77380[card.value][slot.value].unk_2C = 0;
+                lbl_1_bss_77380[card.value][slot.value].type = 0;
+                lbl_1_bss_77380[card.value][slot.value].name[0] = 0;
+                lbl_1_bss_77380[card.value][slot.value].size = 0;
+                lbl_1_bss_77380[card.value][slot.value].time = 0;
+                lbl_1_bss_77380[card.value][slot.value].info = 0;
             }
             state->unk_5 &= ~(1 << state->unk_16);
             if (state->unk_16 == 0) {
@@ -14937,14 +14730,11 @@ void fn_1_C1394(McState *state) {
         SortEntries(lbl_1_bss_77380[card.value], lbl_1_bss_7A39C[card.value]);
     }
 }
-#undef lbl_1_bss_77380
-#undef lbl_1_bss_7A380
 #undef lbl_1_bss_7A39C
 /* fzgx:end fn_1_C1394 */
 
 /* fzgx:begin fn_1_C17CC */
 /* VIEWS */
-#define lbl_1_bss_716C0 (*(u8 *)&lbl_1_bss_716C0)
 // fn_1_C17CC: empty in retail (single blr).
 
 void fn_1_C17CC(void *unused0, void *unused1, void *unused2) {
@@ -15006,21 +14796,19 @@ void fn_1_C17D0(void *arg0, MemCardFile *file, MemCardFile *prev) {
 	}
 
 	if ((file->unk_2c) != 0) {
-		fn_1_46B4((u32)(*(void **)&lbl_801A6410), (u32)file->unk_2c, "memcard.c", 0x32E5);
+		fn_1_46B4((u32)lbl_801A6410, (u32)file->unk_2c, "memcard.c", 0x32E5);
 		file->unk_2c = 0;
 	}
-	file->unk_2c = (void *)fn_1_4630(*(void **)&lbl_801A6410, val, "memcard.c", 0x32E8);
+	file->unk_2c = (void *)fn_1_4630((void *)lbl_801A6410, val, "memcard.c", 0x32E8);
 	if (prev->unk_2c != 0) {
 		fn_80008BA8((void *)((u32)(file->unk_2c)), (void *)((u32)prev->unk_2c), val);
 	}
 }
 
-#undef lbl_1_bss_716C0
 /* fzgx:end fn_1_C17D0 */
 
 /* fzgx:begin fn_1_C1ACC */
 /* VIEWS */
-#define lbl_1_bss_77380 (*(Obj_1_bss_77380 *)&lbl_1_bss_77380)
 void fn_1_C1ACC(u32 arg0, MemcardEntry_C1ACC *arg1, void *unused2) {
     int i;
     int idx;
@@ -15050,7 +14838,6 @@ void fn_1_C1ACC(u32 arg0, MemcardEntry_C1ACC *arg1, void *unused2) {
     }
     fn_80008BEC(&((MemcardEntry_C1ACC *)((u8 *)&lbl_1_bss_77380 + which * 0x1800))[126], 0, 0x30);
 }
-#undef lbl_1_bss_77380
 /* fzgx:end fn_1_C1ACC */
 
 /* fzgx:begin fn_1_C1CFC */
@@ -15186,7 +14973,6 @@ void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale) {
 
 /* fzgx:begin fn_1_C23CC */
 /* VIEWS */
-#define lbl_1_bss_716C0 (*(u8 *)&lbl_1_bss_716C0)
 void fn_1_C23CC(void *base0, u32 stride0, u32 arg2, void *base1,
                 u32 stride1, u32 count_add, u32 offset, u32 count) {
     s32 i;
@@ -15216,22 +15002,12 @@ void fn_1_C2454(void) {
     lbl_1_bss_7ABC8 = 3;
     lbl_1_bss_7ABCC[0] = 0;
 }
-#undef lbl_1_bss_716C0
 /* fzgx:end fn_1_C2454 */
 
 /* fzgx:begin fn_1_C24A4 */
 /* VIEWS */
-#define lbl_1_bss_718C0 (*(u32 *)&lbl_1_bss_718C0)
-#define lbl_1_bss_718E0 (*(u8 (*)[0x59E8])&lbl_1_bss_718E0)
-#define lbl_1_bss_7ABBC (*(u8 *)&lbl_1_bss_7ABBC)
-#define lbl_1_bss_7ABCC (*(u8 *)&lbl_1_bss_7ABCC)
-#define lbl_1_data_3B74C (*(Obj_1_data_3B74C_L *)&lbl_1_data_3B74C)
 /* VIEWS */
-#define lbl_1_bss_8B3A0 (*(Obj_1_bss_8B3A0_L *)&lbl_1_bss_8B3A0)
-#define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
-#define lbl_1_bss_9F8 (*(Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)
 #define lbl_1_rodata_26F8 (*(struct fn_1_C24A4_Copy88 *)&lbl_1_rodata_26F8)
-#define lbl_801A66B4 (*(u32 *)&lbl_801A66B4)
 /* begin rel/main_rel/driver.h (fork-deltawave784/windows-and-types@b1e6f2df) */
 
 #define REL_MAIN_REL_DRIVER_H
@@ -15318,7 +15094,7 @@ s32 fn_1_C24A4(void) {
     f32 width;
     f32 x;
 
-    if (lbl_1_bss_7ABCC != 0) return 0;
+    if (lbl_1_bss_7ABCC[0] != 0) return 0;
     if (lbl_1_bss_7ABC4 != 0) {
         fn_1_4AEC0(1);
         fn_1_4AEB4(1.5f);
@@ -15348,7 +15124,7 @@ s32 fn_1_C24A4(void) {
         } else if ((lbl_1_bss_9F8.unk_8 >> 9) & 1) {
             lbl_1_bss_7ABC4 = 0;
             lbl_1_bss_718B4 = -125;
-            lbl_1_bss_7ABCC = 1;
+            lbl_1_bss_7ABCC[0] = 1;
             return 0;
         }
         return 1;
@@ -15370,9 +15146,9 @@ s32 fn_1_C24A4(void) {
         lbl_1_bss_7ABC4 = 1;
         return 1;
     }
-    if (lbl_1_bss_7ABBC == 0) {
+    if (lbl_1_bss_7ABBC[0] == 0) {
         if (fn_1_F7954()) {
-            v3 = lbl_1_bss_718C0;
+            v3 = (u32)lbl_1_bss_718C0.unk_0;
             v4 = v3 + 4;
             fn_80008BA8((void *)v4, (void *)&lbl_1_bss_8B3A0.unk_9F, 4);
             fn_80008BA8((void *)(v4 + 4), (void *)&lbl_1_bss_8B3A0.unk_8C, 6);
@@ -15386,11 +15162,11 @@ s32 fn_1_C24A4(void) {
             request.flags = 4;
             request.type = 1;
             request.flags |= 0x2000;
-            request.data = lbl_1_bss_718E0;
+            request.data = &lbl_1_bss_718E0;
             request.name = &loc_F4;
             fn_1_AA6D8(0, 0, (void *)&request);
         }
-        lbl_1_bss_7ABBC = 1;
+        lbl_1_bss_7ABBC[0] = 1;
         return 1;
     }
     present = card_writable();
@@ -15599,11 +15375,7 @@ s32 fn_1_C24A4(void) {
     fn_1_520CC();
     return 0;
 }
-#undef lbl_1_bss_8B3A0
-#undef lbl_1_bss_960
-#undef lbl_1_bss_9F8
 #undef lbl_1_rodata_26F8
-#undef lbl_801A66B4
 #undef REL_MAIN_REL_DRIVER_H
 #undef REL_MAIN_REL_GLOBALS_H
 #undef PCB
@@ -15611,18 +15383,10 @@ s32 fn_1_C24A4(void) {
 #undef PW
 #undef PH
 #undef STR
-#undef lbl_1_bss_718C0
-#undef lbl_1_bss_718E0
-#undef lbl_1_bss_7ABBC
-#undef lbl_1_bss_7ABCC
-#undef lbl_1_data_3B74C
 /* fzgx:end fn_1_C24A4 */
 
 /* fzgx:begin fn_1_C3378 */
 /* VIEWS */
-#define lbl_1_bss_718C0 (*(Obj_1_bss_718C0 *)&lbl_1_bss_718C0)
-#define lbl_1_bss_718E0 (*(Obj_1_bss_718E0 *)&lbl_1_bss_718E0)
-#define lbl_1_bss_772C8 (*(u8 (*)[66])&lbl_1_bss_772C8)
 /* the 0x20-byte entries of the block lbl_1_bss_718C0.unk_0 points to; unk_10 is s16 like the table copied into it */
 
 // Sets the save block's defaults: clears it, then copies in the game's controller options, the button settings
@@ -15818,7 +15582,4 @@ void fn_1_C37A0(void) {
     }
     lbl_1_bss_772C8[0] = 0;
 }
-#undef lbl_1_bss_718C0
-#undef lbl_1_bss_718E0
-#undef lbl_1_bss_772C8
 /* fzgx:end fn_1_C37A0 */
