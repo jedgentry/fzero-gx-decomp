@@ -482,13 +482,13 @@ void fn_1_52BD4(void *arg0, void *arg1);
 void fn_1_52BF8(void *arg0, u32 arg1, s16 arg2);
 void fn_1_530C8(void * arg0);
 void fn_1_535A0(FontColor color, f32 x, f32 y, f32 z, f32 width, f32 height, f32 thickness);
-void fn_1_53830(u32 period, f32 x, u8 val, volatile u8 *a, volatile u8 *b); /* volatile: carried device, see the definition */
+void fn_1_53830(u32 period, f32 x, u8 val, u8 *a, u8 *b);
 FontColor fn_1_539CC(const FontColor *a, const FontColor *b, f32 t);
 void fn_1_53B14(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e);
 void fn_1_53BD8(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e);
 void fn_1_53C9C(u8 *color, const char *id, f32 x, f32 y, f32 z, f32 s, f32 t);
 void fn_1_53E40(u8 *color, const char *name, f32 x, f32 y, f32 z, f32 w, f32 h);
-void fn_1_53FE4(Fn53Obj *arg, u8 idx);
+void fn_1_53FE4(void *arg, u8 idx);
 char *fn_1_5415C(u32 number, s32 column);
 char *fn_1_5417C(u32 number);
 char *fn_1_541A8(u32 number, s32 column);
@@ -2357,26 +2357,22 @@ void fn_1_535A0(FontColor color, f32 x, f32 y, f32 z, f32 width, f32 height, f32
 /* fzgx:end fn_1_535A0 */
 
 /* fzgx:begin fn_1_53830 */
-/* WARNING: compiler-diff device, not original code (carried from main: 28 words without it). The volatile
-   colour pointers and the volatile packed read keep retail's order (component stores, then the constant colour
-   word loaded and stored); FontColor pointers with a plain struct copy, static/local/const constants and other
-   spellings all hoist the constant load (vb/53830_v*.c). */
-
-void fn_1_53830(u32 period, f32 x, u8 val, volatile u8 *a, volatile u8 *b) { /* volatile: carried device (WARNING above) */
+void fn_1_53830(u32 period, f32 x, u8 val, u8 *a, u8 *b) {
     u32 t = lbl_801A66A0 % period;
     f32 f;
     u8 c;
     if (t < period / 2) {
-        static const FontColor white = {0xFF, 0xFF, 0xFF, 0x00};
         f = lbl_8006D188((65536.0f * t / period));
         c = (val * f);
         a[2] = c;
         a[1] = c;
         a[0] = c;
         a[3] = 0;
-        *(u32 *)b = *(volatile u32 *)&white; /* volatile: carried device (WARNING above) */
+        {
+            FontColor white = {0xFF, 0xFF, 0xFF, 0x00};
+            *(FontColor *)b = white;
+        }
     } else {
-        static const FontColor black = {0x00, 0x00, 0x00, 0x00};
         f = lbl_8006D188((65536.0f * t / period));
         f = ((1.0f - x) * f);
         f = 1.0f + f;
@@ -2385,7 +2381,10 @@ void fn_1_53830(u32 period, f32 x, u8 val, volatile u8 *a, volatile u8 *b) { /* 
         b[1] = c;
         b[0] = c;
         b[3] = 0;
-        *(u32 *)a = *(volatile u32 *)&black; /* volatile: carried device (WARNING above) */
+        {
+            FontColor black = {0x00, 0x00, 0x00, 0x00};
+            *(FontColor *)a = black;
+        }
     }
 }
 /* fzgx:end fn_1_53830 */
@@ -2514,13 +2513,8 @@ void fn_1_53E40(u8 *color, const char *name, f32 x, f32 y, f32 z, f32 w, f32 h)
 /* fzgx:end fn_1_53E40 */
 
 /* fzgx:begin fn_1_53FE4 */
-/* WARNING: compiler-diff device, not original code (carried from main: 22 words in fn_1_53FE4 without it).
-   Retail is the auto-inlined call fn_1_51678(packet, packet->image, x, y, 20, 20): that natural form is
-   instruction-identical but 21 words off (packet/image and inv_width/inv_height registers swapped; the
-   declaration orders that fix the inlined copy break fn_1_51678 itself). */
-#pragma opt_propagation off
-
-void fn_1_53FE4(Fn53Obj *arg, u8 idx) {
+/* The packet arrives untyped and is copied into a typed local. */
+void fn_1_53FE4(void *arg, u8 idx) {
     u32 p;
     s16 h;
     s16 w;
@@ -2546,7 +2540,6 @@ void fn_1_53FE4(Fn53Obj *arg, u8 idx) {
     fn_1_4F734((void *)((FontDrawPacket *)obj));
 }
 
-#pragma opt_propagation reset
 /* fzgx:end fn_1_53FE4 */
 
 /* fzgx:begin fn_1_5415C */
