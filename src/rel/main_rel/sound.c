@@ -3554,7 +3554,7 @@ typedef struct {
 
 typedef struct {
     u8 pad_0[0x2];
-    s8 unk_2;
+    u8 unk_2;
     u8 pad_3[0x11];
 } fn_1_A266C_FadeEntry;
 
@@ -3786,9 +3786,7 @@ void fn_1_A266C(void) {
 
     if (fzgx_obj_lbl_1_bss_6EAC6) {
         for (i = 0; (s32)i < 4; i++) {
-            /* fzgx-allow: preserve the signed byte read before the narrowing subtraction. */
-            /* WARNING: compiler-diff device, not original code: volatile s8 read; a plain read changes 125 disassembly lines */
-            level = *(volatile s8 *)&fzgx_obj_lbl_1_bss_6F1E4[i].unk_2;
+            level = fzgx_obj_lbl_1_bss_6F1E4[i].unk_2;
             level -= 2;
             if (level < 0) {
                 level = 0;
@@ -4220,6 +4218,10 @@ static void fn_1_A2FC8_fzgx_bss_layout(void) {
 
 /* WARNING: compiler-diff device, not original code: opt_common_subs off; removal changes 20 disassembly lines (sound/fn_1_A2FC8.c) */
 #pragma opt_common_subs off
+static inline f32 fn_1_A2FC8_clamp(f32 x, f32 hi, f32 lo)
+{
+    return x < lo ? lo : (x > hi ? hi : x);
+}
 void fn_1_A2FC8(s32 arg0, f32 arg1, u32 unused2, u32 unused3, u32 unused4) {
     
     s32 id = arg0;
@@ -4227,9 +4229,7 @@ void fn_1_A2FC8(s32 arg0, f32 arg1, u32 unused2, u32 unused3, u32 unused4) {
     s32 i;
     s32 found = 0;
     s32 idx;
-    f32 f0;
-    /* WARNING: compiler-diff device, not original code: one-field f32 carrier; a plain f32 changes 22 disassembly lines */
-    struct { f32 value; } f1;
+    f32 f1;
 
     for (i = 0; i < lbl_1_bss_6F2C4; i++) {
         if (id == ((fn_1_A2FC8_SoundEntry *)&fzgx_obj_lbl_1_bss_6F1E4)[i].unk_1) {
@@ -4259,24 +4259,17 @@ void fn_1_A2FC8(s32 arg0, f32 arg1, u32 unused2, u32 unused3, u32 unused4) {
     }
     fn_80067344(1, 0x10, 0xB0270000, snd);
 
-    f0 = arg1 * lbl_1_rodata_4530;
-    if (f0 < lbl_1_rodata_4474) {
-        f1.value = lbl_1_rodata_4474;
-    } else if (f0 > lbl_1_rodata_4470) {
-        f1.value = lbl_1_rodata_4470;
-    } else {
-        f1.value = f0;
-    }
+    f1 = fn_1_A2FC8_clamp(arg1 * lbl_1_rodata_4530, lbl_1_rodata_4470, lbl_1_rodata_4474);
 
-    if (f1.value < lbl_1_rodata_4534) {
+    if (f1 < lbl_1_rodata_4534) {
         if (fzgx_obj_lbl_1_bss_6F1D8 == 0 && fzgx_obj_lbl_1_bss_6F1DC <= 0x2D) {
             fn_80067898(0xA9090000);
         }
-    } else if (f1.value < lbl_1_rodata_4538) {
+    } else if (f1 < lbl_1_rodata_4538) {
         if (fzgx_obj_lbl_1_bss_6F1D8 == 0 && fzgx_obj_lbl_1_bss_6F1DC <= 0x2D) {
             fn_80067898(0xA9090200);
         }
-    } else if (f1.value < lbl_1_rodata_453C) {
+    } else if (f1 < lbl_1_rodata_453C) {
         if (fzgx_obj_lbl_1_bss_6F1D8 == 0 && fzgx_obj_lbl_1_bss_6F1DC <= 0x2D) {
             fn_80067898(0xA9090500);
         }
@@ -4480,9 +4473,7 @@ void fn_1_A33F0(s32 arg0, f32 arg1) {
 
 
 
-/* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 12 disassembly lines (sound/fn_1_A358C.c) */
-#pragma opt_propagation off
-void fn_1_A358C(s32 arg0) {
+void fn_1_A358C(u32 arg0) {
     u8* base = (u8*)&lbl_1_bss_6EA98;
     u8* entry;
     u32* flags;
@@ -4565,17 +4556,16 @@ static void fn_1_A3654_fzgx_bss_layout(void) {
 
 #define ABS(v) PPC_ABS(v)
 
-/* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 36 disassembly lines (sound/fn_1_A3654.c) */
-void fn_1_A3654(void *player, u32 id) {
+void fn_1_A3654(u32 player, u32 id) {
     f32 speed;
     u32 flags;
     u32 flags2;
     SoundCar *obj;
-    void *car = player;
+    s32 car = player;
 
-    speed = fn_1_8652C(car);
-    flags = fn_1_864E8( (s32)(void *)(car));
-    flags2 = fn_1_864FC( (u32)(void *)(car));
+    speed = fn_1_8652C((void *)car);
+    flags = fn_1_864E8(car);
+    flags2 = fn_1_864FC(car);
 
     if (fzgx_pool_lbl_1_bss_6F1E4[id].active != 0) {
         if ((flags & 0x8) && !(lbl_1_bss_6F2C8[id] & 0x8)) {
@@ -4601,7 +4591,7 @@ void fn_1_A3654(void *player, u32 id) {
             PLAY_SE(0xA9091600);
         }
 
-        obj = ((SoundCar *)fn_1_86254( (int)(void *)(car)));
+        obj = ((SoundCar *)fn_1_86254(car));
         if (ABS((s32)obj->unk_4B0) >= 100 && fzgx_pool_lbl_1_bss_6F32C[id] == 0 && speed > 100.0f) {
             PLAY_SE(0xA9091B00);
             fzgx_pool_lbl_1_bss_6F32C[id] = obj->unk_4B0;
@@ -5782,6 +5772,11 @@ static inline f32 clamp_value(f32 x, f32 hi, f32 lo)
     return x < lo ? lo : (x > hi ? hi : x);
 }
 
+static inline f32 fn_1_A5594_level(f32 d, f32 range)
+{
+    f32 one = lbl_1_rodata_4470;
+    return clamp_value(one - d / range, one, lbl_1_rodata_4474);
+}
 void fn_1_A5594(u32 arg0, Fn183D28Vec3 *pos)
 {
     Fn183D28Vec3 rel;
@@ -5791,9 +5786,8 @@ void fn_1_A5594(u32 arg0, Fn183D28Vec3 *pos)
     f32 dx;
     f32 dy;
     f32 dz;
+    f32 distance;
     f32 scaled;
-    /* WARNING: compiler-diff device, not original code: one-field f32 carrier; a plain f32 changes 14 disassembly lines */
-    struct { f32 value; } distance;
     f32 t;
     u8 vol;
     s8 raw;
@@ -5804,22 +5798,16 @@ void fn_1_A5594(u32 arg0, Fn183D28Vec3 *pos)
     dx = dx - pos->x;
     dy = listener[1] - pos->y;
     dz = listener[2] - pos->z;
-    distance.value = dx * dx;
-    distance.value = dy * dy + distance.value;
-    distance.value = dz * dz + distance.value;
-    if (distance.value > lbl_1_rodata_48C4) {
+    distance = dx * dx;
+    distance += dy * dy;
+    distance += dz * dz;
+    if (distance > lbl_1_rodata_48C4) {
         return;
     }
     lbl_8006DCA4();
     lbl_8006E1B0(pos, &rel);
     fn_8006EF10(&rel, &dist, &angle);
-    {
-        /* WARNING: compiler-diff device, not original code: one-field f32 carrier; a plain f32 changes 16 disassembly lines */
-        struct { f32 value; } hi;
-        hi.value = lbl_1_rodata_4470;
-        t = hi.value - distance.value / lbl_1_rodata_48C4;
-        t = clamp_value(t, hi.value, lbl_1_rodata_4474);
-    }
+    t = fn_1_A5594_level(distance, lbl_1_rodata_48C4);
     /* retail: OSFastCast __OSf32tou8 (psq_st ..., 1, qr2; lbz) */
     scaled = lbl_1_rodata_4564 * t;
     vol = __OSf32tou8(scaled);

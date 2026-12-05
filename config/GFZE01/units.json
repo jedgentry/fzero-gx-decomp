@@ -26388,7 +26388,7 @@
       "...data.0": "lbl_1_data_43B8",
       "...rodata.0": "lbl_1_rodata_4E0",
       "@53": "lbl_1_rodata_540",
-      "@264": "lbl_1_rodata_604"
+      "@292": "lbl_1_rodata_604"
     }
   },
   {
@@ -31166,8 +31166,8 @@
     "tu": "rel/main_rel/sound.c",
     "collapsed": true,
     "pool": {
-      "@79": "lbl_1_rodata_42F0",
-      "lbl_1_bss_6EAB4__fzgx_offset_12": "lbl_1_bss_6EAC6"
+      "lbl_1_bss_6EAB4__fzgx_offset_12": "lbl_1_bss_6EAC6",
+      "@86": "lbl_1_rodata_42F0"
     },
     "extra_cflags": []
   },
