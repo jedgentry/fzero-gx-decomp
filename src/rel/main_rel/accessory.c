@@ -16851,27 +16851,29 @@ f32 fn_1_1289BC(const Point1024C4 *a, const Point1024C4 *b) {
 /* fzgx:end fn_1_1289BC */
 
 /* fzgx:begin fn_1_1289F0 */
-#pragma opt_common_subs off
-
 f32 fn_1_1289F0(Vec3 *a, Vec3 *b, Vec3 *c) {
     Vec3 ac;
     Vec3 ab;
+    f32 x;
+    f32 y;
+    f32 z;
     f32 cosine;
     f32 length;
     psvec_sub(c, a, &ac);
     psvec_sub(b, a, &ab);
     ab.x = lbl_8006D6FC(&ac, &ab);
-    cosine = ac.x * ac.x;
-    cosine = ac.y * ac.y + cosine;
-    cosine = ac.z * ac.z + cosine;
+    x = ac.x;
+    y = ac.y;
+    z = ac.z;
+    cosine = x * x;
+    cosine = y * y + cosine;
+    cosine = z * z + cosine;
     length = lbl_8006D0B4(cosine);
     return length * lbl_8006D0B4(1.0f - (f32)(ab.x * ab.x));
 }
 /* fzgx:end fn_1_1289F0 */
 
 /* fzgx:begin fn_1_128AAC */
-#pragma opt_common_subs reset
-
 f32 fn_1_128AAC(s32 exponent, f32 value) {
     s32 sign;
     s32 n;
