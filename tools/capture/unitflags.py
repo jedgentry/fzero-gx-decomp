@@ -1,4 +1,4 @@
-"""unitflags.py GEN.c  -> prints "MW_VERSION<TAB>CFLAGS" of the build.ninja compile step that has GEN.c as input (cwd = repo root)."""
+"""unitflags.py GEN.c  -> prints "MW_VERSION<TAB>CFLAGS" of the build.ninja compile step that has GEN.c (a generated unit or a collapsed-TU source, even inside an mwcc_batch group) as input (cwd = repo root)."""
 import re, sys
 
 gen = sys.argv[1]

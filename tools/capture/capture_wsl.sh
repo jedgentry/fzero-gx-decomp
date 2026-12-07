@@ -9,7 +9,9 @@ SYM=$1; HERE=$(cd "$(dirname "$0")" && pwd); OUT=${2:-.fzgx/capture/$SYM}
 mkdir -p "$OUT" /tmp/wibo; export WIBO_TMP_DIR=/tmp/wibo
 if [ -z "${CAP_SRC:-}" ]; then
   CAP_SRC=$(ls build/GFZE01/gen/*/*/*/"$SYM".c build/GFZE01/gen/*/*/"$SYM".c 2>/dev/null | head -1)
-  [ -n "$CAP_SRC" ] || { echo "no generated unit for $SYM"; exit 1; }
+  [ -n "$CAP_SRC" ] || { echo "no generated unit for $SYM (collapsed TU: set CAP_SRC=src/rel/<module>/<tu>.c)"; exit 1; }
+fi
+if [ -z "${CAP_MW:-}" ]; then
   L=$(python3 "$HERE/unitflags.py" "$CAP_SRC")
   CAP_MW=${L%%	*}; CAP_FLAGS=${L#*	}
 fi
