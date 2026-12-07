@@ -24,6 +24,7 @@ source $HERE/wsl_cap.py
 run
 quit
 G
+export CAP_MW
 cp "$CAP_SRC" "$OUT/$SYM.c"; printf '%s\t%s\n' "$CAP_MW" "$CAP_FLAGS" > "$OUT/flags.txt"
 rm -f "$OUT"/gpr-*.json "$OUT"/fpr-*.json "$OUT"/pcode-*.json
 eval set -- $CAP_FLAGS

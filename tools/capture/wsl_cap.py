@@ -15,9 +15,18 @@ Per register class (GPR=4, FPR=3), function and SelectColors attempt, writes
 import gdb, json, struct, re, os
 
 OUT = os.environ["CAP_OUT"]
-CLASS_BYTE, GPR, FPR = 0x5E931F, 4, 3
-COUNTS, AVAIL, GRAPH, BLOCKS, OPTAB = 0x5E8A7C, 0x5E8778, 0x5E87D0, 0x5E87B0, 0x5BEE78
-ALLOC, SELECT, FINAL = 0x5077B0, 0x507A30, 0x433FC8
+GPR, FPR = 4, 3
+# per-compiler addresses; the compiler is picked from CAP_MW (the unit's mw_version)
+VERSIONS = {
+    # CLASS_BYTE, COUNTS, AVAIL, GRAPH, BLOCKS, OPTAB, ALLOC (coordinator), SELECT (SelectColors), FINAL (join after FINAL CODE dump)
+    "GC/1.3.2": dict(CLASS_BYTE=0x5E931F, COUNTS=0x5E8A7C, AVAIL=0x5E8778, GRAPH=0x5E87D0, BLOCKS=0x5E87B0, OPTAB=0x5BEE78,
+                     ALLOC=0x5077B0, SELECT=0x507A30, FINAL=0x433FC8),
+    # derived 2026-12-07 from the 1.3.2 ones: same "Coloring.c" assert anchors, same call shape, same layouts
+    "GC/2.5": dict(CLASS_BYTE=0x5EB2D7, COUNTS=0x5EAA34, AVAIL=0x5EA718, GRAPH=0x5EA770, BLOCKS=0x5EA750, OPTAB=0x5C0FA8,
+                   ALLOC=0x5089A0, SELECT=0x508C20, FINAL=0x4340A8),
+}
+MW = os.environ.get("CAP_MW", "GC/1.3.2")
+globals().update(VERSIONS[MW])
 
 
 def rd(a, n): return bytes(gdb.selected_inferior().read_memory(a, n))
