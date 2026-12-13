@@ -8,6 +8,10 @@
 #include <dolphin/os/OSTime.h>
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os.h>
+/* Original build configuration, not a compiler-diff device (owner ruling C47, 2026-12-13):
+ * the SDK built this EXIBios file with instruction scheduling off. 22 of its 23 functions
+ * need it under every compiler version and -O level; the sibling EXIUart.c breaks with it, and
+ * the MK Deception decomp builds EXIBios.o alone with -schedule off. */
 #pragma scheduling off
 
 /* --- dol/SetExiInterruptMask.c --- */
