@@ -1001,7 +1001,11 @@ static inline SndWave *GetBankWave(u16 sample) {
 
 /* Articulator state of voice i.
  * WARNING: compiler-diff device, not original code: only fn_8005DCEC uses it, and only 1.30 (PAL) needs it: with plain
- * member access MWCC spills the envelope there, retail the pitch. The rest of the file does not match through it. */
+ * member access MWCC spills the envelope there, retail the pitch. The rest of the file does not match through it.
+ * Measured, round 6 (rows against retail at PAL, base 90): a `SndVoice *v = &lbl_801A6C80->voice[voice]` local for every
+ * voice site 1702..1790, with a second local for voice2 1866..2056, one only for the envelope 1252, a local copy of
+ * lbl_801A6C80 1745..2439; all of them also fail at USA and JPN, where plain access is exact. Retail keeps voice * 280
+ * in r26 and reloads the global each time, which none of these forms reproduces. */
 static inline void *VoiceEnv(SndState *state, s32 i) {
     return state->voice[i].env;
 }

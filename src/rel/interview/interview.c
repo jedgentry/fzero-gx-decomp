@@ -96205,7 +96205,13 @@ static inline f32 fn_17_802C_Clamp(f32 v, f32 lo, f32 hi) {
  * slot, which is what GFZP01's frame has (written as bare casts its frame is 0x10 bytes larger); GFZE01 and GFZJ01 give
  * every conversion its own slot, so there it stays a macro (the inline there differs by 106 rows). The helper is not
  * confirmed by any other function: no second caller, and nothing shows the original differed between regions here.
- * Measured: fn_17_802C equal to the previous body at all three regions. */
+ * Measured: fn_17_802C equal to the previous body at all three regions.
+ * Also measured, round 6, all at 4 rows (the tree's own relocation-name noise) at USA and JPN but wrong at PAL: clamped
+ * fade_in/fade_out inline helpers over this one (iv_fade_in = clamp(1 - ratio), with the clamp as macro or as
+ * fn_17_802C_Clamp) give 408 rows at PAL and are exact at USA/JPN; one fade helper with a direction flag 470 (200 at
+ * USA/JPN). Conversely the PAL helper used at USA/JPN gives 212 rows, and a helper returning only the s32 remaining
+ * frames (conversion left at the call site) is exact at PAL but 312 rows at USA/JPN. So no one source serves all three
+ * regions, and the regions' code does not differ elsewhere in this function. */
 #if VERSION == VERSION_PAL
 static inline f32 iv_ratio(s32 start, s32 frames) {
     return (f32)(start + frames - lbl_17_bss_20) / frames;
