@@ -1834,3 +1834,16 @@ the rewrite a device swap, and cftfx.c keeps it as a plain note that calls it a 
   reused preheader and the hoisted invariants sit just before the loop. So a loop-invariant block placed after the
   loop, reached from both arms, means the function was an inline candidate (effect_car.c fn_1_6FFA0: `inline`, 0
   lines; plain 19; dropping statements until the body has 30 flips it too).
+
+### Reading a unit's inline regime from retail: emitted copies of expanded helpers (movie_module, GC/1.3.2)
+
+Under automatic inlining (`-inline auto[,deferred]`) a function that MWCC expands at every call site is still emitted
+out of line, `static` or not. A function written `inline` (with `-inline noauto` or any other setting) that ends up
+unreferenced is not emitted, `static` or not. So a retail unit whose expanded helpers all keep an out-of-line copy
+was built with automatic inlining, and one whose expanded helpers have no copy used `inline` functions (macros). Measured
+over every Sofdec SFD/MWSFD/SFX unit (round 15, lane c5): under `-inline noauto,deferred` with `inline` written on
+exactly the functions retail expands, every caller's code matches, and the only remaining difference is each helper's
+missing out-of-line copy (sfd_ply 21 helpers, sfd_adxt 18, sfd_buf 12, ... in 20 SFD/MWSFD units; sfx_lib 2, sfx_zmv 2).
+The seven `-inline noauto` units (sfd_hds, sfd_mps, sfd_mpv, mwsfdcre, mwsfdply, mwsfdsvr, sfx_cnv) have no copy of any
+expanded helper. Use this before proposing a library-wide inline setting: a setting that the retail bytes of half the
+library contradict is not the library's setting.
