@@ -16506,8 +16506,6 @@
     "status": "matching",
     "mw_version": null,
     "extra_cflags": [
-      "-inline",
-      "on,noauto",
       "-fp_contract",
       "off"
     ],

@@ -20,7 +20,6 @@
 #include "game/pad.h"
 #include "scene_id.h"
 #include "rel/main_rel/grand_prix_cup.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags), while the RELs' base flags have -inline auto; winning.c is the REL's only unit. Without it 7659 objdump lines differ (most in fn_15_4578 and fn_15_3368). Round 13: still needed under GC/2.5, now the game compiler (7659 objdump lines without it); retail calls helpers that auto inlining folds in. Round 13 (G1): the only difference the flag makes now is fn_15_2AE4, which inlines fn_15_2458 six times; MWCC expands any function of at most 30 statements, and fn_15_2458 has exactly 30 (one more statement keeps every call). Tried: a switch on the kind, one kind test, split flag stores (all change the code); only an initialiser on `color` gives the same object, and that is a guessed dead statement. Also: the REL has no other unit, so the flag could be read as module configuration; not done without an owner decision. */
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 
 
@@ -1387,11 +1386,19 @@ void fn_15_236C(u32 arg0, u32 arg1) {
 /* fzgx:end fn_15_236C */
 
 /* fzgx:begin fn_15_2458 */
+/* REVIEW NOTE: the colour bit number is held in `bit` (inferred). Retail calls this function from fn_15_2AE4,
+ * and MWCC under the game's -inline auto expands every function of at most 30 statements at its later calls
+ * (CInline_GenFunc/IsSmallFunction in the CC0 compiler source), so the original had at least 31; written with the
+ * bit number inline in the switch it has 30. F-Zero AX's smaller rob-setup helper is expanded in its release
+ * fz.winning.rel (0x90000a98) and is a function of its own in fzD.winning.rel (0x90002fe4). The same code builds
+ * either way. */
 void fn_15_2458(s16 id, s16 slot, s16 index, u32 kind) {
     u32 color;
     WinRob *rob;
+    s32 bit;
 
-    switch ((31 - PPC_CNTLZW(lbl_15_bss_2C->entries[index].color)) & 3) {
+    bit = 31 - PPC_CNTLZW(lbl_15_bss_2C->entries[index].color);
+    switch (bit & 3) {
     case 0:
         color = 0x80000000;
         break;
