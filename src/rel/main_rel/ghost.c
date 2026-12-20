@@ -2643,8 +2643,7 @@ packed_flag:
             if ((*(u32 *)v3 & 0x40000) != 0) {
                 /* Keep the current-lap snapshot for the following comparisons. */
                 s32 currentLap;
-                /* Volatile: retain this lap snapshot for both comparisons below. */
-                if ((s8)lbl_1_bss_7EA25 != (currentLap = *(s8 *)&lbl_1_bss_7EA24)) {
+                if ((s8)lbl_1_bss_7EA25 != (currentLap = lbl_1_bss_7EA24)) {
                     v42 = lbl_1_bss_7EA26;
                     if (currentLap > (s8)v42 && (s8)v42 < 3) {
                         lbl_1_bss_7EA26 = v42 + 1;
@@ -6081,7 +6080,6 @@ u32 fn_1_F2338(s32 value, u32 target) {
     u32 minute;
     u32 low;
 
-    value = value;
     fn_1_12EF80(value, &group, &entry);
     packed = lbl_1_data_3E5B4[(group - 1) * 6 + entry];
     minute = (packed >> 12) & 0xff;
