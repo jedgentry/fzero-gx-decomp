@@ -9323,7 +9323,12 @@ typedef void (*MemcardChannelFunc)(fn_1_B4AC0_Channel *);
  * container out of IR propagation; the backend's value numbering then forwards the stored register instead (the shared
  * zero above). Plain masks get the literal too, but constant folding leaves `(b & 0xF) | 0` as `ori r,r,0` (48 lines),
  * `|=` folds to `clrlwi` (156), and the peephole only forms `rlwimi` from `or` of two registers. No C operator keeps a
- * propagated zero in a register; the three regions' code here is the same. */
+ * propagated zero in a register; the three regions' code here is the same.
+ * Round 9 (GC/1.3.2): MWCC emits rlwimi only for this intrinsic, a bit-field store, and a peephole that turns `or` of two
+ * registers (one an rlwinm) into `mr; rlwimi`. The GX SDK's SET_REG_FIELD mask shape gives 42 lines (`ori r,r,0` again), an
+ * inline helper taking `u8 *` 50 (IR folds `*&g` back). A destination IR cannot propagate into (union or struct member,
+ * diagnostic only) lets the peephole build the insert, but it reuses the stored zero instead of a fresh `li 0` per arm,
+ * picks the other base in the second arm and leaves the stick insert as `clrrwi; or` (166-181 lines). */
 #define PAD_FIELD_INSERT(reg, val, rot, mb, me) ((reg) = PPC_RLWIMI((reg), (val), (rot), (mb), (me)))
 #define SET_DIRS_LOW(val) PAD_FIELD_INSERT(lbl_1_bss_77309, (val), 0, 28, 31)
 #define SET_DIRS_HIGH(buttons) PAD_FIELD_INSERT(lbl_1_bss_77309, (buttons), 28, 24, 27)
