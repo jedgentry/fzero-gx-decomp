@@ -1023,7 +1023,12 @@ static inline SndWave *GetBankWave(u16 sample) {
  * all three builds. Also 1481: the PAL loop end as an inline function, AXARTInitSound without a prototype or with
  * other parameter types, and an obj accessor at the 1.30 AXSetVoiceLpf/AXSetVoiceSrcType calls. The other functions'
  * AXARTRemoveSound calls cannot have used an accessor like this one: through it fn_8005FCD8 gets an extra
- * `mr r3,r31` that retail does not have. */
+ * `mr r3,r31` that retail does not have.
+ * Round 11: fn_8005C298..fn_8005DCEC are one translation unit (they share the file's anonymous float literals), so
+ * fn_8005CBF4's AXARTRemoveSound calls are in the same file, and the accessor breaks them; at the KillVoice inline, the
+ * remove-sound code inside fn_8005DCEC itself, it adds an instruction at USA and PAL alike. Only note-on setup code can
+ * have used it. The real GC/1.3.2 allocator (capture at PAL) spills pitch with the helper and the envelope's << 16 temp
+ * without it. F-Zero AX's copy of this function equals USA's word for word; SMB1 has no AX ART code. */
 static inline void *VoiceEnv(SndState *state, s32 i) {
     return state->voice[i].env;
 }
