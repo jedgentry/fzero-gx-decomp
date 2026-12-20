@@ -1,7 +1,7 @@
 #include "types.h"
 #include "sofdec/sfd_header.h"
 #include "sofdec/sfh.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags); most SFD units use -inline auto,deferred (1545 objdump lines differ with it here). Without the flag 589 objdump lines differ (fn_12_247BC, fn_12_24670, fn_12_245C4 and five more). */
 typedef struct SfdSeekWork {
     u8 pad_00[0x0C];
     SfdHeaderState header_state;
