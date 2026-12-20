@@ -1,6 +1,6 @@
 #include "sofdec/mwply.h"
 #include "msl/string.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 396 objdump lines differ here (mwSfdStartFname, fn_12_399B4, mwPlySfdStart and three more). */
 /* mwsfdply.c (CRI MWPLY): start, stop and pause. The library is compiled with deferred inlining,
  * so this file is in the opposite order of the retail code. */
 
