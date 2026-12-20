@@ -241,7 +241,7 @@ void fn_1_12F4A8(Machine *m) {
         selfRatio = progress_ratio(self);
         leaderRatio = leader->lateralPosition / leader->unk_68;
         ai->unk_10 = 0.0f;
-        /* WARNING: compiler-diff device, not original code: a dead float compare between the two pedal stores.
+        /* Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details: a dead float compare between the two pedal stores.
          * Kept alive by the file's `-opt nodeadstore`, its mfcr is a scheduling barrier during the first
          * schedule (retail loads the 1.0 for throttle only after the look-ahead point is stored); the compare
          * is deleted after register allocation, which also forces the second schedule retail shows. Nothing of
