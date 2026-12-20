@@ -3045,7 +3045,6 @@ static f32 depth_fade_far(f32 z, f64 absZ) {
     return 1.0f - result;
 }
 
-/* VIEWS */
  
 /* car_test.c: the machine test scene (main.rel, one translation unit) */
 
@@ -3553,6 +3552,7 @@ void fn_1_7F658(Car *arg0) {
                 fn_1_46B4(__OSCurrHeap, (void *)v0, (const char *)lbl_1_data_1FFF0, 0x292);
                 arg0->parts = 0;
             }
+            /* always true: unk_394 is an array, so this tests its address (retail addic.), not unk_394[0] */
             if (arg0->unk_394 != 0) {
                 fn_1_A7728(arg0);
             }
@@ -3629,7 +3629,6 @@ void fn_1_7FA04(Car *arg0) {
 /* fzgx:end fn_1_7FA04 */
 
 /* fzgx:begin fn_1_7FAA8 */
-/* VIEWS2 */
 static inline s32 fn_1_7FAA8_impl(CarListEntry *list, s32 count, s32 initial) {
     u8 *base = (u8 *)lbl_1_data_1F1D8;
     s32 total;
@@ -4849,7 +4848,6 @@ void fn_1_818BC(Entry818BC *entries, u32 count, s32 mode) {
 /* fzgx:end fn_1_818BC */
 
 /* fzgx:begin fn_1_82724 */
-/* VIEWS */
 
 // functions or living in its .data block), layouts recovered from every access in the module.
 
@@ -4968,8 +4966,6 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
 /* fzgx:end fn_1_82724 */
 
 /* fzgx:begin fn_1_82C70 */
-/* VIEWS2 */
-/* VIEWS */
 /* the racer block (0x620 bytes); +0x474 is the controller port, -1 when none */
 
 /* the car object (0x440 bytes a machine) */
@@ -5203,7 +5199,7 @@ static u32 lbl_1_bss_6D97C = 0;
 // Registers the car callbacks and publishes the supplied car context.
 
 void fn_1_835E0(void *car_context, void *initial_state, void *callback_context) {
-    ((u32)fn_1_435C( (void *)((u32)(initial_state))));
+    fn_1_435C( (void *)((u32)(initial_state)));
     lbl_1_bss_6D970 = (u32)callback_context;
     fn_1_43E8(1);
     fn_1_3F8C(lbl_1_data_20714, fn_1_850C4, car_context, 9);
