@@ -409,7 +409,11 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
                  * loads; plain load 8 diff lines. Measured 2026-12-19: the two loads come out in the other order (offset3
                  * first); the order of the offset definitions (all 24), b-before-a source order, fresh locals, a block
                  * scope, one expression and word-indexed loads leave 8 to 110 diff lines. No -opt switch or -O level
-                 * keeps the order either (2026-12-19). */
+                 * keeps the order either (2026-12-19). Measured 2026-12-19 (r9): without the view, writing the pack as
+                 * `((a & 0xFFFF) << 16) | (b & 0xFFFF)` gives the same rlwimi and retail's load order (offset2 first), but
+                 * offset3 then lands in r12 instead of r11 and the pair temporaries in r10/r11 (24 diff lines); no
+                 * declaration order (all single moves and swaps, 1500 random orders), variable choice or HI/LO spelling at
+                 * the other three sites closes it, so the view stays. */
                 b = *(const volatile u32 *)((const u8 *)table + offset3); /* fzgx-allow: S2 volatile view keeps the verified load order */
                 output1[1] = (a << 16) | (b & 0xFFFF);
                 output1 += 2;

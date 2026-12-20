@@ -1644,3 +1644,13 @@ and the plain body (both reproduce GC/1.3.2's bytes) differ only in the copy and
 hoist of the parameter: the decision is the back end's, not the source optimizer's. So no plain source compiled by a
 shipped compiler (all of 1.0 to 3.0a5.2 and 2.0p2 measured) gives retail's order; MK Deception's identical
 ADX_DecodeMono4 text gives that game's retail with stock GC/2.7. The devices stay marked.
+
+### Which half of a 16/16 pack is loaded first (GC/1.3.2, cftfx.c fn_12_3DBE0)
+
+For two loaded words packed as `(a << 16) | (b & 0xFFFF)` MWCC emits `rlwimi rb, ra, 16, 0, 15`, and in a pack that is
+not followed by another one it loads `b` (the masked operand) first, whatever the source order of the two loads or the
+names of the variables. Spelt `((a & 0xFFFF) << 16) | (b & 0xFFFF)`, it emits the same rlwimi but loads `a` first;
+`(u16)` casts, `<<= 16`/`&=` statements and swapped `|` operands do not move the order (`(b & 0xFFFF) | ...` changes the
+whole allocation). In a sequence of packs the earlier ones load the shifted operand first in both spellings. So a retail
+pack that loads the shifted word first and is the last of its block is evidence for the explicit `& 0xFFFF` on the
+shifted operand. Measured with small probe functions compiled in the unit (EXP-z5 p1-p3) and in fn_12_3DBE0 itself.
