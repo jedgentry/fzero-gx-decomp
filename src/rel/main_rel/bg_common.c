@@ -1456,6 +1456,14 @@ typedef struct StarterState {
     u8 pad_82[6];
 } StarterState;
 
+/* REVIEW NOTE: inferred helper (one caller): the last pass index, one fewer with four players. The loop
+ * tests it before every pass, retail computes it with a store and a conditional store at the loop test. */
+static inline s32 bg_pass_limit(s32 four_players) {
+    s32 n = 2;
+    if (four_players != 0) n = 1;
+    return n;
+}
+
 void StarterDisp(void) {
     Vec *p_lbl_1_data_3F2EC;
     ClothBoxFace *p_lbl_1_data_3F28C;
@@ -1503,9 +1511,7 @@ void StarterDisp(void) {
     fn_80072864(0);
     fn_1_56000(1, 1, 1);
     p_lbl_1_bss_38460 = lbl_1_bss_38460;
-    v19 = 0;
-    goto loop_test; /* Test the pass limit before the first iteration. */
-    do {
+    for (v19 = 0; v19 <= bg_pass_limit(v3); v19++) {
         lbl_8006DCA4();
         lbl_8006E0A4(&state->pos);
         mathutil_mtxA_rotate_y(state->rot_y);
@@ -1574,11 +1580,7 @@ void StarterDisp(void) {
         }
         lbl_8006DB30();
         if (v19 == 1) fn_80077BBC(0);
-        v19++;
-loop_test:
-        i = 2;
-        if (v3 != 0) i = 1;
-    } while (v19 <= i);
+    }
     fn_1_56000(1, 3, 1);
     }
     }
