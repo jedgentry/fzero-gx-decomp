@@ -1,0 +1,30 @@
+# Owner decisions on devices
+
+The owner's rulings that change code or build configuration during the device campaign, numbered as in the
+campaign's decision log. A ruling here is why a construct carries a plain note (or a build flag carries none)
+instead of a `WARNING: compiler-diff device` marker. Anything not covered here stays a device (C77).
+
+- **C74 (2026-12-19).** sel_static_disp.c fn_1_13EA9C reads the pressed bit as F-Zero AX does (accepted as code).
+  Plain notes instead of WARNING markers: mpvabdec.c's always-inline helpers, font.c's `x = x`, car.c's
+  dead-store pragma, game.c's two dead stores (the pragma stays), and spline.c's weight held as a double.
+- **C75 (2026-12-19).** The seven markers left after round 11 become plain notes that call the code a stand-in:
+  game.c, memcard.c, enemy_ctrl_d.c, sasnd_voice.c, cftfx.c and sfd_tim.c (two). Each note keeps its measurements.
+- **C76 (2026-12-19).** The ADX/CRI markers become `MISSING CRI COMPILER BEHAVIOUR`, counted apart from devices
+  (evidence: docs/CRI_COMPILER.md). gxutil.c `-opt nolifetimes` and enemy_ctrl_d.c `-opt nopropagation,nodeadstore`
+  are accepted file flags. _prolog_c.c's volatile parameter and rep_memcard.c's accessor become plain notes.
+- **C77 (2026-12-20).** Every finding of the mistake pass is a device to fix: unmarked steering, uncounted pragmas,
+  per-unit build overrides that differ from their library, ordinary steering labelled as CRI behaviour. sound.c's
+  volatile note was never approved and is a device again. Nothing becomes a note without an owner ruling.
+- **C78 (2026-12-20).** (1) GC/2.5 is the compiler of the game RELs (configure.py `GAME_REL_COMPILER`); units that
+  still need GC/1.3.2 there are devices. (2) movie_module takes one `-inline` set per CRI sub-library (SFD
+  `auto,deferred`; MPV/MPS/SFX/CFT/DCT base `auto`); outliers inside a sub-library stay devices. (3) UDP_Stubs is
+  split into target_options.c / mslsupp.c / UDP_Stubs.c, the file lists of tp, pikmin2, ac and mkdd.
+  (4) adx_bwav.c's WAV_SWAP32 is a REVIEW NOTE (CRI's adx_bau.c has a SWAP32 macro). (5) The RE4 attribution text
+  in adx_compiler_diff.h / adx_dcd5.c stays; the result stays a device. (6) fpscr_trunc.h and
+  mathutil_vec_sq_distance.h are noted sibling asm kernels, not devices.
+- **C79 (2026-12-20).** `volatile` on the heap handles cleared by queued callbacks (run by fn_1_451E4 on the main
+  thread) is the original type: sel.c `lbl_10_data_578`, story_mode.c `lbl_7_data_12E74` (retail stores and
+  reloads with no call between, which no plain spelling under GC/1.3.2-2.7 gives) and `lbl_1_bss_8B5F4`
+  (sel_static.c, used by game.c and sel.c). Checked against other decompilations (SMB1, bfbb and others use the
+  same qualifier on callback-written globals). Not covered, still devices: som.c `lbl_1_data_5180/5184`,
+  `lbl_1_bss_3B28/3B2C` and sound.c's `loc_8`.
