@@ -1,6 +1,3 @@
-/* WARNING: compiler-diff device, not original code: the only Dolphin SDK unit built with fp contraction on (the DOL
- * base -fp_contract on; every other SDK unit has the library's -fp_contract off, config/GFZE01/units.json). Retail
- * GXDraw has fused multiply-adds; with -fp_contract off 1387 lines differ. Cause not found (2026-12-20). */
 #include <dolphin/gx.h>
 #include <dolphin/gx/GXPriv.h>
 #include "msl/math.h"
