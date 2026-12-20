@@ -1,6 +1,6 @@
 #include "sofdec/sfx.h"
 #include "types.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags); the other SFX units use the base -inline auto. Without it 5136 objdump lines differ (most in fn_12_21C8 and fn_12_1578). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its sfx_cnv.c with -inline auto (base), so CRI did set -inline per file, but not this value; no evidence for this one. */
+/* WARNING: compiler-diff device, not original code: built with -inline noauto (units.json extra_cflags); the other SFX units use the base -inline auto. Without it 5265 objdump lines differ (fn_12_C60, fn_12_132C, fn_12_13D0 and fn_12_1F84 are expanded into their callers). OPEN OWNER QUESTION (round 14, lane h4): the CC0 Shadow the Hedgehog decomp (another game's CRI Sofdec, GC/2.7) builds its SFX conversion file (sfxcnv.c) with -inline noauto and its other SFX files with automatic inlining, the same split as here with this same value. The CC0 MK Deception decomp (a later version) spreads SFX conversion over five files with base flags and no pragma here; dont_inline around the four callees does not match (2335 lines). Two decomps, two mechanisms; neither is CRI's source. */
 typedef struct Sig_fn_12_748_MovieModule {
     u8 pad_00[0x4];
     s32 mode;           /* 0x04 */
