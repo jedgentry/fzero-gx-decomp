@@ -2,7 +2,7 @@
 #include "msl/string.h"
 #include "sofdec/sfd_header_inf.h"
 #include "sofdec/uty_ppc.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 2206 objdump lines differ here (most in mwsfcre_CreateSfd). */
 /* mwsfdcre.c (CRI MWPLY): creation and destruction of a player. The library is compiled with deferred
  * inlining, so this file is in the opposite order of the retail code. The calls that retail does not
  * keep are marked; their messages are in the retail .rodata of this file. */

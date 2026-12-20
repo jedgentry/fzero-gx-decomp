@@ -1,6 +1,6 @@
 #include "types.h"
 #include "sofdec/mpvidct_ppc.h"
-
+/* WARNING: compiler-diff device, not original code: built with GC/2.7 (units.json mw_version) while every other CRI unit of movie_module is GC/1.3.2 (cftfx.c builds only under 1.3.2). Under GC/1.3.2, 1.3.2r and 2.0, DCT_FsriInitScanTbl's unrolled loop stores destination[i] before it loads source[i + 1] (4 objdump lines); 2.5, 2.6 and 2.7 hoist the load, and only because `source` is const (without const 2.5 and 2.7 give the 1.3.2 order). No GC/1.3.2 spelling tried reaches it: no const, pointer increments, a local for the scan value, pointer parameters, a char or u8 destination, a const char source. */
 typedef struct DctFsriParams {
     s8 coded[0x28];
     s32 coded_block_pattern;

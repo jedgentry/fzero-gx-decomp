@@ -1,6 +1,6 @@
 #include "sofdec/sfx.h"
 #include "types.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags); the other SFX units use the base -inline auto. Without it 5136 objdump lines differ (most in fn_12_21C8 and fn_12_1578). */
 typedef struct Sig_fn_12_748_MovieModule {
     u8 pad_00[0x4];
     s32 mode;           /* 0x04 */
@@ -728,8 +728,8 @@ void fn_12_13D0(u32 arg0, struct fn_12_13D0_Arg1 *arg1, u32 arg2) {
     fn_12_132C( (void *)(u32)(arg0), (void *)((u32)arg1), (void *)(u32)((arg2 + (loc_C[0] << 1))));
 }
 
-/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other C unit of movie_module
- * (79 units). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
+/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other CRI unit of movie_module
+ * (78 units; _prolog.c is the REL's own code and is built without it). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
  * stmw/lmw and none saves them with individual stw or _savegpr; functions saving 1-4 GPRs use stw (MWCC's threshold
  * under this flag). In this file: 8 stmw functions (5-7 registers) and 5 four-or-fewer register functions with stw.
  * So the CRI Sofdec objects were built with lmw/stmw on. */
