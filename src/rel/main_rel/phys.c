@@ -2903,7 +2903,12 @@ void fn_1_E3324(void) {
      * it a declared local in r27 (retail) instead of a rematerialised constant. Measured: a plain `u8 *name` local
      * gives 99 rows (an `addi r0; mr` copy and a register shift), passing lbl_1_data_3DDA8 directly 24 (the hoisted
      * address takes r29), a string literal 26, and the loop as a shared inline helper (fn_1_E7764's E7764Loop1
-     * form, in five declaration orders) 52-64. */
+     * form, in five declaration orders) 52-64. F-Zero AX (main.dol 800e2388/800e63b4, evidence only) passes the
+     * string directly here (hoisted straight into a callee-saved register; its plain-local caller 800e863c shows the
+     * `addi r0; mr` copy instead); in GX the direct argument is at best 14 rows in fn_1_E3778 (n/i/p/j declared
+     * n, i, p, j: only i and the hoisted address swap r30/r28): the hoisted address is a code-generator temporary
+     * that colours before the inlined phys_init_each_object's locals, while the carrier's scalarized member
+     * (IRO_ScalarizeClassDataMembers) colours after them. */
     struct { u8 *value; } name;
     s16 j;
 
