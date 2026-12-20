@@ -1602,13 +1602,13 @@ the near-miss pass" for one that leaves no instruction (sel_static_disp.c fn_1_1
 All six devices of src/dol/lg/lg.c reproduce one thing: the compiler treated small-data globals and float literals
 like memory behind a pointer (a literal is reloaded inside a loop, a small-data global is reloaded after a store, and
 the scheduler orders such loads like loads through a pointer). No shipped build does this: 1.3.2, 2.0, 2.5, 2.6 and
-2.7 each leave ten of the file's 37 functions different. GC/2.0p1, which builds the file here, is a binary patch of
+2.7 each leave ten of the file's 37 functions different. GC/2.0p1, which built the file until then, is a binary patch of
 2.0 made for the decompilation of another game whose retail code shows the same behaviour; it has part of it, and the
-devices supply the rest. The CC0 decompilation of MWCC carries a fuller source-level model of that compiler ("2.0p2").
+devices supplied the rest. The CC0 decompilation of MWCC carries a fuller source-level model of that compiler ("2.0p2").
 Built natively for diagnosis, the model gives retail's instructions in all 37 functions and retail's literal pool
 from source without any device (plain member, plain state words, 4096.0f and 1024.0f as literals, the sine in a
-temporary of its own). Whether to build lg.c with that model is the owner's decision; until then the devices stay
-marked. The three other units on GC/2.0p1 (MWTrace.c, e_acos.c, MWCriticalSection_gc.c) match under the plain 2.0
+temporary of its own). The owner accepted the model (DECISIONS.md C71, C72): lg.c now builds with the published
+GC/2.0p2 binary and has no devices. The three other units that were on GC/2.0p1 (MWTrace.c, e_acos.c, MWCriticalSection_gc.c; now GC/2.0) match under the plain 2.0
 model too.
 
 ### An asm function reads struct fields by name, and one pragma pair disappears with it (THPBits.c)
@@ -1631,8 +1631,8 @@ the initialiser places it at its first use, which is why a helper that touched i
 from the source: with `register u32 reg;` and `asm { mr reg, reg }` anywhere in the function the register-word chain
 (`rlwinm r0; mr r10,r0; rlwimi r10`) of fn_80072014 is retail's, 0 rows in USA, Japan and PAL, with no pragma. An asm
 statement that emits an instruction but does not name reg disables splitting for the whole function too, with a
-different allocation; an empty `asm { }` does nothing. This explains the mechanism only: retail has no asm there, so
-the pragma stays marked as a device.
+different allocation; an empty `asm { }` does nothing. This explains the mechanism only: retail has no asm there. The file is now
+built with `-opt nolifetimes` (owner, DECISIONS.md C76) and the pragma is gone (see the note in gxutil.c).
 
 ### `#pragma always_inline on` replaces the two inline limits (mpvabdec.c, GC/1.3.2)
 
@@ -1641,7 +1641,7 @@ MWCC does not expand a function declared `inline` that exceeds `inline_max_size`
 lifts both limits for every `inline` function defined after it: mpvabdec.c's single pragma gives the same 4390-instruction
 MPVABDEC_NintraBlock and MPVABDEC_IntraBlockDc11 as the earlier pair of 100000 limits, 0 differing lines. It must stay on to
 the end of the file (a reset before Dc11 gives 7870 lines). It explains the mechanism only: no reference decompilation
-uses it, so it stays a marked device.
+uses it. It was a marked device; it is now a plain note that calls it a stand-in (owner, DECISIONS.md C74).
 
 Read from the CC0 compiler source (CInline.c) and checked with irolog (GC_2_6 reproduces the file), 2026-12-19:
 
@@ -1673,7 +1673,7 @@ A plain, union-punned or pointer-punned `s32` slot keeps a dead store and forwar
 
 ### When a stack-passed parameter counts as escaped (ADX decoders, GC/1.3.2)
 
-The ADX decoders' devices (adx_dcd5.c, adx_bwav.c, adx_bsps.c) all make the stack slots of the stack-passed
+The ADX decoders' steering in adx_dcd5.c and adx_bwav.c makes the stack slots of the stack-passed
 parameters "escaped", so the final scheduler orders their loads after the prologue's `stmw` (or a store through a
 pointer) as retail does. Read from the CC0 compiler source (`Alias.c`, the GC < 2.5 paths) and confirmed on real
 GC/1.3.2: a local or parameter joins the worst-case alias set only through its address in back-end PCode, when the
@@ -1693,7 +1693,10 @@ optimization, whose instructions retail lacks); an empty `if` on the address is 
 and the plain body (both reproduce GC/1.3.2's bytes) differ only in the copy and the plain body's loop-invariant
 hoist of the parameter: the decision is the back end's, not the source optimizer's. So no plain source compiled by a
 shipped compiler (all of 1.0 to 3.0a5.2 and 2.0p2 measured) gives retail's order; MK Deception's identical
-ADX_DecodeMono4 text gives that game's retail with stock GC/2.7. The devices stay marked.
+ADX_DecodeMono4 text gives that game's retail with stock GC/2.7. The steering stays, marked `MISSING CRI COMPILER
+BEHAVIOUR` (DECISIONS.md C76; docs/CRI_COMPILER.md). adx_bsps.c's `#pragma scheduling 7450` (ADX_DecodeInfoSpsd)
+is not part of this family: there retail loads the stack argument *before* the store through data_offset, the
+opposite of the order an escaped slot forces, and the pragma changes the scheduler's machine model, not alias sets.
 
 ### Which half of a 16/16 pack is loaded first (GC/1.3.2, cftfx.c fn_12_3DBE0)
 
@@ -1704,6 +1707,16 @@ names of the variables. Spelt `((a & 0xFFFF) << 16) | (b & 0xFFFF)`, it emits th
 whole allocation). In a sequence of packs the earlier ones load the shifted operand first in both spellings. So a retail
 pack that loads the shifted word first and is the last of its block is evidence for the explicit `& 0xFFFF` on the
 shifted operand. Measured with small probe functions compiled in the unit (EXP-z5 p1-p3) and in fn_12_3DBE0 itself.
+
+Correction and mechanism (2026-12-19, r10, GC/1.3.2 allocator capture `tools/capture/capture_native.py`): what decides
+the order is whether the masked operand's load is forwarded. `b = table[i]; out = (a << 16) | (b & 0xFFFF);` forwards
+the load into the store expression; it becomes a code-generator temporary created after `a`'s load, so it is numbered
+higher, coloured first and issued first. Building the word in the variable before storing it,
+`b = (a << 16) | (b & 0xFFFF); out = b;`, keeps the load in b's own live range (an IR temporary numbered below every
+code-generator temporary): `a` is loaded first and the registers follow retail. In fn_12_3DBE0 that form at all four
+packs replaced the volatile view (0 diff lines); building the word in `a` instead gives 16 to 26 lines. The
+`((a & 0xFFFF) << 16)` spelling fixes the load order but not the registers (24 lines), so it is not evidence of the
+original spelling on its own.
 
 ### When a constant 0 stays a fresh `li` in each branch (memcard.c fn_1_B4AC0, GC/1.3.2)
 
@@ -1720,17 +1733,8 @@ read after `g = 0` is replaced by the literal in the IR (so `(g & ~0xF) | x` fol
 the read goes through a struct or union member. Diagnostic: retail `li rA,0; stb rA,g` before a branch and another
 `li rB,0` as an insert base inside each arm.
 
-Correction and mechanism (2026-12-19, r10, GC/1.3.2 allocator capture `tools/capture/capture_native.py`): what decides
-the order is whether the masked operand's load is forwarded. `b = table[i]; out = (a << 16) | (b & 0xFFFF);` forwards
-the load into the store expression; it becomes a code-generator temporary created after `a`'s load, so it is numbered
-higher, coloured first and issued first. Building the word in the variable before storing it,
-`b = (a << 16) | (b & 0xFFFF); out = b;`, keeps the load in b's own live range (an IR temporary numbered below every
-code-generator temporary): `a` is loaded first and the registers follow retail. In fn_12_3DBE0 that form at all four
-packs replaced the volatile view (0 diff lines); building the word in `a` instead gives 16 to 26 lines. The
-`((a & 0xFFFF) << 16)` spelling fixes the load order but not the registers (24 lines), so it is not evidence of the
-original spelling on its own.
-
 ### A local that holds a volatile read and feeds a call argument raises every neighbour's degree (sfd_tim.c, GC/1.3.2)
+
 Measured 2026-12-19 with tools/capture/capture_native.py on sftim_IsGetFrmTime. `frame_clock = handle->...frame_clock;`
 (the field is volatile) followed by `fn_12_332DC(value, scale, frame_clock, ...)`: copy propagation does not forward a
 volatile read, so the named local survives as a web; the coalescer merges it into the argument register r5, so it emits
@@ -1741,6 +1745,7 @@ reconstructs the same function with exactly this local. A web that must stay in 
 any change in the code; IR temps numbered below it that simplify pushes first (CSE temps, short-lived parameters) cost
 one each. Check the neighbour list in the capture (`coloring-*-before.json`, `neighbors`, `coalesced`): every member of a
 coalesced class counts separately.
+
 ### Which optimizer step makes a loop step value decides its register (fn_12_3DBE0, GC/1.3.2, 2026-12-19)
 
 Measured with the GC/1.3.2 allocator capture (`tools/capture/capture_native.py`) and read against the mweppc optimizer
@@ -1758,6 +1763,7 @@ caller-saved register). A second definition that is a self-assignment with a con
 loop-invariant expression (step 1); `v = (v << 2) & ~15` is not a self-assignment, keeps a second live range and is
 split (step 3). In fn_12_3DBE0 retail needs output_skip > y_step > rewind: `output_skip * 4` in the y tail (motion),
 `y_step = source->y_stride & ~3` repeating rewind's first value `rewind = source->y_stride & ~3` (CSE), and
-`rewind = (rewind << 2) & ~15` (split). That replaced one-field struct carriers whose dead zero stores fixed the
-numbering through scalarization (first access order).
+`rewind = (rewind << 2) & ~15` (split). That form replaced one-field struct carriers whose dead zero stores fixed the
+numbering through scalarization (first access order). It is not shown to be the original spelling: the critic judged
+the rewrite a device swap, and cftfx.c keeps it as a plain note that calls it a stand-in (owner, DECISIONS.md C75).
 
