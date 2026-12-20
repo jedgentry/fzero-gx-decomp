@@ -200,6 +200,9 @@ static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
  * CC0 MWCC source) and reproduces this file without the pragma; added to the 33 other files with this file's
  * flags it changes nothing, because none of them has an inline function over the limits. That moves the same
  * steering into the build without evidence that CRI used it, so the pragma stays where it can be seen.
+ * Measured 2026-12-19: `-inline always` added to all 80 movie_module units breaks four files that carry no inline
+ * pragma (mwsfdsfx.c, sfd_adxt.c, sfd_con.c, sfd_ply.c: 13 functions), so the original build had the default limits
+ * there and the bypass was local to this file; `-inline auto,level=1..7` leaves the helpers unexpanded.
  * Measured 2026-12-14: writing the helpers out inside MPVABDEC_NintraBlock with the file's own macros
  * (MPV_PEEK_BITS, MPV_CONSUME_BITS, jumps for the early returns) and no pragma gives retail's prologue and frame
  * but other registers (about 7800 differing lines); merging only DecodeNonIntraAC into the caller, with the

@@ -599,7 +599,11 @@ int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
  * Declared `inline`, sftim_IsGetFrmTime (over 30 statements, so never automatic) would count: its estimate is 439 and
  * this function's 466, and with the limit (`inline_max_size`, default 512) below 439 the whole file matches without
  * this pragma, both calls kept, order unchanged. At the default limit the reconstructed body is about 60 units short,
- * so the original either had a larger sftim_IsGetFrmTime body, a lower limit, or this pragma; nothing shows which. */
+ * so the original either had a larger sftim_IsGetFrmTime body, a lower limit, or this pragma; nothing shows which.
+ * Measured 2026-12-19: the driver's whole inline state is five fields (dontinline, autoinline, alwaysinline, inline
+ * level, defer_codegen: the GC/1.3.2 `-inline` help text and OptsFrontEndC.opt of the CC0 MWCC source). Without this
+ * pragma `-inline always`, `all`, `on`, `smart` and `level=0` still expand it (18 lines), `level=1` and `noauto` change
+ * other functions, so no build setting replaces the pragma. */
 #pragma dont_inline on
 int SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, int value, int scale) {
     int ready;
