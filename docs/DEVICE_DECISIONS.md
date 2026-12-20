@@ -47,3 +47,15 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   device. (4) OSReset's 16-byte frame pad stands for an unrecovered construct of that SDK revision (ac/sms 16 bytes,
   tww/mkdd/pikmin2/bfbb/mp4 12, sa2b/pikmin gated on the OS build version): it is a stand-in counted with the LOST
   CODE stand-ins, not a device.
+- **C82 (2026-12-20).** Answers after the round-15 critic. (1) Six CRI Sofdec files are built with a per-file
+  `noauto` value as CRI build configuration, the class of camera_c.c under C81: sfd_mps.c, mwsfdply.c, mwsfdsvr.c,
+  sfx_cnv.c, sfd_hds.c and sfd_mpv.c. Retail calls small same-file plain functions that automatic inlining expands
+  in every order regime (auto with deferred code generation in the present order, and non-deferred auto with the
+  source in retail order), so auto inlining was off for each file; for sfd_mpv this rests on address order, not a
+  retail-order compile. mwsfdcre.c stays a device until a retail-order `-inline auto` check: its bytes show only
+  that it departs from the library's setting. (2) _prolog.c fn_1_95C's reuse of the arena-size variable for the
+  parts base is a REVIEW NOTE: reuse adds no construct, and the function already reuses `i` and `name`. (3)
+  OSReset's stand-in comment says plainly that it is counted with the STRIPPED-FUNCTION STAND-IN markers although
+  nothing was stripped. (4) Critic verdicts taken: phys.c `phys_reset_objects` (two callers) is accepted;
+  `phys_set_object_attrs` (one caller), THPDec_draw.c `SkipAppSegment` and effect_car.c fn_1_6FFA0's `inline` keep
+  their code with a WARNING marker; the decompiler-added `const` parameters of movie_module are dropped.
