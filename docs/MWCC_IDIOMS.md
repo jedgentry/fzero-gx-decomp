@@ -1767,3 +1767,16 @@ split (step 3). In fn_12_3DBE0 retail needs output_skip > y_step > rewind: `outp
 numbering through scalarization (first access order). It is not shown to be the original spelling: the critic judged
 the rewrite a device swap, and cftfx.c keeps it as a plain note that calls it a stand-in (owner, DECISIONS.md C75).
 
+
+## Round 13 laws (lane E4, 2026-12-20)
+- GC/1.2.5n frame homes from inline calls: an INLINED call's result assigned to a local owns a frame
+  home (8 bytes), even when the local is never read (OSReset.c `rc = CallResetFunctions(1);`: 48 -> 56)
+  and when it is converted on assignment (THPDec_draw.c `seglen = SegLen(dec);` with `int SegLen`,
+  `u16 len = SegLen(dec)`: 56 -> 64). A non-inline call's dead result (`rc = OSDisableInterrupts();`)
+  owns none. So a frame a word or two short of retail's next to a small read helper is a missing
+  inline helper before it is a missing local.
+- GC/1.3.2 first-definition copy: when a named local is defined from a call result, its FIRST definition
+  lowers as `mr r0,r3 ... mr r4,r0` (the copy into a pass-1 web does not coalesce); later definitions
+  coalesce (`mr r4,r3`). If retail shows that copy at only one of many `x = f(...)` sites, the variable
+  whose first definition sits there is the one used at all of them (sasnd_core.c fn_80065F34: one `n`
+  for every DVDReadPrio length instead of `len` + `n`).
