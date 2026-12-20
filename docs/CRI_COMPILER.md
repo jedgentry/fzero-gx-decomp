@@ -33,7 +33,14 @@ turns up.
 | File | Markers | Functions |
 |---|---:|---|
 | `src/dol/adx/adx_dcd5.c` | 10 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono (parameter copies only), ADX_DecodeMono4 |
-| `src/dol/adx/adx_bwav.c` | 4 | ADX_DecodeInfoWav (and the WAV_SWAP32 macro) |
+| `src/dol/adx/adx_bwav.c` | 3 | ADX_DecodeInfoWav |
+| `src/dol/adx/adx_bsps.c` | 2 | ADX_DecodeInfoSpsd |
+
+adx_bwav's WAV_SWAP32 macro is a REVIEW NOTE, not a CRI marker (DECISIONS.md C78: CRI's own adx_bau.c has a SWAP32
+macro). ADX_DecodeInfoSpsd used `#pragma scheduling 7450` until 2026-12-20 (round 13); that is not a library
+setting (`-proc 7450` on every dol/adx and dol/ahx unit: 183 of 517 functions in 44 of 57 units differ), and the
+documented form closes it: with the stack slots aliased by every store, the loads keep their source position ahead
+of the store through data_offset, and EXP-d21a's patched compiler makes the plain body exact.
 
 ADX_DecodeSte4AsSte and ADX_DecodeSte4AsMono also need more than the escape. Even the declined model compiler leaves
 each of them one instruction short, so their remaining steering is not explained yet.
@@ -46,5 +53,3 @@ off`, and the parameter copies it needs). These are ordinary steering and carry 
   writes that reorder the first schedule, and the dead `zero` arm of the inner-loop clamp.
 - `include/adx_compiler_diff.h`: the `ADX_COMPILER_DIFF_DEAD_WRITE` macro (a dead inline `mr r6`; asm-only
   steering, technique from a project that is not a permitted evidence source).
-- ADX_DecodeInfoSpsd's `#pragma scheduling 7450`: it orders the stack-argument loads *before* a store, the opposite
-  of what an escaped slot does.
