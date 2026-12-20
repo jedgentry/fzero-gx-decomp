@@ -196,7 +196,9 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * with it, and with the dead arm replaced by the plain prediction, 6 rows. The pragma is what keeps the coefficient
  * copies c0 and c1 in the argument registers r9 and r10; using coefficient0 and coefficient1 directly under it is
  * 116 rows off. Tried: rounds 3-12 (EXP-t1, u1, a28a, d8): every source order, the escape family of the other
- * decoders alone (9 rows at best), C dead copies in place of the asm writes under this pragma (192-297 rows). */
+ * decoders alone (9 rows at best), C dead copies in place of the asm writes under this pragma (192-297 rows).
+ * Round 13 (E3): the escape family alone (copies, compares, opt_dead_assignments off) with the gain update and the
+ * sample decode/mix as inline helpers (their locals then number as temporaries): 129 to 319 rows. */
 #pragma opt_propagation off
 /* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
  * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`;
