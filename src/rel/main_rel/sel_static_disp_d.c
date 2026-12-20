@@ -333,11 +333,11 @@ s16 fn_1_14D670(void) {
 /* A part's flags: which game rewards it, and how its name goes into a machine's. */
 u32 fn_1_14D6D8(s16 index) {
     u32 flags[75] = {
-        0x80000000, 0x10000000, 0x80000000, 0x80000000, 0x80000000, 0x80000000, 0x00000000, 0x80000000, 0x10000000,  /* fzgx-allow: A1 flag words, not addresses */
-        0x60000000, 0x80000000, 0x90000000, 0x00000000, 0x20000000, 0x20000000, 0x80000000, 0x80000000, 0x10000000,  /* fzgx-allow: A1 flag words, not addresses */
-        0x00000000, 0x20000000, 0x20000000, 0x80000000, 0x90000000, 0x00000000, 0x00000000, 0x80000000, 0x10000000,  /* fzgx-allow: A1 flag words, not addresses */
-        0x80000000, 0x00000000, 0x80000000, 0x80000000, 0x80000000, 0x20000000, 0x80000000, 0x60000000, 0x80000000,  /* fzgx-allow: A1 flag words, not addresses */
-        0x00000000, 0x20000000, 0x10000000, 0x00000000, 0x80000000, 0x00000000, 0x80000000, 0x80000000, 0x10000000,  /* fzgx-allow: A1 flag words, not addresses */
+        0x80000000, 0x10000000, 0x80000000, 0x80000000, 0x80000000, 0x80000000, 0x00000000, 0x80000000, 0x10000000,
+        0x60000000, 0x80000000, 0x90000000, 0x00000000, 0x20000000, 0x20000000, 0x80000000, 0x80000000, 0x10000000,
+        0x00000000, 0x20000000, 0x20000000, 0x80000000, 0x90000000, 0x00000000, 0x00000000, 0x80000000, 0x10000000,
+        0x80000000, 0x00000000, 0x80000000, 0x80000000, 0x80000000, 0x20000000, 0x80000000, 0x60000000, 0x80000000,
+        0x00000000, 0x20000000, 0x10000000, 0x00000000, 0x80000000, 0x00000000, 0x80000000, 0x80000000, 0x10000000,
         0x20000000, 0x90000000, 0x00000000, 0x90000000, 0x20000000, 0x80000009, 0x8000001A, 0x10000002, 0x60000001,  /* fzgx-allow: A1 flag words, not addresses */
         0x00000018, 0x8000000A, 0x80000002, 0x90000003, 0x0000000A, 0x8000000B, 0x0000001B, 0x20000010, 0x90000002,  /* fzgx-allow: A1 flag words, not addresses */
         0x80000013, 0x2000001A, 0x0000000B, 0x80000019, 0x20000000, 0x8000001B, 0x20000011, 0x10000012, 0x80000008,  /* fzgx-allow: A1 flag words, not addresses */
@@ -758,21 +758,21 @@ s32 fn_1_14E9A8(const PartInfo *a, const PartInfo *b) {
 /* fzgx:begin fn_1_14E9E4 */
 void fn_1_14E9E4(s16 part, PartInfo *out) {
     PartInfo info[75] = {
-        { 0, 0, 0.0f, 7, 8, 0x80000000 }, { 1, 0, 0.0f, 9, 15, 0x10000000 }, { 2, 0, 0.0f, 3, 8, 0x80000000 },  /* fzgx-allow: A1 flag words, not addresses */
-        { 3, 0, 0.0f, 1, 8, 0x80000000 }, { 4, 0, 0.0f, 9, 8, 0x80000000 }, { 5, 0, 0.0f, 3, 8, 0x80000000 },  /* fzgx-allow: A1 flag words, not addresses */
-        { 6, 0, 0.0f, 3, 4, 0x00000000 }, { 7, 0, 0.0f, 5, 8, 0x80000000 }, { 8, 0, 0.0f, 5, 15, 0x10000000 },  /* fzgx-allow: A1 flag words, not addresses */
-        { 9, 0, 0.0f, 7, 99, 0x60000000 }, { 10, 0, 0.0f, 7, 8, 0x80000000 }, { 11, 0, 0.0f, 3, 15, 0x90000000 },  /* fzgx-allow: A1 flag words, not addresses */
+        { 0, 0, 0.0f, 7, 8, 0x80000000 }, { 1, 0, 0.0f, 9, 15, 0x10000000 }, { 2, 0, 0.0f, 3, 8, 0x80000000 },
+        { 3, 0, 0.0f, 1, 8, 0x80000000 }, { 4, 0, 0.0f, 9, 8, 0x80000000 }, { 5, 0, 0.0f, 3, 8, 0x80000000 },
+        { 6, 0, 0.0f, 3, 4, 0x00000000 }, { 7, 0, 0.0f, 5, 8, 0x80000000 }, { 8, 0, 0.0f, 5, 15, 0x10000000 },
+        { 9, 0, 0.0f, 7, 99, 0x60000000 }, { 10, 0, 0.0f, 7, 8, 0x80000000 }, { 11, 0, 0.0f, 3, 15, 0x90000000 },
         { 12, 0, 0.0f, 1, 5, 0x00000000 }, { 13, 0, 0.0f, 1, 5, 0x20000000 }, { 14, 0, 0.0f, 3, 3, 0x20000000 },
-        { 15, 0, 0.0f, 1, 8, 0x80000000 }, { 16, 0, 0.0f, 5, 8, 0x80000000 }, { 17, 0, 0.0f, 7, 15, 0x10000000 },  /* fzgx-allow: A1 flag words, not addresses */
+        { 15, 0, 0.0f, 1, 8, 0x80000000 }, { 16, 0, 0.0f, 5, 8, 0x80000000 }, { 17, 0, 0.0f, 7, 15, 0x10000000 },
         { 18, 0, 0.0f, 5, 5, 0x00000000 }, { 19, 0, 0.0f, 5, 4, 0x20000000 }, { 20, 0, 0.0f, 5, 4, 0x20000000 },
-        { 21, 0, 0.0f, 5, 8, 0x80000000 }, { 22, 0, 0.0f, 3, 15, 0x90000000 }, { 23, 0, 0.0f, 9, 10, 0x00000000 },  /* fzgx-allow: A1 flag words, not addresses */
-        { 24, 0, 0.0f, 7, 7, 0x00000000 }, { 25, 1, 0.0f, 7, 8, 0x80000000 }, { 26, 1, 0.0f, 7, 15, 0x10000000 },  /* fzgx-allow: A1 flag words, not addresses */
-        { 27, 1, 0.0f, 1, 8, 0x80000000 }, { 28, 1, 0.0f, 5, 4, 0x00000000 }, { 29, 1, 0.0f, 5, 8, 0x80000000 },  /* fzgx-allow: A1 flag words, not addresses */
-        { 30, 1, 0.0f, 3, 8, 0x80000000 }, { 31, 1, 0.0f, 9, 8, 0x80000000 }, { 32, 1, 0.0f, 9, 3, 0x20000000 },  /* fzgx-allow: A1 flag words, not addresses */
-        { 33, 1, 0.0f, 3, 8, 0x80000000 }, { 34, 1, 0.0f, 7, 99, 0x60000000 }, { 35, 1, 0.0f, 9, 8, 0x80000000 },  /* fzgx-allow: A1 flag words, not addresses */
+        { 21, 0, 0.0f, 5, 8, 0x80000000 }, { 22, 0, 0.0f, 3, 15, 0x90000000 }, { 23, 0, 0.0f, 9, 10, 0x00000000 },
+        { 24, 0, 0.0f, 7, 7, 0x00000000 }, { 25, 1, 0.0f, 7, 8, 0x80000000 }, { 26, 1, 0.0f, 7, 15, 0x10000000 },
+        { 27, 1, 0.0f, 1, 8, 0x80000000 }, { 28, 1, 0.0f, 5, 4, 0x00000000 }, { 29, 1, 0.0f, 5, 8, 0x80000000 },
+        { 30, 1, 0.0f, 3, 8, 0x80000000 }, { 31, 1, 0.0f, 9, 8, 0x80000000 }, { 32, 1, 0.0f, 9, 3, 0x20000000 },
+        { 33, 1, 0.0f, 3, 8, 0x80000000 }, { 34, 1, 0.0f, 7, 99, 0x60000000 }, { 35, 1, 0.0f, 9, 8, 0x80000000 },
         { 36, 1, 0.0f, 1, 10, 0x00000000 }, { 37, 1, 0.0f, 5, 4, 0x20000000 }, { 38, 1, 0.0f, 3, 15, 0x10000000 },
-        { 39, 1, 0.0f, 3, 5, 0x00000000 }, { 40, 1, 0.0f, 7, 8, 0x80000000 }, { 41, 1, 0.0f, 9, 5, 0x00000000 },  /* fzgx-allow: A1 flag words, not addresses */
-        { 42, 1, 0.0f, 5, 8, 0x80000000 }, { 43, 1, 0.0f, 5, 8, 0x80000000 }, { 44, 1, 0.0f, 1, 15, 0x10000000 },  /* fzgx-allow: A1 flag words, not addresses */
+        { 39, 1, 0.0f, 3, 5, 0x00000000 }, { 40, 1, 0.0f, 7, 8, 0x80000000 }, { 41, 1, 0.0f, 9, 5, 0x00000000 },
+        { 42, 1, 0.0f, 5, 8, 0x80000000 }, { 43, 1, 0.0f, 5, 8, 0x80000000 }, { 44, 1, 0.0f, 1, 15, 0x10000000 },
         { 45, 1, 0.0f, 7, 4, 0x20000000 }, { 46, 1, 0.0f, 1, 15, 0x90000000 }, { 47, 1, 0.0f, 5, 7, 0x00000000 },
         { 48, 1, 0.0f, 5, 15, 0x90000000 }, { 49, 1, 0.0f, 3, 5, 0x20000000 }, { 50, 2, 0.0f, 9, 8, 0x80000009 },  /* fzgx-allow: A1 flag words, not addresses */
         { 51, 2, 0.0f, 5, 8, 0x8000001A }, { 52, 2, 0.0f, 5, 15, 0x10000002 }, { 53, 2, 0.0f, 9, 99, 0x60000001 },  /* fzgx-allow: A1 flag words, not addresses */
@@ -1088,22 +1088,27 @@ void fn_1_14F46C(PartSelection *selection) {
 /* fzgx:end fn_1_14F46C */
 
 /* fzgx:begin fn_1_14F608 */
+/* game/cardata.lz as fn_1_95C (_prolog.c) maps it with the game's own MMU (dol/av/mmu.c): the 41 machines at the
+ * virtual address 0x23800000, their names from +0x1CE0, then 25 bodies, 25 cockpits and 25 boosters from +0x1F04. */
+#define CARDATA_VIRTUAL_ADDRESS 0x23800000
+#define CARDATA_PARTS ((MachineParameterRecord *)(CARDATA_VIRTUAL_ADDRESS + 0x1F04))
+
 MachineParameterRecord *fn_1_14F608(s16 part) {
     MachineParameterRecord *base;
     s16 kind = fn_1_14F344(part);
 
     switch (kind) {
     case PART_BODY:
-        base = (MachineParameterRecord *)0x23801F04; /* fzgx-allow: A2 table base literal matches retail */
+        base = CARDATA_PARTS;
         break;
     case PART_COCKPIT:
-        base = (MachineParameterRecord *)0x23803098; /* fzgx-allow: A2 table base literal matches retail */
+        base = CARDATA_PARTS + 25;
         break;
     case PART_BOOSTER:
-        base = (MachineParameterRecord *)0x2380422C; /* fzgx-allow: A2 table base literal matches retail */
+        base = CARDATA_PARTS + 50;
         break;
     default:
-        base = (MachineParameterRecord *)0x23801F04; /* fzgx-allow: A2 table base literal matches retail */
+        base = CARDATA_PARTS;
         break;
     }
     return &base[fn_1_14F118(part, kind)];
