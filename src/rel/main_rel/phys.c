@@ -50,7 +50,11 @@
  * fn_1_DFBBC. Splitting push_apart into one helper per branch with the 0x400 test and chain in fn_1_DFBBC: 128 rows
  * (each helper gets its own -1.0f web; mass's degree reaches K and it colours first), 28 with one shared `neg` local in
  * fn_1_DFBBC (it numbers below split()'s -1.0f temporary: f25/f26 swap). Retail needs the three separate sites in one
- * inline function (one web, created at the second inline level). */
+ * inline function (one web, created at the second inline level). Round 15 (back-end log, GC/2.5): fn_1_DFBBC's own
+ * locals are numbered below every front-end temporary and IRO temporaries are created after inlining, so only a local
+ * of an inline function expanded directly into fn_1_DFBBC is numbered there. That tree is 686 by MWCC's estimate with
+ * the present helpers (630 with them written out). push_apart's body written in fn_1_DFBBC itself (no size test) is
+ * 169 to 203 rows. */
 #pragma inline_max_size(800)
 
 
