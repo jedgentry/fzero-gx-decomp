@@ -61,7 +61,10 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
 }
 
 /* Per-event slot updates for fn_80063F38.
- * REVIEW NOTE (inferred from the compiler, no source evidence): retail colours `split` as an inline-function local
+ * WARNING: compiler-diff device, not original code: SndSlotKeyOn and SndSlotPitch are one-caller helpers chosen to
+ * put fn_80063F38 over MWCC's 30-statement auto-inline limit; nothing else shows this split (the earlier single
+ * SndSlotEvent helper satisfied the allocator capture as well). Measured: one helper for the whole switch gives 26
+ * statements and fn_80063F38 is inlined at its three call sites. Details: retail colours `split` as an inline-function local
  * (allocator capture: its web is numbered among the inline temporaries, not the named locals), and under the
  * library's -inline auto fn_80063F38 must have more than 30 statements (retail calls it; with one helper for the
  * whole switch it has 26 and is inlined at its three call sites). The switch written in fn_80063F38 with a helper per
