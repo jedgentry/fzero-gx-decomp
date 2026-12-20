@@ -205,7 +205,14 @@ static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
  * but other registers (about 7800 differing lines); merging only DecodeNonIntraAC into the caller, with the
  * pragmas, is 7859. Retail keeps more temporaries alive than a hand-merged body does, which the parameter copies of
  * a separate inline function explain; so the helpers are real functions in the original and only their expansion
- * needs a reason. None of the permitted reference decompilations uses always_inline in game or middleware source, so there is no evidence that the original did. */
+ * needs a reason. None of the permitted reference decompilations uses always_inline in game or middleware source, so there is no evidence that the original did.
+ * Measured 2026-12-19: the size limits apply per caller (CInline.c of the CC0 MWCC source halves inline_max_size, 512, while
+ * the caller's expanded size exceeds inline_max_total_size, 7000), so in MPVABDEC_IntraBlockDc11 even the one-line
+ * mpvabdec_AlignEscapeLookahead is not expanded without the pragma; writing `peek << 1` there instead leaves 22 lines
+ * (r12/r29 swapped between the shifted lookahead and the escape value; a copy, a two-step local, a top-level local in any
+ * position, the shift in the macro argument: all the same). Without the pragma GC/1.3 matches Dc11 and IntraBlock but not
+ * NintraBlock (4372 lines); 1.3.2r, 2.0, 2.5-2.7 behave like 1.3.2; 1.2.5n, 2.0p1, 2.0p2 change all three; no -O level or
+ * -opt switch helps. */
 #pragma always_inline on
 static inline void mpvabdec_DecodeFirst(MPVABDECContext* ctx,
                                       MPVABDECBlock* block, u32 initial_buffer,

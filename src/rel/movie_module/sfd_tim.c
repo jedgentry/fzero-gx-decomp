@@ -588,7 +588,12 @@ int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
  * (lsc.c) does carry `#pragma auto_inline off`, so CRI code did use inline pragmas.
  * Measured 2026-12-19: the callee written with a switch, a for or while loop or a one-element `ready` array is still
  * expanded (18 lines); the unit's flags are `-inline auto,deferred`, and `-inline auto` alone still expands it; `-inline
- * noauto` breaks 13 functions, static helpers included, so automatic inlining stays. */
+ * noauto` breaks 13 functions, static helpers included, so automatic inlining stays.
+ * Measured 2026-12-19 (whole file, pragma removed): GC/1.3.2r, 2.0, 2.5, 2.6, 2.7 also expand it (18 lines); 1.3, 1.2.5n,
+ * 2.0p1 and 2.0p2 change other functions of the file, so they are not this file's compiler; -O2, -O3, -O4,s and every
+ * -opt switch leave it expanded. With `deferred` really removed (both -inline values replaced) the call stays, but only
+ * because the callee is then defined after its caller; such a build emits functions in source order, so the source would
+ * have to follow retail's address order, where this function precedes its caller and is expanded again. */
 #pragma dont_inline on
 int SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, int value, int scale) {
     int ready;
@@ -637,7 +642,9 @@ static inline SfdTimeSourceFn sftim_ReadTimeFn(SfdTimeSourceFn *sources, int ind
  * IR log (tools/capture/irolog.py, 2026-12-19): the plain form's CSE pass replaces the reload of current_time_value
  * in the else arm and two reads of the address-taken local clock_scale by cached temps; retail reloads each. The pragma
  * alone does not change the plain form (still 90 lines). The clock pair as an SfdFrameTime local is 148 lines (58 in
- * the device form), as `int clock[2]` 104. */
+ * the device form), as `int clock[2]` 104.
+ * Measured 2026-12-19 (whole file): the plain form is 90 lines under GC/1.3.2r, 2.0, 2.5, 2.6 and 2.7 too (2.0p2: 130);
+ * no -O level and no -opt switch closes it without breaking other functions of the file. */
 #pragma opt_common_subs off
 void sftim_IsGetFrmTime(SfdHandle *handle, int value, int scale, int *ready, int adjustment) {
     SfdTimerLibraryWork *library;
