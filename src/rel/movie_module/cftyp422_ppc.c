@@ -1314,7 +1314,20 @@ static_check_row:
  * far off. Function-level asm is never deferred, so it is emitted ahead of the deferred C functions. Retail
  * (and MK Deception's retail) has the converters in one object with the C functions and one .rodata. Shadow
  * the Hedgehog's CC0 reconstruction of these converters needs an uncalled stand-in for the same .bss order,
- * and MK Deception writes the initializer as retail assembly. */
+ * and MK Deception writes the initializer as retail assembly.
+ * Round 14 (h6): without deferral no source order can work. MWCC gives an uninitialised (tentative) object its
+ * .bss offset when the first function that uses it is generated (CC0 mweppc BE_symbol.c GetDataPoolRoot), and
+ * every other tentative object at the end of the file in reverse declaration order (CInit_DefineTentativeData).
+ * Over all 120 orders of the initializer's pointer set-ups the `addi` order equals the .bss order, while retail
+ * has them in opposite orders (y, cb_g, cb_b, cr_r, cr_g against cr_r, cr_g, cb_b, cb_g, y); the loop body and
+ * increment orders (240 more) change nothing. Tables declared only `extern` before the initializer, defined after
+ * it, give retail's .bss but no section pool (69 lines); `= {0}` puts the tables in .data; incomplete `[]`
+ * forward declarations pool nothing either. The only other route to late generation, a reference to an inline
+ * function (CInline_ObjectAddrRef / CheckDependencies), needs a reference retail does not have (no relocation in
+ * this object names the initializer) or C++. Deferred generation restores each function's saved options, and
+ * peephole is not one of them (CMach_SetBackEndOptions), nor does `optimization_level 0` stop the peephole passes
+ * (CodeGen.c gates them on copts.peephole only). Every CRI string of this library was built in one run
+ * (May 9 2003 15:17:25-15:19:52, "Append: MW2407"). */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */
