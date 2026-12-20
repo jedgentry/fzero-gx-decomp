@@ -1289,11 +1289,10 @@ static_check_row:
 #undef CFT_ALPHA_OFFSET
 
 /* WARNING: compiler-diff device, not original code: `#pragma defer_codegen on` from here to the end of the file
- * reproduces retail's layout of this part: the five tables and CFT_dummy in .bss in reverse declaration order, and
- * the initializer's float literals pooled ahead of the converters' in .rodata. Measured (2026-12-20, GC/1.3.2):
- * without the pragma the .bss follows first use (CFT_dummy first, cr_r before cr_g) and the literals are not
- * pooled in retail's order, so movie_module.rel fails; the whole file built with deferred inlining (`-inline
- * deferred` or `auto,deferred`, as other CRI files are) gives retail's .bss and literal order, but emits the two
+ * reproduces retail's layout of this part: the five tables and CFT_dummy in .bss in reverse declaration order
+ * (.rodata is the same without it, round 13). Measured (2026-12-20, GC/1.3.2): without the pragma the .bss
+ * follows first use (CFT_dummy first, cr_r before cr_g), so movie_module.rel fails; the whole file built with
+ * deferred inlining (`-inline deferred` or `auto,deferred`, as other CRI files are) gives retail's .bss and literal order, but emits the two
  * asm converters first and the C functions in reverse order. The tables and the initializer compiled as a TU of
  * their own (scratch compile, with and without deferred inlining) give the initializer's literals in a different
  * order from retail's. Cause unknown; the table definitions follow CRI CFT_version/CFT_dummy
@@ -1306,7 +1305,16 @@ static_check_row:
  * `peephole off`/`scheduling off`; the compiler then builds retail's frame itself) and the file in reverse order
  * with `-inline deferred`, function order, .bss, .rodata and every C function are exact, but deferred code generation
  * applies the pragma state at the end of the file, so the converters lose `peephole off` (26 and 21 lines); the
- * same under GC/2.0-2.7. In an `asm {}` body MWCC also writes `addi r9,r8,0` as `mr r9,r8` (2 lines). */
+ * same under GC/2.0-2.7. In an `asm {}` body MWCC also writes `addi r9,r8,0` as `mr r9,r8` (2 lines).
+ * Round 13 (G4): without the pragma .rodata is already retail's; only the .bss order differs. Deferred code
+ * generation restores each function's scheduling, optimization level and optimizewithasm, but not its peephole
+ * setting (CC0 mweppc, CInline.h CInlineBackendOptions), so no per-function form survives it: asm bodies whose
+ * instructions are all marked as side effects (the inline assembler's own forms for that, its `scheduling off`
+ * directive, or `optimizewithasm off`) leave 14 and 10 lines, the rlwinm fusions, which the peephole makes regardless; GC/1.0-1.3 are
+ * far off. Function-level asm is never deferred, so it is emitted ahead of the deferred C functions. Retail
+ * (and MK Deception's retail) has the converters in one object with the C functions and one .rodata. Shadow
+ * the Hedgehog's CC0 reconstruction of these converters needs an uncalled stand-in for the same .bss order,
+ * and MK Deception writes the initializer as retail assembly. */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */
