@@ -570,7 +570,7 @@ int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
     return SFTIM_IsGetFrmTimeTunit(handle, frame_time->value, frame_time->scale);
 }
 
-/* WARNING: compiler-diff device, not original code: retail calls this function; without the pragma
+/* Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details: retail calls this function; without the pragma
  * -inline auto expands it in SFTIM_IsGetFrmTime (18 diff lines). The file does need automatic inlining: retail
  * expands public functions such as SFTIM_GetTime, SFTIM_GetTimeSub and SFTIM_ChkRegularTime in their callers, and
  * with it off nine functions differ. MWCC expands a function automatically when it has at most 30 statements, at
@@ -596,9 +596,9 @@ int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
  * have to follow retail's address order, where this function precedes its caller and is expanded again.
  * Measured 2026-12-19 (CC0 MWCC inliner, instrumented; then GC/1.3.2): the one inliner rule that refuses an automatic
  * candidate this small is the transitive size estimate, which adds the estimate of every expandable function it calls.
- * Declared `inline`, sftim_IsGetFrmTime (over 30 statements, so never automatic) would count: its estimate is 439 and
- * this function's 466, and with the limit (`inline_max_size`, default 512) below 439 the whole file matches without
- * this pragma, both calls kept, order unchanged. At the default limit the reconstructed body is about 60 units short,
+ * Declared `inline`, sftim_IsGetFrmTime (over 30 statements, so never automatic) would count: its estimate is 462 (439
+ * before the round-11 body), and with the limit (`inline_max_size`, default 512) at 461 or below the whole file matches without
+ * this pragma, both calls kept, order unchanged. At the default limit the reconstructed body is about 51 units short,
  * so the original either had a larger sftim_IsGetFrmTime body, a lower limit, or this pragma; nothing shows which.
  * Measured 2026-12-19: the driver's whole inline state is five fields (dontinline, autoinline, alwaysinline, inline
  * level, defer_codegen: the GC/1.3.2 `-inline` help text and OptsFrontEndC.opt of the CC0 MWCC source). Without this
@@ -640,7 +640,7 @@ static int sftim_IsNtscFilm(SfdHandle *handle) {
 
 static float sftim_ToFloat(int value);
 
-/* WARNING: compiler-diff device, not original code: with opt_common_subs on, the library pointer is in r27 and not
+/* Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details: with opt_common_subs on, the library pointer is in r27 and not
  * in r31 (90 lines, 45 words): retail's instructions with one rotation of five registers (retail: library r31, handle,
  * value, scale, ready r27..r30; with CSE: library r27, the four parameters r28..r31).
  * Mechanism (tools/capture/capture_native.py, GC/1.3.2, and the back-end log belog): the value in r31 is the address temp
