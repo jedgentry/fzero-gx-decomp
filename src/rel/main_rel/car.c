@@ -9023,7 +9023,10 @@ static inline void fn_1_8A1B4_add(CarTime *dst, CarTime *a, CarTime *b) {
  * Round 7 (tools/capture/irolog.py, GC_2_6 build giving this function's bytes): without the pragma the optimizer removes 67 dead
  * assignments in this function, with it one is logged; the pragma therefore keeps every unread store of the function to the
  * back end, not only `d = 0.0f`. The IR log shows nothing else that differs in the first loop's else block, so the instruction
- * deleted after the first schedule is made by the scheduler/peephole, not by an IR decision. */
+ * deleted after the first schedule is made by the scheduler/peephole, not by an IR decision.
+ * Round 8, without the device: GC 2.0, 2.5, 2.6, 2.7 give the same 2 lines; 1.3, 1.3.2r, 1.2.5n and 2.0p2 are far off;
+ * -O3 and -opt nodeadstore 6, no other -O level or -opt switch closes it. The function cannot be a translation unit with
+ * flags of its own: its pooled literals (base lbl_1_rodata_3508) are shared with functions before and after it. */
 #pragma opt_dead_assignments off
 
 void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {

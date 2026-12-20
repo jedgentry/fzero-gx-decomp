@@ -5686,7 +5686,9 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
  * treats only integer and float literals as constants; this pass forwards any expression within one basic block,
  * so only a branch between definition and use keeps the pointer, and retail has none there.
  * Round 7: a two-member struct wrapper, pointers to the Str structs, `&name.s[0]` and pointer-to-array forms are
- * all 94 lines; a conditional second use (`n > 100 ? namep : name.s`) keeps the pointer but adds a branch (36 lines). */
+ * all 94 lines; a conditional second use (`n > 100 ? namep : name.s`) keeps the pointer but adds a branch (36 lines).
+ * Round 8: the function cannot be a translation unit with flags of its own; it shares pooled literals with functions
+ * before and after it (fn_1_1324C4, fn_1_13B328, fn_1_13E080; fn_1_13EF64, fn_1_141614). */
 #pragma opt_propagation off
 static const fn_1_13EA9C_Str17 lbl_1_rodata_8E38 = {"\202\262\202\335\202\250\202\251\202\275\202\334\202\253\201\232"};
 
