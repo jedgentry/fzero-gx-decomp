@@ -2137,7 +2137,13 @@ void fn_1_4A0D8(const char *s) {
              * jump" rewrite) inside the IR fixpoint loop, which also runs label removal, propagation and dead-store removal; so
              * a label, `(void)x;`, `x;`, an unused local `f32 ax = x;` or a `do { .. break; } while (0)` block all give 87.
              * The whole draw block as an inline helper that returns the anchor is not inlined at default settings (959).
-             * F-Zero AX's main.dol (evidence only) has the same `bge +8; b` pair at the same test of the same function. */
+             * F-Zero AX's main.dol (evidence only) has the same `bge +8; b` pair at the same test of the same function.
+             * Round 10: between the IF and the GOTO that pass skips only Nop nodes, and it runs at every -O above 0 with no
+             * flag or pragma gate; the back-end log (GC/2.6, valid) carries the pair unchanged through every back-end stage.
+             * So the arm needs an IR node that survives the fixpoint loop and lowers to no code: an assignment to a live
+             * register variable of its own value (directly or through propagation) or a pure &&, || or ?: expression.
+             * An empty inline call, an inline helper with an early return (87), an empty counted loop (95) do not; an
+             * identity inline `x = f(x)` and `y = y` give 0 but are this same device. */
             x = x;
         } else {
             if (pkt.flags & 0x400000) {
