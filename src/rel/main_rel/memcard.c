@@ -1512,13 +1512,6 @@ typedef struct B40State {
     f32 unk_38;
 } B40State;
 
-/* fn_1_B3900 */
-typedef union B40InputBits {
-    struct { u16 pad : 7; u16 value : 9; } a;
-    struct { u16 pad : 4; u16 value : 12; } b;
-    struct { u16 pad : 5; u16 value : 11; } c;
-} B40InputBits;
-
 /* fn_1_B4AC0 */
 typedef struct {
     u16 unk_0, unk_2;
@@ -7722,8 +7715,8 @@ void fn_1_B171C(void *arg0) {
  if (flags & 0x8000) p->unk_3 = 27;
  else {
  input = &lbl_1_bss_9F8[0];
- if ((input->pressed.buttons >> 8) & 1) p->unk_3 = 27;
- else if (((input->pressed.buttons >> 11) & 1) && !(flags & 2)) {
+ if (PAD_BIT(input->pressed.buttons, 8)) p->unk_3 = 27;
+ else if (PAD_BIT(input->pressed.buttons, 11) && !(flags & 2)) {
  if (p->unk_5 == 3 && p->unk_C != 0) {
  do {} while (CARDUnmount(p->unk_0) == -1);
  fn_1_46B4(__OSCurrHeap, p->unk_C, "memcard.c", MC_LINE(0x152E));
@@ -7733,10 +7726,8 @@ void fn_1_B171C(void *arg0) {
  if (p->unk_6 != 255) { p->unk_3 = p->unk_6; p->unk_6 = 255; }
  else p->unk_3 = p->unk_5;
  p->unk_8 = -1; p->unk_A = -1; p->unk_2A &= ~4;
- /* The alternate action resamples the live input rather than using the earlier snapshot. */
- } else if ((((GamePad *)input)->pressed.buttons >> 10) & 1) {
- /* Fetch the current card-state pointer when processing the newly sampled action. */
- if (((CardContext *)p)->unk_24->unk_8 & 0x400) {
+ } else if (PAD_BIT(input->pressed.buttons, 10)) {
+ if (p->unk_24->unk_8 & 0x400) {
  p->unk_3 = 5; p->unk_24->unk_8 &= ~0x400; p->unk_24->unk_8 |= 0x200;
  p->unk_2A &= ~4; p->unk_2A |= 0x10;
  }
@@ -8706,7 +8697,6 @@ void fn_1_B38F4(int unused, void *ptr) {
 /* VIEWS */
 /* VIEWS */
 void fn_1_B3900(MemcardObj *arg0) {
-    GamePad *global;
     MemcardCard *state;
     u32 f;
 
@@ -8728,10 +8718,9 @@ void fn_1_B3900(MemcardObj *arg0) {
         if (f & 0x8000) {
             arg0->unk_3 = 0x1E;
         } else {
-            global = (GamePad *)(uintptr_t)&lbl_1_bss_9F8[0];
-            if (((u16)global->pressed.buttons >> 8) & 1) {
+            if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 8)) {
                 arg0->unk_3 = 0x1E;
-        } else if ((((u16)global->pressed.buttons >> 11) & 1) && !(f & 2)) {
+        } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 11) && !(f & 2)) {
             if (arg0->unk_5 == 3 && arg0->unk_C != 0) {
                 while (CARDUnmount(arg0->unk_0) == -1) {
                 }
@@ -8758,15 +8747,7 @@ void fn_1_B3900(MemcardObj *arg0) {
                 lbl_1_bss_718B1 = 1;
             }
             }
-        /* Retail reloads arg0->unk_24 here; the natural `(state = arg0->unk_24)->unk_8` spelling misses. */
-        /* WARNING: compiler-diff device, not original code: the redundant cast of arg0 forces that reload.
-         * Measured (irolog, round 7): the natural spelling is CSE'd with `f = arg0->unk_24->unk_8` at the top of
-         * case 1 (`Replacing common sub`); the cast makes the load's base a temp assignment that expression
-         * propagation only forwards after CSE. No qualifier is needed (an earlier version used a qualified view); a cast to any
-         * struct type view of arg0 steers the same, a cast of arg0->unk_24 alone, an inline helper, a local copy of
-         * arg0 or reading f/state do not. An original with a differently typed object view here would explain it;
-         * nothing proves that. */
-        } else if (((((GamePad *)(uintptr_t)&lbl_1_bss_9F8[0])->pressed.buttons >> 10) & 1) && (((MemcardObj *)arg0)->unk_24->unk_8 & 0x400)) {
+        } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 10) && (arg0->unk_24->unk_8 & 0x400)) {
             arg0->unk_3 = 5;
             arg0->unk_24->unk_8 &= ~0x400;
             arg0->unk_24->unk_8 |= 0x200;
@@ -9042,10 +9023,9 @@ void fn_1_B40C0(void *arg0)
             s->unk_24->unk_8 &= ~0x200;
             if ((done = s->unk_24->unk_8) & 0x8000) {
                 s->unk_3 = 27;
-            /* Sample controller input independently of work-state writes. */
-            } else if (((((B40InputBits *)&lbl_1_bss_9F8[0].pressed.buttons)->a.value >> 8) & 1)) {
+            } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 8)) {
                 s->unk_3 = 27;
-            } else if (((((B40InputBits *)&lbl_1_bss_9F8[0].pressed.buttons)->b.value >> 11) & 1) && !(done & 2)) {
+            } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 11) && !(done & 2)) {
                 if (s->unk_5 == 3 && s->unk_C != 0) {
                     while (CARDUnmount(s->unk_0) == -1) {}
                     fn_1_46B4(__OSCurrHeap, (void *)s->unk_C, "memcard.c", MC_LINE(0x1bd0));
@@ -9062,8 +9042,7 @@ void fn_1_B40C0(void *arg0)
                 s->unk_8 = -1;
                 s->unk_A = -1;
                 s->unk_2A &= ~4;
-            /* Sample the input and work pointer again for the format action. */
-            } else if ((((((B40InputBits *)&lbl_1_bss_9F8[0].pressed.buttons)->c.value >> 10) & 1)) && ((*(B40Work **)&s->unk_24)->unk_8 & 0x400)) {
+            } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 10) && (s->unk_24->unk_8 & 0x400)) {
                 s->unk_3 = 5;
                 s->unk_24->unk_8 &= ~0x400;
                 s->unk_24->unk_8 |= 0x200;
