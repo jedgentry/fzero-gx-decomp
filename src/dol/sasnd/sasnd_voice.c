@@ -158,7 +158,12 @@ extern void fn_80064E84(u8, u8);
  * (a matching pitch helper made no difference). Also measured: fn_scale (the file's own helper) in the volume
  * step 24. Round 15 (capture_native): the slot index must be numbered above the reloaded-global CSE temporary
  * (it then takes r7 first, the reload r8, hdr r7); a named local never is, an inline local or parameter copy is.
- * Open-coded forms: 20-46 (a separate named reload pointer is copy-propagated away). */
+ * Open-coded forms: 20-46 (a separate named reload pointer is copy-propagated away).
+ * Second game (evidence only, nothing copied): F-Zero AX's main.dol holds fn_8005C298 word for word
+ * (relocations masked, hdr r7 / reloaded state r8 included) inside its own build of sasnd_voice (which differs from
+ * GX's elsewhere), so AX's compiled code shows the same inline-scope allocation. No second site of this volume step
+ * exists in either game (the note-on functions compute it from a slot parameter and a `vol` local, another shape).
+ * Whether that meets C81's two-game proof is an owner question (EXP-k5). */
 static inline void SetVolEnvDepth(s32 id, SndHeader *hdr, SndNote *note) {
     SndState *state;
     u8 s;

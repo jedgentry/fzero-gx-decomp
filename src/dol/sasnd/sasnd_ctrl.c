@@ -67,7 +67,13 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
  * Details: the allocator capture of retail (lane G2, EXP-g2 cap_base.txt) numbers `split` and the slot index among
  * the inline temporaries, not the named locals; it shows that `split` lived in some inline function's scope, not
  * this boundary. The other two events stay in the switch; fn_80063F38 is called, not inlined, in either spelling
- * of the pitch case. */
+ * of the pitch case.
+ * Second game (evidence only, nothing copied): F-Zero AX's main.dol holds fn_80063F38 word for word (relocations
+ * masked), `split` in r28 included, inside its own build of sasnd (its sasnd_voice differs from GX's: a 0x60/0xE0
+ * voice offset in three functions and 0x4A8 bytes of extra code), so AX's compiled code shows the same inline-scope
+ * allocation. Neither game has a second site of this key-on sequence (the envelope reset alone recurs in
+ * SndSlotClear/SndSlotReset; the split reload only inside fn_80064FDC's full copy, interleaved with other stores).
+ * Whether that meets C81's two-game proof is an owner question (EXP-k5). */
 static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
