@@ -2883,7 +2883,11 @@ void sound_stream_fade(u32 arg0, s32 arg1) {
  * 300+ lines); the cast pun leaves a dead store and forwards the load (3 rows: `lwz r3,28(r1); xoris r0,r3,32768;
  * stw r3,8(r1)` against retail's `lwz r0; stw r0,8(r1); lwz r0,8(r1); xoris`). Only the qualifier blocks the forwarding.
  * Precedent for qualified locals that force a memory round trip in original library code: the SDK's MSL sqrtf
- * (include/msl/math.h) writes its result through such a float local. Not proof for this function. */
+ * (include/msl/math.h) writes its result through such a float local. Not proof for this function.
+ * Round 7 (irolog + variants, 112/29 = rows against retail): `s32 *p = &loc_8` used for both accesses gives 29 rows, with or
+ * without `#pragma opt_pointer_analysis off` (address-taken noregister local: the store stays, the reload is forwarded);
+ * `s32 loc_8[1]`, `loc_8[arg0 & 1]`, a pointer chosen by a condition, and a C99 compound literal give 87 to 167 or 112.
+ * Only the qualifier keeps both the store and the reload of the int. */
     volatile s32 loc_8;  /* fzgx-allow: S2 retail round-trips the float through a stack slot */
     u8 *v11;
     s32 i;
