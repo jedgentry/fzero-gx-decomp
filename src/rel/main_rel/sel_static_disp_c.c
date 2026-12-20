@@ -1097,38 +1097,21 @@ void fn_1_14BFD8(s16 port, u8 *sel, s32 arg2) {
     s32 changed;
     s32 toggled;
     u32 sound;
-    GamePadWord *pressed;
+    s32 next;
 
     blocked = PAD_BIT(lbl_1_bss_9F8[port].held.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[port].held.analog, 3) || PAD_BIT(lbl_1_bss_9F8[port].held.buttons, 2) || PAD_BIT(lbl_1_bss_9F8[port].held.analog, 2);
-    /* WARNING: compiler-diff device, not original code: 18 rows without it. Read as an array of pads that
-     * starts at the first pad's pressed word, the pointer is worked out before the repeat word is read, as in
-     * retail. The address is the same as &lbl_1_bss_9F8[port].pressed, but that plain spelling leaves 166 rows
-     * (GC/2.5), a GamePad pointer for all the reads 266, and one pointer each for the repeat and pressed words
-     * 274. What retail does: `blocked` reads the held words through the array index (lhzx), then the base is
-     * materialised again and one add gives the pad's address, which serves the first repeat.buttons read (offset
-     * 16), a pointer to the repeat word (add 16, used for the `right` read of repeat.buttons) and the pressed
-     * pointer (add 8), while both repeat.analog reads go through the index again. So the original mixed pointer
-     * reads of the buttons halves with indexed reads of the analog halves; the form that does that is not known.
-     * Round 5, GC/2.5: with the pointers left unused the `blocked` part already matches (34 rows), so only a live
-     * pointer makes the compiler form the pad address once in the first block. 54 combinations of pad, repeat and
-     * pressed pointers with index, pad-> and pointer read sites, an inline accessor taking the port, pointers declared
-     * or defined at five other places, `(u8 *)lbl + port * 20` (151), `&lbl[0].pressed + port * 5` (153) and a local
-     * `pads = lbl` (142) all fail; a separate `s32 idx = port` for the pointers reaches 22 (two mulli). Only a base of
-     * lbl + 8 folded into the symbol and indexed with the GamePad stride gives retail's tree.
-     * Round 7 (irolog, GC/2.5): the optimizer decisions of the plain and the device spelling are identical; only the
-     * address tree differs, `(lbl + 8) + idx` against `(lbl + idx) + 8`, and with `lbl + idx` as a subexpression the
-     * `lbl[port]` reads of the first block share it (166 rows). `(GamePadWord *)&lbl[0].pressed + (s32)port * 5` also
-     * matches but needs two redundant casts (base and port); either alone fails (155 / 166).
-     * Round 9 (compiler source, CC0 mweppc): only addresses under a load or store are reassociated to
-     * `(lbl + 8) + idx` (IroTransform.c TransformExprNode -> CombineConstants, EINDIRECT only); every address-of
-     * value is built by CClass_AccessMember/padd as `(lbl + idx) + 8` unless the `+ 8` sits under a cast node.
-     * So the retail tree comes from a pressed-word read placed before `left` (an unused read is exact, see the
-     * owner proposal) or from a cast; `u16 *` to the buttons half (166), `&(lbl + port)->pressed` (166), a struct
-     * copy of the word (123) and a `GamePad *` from `lbl + port` (155) were measured and fail as predicted. */
-    pressed = &((GamePad *)&lbl_1_bss_9F8[0].pressed)[port].held;
+    /* `next` is never read: a leftover of the button handler this menu had in F-Zero AX.
+     * REVIEW NOTE (F-Zero AX evidence, read only): AX main.dol 80159b08 is this function's ancestor (same
+     * sel/8E558/8E559 calls and the same 0xA9121800/1900/1A00 sounds for 8E559 = 0/2/1). It reads the pad's
+     * pressed word first, extracting bit 11 (stepping *sel forward), then bits 9 and 8 (moving 8E558, which GX
+     * fixes at 42), and sets a `changed` flag from a second pad's buttons; GX dropped those handlers but still
+     * tests `changed` (never set) and still reads one pressed bit before `left` (the bytes need exactly one
+     * pressed-word bit read here: a read of bit 9 and 8 together, or of the whole word, does not match). The bit
+     * is taken from AX (any single bit compiles the same). */
+    next = PAD_BIT(lbl_1_bss_9F8[port].pressed.buttons, 11);
     left = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 0)) && !blocked;
     right = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 1)) && !blocked;
-    confirm = PAD_BIT(pressed->buttons, 10);
+    confirm = PAD_BIT(lbl_1_bss_9F8[port].pressed.buttons, 10);
 
     if (sel != NULL) {
         row = 0;
