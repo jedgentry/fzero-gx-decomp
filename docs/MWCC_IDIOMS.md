@@ -1806,3 +1806,19 @@ the rewrite a device swap, and cftfx.c keeps it as a plain note that calls it a 
   coalesce (`mr r4,r3`). If retail shows that copy at only one of many `x = f(...)` sites, the variable
   whose first definition sits there is the one used at all of them (sasnd_core.c fn_80065F34: one `n`
   for every DVDReadPrio length instead of `len` + `n`).
+
+
+## Round 15 laws (lane c2, 2026-12-20)
+- Order of `IRO_SplitLifetimes` temporaries: the pass walks `IRO_FirstVar`, which `IRO_FindAllVars` fills in order
+  of FIRST APPEARANCE of each variable in the linear IR (not declaration order). Each split range gets a new
+  temporary in that order, so among split webs the variable that appears first gets the highest number and claims
+  first. _prolog.c fn_1_95C: retail's parts-loop order (base r29, name r28, i r27) needs the parts base to be the
+  second range of a variable that appears before `name`; only the arena-size variable qualifies (belog, GC/2.5).
+- Which objects number above which (GC 2.x belog, descending numbers colour first): named locals (lowest) <
+  IRO_SplitLifetimes ranges < loop strength-reduction walkers < IRO_ScalarizeClassDataMembers temporaries (struct or
+  array locals, before IRO_FindLoops) < IroLinearForm value temporaries < front-end inline objects (inlined locals,
+  then parameter copies, in expansion = source order). A loop counter can only sit between an earlier inline's
+  objects and the loop's walkers as a scalarized struct/array member (sel.c fn_10_AE14).
+- GC/1.2.5n frame homes, applied (THPDec_draw.c fn_8003C1A4): one inlined status handler whose result is assigned
+  (`r = SkipAppSegment(dec); if (r != 0) goto failed;`) gives the 8 bytes that SegLen + SkipSegment gave. A void
+  inline helper gives none (22 rows), so the home really is the assigned result.
