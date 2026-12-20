@@ -1804,7 +1804,6 @@ static inline void fn_80065F34_unload(u32 arg0) {
 }
 
 #define SND_ALLOC(dst, sz) { BOOL en = OSDisableInterrupts(); dst = OSAllocFromHeap(__OSCurrHeap, sz); OSRestoreInterrupts(en); }
-static inline s32 fn_80065F34_read_size(SndState * owner) { return owner->unk_19C; }
 s32 fn_80065F34(char *name, u32 slot) {
     u32 i;
     char msg[0x400];
@@ -1981,7 +1980,8 @@ s32 fn_80065F34(char *name, u32 slot) {
                                         }
                                     }
                                 } else {
-                                    if ((psize = fn_80065F34_read_size(lbl_801A6C80)) != 0) {
+                                    if (lbl_801A6C80->unk_19C != 0) {
+                                        psize = lbl_801A6C80->unk_19C;
                                         buf = lbl_801A6C80->unk_198;
                                         dst = lbl_801A6C80->unk_1AC[pidx];
                                         while ((s32)(rem - psize) >= 0) {
