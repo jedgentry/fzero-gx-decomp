@@ -1118,7 +1118,13 @@ void fn_1_14BFD8(s16 port, u8 *sel, s32 arg2) {
      * Round 7 (irolog, GC/2.5): the optimizer decisions of the plain and the device spelling are identical; only the
      * address tree differs, `(lbl + 8) + idx` against `(lbl + idx) + 8`, and with `lbl + idx` as a subexpression the
      * `lbl[port]` reads of the first block share it (166 rows). `(GamePadWord *)&lbl[0].pressed + (s32)port * 5` also
-     * matches but needs two redundant casts (base and port); either alone fails (155 / 166). */
+     * matches but needs two redundant casts (base and port); either alone fails (155 / 166).
+     * Round 9 (compiler source, CC0 mweppc): only addresses under a load or store are reassociated to
+     * `(lbl + 8) + idx` (IroTransform.c TransformExprNode -> CombineConstants, EINDIRECT only); every address-of
+     * value is built by CClass_AccessMember/padd as `(lbl + idx) + 8` unless the `+ 8` sits under a cast node.
+     * So the retail tree comes from a pressed-word read placed before `left` (an unused read is exact, see the
+     * owner proposal) or from a cast; `u16 *` to the buttons half (166), `&(lbl + port)->pressed` (166), a struct
+     * copy of the word (123) and a `GamePad *` from `lbl + port` (155) were measured and fail as predicted. */
     pressed = &((GamePad *)&lbl_1_bss_9F8[0].pressed)[port].held;
     left = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 0)) && !blocked;
     right = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 1)) && !blocked;
