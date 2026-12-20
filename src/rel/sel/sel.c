@@ -6813,15 +6813,14 @@ void fn_10_CFAC(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
 
 /* fzgx:begin fn_10_CFDC */
 void fn_10_CFDC(void) {
-    RaceSelect *state = &lbl_1_bss_8B3A0;
-
-    if ((state->flags_140 & 0x80000000u) == 0) {
+    if ((lbl_1_bss_8B3A0.flags_140 & 0x80000000u) == 0) {
         return;
     }
 
-    state->value += state->step;
-    if ((state->step > 0 && state->value >= state->limit) || (state->step < 0 && state->value <= lbl_1_bss_8B3A0.limit)) {
-        state->flags_140 = 0;
+    lbl_1_bss_8B3A0.value += lbl_1_bss_8B3A0.step;
+    if ((lbl_1_bss_8B3A0.step > 0 && lbl_1_bss_8B3A0.value >= lbl_1_bss_8B3A0.limit) ||
+        (lbl_1_bss_8B3A0.step < 0 && lbl_1_bss_8B3A0.value <= lbl_1_bss_8B3A0.limit)) {
+        lbl_1_bss_8B3A0.flags_140 = 0;
     }
 }
 
