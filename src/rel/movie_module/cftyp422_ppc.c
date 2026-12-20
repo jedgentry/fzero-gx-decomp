@@ -1288,10 +1288,16 @@ static_check_row:
 
 #undef CFT_ALPHA_OFFSET
 
-/* Keep the initializer's existing deferred compilation setting local.
- * Deferring the entire file emits the assembly routines before the C
- * converters. The table definitions follow CRI CFT_version/CFT_dummy
- * and the CC0 MK Deception layout, with reverse BSS emission. */
+/* WARNING: compiler-diff device, not original code: `#pragma defer_codegen on` from here to the end of the file
+ * reproduces retail's layout of this part: the five tables and CFT_dummy in .bss in reverse declaration order, and
+ * the initializer's float literals pooled ahead of the converters' in .rodata. Measured (2026-12-20, GC/1.3.2):
+ * without the pragma the .bss follows first use (CFT_dummy first, cr_r before cr_g) and the literals are not
+ * pooled in retail's order, so movie_module.rel fails; the whole file built with deferred inlining (`-inline
+ * deferred` or `auto,deferred`, as other CRI files are) gives retail's .bss and literal order, but emits the two
+ * asm converters first and the C functions in reverse order. The tables and the initializer compiled as a TU of
+ * their own (scratch compile, with and without deferred inlining) give the initializer's literals in a different
+ * order from retail's. Cause unknown; the table definitions follow CRI CFT_version/CFT_dummy
+ * and the CC0 MK Deception layout. */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */

@@ -1,7 +1,7 @@
 # Missing CRI compiler behaviour (ADX decoders)
 
 CRI Middleware built the ADX library that F-Zero GX links ("ADXGCSDK Ver.05Sep2002Patch2", "Build May 9 2003") with
-its own copy of CodeWarrior. In six ADX functions, retail code shows a back-end decision that no compiler we have
+its own copy of CodeWarrior. In five ADX functions, retail code shows a back-end decision that no compiler we have
 makes from plain C. We keep a small steering construct at each of those spots so that the rebuilt files stay
 byte-identical, and we mark each one `MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md)`.
 
@@ -22,7 +22,7 @@ docs/MWCC_IDIOMS.md, "When a stack-passed parameter counts as escaped".
 MK Deception, with an unmodified GC/2.7. F-Zero GX's copy of the same function needs the steering. So the source is
 the same, and the compiler behaved differently.
 
-**How it is counted.** By the owner's decision of 2026-12-19 (DECISIONS.md C76) these markers are **not** compiler-diff devices. They are
+**How it is counted.** By the owner's decision of 2026-12-19 these markers are **not** compiler-diff devices. They are
 counted on their own (`cri_behaviour` in `tools/scope_metrics.py`), as lost code is (docs/LOST_CODE.md). A modelled
 compiler with the missing behaviour added was measured and declined: it would be a guessed compiler, not a known
 release. The steering is replaced by plain C if a CRI build of the compiler, or other evidence of the original form,
@@ -32,16 +32,19 @@ turns up.
 
 | File | Markers | Functions |
 |---|---:|---|
-| `src/dol/adx/adx_dcd5.c` | 15 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono, ADX_DecodeMono4 |
+| `src/dol/adx/adx_dcd5.c` | 10 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono (parameter copies only), ADX_DecodeMono4 |
 | `src/dol/adx/adx_bwav.c` | 4 | ADX_DecodeInfoWav (and the WAV_SWAP32 macro) |
-| `src/dol/adx/adx_bsps.c` | 1 | ADX_DecodeInfoSpsd |
-| `include/adx_compiler_diff.h` | 1 | the `ADX_COMPILER_DIFF_DEAD_WRITE` macro used by ADX_DecodeSte4AsMono |
 
 ADX_DecodeSte4AsSte and ADX_DecodeSte4AsMono also need more than the escape. Even the declined model compiler leaves
 each of them one instruction short, so their remaining steering is not explained yet.
 
-adx_bsps.c's marker is not the escape described above. Its `#pragma scheduling 7450` makes the final scheduler load
-the third stack argument of ADX_DecodeInfoSpsd *before* the `slwi` and the store through data_offset, as retail does;
-an escaped slot would force the load *after* such a store. The pragma changes the scheduler's machine model, not alias
-sets. It is listed here because it is a CRI decoder with the same kind of unexplained back-end difference, not
-because the escape explains it; its cause is unknown (see the note in adx_bsps.c).
+**Not this behaviour, so marked as compiler-diff devices (`WARNING`, 2026-12-20, owner rule C77):** the label is
+only for the escape described above, made with the documented form (a dead compare kept by `opt_dead_assignments
+off`, and the parameter copies it needs). These are ordinary steering and carry WARNING markers instead:
+- ADX_DecodeSte4AsMono: `#pragma opt_propagation off`, `register short coefficient1`, the three dead asm writes of
+  the parameter addresses (their effect is the escape, but the form is asm-only), `dead_sum` and the four dead asm
+  writes that reorder the first schedule, and the dead `zero` arm of the inner-loop clamp.
+- `include/adx_compiler_diff.h`: the `ADX_COMPILER_DIFF_DEAD_WRITE` macro (a dead inline `mr r6`; asm-only
+  steering, technique from a project that is not a permitted evidence source).
+- ADX_DecodeInfoSpsd's `#pragma scheduling 7450`: it orders the stack-argument loads *before* a store, the opposite
+  of what an escaped slot does.

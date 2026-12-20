@@ -13266,7 +13266,9 @@
       "-use_lmw_stmw",
       "on",
       "-str",
-      "reuse,readonly"
+      "reuse,readonly",
+      "-inline",
+      "auto,deferred"
     ],
     "collapsed": true
   },
