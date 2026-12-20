@@ -85,7 +85,8 @@ char *lbl_1_data_3F110[3] = {
 
 /* The cloth state is twelve separate globals, as F-Zero AX has it (its cloth init and the fn_1_10161C counterpart
  * address each word as its own small-data global). MWCC addresses a file's .bss through one base register, which is
- * the `lis/addi` base retail keeps in a callee-saved register. The `= 0` definitions give retail's .bss order. */
+ * the `lis/addi` base retail keeps in a callee-saved register. The `= 0` definitions give retail's .bss order. The
+ * 16-byte alignment is retail's section start, 0xC past bg_cas_c's last object (MWCC alone gives 8). */
 s32 lbl_1_bss_85250 __attribute__((aligned(16))) = 0;
 u32 lbl_1_bss_85254 = 0;
 u32 lbl_1_bss_85258 = 0;
