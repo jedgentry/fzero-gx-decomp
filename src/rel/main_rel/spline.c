@@ -131,7 +131,8 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
     u8 work2[16];
     u8 work1[16];
     u8 work0[16];
-    /* WARNING: compiler-diff device, not original code: f64 argument carrier; with the expression as the argument the
+    /* Note (owner decision 2026-12-19: the weight is taken to be an original double, not a device).
+     * REVIEW NOTE: inferred from the bytes only; F-Zero AX cannot decide (see below). History: the f64 argument; with the expression as the argument the
      * entry block has `li r8, 0` before `mr r3, r5` (2 lines). Measured cause: narrowing the f64 gives an frsp of a value
      * that is already single; MWCC's constant propagation turns it into a copy, and any such change makes the optimizer
      * run copy propagation once more. Only that extra pass forwards `count` from r4 before the first schedule. A (f64)
@@ -147,7 +148,7 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
      * numbering 2) cannot fire here without visible code; byte-offset loops 4 rows, double arithmetic in the weight
      * 13-17 rows. F-Zero AX has this function (main.dol, helpers inlined) but is unscheduled there, so it cannot
      * decide. */
-    f64 lab_t3;
+    f64 weight;
 
     index = 0;
     while (index < count) {
@@ -177,8 +178,8 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
                    (f32 *)((u8 *)table + (index << 4) + 16));
         fn_1_F588C((f32 *)work1, (f32 *)((u8 *)table + (index << 4)), (f32 *)((u8 *)table + (index << 4) + 16), ratio);
         fn_1_F588C((f32 *)work0, (f32 *)work3, (f32 *)work2, ratio);
-        lab_t3 = (2.0f * ratio) * (1.0f - ratio);
-        fn_1_F588C(arg0, (f32 *)work1, (f32 *)work0, lab_t3);
+        weight = (2.0f * ratio) * (1.0f - ratio);
+        fn_1_F588C(arg0, (f32 *)work1, (f32 *)work0, weight);
     }
 }
 
