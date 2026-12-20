@@ -49,6 +49,17 @@
  *   emits no code of its own. The back end's local load reuse cannot merge the two loads, which sit in different blocks.
  * F-Zero AX's optimized modules (fz.title.rel 9000e7c4, fz.sel.rel 9002867c) reload the pointer the same way, which
  * fits an intrinsic but does not prove it; SMB1 (same studio, older compiler) clears with plain `&= ~` throughout.
+ * In the same function of both games the bit-29 and bit-28 clears after sound_se_play are plain (one pointer load for
+ * read and store), so the original spelled the bit-30 clear differently at that one site. AX's debug fzD.title.rel
+ * (90015c84) has no call there, while it calls the letter and default-name helpers that the optimized builds inline,
+ * so the site is no inline function. The IR leaves three ways to keep the store's pointer load apart from the read's:
+ * a kill between them (a call node), a volatile-qualified load of the pointer, or a different pointer object. Only
+ * the first emits retail's code without a view cast. Also measured (2026-12-20): the letter loop as an inline helper
+ * shared with name_entry_set_default_name (295 lines; the loop takes the second loop's shape, so retail's first loop
+ * is not inside an inline function); a u32 bit-field view (byte access, 56).
+ * coli.c: an inline helper clearing through a pointer, shared with the later `found &= ~0x20000000` clear (537), a
+ * value helper at both clears (275), `*(&mask) &=`, a local pointer to mask (537). AX's word at that site is another
+ * object (starts at 0xE0000000, three bits cleared, its address passed to 80027e90), so AX shows no GX-like shape.
  * Against one shared clear macro (measured 2026-12-20, every single-bit clear of 18 files rewritten with it): 12
  * functions in 8 files need the plain form, among them sel.c fn_10_3A98 (bit 30 of a flag word in the same sel module,
  * 10 lines with the macro), winning.c fn_15_1F4 (15), coli_b.c fn_1_287E8 (15), game.c, interview.c, emblem.c, memcard.c. */
