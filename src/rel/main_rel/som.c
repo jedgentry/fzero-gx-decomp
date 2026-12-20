@@ -42,10 +42,16 @@ extern volatile SomSource lbl_1_bss_3B30; /* fzgx-allow: S2 see the REVIEW NOTE 
 
 extern u8 fn_1_1361C(void *file, void *buffers);
 extern u8 lbl_1_bss_1800[];
-/* The stream reader's byte index and file position (fn_1_1350C) are volatile like the rest of this file's streaming
- * state: retail reloads the index after each access, with no store in between. */
-extern volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it at every access */
-extern volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 retail reloads it at every access */
+/* The stream reader's byte index and file position (fn_1_1350C).
+ * WARNING: compiler-diff device, not original code: both are volatile, but nothing writes them outside synchronous
+ * code (reset in fn_1_12B88, updated only in fn_1_1350C, which is called directly; the file's only callback,
+ * fn_1_1383C, writes lbl_1_bss_3BBC), so no reason for the qualifier is known and it is not covered by owner
+ * decision C79. Measured without it (2026-12-20): lbl_1_bss_3B28 plain gives 15 rows in fn_1_1350C (retail reads,
+ * reads, stores and reloads it with no call in between, `lwz r0,0(r6); lwz r5,0(r6); addi; stw r0,0(r6); lwz
+ * r5,0(r6)`, which only a volatile access gives; plain C forwards the stored value); lbl_1_bss_3B2C plain gives 4
+ * rows (load order only). */
+extern volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 see the WARNING above */
+extern volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the WARNING above */
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
 extern u32 OSIsThreadTerminated(u8 *);
