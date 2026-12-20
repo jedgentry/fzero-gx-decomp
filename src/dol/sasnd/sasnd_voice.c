@@ -1017,7 +1017,13 @@ static inline SndWave *GetBankWave(u16 sample) {
  * same either way; only the later spill choice moves. Not it: an accessor at every envelope site of the file (u32,
  * s32, with or without the state: 1072..1974), compilers 1.2.5n..3.0a5.2 and 14 -opt/-inline flag sets on the plain
  * body, locals for the 1.30 additions (lpf, srcType), an InitSound wrapper, one-use locals at the site (forwarded).
- * F-Zero AX ships the pre-1.30 body (USA's size), so it shows nothing about 1.30's spelling. */
+ * F-Zero AX ships the pre-1.30 body (USA's size), so it shows nothing about 1.30's spelling.
+ * Round 10: none of 1.30's changes touches that statement (they are the << 16 send levels, the low-pass filter and
+ * source type, the pan index, the loop end and the 0xFF links), and AXARTInitSound is the same 0x34-byte function in
+ * all three builds. Also 1481: the PAL loop end as an inline function, AXARTInitSound without a prototype or with
+ * other parameter types, and an obj accessor at the 1.30 AXSetVoiceLpf/AXSetVoiceSrcType calls. The other functions'
+ * AXARTRemoveSound calls cannot have used an accessor like this one: through it fn_8005FCD8 gets an extra
+ * `mr r3,r31` that retail does not have. */
 static inline void *VoiceEnv(SndState *state, s32 i) {
     return state->voice[i].env;
 }
