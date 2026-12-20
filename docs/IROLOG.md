@@ -49,4 +49,4 @@ seconds.
   pointer-op store), a call or worst-case pointer store between them, or a block with two or more predecessors. The
   frame allocator (`compress_data_area`) gives every used local its own memory, so two objects never share a slot.
   Under GC/1.3.2-2.x, `stw rX,d(r1); lwz rX,d(r1)` with nothing between therefore needs a qualified local
-  (sound.c sound_stream_fade, round 9; GC/1.1 code such as SMB1 keeps such reloads).
+  (sound.c sound_stream_fade, round 9). SMB1 (GC/1.1) has one such reload in sel_ngc_rel; its cause was not checked.
