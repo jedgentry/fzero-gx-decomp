@@ -297,15 +297,19 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 # Compiler of each REL. The game modules (main_rel, sel, title, customize...) are built with
 # GC/2.5: most of their code builds identically under GC/1.3.2, but sel_static_disp_b/_d, bg_win_c,
 # screen_effect, interview and others carry shapes GC/1.3.2 never emits (owner decision C78,
-# 2026-12-20). movie_module is CRI's Sofdec library, built with GC/1.3.2.
+# 2026-12-20). movie_module is CRI's Sofdec library, built with GC/2.0, MW 2.4.7 build 92 (Sep 2002), the line
+# CRI's "Append: MW2407 GC05Sep2002Patch3" string (dct_ver.c, mpv_lib.c, sfd_lib.c, mwsfdlib.c) points to:
+# MW2407 covers every GC/2.0-2.7 build, and the date picks build 92 over the 2003 builds. GC/2.0p1/p2 change
+# scheduling in 11/12 units, so the unpatched build is used; 1.3.2 builds the same units, so the choice rests on
+# the string (owner ruling C83).
 # tools/fzgx/project.py default_compiler() mirrors this rule for the fzgx tools.
 # movie_module's CRI units also take the library's flags (-use_lmw_stmw on, -str reuse,readonly) and their
 # -inline set per CRI sub-library (C78), in units.json extra_cflags: SFD (sfd_*, mwsfd*, mwstm) is built with
 # -inline auto,deferred, MPV/MPS/SFX/CFT/DCT with the base -inline auto. A unit with another value is either a
 # per-file flag CRI's own build also has (the CC0 MK Deception decomp: mpv_lib) or a marked outlier; mpv_vlc and
 # cftfx (and dol/adx adx_mgc) carry MK Deception's per-file value too, but stay marked until the owner rules on
-# that evidence. dct_fsri.c is a marked GC/2.5 outlier.
-REL_COMPILERS = {"movie_module": "GC/1.3.2"}
+# that evidence. dct_fsri.c is a marked GC/2.5 outlier (no GC/2.0 source gives it; see its marker).
+REL_COMPILERS = {"movie_module": "GC/2.0"}
 GAME_REL_COMPILER = "GC/2.5"
 
 

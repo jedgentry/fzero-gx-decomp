@@ -1052,7 +1052,7 @@ _FLAGS_CACHE: Dict[tuple, Tuple[str, str]] = {}
 # pair and the best one is its build
 STMW = "-use_lmw_stmw on"
 VERSION_CANDIDATES = {"main": [("GC/1.2.5n", None), ("GC/1.3.2", None), ("GC/1.3.2", STMW)],
-                      "movie_module": [("GC/1.3.2", None), ("GC/1.3.2", STMW)]}
+                      "movie_module": [("GC/2.0", None), ("GC/2.0", STMW)]}
 
 
 def version_candidates(project: Project, module: str) -> List[Tuple[str, Optional[str]]]:
