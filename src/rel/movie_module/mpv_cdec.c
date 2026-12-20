@@ -251,7 +251,6 @@ void fn_12_7940(MPVContext *m, s32 n) {
             m->mc.block_stride = luma_stride;
             m->mc.block_output = d + 8;
         }
-        (void)chroma_stride;
         m->mc.reference0 = fb->planes[2] + ofs.luma;
         read_block(m, blk + 16);
         m->mc.block_output = write_block(m, blk + 16);
