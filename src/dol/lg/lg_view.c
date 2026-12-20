@@ -49,10 +49,10 @@ f32 fn_8006CD40(f32 height) {
 }
 
 void fn_8006CD50(void) {
-    struct { u32 a[18]; } projection;
+    Mtx44 projection;
 
-    C_MTXOrtho(&projection, 0.0f, lbl_801A6CA0, 0.0f, lbl_801A6CA4, 0.0f, 1000.0f);
-    fn_800737E4(&projection, 1);
+    C_MTXOrtho(projection, 0.0f, lbl_801A6CA0, 0.0f, lbl_801A6CA4, 0.0f, 1000.0f);
+    fn_800737E4(projection, 1);
     lbl_8006D758();
     GXLoadPosMtxImm(lbl_801A6D00->mtxA, 0);
 }
