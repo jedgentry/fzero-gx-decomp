@@ -18,9 +18,11 @@ ADXFFile lbl_80186B68[16];
 /* CRI build stamp: volatile keeps the pointer and its string in the image (ADXF_Init reads it). */
 const char *const volatile lbl_80091250 = "\nADXF/GC Ver.7.07 Build:May  9 2003 17:10:05\n";
 
-/* REVIEW NOTE: this game does not call ADXF_GetNumCmd, so the link dropped it, but its first references to the
- * work areas give retail's .bss order. The body is from the MK Deception decomp (CC0, ADX 7.17), which has it
- * first in this file. */
+/* LOST CODE (docs/LOST_CODE.md): this game does not call ADXF_GetNumCmd, so the link dropped it; only the order
+ * its first references gave the work areas in .bss is left.
+ * STRIPPED-FUNCTION STAND-IN, not original code: the name and body follow the MK Deception decomp (CC0, ADX 7.17;
+ * GX has ADX 7.07), which has it first in this file, transcribed with our names (provenance:
+ * state/sdkimports/stripped.json). Our link strips it as the original link did. */
 s32 ADXF_GetNumCmd(s32 *calls) {
     s32 index;
     s32 total;

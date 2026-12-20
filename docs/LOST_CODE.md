@@ -19,10 +19,12 @@ neither as a device nor as natural C, and it is replaced by a real body when evi
 
 ## Where they are
 
-40 comments cover 42 stand-ins.
+42 comments cover 44 stand-ins.
 
 | File | Stand-in | What is left in retail | What we checked |
 |---|---|---|---|
+| `dol/adx/adx_fini.c` | `ADXF_GetNumCmd` | The order of the ADXF work areas in `.bss` | Nothing in GX calls it; name and body follow the CC0 MK Deception decomp (ADX 7.17, GX has 7.07), provenance in `state/sdkimports/stripped.json` |
+| `dol/adx/cri_cvfs.c` | `cvFsGetFileSize` | Its four messages in `.rodata` and the order of the work areas in `.bss` | Nothing in GX calls it; name and body follow the CC0 MK Deception decomp, provenance in `state/sdkimports/stripped.json` |
 | `dol/av/avload.c` | `AvTextureListCreateTexObjs` | 0.0f and the unsigned conversion constant at the start of the pool, ahead of fn_800718BC's 10.0f | No function left in the file uses them in that order; Super Monkey Ball's version of the library has a texture-object builder at this place (evidence only, the body is written from this file's routines) |
 | `dol/av/avmaterial.c` | `avmaterial_stripped_layout` | The order of `.bss`, and 0.0 and 255.0 at the start of the pool | F-Zero AX has the same order and no such function either |
 | `rel/customize/customize.c` | `customize_layout_rodata_0` | 0, 320, 240, 0.001, 0.01, 0.5, 480, 2 | No file kept a copy of its body |
