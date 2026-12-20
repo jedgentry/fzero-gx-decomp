@@ -1316,6 +1316,9 @@ void fn_1_6AF70(EffectCarObj *arg0, Vec3 *normal) {
     register f32 dot;
     f32 color;
     f32 size;
+    /* REVIEW NOTE: retail loads 0.8 as a single-precision operand of the double-precision jitters and keeps a
+     * multiply by 1.0, so the original had non-literal values here (F-Zero AX does the same); the names and the
+     * initialised locals are ours. As literals: 135 rows (0.8f becomes a double literal) and 57 (the multiply folds). */
     f32 spread = 0.8f;
     f32 step = 1.0f;
     f32 total;
@@ -1324,6 +1327,8 @@ void fn_1_6AF70(EffectCarObj *arg0, Vec3 *normal) {
     Vec3 delta;
     Vec3 end;
     Vec3 start;
+    /* REVIEW NOTE: retail keeps the delta in memory (its stack home) and reads it from there; that is retail's,
+     * the pointer local and its name are ours (direct `delta.x` access: 560 rows). */
     Vec3 *d = &delta;
 
     total = 0.0f;
