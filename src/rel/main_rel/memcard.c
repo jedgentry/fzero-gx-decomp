@@ -8706,7 +8706,6 @@ void fn_1_B38F4(int unused, void *ptr) {
 /* VIEWS */
 /* VIEWS */
 void fn_1_B3900(MemcardObj *arg0) {
-    GamePad *global;
     MemcardCard *state;
     u32 f;
 
@@ -8728,10 +8727,9 @@ void fn_1_B3900(MemcardObj *arg0) {
         if (f & 0x8000) {
             arg0->unk_3 = 0x1E;
         } else {
-            global = (GamePad *)(uintptr_t)&lbl_1_bss_9F8[0];
-            if (((u16)global->pressed.buttons >> 8) & 1) {
+            if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 8)) {
                 arg0->unk_3 = 0x1E;
-        } else if ((((u16)global->pressed.buttons >> 11) & 1) && !(f & 2)) {
+        } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 11) && !(f & 2)) {
             if (arg0->unk_5 == 3 && arg0->unk_C != 0) {
                 while (CARDUnmount(arg0->unk_0) == -1) {
                 }
@@ -8758,15 +8756,7 @@ void fn_1_B3900(MemcardObj *arg0) {
                 lbl_1_bss_718B1 = 1;
             }
             }
-        /* Retail reloads arg0->unk_24 here; the natural `(state = arg0->unk_24)->unk_8` spelling misses. */
-        /* WARNING: compiler-diff device, not original code: the redundant cast of arg0 forces that reload.
-         * Measured (irolog, round 7): the natural spelling is CSE'd with `f = arg0->unk_24->unk_8` at the top of
-         * case 1 (`Replacing common sub`); the cast makes the load's base a temp assignment that expression
-         * propagation only forwards after CSE. No qualifier is needed (an earlier version used a qualified view); a cast to any
-         * struct type view of arg0 steers the same, a cast of arg0->unk_24 alone, an inline helper, a local copy of
-         * arg0 or reading f/state do not. An original with a differently typed object view here would explain it;
-         * nothing proves that. */
-        } else if (((((GamePad *)(uintptr_t)&lbl_1_bss_9F8[0])->pressed.buttons >> 10) & 1) && (((MemcardObj *)arg0)->unk_24->unk_8 & 0x400)) {
+        } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 10) && (arg0->unk_24->unk_8 & 0x400)) {
             arg0->unk_3 = 5;
             arg0->unk_24->unk_8 &= ~0x400;
             arg0->unk_24->unk_8 |= 0x200;
