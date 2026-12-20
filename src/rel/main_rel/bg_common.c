@@ -1459,7 +1459,9 @@ typedef struct StarterState {
 /* WARNING: compiler-diff device, not original code: one-caller inline with no evidence; the last pass index, one
  * fewer with four players. Retail recomputes it with a store and a conditional store at every loop test, which the
  * inline gives; measured without it: a ternary in the condition 232 rows, the jump-entered do/while it replaced.
- * Round 13: F-Zero AX compares against a constant there (no helper); every ternary form 232-245 rows. */
+ * Round 13: F-Zero AX compares against a constant there (no helper); every ternary form 232-245 rows.
+ * Round 14: the `li 2; beq; li 1` value occurs nowhere else in GX's DOL or RELs; ternaries over every integer type of
+ * v3 and of the arms stay branch-free (232-248); only a float ternary keeps the branch (18, a conversion). */
 static inline s32 bg_pass_limit(s32 four_players) {
     s32 n = 2;
     if (four_players != 0) n = 1;
