@@ -1847,3 +1847,10 @@ missing out-of-line copy (sfd_ply 21 helpers, sfd_adxt 18, sfd_buf 12, ... in 20
 The seven `-inline noauto` units (sfd_hds, sfd_mps, sfd_mpv, mwsfdcre, mwsfdply, mwsfdsvr, sfx_cnv) have no copy of any
 expanded helper. Use this before proposing a library-wide inline setting: a setting that the retail bytes of half the
 library contradict is not the library's setting.
+
+Limit (round-15 critic, crit15 #79): the test only reads units that HAVE copies. The absence of copies decides
+nothing: a matching build of a file with no copies has none by construction, and a `static inline` helper is equally
+absent under `-inline auto`. To decide a no-copy unit, look for retained calls instead: if retail CALLS a small
+same-file plain function that automatic inlining would expand (checked both in the present order with deferred code
+generation and with the source in retail order without it), auto inlining was off for that file (the camera_c.c
+test, C81; applied to six Sofdec files in C82).
