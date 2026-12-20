@@ -8081,7 +8081,7 @@
       "fn_1_3BC0"
     ],
     "status": "matching",
-    "mw_version": "GC/1.3.2",
+    "mw_version": null,
     "extra_cflags": [
       "-fp_contract",
       "off"
