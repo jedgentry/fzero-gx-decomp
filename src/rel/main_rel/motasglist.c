@@ -13,7 +13,7 @@ struct Fn42254Key;
 void *fn_1_41BDC(struct fn_1_41BDC_MotasglistData *data, s32 index);
 struct Fn42044Key *fn_1_42044(struct Fn42044Data *data, s32 track);
 struct Fn42254Key *fn_1_42254(struct Fn42254Data *data, s32 track);
-void fn_1_42458(SigData *dst, const SigData *src);
+void fn_1_42458(SigData *dst, SigData *src);
 extern void fn_1_42E74(void *object);
 
 typedef MotaEntry Elem;
@@ -68,7 +68,7 @@ struct Pool {
 };
 
 struct SigPtr {
-    const SigData *value;
+    SigData *value;
 };
 
 u8 lbl_1_data_6710[0x10] = {0};
@@ -109,7 +109,7 @@ Out *fn_1_41518(In *p) {
     }
     out->unk_2C = (SigData *)fn_1_45D0(__OSCurrHeap, ((arg0->unk_21 << 4) + 31) & ~31, "motasglist.c", 0x82);
     out->unk_30 = (SigData *)fn_1_45D0(__OSCurrHeap, ((arg0->unk_21 << 4) + 31) & ~31, "motasglist.c", 0x83);
-    sig.value = (const SigData *)lbl_1_data_6710;
+    sig.value = (SigData *)lbl_1_data_6710;
     for (i = 0; i < arg0->unk_21; i++) {
         fn_1_42458((SigData *)((u8 *)out->unk_2C + i * 16), sig.value);
         fn_1_42458((SigData *)((u8 *)out->unk_30 + i * 16), sig.value);
@@ -850,7 +850,7 @@ Fn42254Key *fn_1_42254(Fn42254Data *data, s32 track) {
     return NULL;
 }
 
-void fn_1_42458(SigData *dst, const SigData *src) {
+void fn_1_42458(SigData *dst, SigData *src) {
     dst->value0 = src->value0;
     dst->value8 = src->value8;
     dst->value2 = src->value2;
