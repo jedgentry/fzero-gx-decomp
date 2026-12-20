@@ -171,7 +171,7 @@ int ADXB_DecodeHeaderSpsd(AdxBasicDecoder *decoder, SpsdHeader *input, u32 input
     return data_length;
 }
 
-/* WARNING: compiler-diff device, not original code: the 7450 scheduling model orders the stack
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the 7450 scheduling model orders the stack
  * argument loads before the data offset store as retail does. Without the pragma the function is 4 lines
  * off (`slwi` and the store through data_offset come before the load of the third stack argument).
  * No shipped compiler or flag set changes it (GC/1.0 to 2.7 and 1.3.2r, and the settings the CC0/MIT decomps use

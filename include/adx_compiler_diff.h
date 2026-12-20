@@ -1,7 +1,7 @@
 #ifndef ADX_COMPILER_DIFF_H
 #define ADX_COMPILER_DIFF_H
 
-/* WARNING: compiler-diff device, not original code.
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md).
  *
  * The entry-block instruction order and register colouring of the ADX decoders are not reproduced by any
  * shipped compiler or flag set we measured (cause unknown). They are reproduced here by dead register

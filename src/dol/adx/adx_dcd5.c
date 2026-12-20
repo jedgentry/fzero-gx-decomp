@@ -31,7 +31,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
                 short coefficient0, register short coefficient1, short *random_state,
                 short random_multiplier, short random_increment);
 
-/* WARNING: compiler-diff device, not original code: keeps the dead address compares at the end of
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the end of
  * ADX_DecodeSte4 alive until register allocation (see there). The body is exact with the pragma on; whether it has
  * other dead assignments that the pragma also keeps was not checked. */
 #pragma opt_dead_assignments off
@@ -44,7 +44,7 @@ int ADX_DecodeSte4(const signed char *input, int num_samples, short *output_l, s
     short multiplier;
     short *state;
 
-    /* WARNING: compiler-diff device, not original code: the three stack-passed parameters are copied
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied
      * into locals (declared in this order) because the address compares below make the parameters
      * themselves address-taken; the copies keep the three loads in the entry block with retail's
      * registers. The honest form passes random_state, random_multiplier and random_increment directly. */
@@ -58,7 +58,7 @@ int ADX_DecodeSte4(const signed char *input, int num_samples, short *output_l, s
         result = ADX_DecodeSte4AsMono(input, num_samples, output_l, delay_l, output_r, delay_r,
                              coefficient0, coefficient1, state, multiplier, increment);
     }
-    /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead compares of the three stack-parameter
      * addresses, kept by `#pragma opt_dead_assignments off` and deleted after register allocation, so
      * nothing of them reaches the object code. A compare of a parameter's address makes MWCC count that
      * stack slot as escaped (worst-case alias), so the final scheduler orders the parameter loads after
@@ -75,7 +75,7 @@ int ADX_DecodeSte4(const signed char *input, int num_samples, short *output_l, s
 }
 #pragma opt_dead_assignments reset
 
-/* WARNING: compiler-diff device, not original code: keeps the dead address compares at the end of
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the end of
  * ADX_DecodeSte4AsSte alive until register allocation (see there). */
 #pragma opt_dead_assignments off
 int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output_left,
@@ -99,7 +99,7 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
     int i;
     int escaped;
 
-    /* WARNING: compiler-diff device, not original code: the three stack-passed parameters are copied into
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied into
      * locals because the address compares below make the parameters themselves address-taken; the copies
      * keep the three loads in the entry block. The honest form uses random_state, random_multiplier and
      * random_increment directly. */
@@ -158,7 +158,7 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
         }
         input += 18;
     }
-    /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead compares of the three stack-parameter
      * addresses, kept by `#pragma opt_dead_assignments off` and deleted after register allocation, so nothing
      * of them reaches the object code. They make MWCC treat the parameter slots as escaped, so the final
      * scheduler orders the three parameter loads after the prologue's stmw, as retail does. Without the
@@ -190,14 +190,14 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
 }
 #pragma opt_dead_assignments reset
 
-/* WARNING: compiler-diff device, not original code: keeps the dead arm in ADX_DecodeSte4AsMono's inner loop and the
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead arm in ADX_DecodeSte4AsMono's inner loop and the
  * copies of its stack-passed parameters alive until register allocation (see there). Measured (round 4, one device
  * removed from this body at a time): without this pragma the function is 313 rows off, whatever else is natural;
  * with it, and with the dead arm replaced by the plain prediction, 6 rows. The pragma is what keeps the coefficient
  * copies c0 and c1 in the argument registers r9 and r10; using coefficient0 and coefficient1 directly under it is
  * 116 rows off. */
 #pragma opt_propagation off
-/* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): coefficient1 is `register` only so that it can be the
  * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`. */
 int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
@@ -223,7 +223,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     register void *escaped_address;
 
     num_blocks = num_samples / 2;
-    /* WARNING: compiler-diff device, not original code: the three stack-passed parameters are copied into
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied into
      * locals because the dead writes below make the parameters themselves address-taken; the copies keep
      * the three loads in the entry block. The honest form uses random_state, random_multiplier and
      * random_increment directly. */
@@ -232,7 +232,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     c0 = coefficient0;
     multiplier = random_multiplier;
     increment = random_increment;
-    /* WARNING: compiler-diff device, not original code: dead writes of the three stack-parameter addresses
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead writes of the three stack-parameter addresses
      * (ADX_COMPILER_DIFF_DEAD_WRITE, adx_compiler_diff.h); nothing of them reaches the object code. They make
      * MWCC treat the parameter slots as escaped, so the final scheduler orders the three parameter loads
      * after the prologue's stmw, as retail does. */
@@ -242,7 +242,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
     escaped_address = &random_increment;
     ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
-    /* WARNING: compiler-diff device, not original code: dead_sum and the four dead writes are dead readers
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead_sum and the four dead writes are dead readers
      * of entry-block values; nothing of them reaches the object code. They make the first scheduling issue
      * the state, multiplier and increment loads before the `srawi` of num_samples / 2 and the four delay
      * loads after it, which is retail's colouring: the `add` temporary of the division is r12 (it no longer
@@ -302,7 +302,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
             output_left[0] = mixed;
             low_left = lbl_800911E0[packed_left & 15];
             low_right = lbl_800911E0[packed_right & 15];
-            /* WARNING: compiler-diff device, not original code: the left prediction is split into the locals
+            /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the left prediction is split into the locals
              * product/sum/shifted, and the clamp carries a dead arm (`zero` is always 0) that redefines
              * older_right and older_left. With `#pragma opt_propagation off` the arm survives to register
              * allocation and is folded afterwards, so it emits nothing; it only lengthens shifted's and sum's
@@ -355,7 +355,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
 }
 #pragma opt_propagation reset
 
-/* WARNING: compiler-diff device, not original code: keeps the dead address compare at the end of
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compare at the end of
  * ADX_DecodeMono4 alive until register allocation (see there). The body is exact with the pragma on; whether it
  * has other dead assignments that the pragma also keeps was not checked. */
 #pragma opt_dead_assignments off
@@ -375,7 +375,7 @@ int ADX_DecodeMono4(const signed char *input, int num_blocks, short *output, sho
     int escaped;
     int increment;
 
-    /* WARNING: compiler-diff device, not original code: random_increment is copied into a local because
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): random_increment is copied into a local because
      * the address compare below makes the parameter itself address-taken; the copy keeps its load in the
      * entry block. The rest of the body is MK Deception's ADX_DecodeMono4 (CC0, adx_dcd5.c) line for line,
      * including its locals (gain no longer has to be declared before the copy). The honest
@@ -410,7 +410,7 @@ int ADX_DecodeMono4(const signed char *input, int num_blocks, short *output, sho
             output += 2;
         }
     }
-    /* WARNING: compiler-diff device, not original code: a dead compare of the stack parameter's address,
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): a dead compare of the stack parameter's address,
      * kept by `#pragma opt_dead_assignments off` and deleted after register allocation, so nothing of it
      * reaches the object code. It makes MWCC count the stack slot as escaped (worst-case alias), so the final
      * scheduler orders the random_increment load after the prologue's stmw, as retail does.

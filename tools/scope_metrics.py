@@ -19,6 +19,7 @@ PATTERNS = {
     'unk_views': re.compile(r'\*\s*\(\s*[A-Za-z_]\w*\s*\*+\s*\)\s*&[^;]*?\bunk_'),
     'devices': re.compile(r'WARNING: compiler-diff device'),
     'lost_code': re.compile(r'STRIPPED-FUNCTION STAND-IN'),  # docs/LOST_CODE.md: not devices (owner, 2026-12-17)
+    'cri_behaviour': re.compile(r'MISSING CRI COMPILER BEHAVIOUR'),  # docs/CRI_COMPILER.md: not devices (owner, 2026-12-19)
     'pragma_setters': re.compile(r'^\s*#pragma\s+(?:opt_\w+|optimization_level|scheduling|peephole|'
                                  r'global_optimizer|optimize_for_size|fp_contract|inline_depth|auto_inline)'
                                  r'\s+(?:on|off|\d+)\b', re.M),
