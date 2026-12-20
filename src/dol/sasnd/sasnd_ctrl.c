@@ -60,35 +60,34 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
     return sum;
 }
 
-static inline void SndSlotEvent(u16 event, u8 k, u8 channel, s8 delta) {
+/* Per-event slot updates for fn_80063F38.
+ * REVIEW NOTE (inferred from the compiler, no source evidence): retail colours `split` as an inline-function local
+ * (allocator capture: its web is numbered among the inline temporaries, not the named locals), and under the
+ * library's -inline auto fn_80063F38 must have more than 30 statements (retail calls it; with one helper for the
+ * whole switch it has 26 and is inlined at its three call sites). The switch written in fn_80063F38 with a helper per
+ * event gives both. */
+static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
-    switch (event) {
-    case 1:
-    case 0x11:
-        if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
-            break;
-        }
-        lbl_801A6C80->slot[k].unk_11 = 0x40;
-        lbl_801A6C80->slot[k].unk_12 = 0;
-        lbl_801A6C80->slot[k].unk_13 = 0;
-        lbl_801A6C80->slot[k].unk_14 = 0;
-        lbl_801A6C80->slot[k].unk_15 = 0;
-        split = lbl_801A6C80->slot[k].split;
-        lbl_801A6C80->slot[k].unk_8 = split->unk_B;
-        lbl_801A6C80->slot[k].unk_E = split->unk_D;
-        lbl_801A6C80->slot[k].unk_F = split->unk_E;
-        break;
-    case 0xA004:
-        lbl_801A6C80->slot[k].unk_10 = SndMixVolume(k, channel);
-        break;
-    case 0xA007:
-        if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
-            break;
-        }
-        lbl_801A6C80->slot[k].unk_E = lbl_801A6C80->slot[k].unk_D + delta;
-        break;
+    if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
+        return;
     }
+    lbl_801A6C80->slot[k].unk_11 = 0x40;
+    lbl_801A6C80->slot[k].unk_12 = 0;
+    lbl_801A6C80->slot[k].unk_13 = 0;
+    lbl_801A6C80->slot[k].unk_14 = 0;
+    lbl_801A6C80->slot[k].unk_15 = 0;
+    split = lbl_801A6C80->slot[k].split;
+    lbl_801A6C80->slot[k].unk_8 = split->unk_B;
+    lbl_801A6C80->slot[k].unk_E = split->unk_D;
+    lbl_801A6C80->slot[k].unk_F = split->unk_E;
+}
+
+static inline void SndSlotPitch(u8 k, s8 delta) {
+    if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
+        return;
+    }
+    lbl_801A6C80->slot[k].unk_E = lbl_801A6C80->slot[k].unk_D + delta;
 }
 
 void fn_80063F38(u16 event, u8 channel) {
@@ -102,7 +101,19 @@ void fn_80063F38(u16 event, u8 channel) {
             if (lbl_801A6C80->voiceMap[channel][i][j] == 0xFF) {
                 continue;
             }
-            SndSlotEvent(event, lbl_801A6C80->voiceMap[channel][i][j], channel, delta);
+            switch (event) {
+            case 1:
+            case 0x11:
+                SndSlotKeyOn(lbl_801A6C80->voiceMap[channel][i][j]);
+                break;
+            case 0xA004:
+                lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_10 =
+                    SndMixVolume(lbl_801A6C80->voiceMap[channel][i][j], channel);
+                break;
+            case 0xA007:
+                SndSlotPitch(lbl_801A6C80->voiceMap[channel][i][j], delta);
+                break;
+            }
         }
     }
 }
