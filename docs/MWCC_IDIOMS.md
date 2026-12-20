@@ -1822,3 +1822,15 @@ the rewrite a device swap, and cftfx.c keeps it as a plain note that calls it a 
 - GC/1.2.5n frame homes, applied (THPDec_draw.c fn_8003C1A4): one inlined status handler whose result is assigned
   (`r = SkipAppSegment(dec); if (r != 0) goto failed;`) gives the 8 bytes that SegLen + SkipSegment gave. A void
   inline helper gives none (22 rows), so the home really is the assigned result.
+
+## Round 15 laws (lane c3, 2026-12-20)
+- An inline function's body is branch-optimized before the IR optimizer (mweppc CInline.c CInline_GenFunc ->
+  COpt_SimpleOptimizer). That covers functions declared `inline` and, under `-inline auto`, every function of at most
+  30 statements (CInline_IsSmallFunction; locals at most 1024 bytes), and the out-of-line copy is compiled from the
+  same statements. Other functions get that jump chaining only after IRO (COpt_Optimizer). It shows in loop layout:
+  when an if/else sets up a `for`/`while`, the chained arms jump straight to the loop test, IRO_FindLoops finds no
+  single predecessor to reuse and appends the preheader at the END of the function (CreatePreHeader with no
+  fall-through predecessor), plus a `b` around it after the loop. Without the pre-IRO chaining the if/else join is the
+  reused preheader and the hoisted invariants sit just before the loop. So a loop-invariant block placed after the
+  loop, reached from both arms, means the function was an inline candidate (effect_car.c fn_1_6FFA0: `inline`, 0
+  lines; plain 19; dropping statements until the body has 30 flips it too).
