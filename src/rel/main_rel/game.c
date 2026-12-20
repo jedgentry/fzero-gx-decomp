@@ -2808,7 +2808,13 @@ static inline void fn_1_2CBAC_unlock(void) {
    block order decides. That order comes from strength reduction, which builds the row pointer's start as the invariant
    part (row + diff * 4) plus the counter's start (n * 2), always in that order: ten spellings of the read (s16 indexes,
    a start pointer, an accessor) give the same tree. An unused s16 inline parameter fed n * 2 is removed by the IR like
-   any dead store; an s16 n or a car-search helper with an s16 count leaves an extsh in the final code. */
+   any dead store; an s16 n or a car-search helper with an s16 count leaves an extsh in the final code.
+   Round 11: the GC/1.3.2 allocator capture (tools/capture/capture_native.py) shows the same set-up block on the real
+   compiler: with the dead store, n * 2 is scheduled before diff * 4 and its extsh is gone after colouring; without it,
+   diff * 4 comes first. No other function in the 16 executables (nor in F-Zero AX, which has no copy of this function)
+   has two identical compares in a row. The Super Monkey Ball decompilation has no optimizer pragma at all, so it neither
+   shows nor rules out that Amusement Vision wrote one. Whole-unit -O3, -O4,s, -O3,s and -O2 without the pragma do not
+   match. */
 #pragma opt_dead_assignments off
 
 void fn_1_2CBAC(void) {
