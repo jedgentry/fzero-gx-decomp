@@ -35,8 +35,15 @@
 #include "mathutil_sum_of_sq_2.h"
 #include "mathutil_dot_3.h"
 #include "mathutil_mtxA_get_translate_vec.h"
-/* TU setting: retail inlines the helpers of fn_1_DFBBC, fn_1_E3C38 and fn_1_E5CC4, which needs an inline size limit
- * above the default 512. Every value from 740 to 820 gives retail's code. At 840 and above fn_1_DF6AC is inlined too. */
+/* WARNING: compiler-diff device, not original code: a fitted inline size limit. Retail inlines push_apart into
+ * fn_1_DFBBC and phys_move into fn_1_E3C38 and fn_1_E5CC4; MWCC's bottom-up inliner estimates push_apart at 711-715
+ * and phys_move above 512 (the default limit), so without the pragma all three call them (667, 547 and 942 rows).
+ * Every limit from 715 to 820 gives retail's code; from 825 fn_1_DFBBC and fn_1_E1408 inline more. Measured
+ * 2026-12-20 and ruled out: a module-wide 800 (coli, sprite, car, accessory and sel_static change), raising
+ * inline_max_total_size instead (8000-100000: no effect, the limit is not being halved), inline_bottom_up off
+ * (12 functions change), and flattening the helpers into their callers (203/100/298 rows, earlier round). The
+ * original helpers were presumably smaller by MWCC's estimate (statement and expression node counts); their form is
+ * unknown. */
 #pragma inline_max_size(800)
 
 
@@ -2892,6 +2899,11 @@ void fn_1_E3324(void) {
     s16 n;
     void *p;
     s16 i;
+    /* WARNING: compiler-diff device, not original code: one-field carrier for the name table address, which keeps
+     * it a declared local in r27 (retail) instead of a rematerialised constant. Measured: a plain `u8 *name` local
+     * gives 99 rows (an `addi r0; mr` copy and a register shift), passing lbl_1_data_3DDA8 directly 24 (the hoisted
+     * address takes r29), a string literal 26, and the loop as a shared inline helper (fn_1_E7764's E7764Loop1
+     * form, in five declaration orders) 52-64. */
     struct { u8 *value; } name;
     s16 j;
 
@@ -2995,6 +3007,8 @@ void fn_1_E35F0(void) {
 
 void fn_1_E3778(void) {
     s16 n;
+    /* WARNING: compiler-diff device, not original code: the same carrier as fn_1_E3324's (plain `u8 *name` 53
+     * rows, direct argument 20, shared inline helper 48-60). */
     struct { u8 *value; } name;
     void *p;
     s16 i;
