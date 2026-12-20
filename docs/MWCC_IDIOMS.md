@@ -1719,3 +1719,13 @@ the operand counts differ); the `__rlwimi` intrinsic emits such an `mr` before i
 read after `g = 0` is replaced by the literal in the IR (so `(g & ~0xF) | x` folds to `ori`), which rules out (b) unless
 the read goes through a struct or union member. Diagnostic: retail `li rA,0; stb rA,g` before a branch and another
 `li rB,0` as an insert base inside each arm.
+
+Correction and mechanism (2026-12-19, r10, GC/1.3.2 allocator capture `tools/capture/capture_native.py`): what decides
+the order is whether the masked operand's load is forwarded. `b = table[i]; out = (a << 16) | (b & 0xFFFF);` forwards
+the load into the store expression; it becomes a code-generator temporary created after `a`'s load, so it is numbered
+higher, coloured first and issued first. Building the word in the variable before storing it,
+`b = (a << 16) | (b & 0xFFFF); out = b;`, keeps the load in b's own live range (an IR temporary numbered below every
+code-generator temporary): `a` is loaded first and the registers follow retail. In fn_12_3DBE0 that form at all four
+packs replaced the volatile view (0 diff lines); building the word in `a` instead gives 16 to 26 lines. The
+`((a & 0xFFFF) << 16)` spelling fixes the load order but not the registers (24 lines), so it is not evidence of the
+original spelling on its own.
