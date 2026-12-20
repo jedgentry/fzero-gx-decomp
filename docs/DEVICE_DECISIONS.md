@@ -59,3 +59,15 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   nothing was stripped. (4) Critic verdicts taken: phys.c `phys_reset_objects` (two callers) is accepted;
   `phys_set_object_attrs` (one caller), THPDec_draw.c `SkipAppSegment` and effect_car.c fn_1_6FFA0's `inline` keep
   their code with a WARNING marker; the decompiler-added `const` parameters of movie_module are dropped.
+- **C83 (2026-12-20).** Answers after the round-15 follow-up checks. (1) dct_fsri.c's GC/2.5 is a MISSING CRI
+  COMPILER BEHAVIOUR note, the C76 class: the back-end log shows GC/2.0 adding a may-alias edge from the store of
+  `destination[i]` to the load of `source[i + 1]` once the const parameter pointer is advanced by `addi` in the loop,
+  which GC/2.5 and retail do not have; retail's pointers are parameters and the only caller passes two stack arrays,
+  so no GC/2.0 source reaches it. (2) sasnd_core.c `-inline on,noauto,deferred` is the unit's build configuration,
+  the class of camera_c.c under C81: with the first two functions split off, non-deferred is refuted by the .bss
+  layout in E and P, and auto,deferred expands fn_8006A3A4 in P, which retail calls (caveat: E is sasnd 1.13h, P is
+  1.30). (3) mwsfdcre.c `-inline noauto,deferred` is CRI build configuration in the same class: in retail order plain
+  auto equals noauto but the .bss layout needs deferral, and under deferral auto expands mwsfcre_MallocRfb; only
+  noauto,deferred matches in E, P and J. (4) movie_module is built with GC/2.0, MW 2.4.7 build 92: CRI's
+  "MW2407 GC05Sep2002Patch3" string points to that line, GC/2.0p1/p2 change scheduling in 11/12 units, and GC/1.3.2
+  builds the same units, so the string decides between 1.3.2 and 2.0.
