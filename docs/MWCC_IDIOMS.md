@@ -1741,3 +1741,23 @@ reconstructs the same function with exactly this local. A web that must stay in 
 any change in the code; IR temps numbered below it that simplify pushes first (CSE temps, short-lived parameters) cost
 one each. Check the neighbour list in the capture (`coloring-*-before.json`, `neighbors`, `coalesced`): every member of a
 coalesced class counts separately.
+### Which optimizer step makes a loop step value decides its register (fn_12_3DBE0, GC/1.3.2, 2026-12-19)
+
+Measured with the GC/1.3.2 allocator capture (`tools/capture/capture_native.py`) and read against the mweppc optimizer
+source (`IrOptimizer.c`). IR temporaries are numbered above every named local, in reverse order of creation (the first
+one created gets the highest number, is coloured first and claims the highest free callee-saved register). The steps
+that create them run in this order: (1) loop-invariant motion in `IRO_FindLoops`, one loop at a time with the
+innermost loop first (its bottom test comes first in node order), and inside one loop in node order; a value used
+in an inner loop is therefore always created before one used only in an outer loop's tail; (2) common subexpressions
+(`IRO_CommonSubs`), in node order of the first redundant use; a named local whose expression is the redundant one is
+then copy-propagated away and its value lives in the CSE temporary; (3) `IRO_SplitLifetimes` at the very end: the
+second live range of a variable becomes a new temporary. A named local defined once and used in several loops stays a
+named local (lowest numbers, visited first by simplify, so its degree is high and it can fall into pass 2 and a
+caller-saved register). A second definition that is a self-assignment with a constant (`v &= ~3`, `v <<= 2`,
+`v = v * 4` with the same type) is propagated into the uses (`PropagateOtherSelfAssignments`) and the value becomes a
+loop-invariant expression (step 1); `v = (v << 2) & ~15` is not a self-assignment, keeps a second live range and is
+split (step 3). In fn_12_3DBE0 retail needs output_skip > y_step > rewind: `output_skip * 4` in the y tail (motion),
+`y_step = source->y_stride & ~3` repeating rewind's first value `rewind = source->y_stride & ~3` (CSE), and
+`rewind = (rewind << 2) & ~15` (split). That replaced one-field struct carriers whose dead zero stores fixed the
+numbering through scalarization (first access order).
+
