@@ -226,7 +226,11 @@ static inline void WriteBPReg(u32 value) {
  * live at a call with exception actions. Compound assignments (`reg &= ~m; reg |= v << s;`) tie each definition
  * to the previous one and keep one range, but the inserts become `or` instead of rlwimi (4 bytes shorter).
  * `-opt nolifetimes` for every file of av/ changes 13 functions in 6 files, so it is not the library's build flag
- * (measured 2026-12-16). */
+ * (measured 2026-12-16). Round 8: `-opt nolifetimes` for this file alone, without the pragma, gives retail in all 21
+ * functions of USA, PAL and Japan once fn_800720B0 declares its locals inside each arm (the unsplit `v` otherwise
+ * shares one register across both arms); it passed the full gate. Whether the file was built that way is an owner
+ * decision (no other build of this file is known), so the pragma stays marked until then. The function cannot be a
+ * translation unit of its own: the pooled 0.0f is shared by functions before and after it. */
 #pragma opt_lifetimes off
 void fn_80072014(GXStateColor color) {
     u32 reg;

@@ -431,7 +431,9 @@ static inline f32 mot_vec_sq_len(const MotVec3 *v) {
  *   (Operands.c) keeps `x + 1` as register plus offset, so the 1 is added last. The pass skips a definition
  *   whose value is used, a local that is not a register candidate, a second use, or a use in another basic block;
  *   each of those changes other code here. `-opt nopropagation` for the whole file changes fn_1_4270C,
- *   fn_1_42AD0, fn_1_42E74 and fn_1_442D8. */
+ *   fn_1_42AD0, fn_1_42E74 and fn_1_442D8.
+ * - Round 8: no compiler build from 1.2.5 to 2.7 and no -O level or other -opt switch closes the tail. The function cannot
+ *   be a translation unit of its own: it is the file's first and shares its pooled 1.0f and 0.0f with later functions. */
 #pragma opt_propagation off
 static inline void fn_1_4247C_set(MotVec3 *v) {
     v->x = 1.0f;
