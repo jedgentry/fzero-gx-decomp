@@ -31,6 +31,12 @@ seconds.
 - The code generator's `combine` (Operands.c) keeps `x + c` as register plus offset, so
   `p += (a + 1)` is emitted as `add; addi` whatever the source grouping. `addi; add` needs `a + 1`
   in a variable that was not forwarded.
+- `IRO_ExpressionPropagation` considers only plain assignments `x = e` (`IsPropagatableExpr` tests `EASS`). A
+  compound `x += e` with a non-constant `e` is never forwarded; a constant `x += c` is an increment, which
+  `PropagateIncsAndDecs` (IROUseDef.c) folds into its readers unless one of them is not a plain read or another
+  constant increment, or the increment's value is used (`q = p += 4`). So `n = 1; n += len; p += n;` keeps `len + 1`
+  in a variable of its own (`addi n,len,1; add p,p,n`) with propagation on, where `n = len + 1` and `n += 1` are
+  folded into `p` (motasglist_b.c fn_1_4247C, 2026-12-19).
 - `IRO_SplitLifetimes` (IROUseDef.c) never splits a variable that is volatile, not a register
   candidate, a bit-field replacement, defined or used by asm, or (C++ only) used at a call with
   exception actions. A compound assignment ties a definition to the previous value and keeps one range.
