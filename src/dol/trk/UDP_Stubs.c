@@ -62,6 +62,12 @@ extern u8 TRKPositionFile(u32 arg0, u32 arg1, u32 arg2, u8 arg3);
 extern u32 TRKCloseFile(u32, u32);
 extern u32 TRKOpenFile(u32, u32, u32, u32);
 extern u32 TRKAccessFile(u32, u32, u32 *, u32);
+/* WARNING: compiler-diff device, not original code: the dont_inline pair keeps GetUseSerialIO out of
+ * __TRK_write_console and __read_console (236 lines differ without it). The CC0 MetroTRK sources have no such
+ * pragma: their TU lists (tp, pikmin2, ac, mkdd) put GetUseSerialIO/SetUseSerialIO in target_options.c and the
+ * console/file functions in mslsupp.c, separate from UDP_Stubs.c, so the call is never visible to the inliner.
+ * Measured: with the two functions moved out (declared extern) and no pragma, every other function of this unit
+ * compiles to the same code. The fix is that TU split (proposal for the owner, lane D2 notes). */
 #pragma dont_inline on
 u8 GetUseSerialIO(void) {
     return lbl_801A5650[0];

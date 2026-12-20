@@ -1,3 +1,9 @@
+/* Build setting: arc.c is its own SDK library (arc.a), built with GC/1.2.5 -char unsigned (config/GFZE01/units.json)
+ * where the other SDK libraries are GC/1.2.5n with plain char. Evidence for both at library level: sms and mp4 build
+ * some SDK libraries (mtx, thp) with the unpatched GC/1.2.5 (`DolphinLibUnpatched`), and tp builds its SDK, arc.c
+ * included, with -char unsigned. Measured: under GC/1.2.5n 24 lines differ; with plain char 4 (the two `*src != 0`
+ * tests in myStrncpy compile to extsb. instead of cmplwi). Spelling src as `const u8 *` gives retail too, but needs a
+ * cast at the call. REVIEW NOTE: no other decomp builds this exact file with this compiler; see PROPOSALS (lane D2). */
 #include "dolphin/arc.h"
 #include "dolphin/os/OSError.h"
 

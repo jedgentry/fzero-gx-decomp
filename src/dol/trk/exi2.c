@@ -1,3 +1,5 @@
+/* Build setting: exi2.c and exi2_driver.c are the NdevExi2A library (tp lists it apart from MetroTRK), built with
+ * GC/1.2.5 -use_lmw_stmw on; MetroTRK's flag set gives 1044 and 800 differing lines. */
 #include "dol/trk/exi2_driver.h"
 #include "sdk_addresses.h"
 #include "dolphin/hw_regs.h"
