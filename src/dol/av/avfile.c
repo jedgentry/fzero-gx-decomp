@@ -1,4 +1,4 @@
-/* Built with the dol/av set (GC/1.3.2). fn_8000700C compares the path's characters unsigned (retail cmplwi) through
+/* Built with the dol/av set (GC/2.5; GC/1.3.2 gives the same object). fn_8000700C compares the path's characters unsigned (retail cmplwi) through
  * a u8 pointer, as fn_80006E10 walks the same path. REVIEW NOTE: the pointer is inferred from the code; with
  * plain (signed) char reads GC/1.3.2 gives cmpwi and a different register assignment (56 lines), GC/1.3 gives retail,
  * and GC/1.3.2 with -char unsigned also gives retail (every other dol/av unit is indifferent to -char unsigned). */

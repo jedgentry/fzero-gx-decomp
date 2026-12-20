@@ -1,4 +1,4 @@
-/* Built with the dol/av set (GC/1.3.2, -inline auto). The normal-matrix load (mtxA translation cleared, texture matrix 30)
+/* Built with the dol/av set (GC/2.5, -inline auto). The normal-matrix load (mtxA translation cleared, texture matrix 30)
  * and the sphere-map rows (mtxA[0][3] = 0.5, row 1 negated, row 2 = 0 0 0 1, scaled by 0.5, loaded as matrix 64) are
  * written out at each use, as SMB1's avdisp.c (the same AV material code) writes them in its specular-layer builders
  * and u_compute_texmtx0/u_compute_texmtx1and2. Each user also has its own `static Vec3 origin`, which a shared inline

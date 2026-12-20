@@ -1,8 +1,8 @@
-/* WARNING: compiler-diff device, not original code: built with GC/2.5 (config/GFZE01/units.json mw_version), a
- * per-unit compiler that differs from the rest of dol/av (GC/1.3.2). Under GC/1.3.2 two functions schedule
- * differently (26 lines); GC/2.6/2.7 also give retail. The only support is that gxutil.c, the GX wrapper file
- * linked right before it, also builds with GC/2.5, so the pair may be one set; no owner ruling records that and no
- * build of this file is known.
+/* Built with the dol/av set (GC/2.5). This unit and gxutil.c (PAL) decide the set: GC/2.5-2.7 give retail; GC/1.3-2.0
+ * schedule the colour parameter's load in fn_800736C0 and fn_800744F8 later (8 lines, the early-return spelling too),
+ * 2.0p1/2.0p2 16/38, GC/1.0-1.2.5n about 1800. Every other dol/av unit gives the same object under GC/1.3.2 and
+ * GC/2.5 in E, J and P (mathutil_quat once its slerp inputs are plain pointers, as in SMB1). GC/2.5 is also the
+ * compiler of the game RELs and of dol/render.
  * fn_800747D0 (the channel setter) tests its cached state with the early return the other multi-field setters of
  * this file use. That form is one statement longer than `if (changed) { ... }`, which puts the function over MWCC's
  * 30-statement auto-inline limit (CInline_IsSmallFunction), so the file builds with the default -inline auto; with
