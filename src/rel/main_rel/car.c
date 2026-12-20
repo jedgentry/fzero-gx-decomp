@@ -9005,7 +9005,8 @@ static inline void fn_1_8A1B4_add(CarTime *dst, CarTime *a, CarTime *b) {
     }
 }
 
-/* WARNING: compiler-diff device, not original code: the pragma and the unread `d = 0.0f` of the first distance below.
+/* Note (owner decision 2026-12-19: a plain note, not a device; the mechanism is proven below, the original statement is unknown): the pragma and the
+ * unread `d = 0.0f` of the first distance below.
  * Without them two instructions of that distance swap (the load of pt.z and the y subtraction); the registers are right.
  * Measured cause: MWCC schedules a block a second time, after register colouring, only if an instruction of the block
  * was deleted or inserted since the first schedule. Retail's order is the second schedule's (in the first, both pt.y and
