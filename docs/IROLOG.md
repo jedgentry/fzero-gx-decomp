@@ -42,3 +42,11 @@ seconds.
 - Copy/constant propagation also forwards a literal stored to a global into a later plain read of it (memcard.c
   fn_1_B4AC0: `g = 0;` then `__rlwimi(g, ...)` gets the literal). A bit-field store's container is not an IR read, so
   there the backend's value numbering forwards the stored register instead. Constant folding leaves `x | 0` as `ori`.
+- A frame slot that the IR keeps (address-taken or punned local) loses its reload in the back end, not in the IR:
+  `removecommonsubexpressions` (ValueNumbering.c `simpleload`) replaces a load that follows a store of the same object,
+  offset and size with the stored register (`can_reuse_stored_value`: stw/lwz, stfs/lfs, sth/lha...). It keeps the load
+  only for an access flagged `fIsVolatile` (the qualifier), a different alias (another object, offset or size, or a
+  pointer-op store), a call or worst-case pointer store between them, or a block with two or more predecessors. The
+  frame allocator (`compress_data_area`) gives every used local its own memory, so two objects never share a slot.
+  Under GC/1.3.2-2.x, `stw rX,d(r1); lwz rX,d(r1)` with nothing between therefore needs a qualified local
+  (sound.c sound_stream_fade, round 9; GC/1.1 code such as SMB1 keeps such reloads).
