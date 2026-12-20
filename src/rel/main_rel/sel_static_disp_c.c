@@ -1100,14 +1100,14 @@ void fn_1_14BFD8(s16 port, u8 *sel, s32 arg2) {
     s32 next;
 
     blocked = PAD_BIT(lbl_1_bss_9F8[port].held.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[port].held.analog, 3) || PAD_BIT(lbl_1_bss_9F8[port].held.buttons, 2) || PAD_BIT(lbl_1_bss_9F8[port].held.analog, 2);
-    /* `next` is never read: a leftover of the button handler this menu had in F-Zero AX.
-     * REVIEW NOTE (F-Zero AX evidence, read only): AX main.dol 80159b08 is this function's ancestor (same
-     * sel/8E558/8E559 calls and the same 0xA9121800/1900/1A00 sounds for 8E559 = 0/2/1). It reads the pad's
-     * pressed word first, extracting bit 11 (stepping *sel forward), then bits 9 and 8 (moving 8E558, which GX
-     * fixes at 42), and sets a `changed` flag from a second pad's buttons; GX dropped those handlers but still
-     * tests `changed` (never set) and still reads one pressed bit before `left` (the bytes need exactly one
-     * pressed-word bit read here: a read of bit 9 and 8 together, or of the whole word, does not match). The bit
-     * is taken from AX (any single bit compiles the same). */
+    /* `next` is never read: the leftover of a button handler this menu had in F-Zero AX.
+     * REVIEW NOTE (F-Zero AX evidence, read only): AX main.dol 80159b08 is this function's ancestor (same sel/8E558/8E559
+     * calls, the same 0xA9121800/1900/1A00 sounds for 8E559 = 0/2/1, the same 8E538/8E530/8E528 resets). It reads this
+     * pad's pressed word here, before the repeat reads, and tests bit 11 (steps *sel), bits 9 and 8 (move 8E558, fixed at
+     * 42 in GX) and a second pad's buttons. GX has none of those handlers; the bytes need exactly one pressed-bit read at
+     * this point (two or three bits, or the whole word, do not match), so GX keeps ONE of AX's three reads. Which bit is
+     * not in the bytes (any single bit compiles the same); 11, AX's single-button handler, is inferred. The owner
+     * previously declined an unread read here as guessed; this one rests on the AX evidence and awaits owner confirmation. */
     next = PAD_BIT(lbl_1_bss_9F8[port].pressed.buttons, 11);
     left = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 0)) && !blocked;
     right = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 1)) && !blocked;
