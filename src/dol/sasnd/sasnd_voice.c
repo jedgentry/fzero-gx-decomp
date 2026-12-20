@@ -1009,7 +1009,15 @@ static inline SndWave *GetBankWave(u16 sample) {
  * Round 8 (IR log of the PAL body, GC_2_6 model, same bytes): with plain access IRO_CommonSubs moves 36 common
  * subexpressions against 19 with the helper; the inline's parameter copies make each site's envelope address a new
  * expression, so it is not kept across the calls. Also 1481 (the plain count): the articulator chain as an inline
- * helper used for both voices (by index or with the state), and `&...env`, `&...env[0]`, `(void *)...env`. */
+ * helper used for both voices (by index or with the state), and `&...env`, `&...env[0]`, `(void *)...env`.
+ * Round 9: only the first voice's AXARTInitSound site needs it (the helper there, plain access at the other 19 sites:
+ * exact at PAL and USA, whole file unchanged). IR log: call arguments are evaluated right to left, so with plain access
+ * the obj argument's load of lbl_801A6C80 comes first and the envelope's load is merged into it; the inline instead
+ * stores the envelope address in its unpropagated return temporary before that load. The call's instructions are the
+ * same either way; only the later spill choice moves. Not it: an accessor at every envelope site of the file (u32,
+ * s32, with or without the state: 1072..1974), compilers 1.2.5n..3.0a5.2 and 14 -opt/-inline flag sets on the plain
+ * body, locals for the 1.30 additions (lpf, srcType), an InitSound wrapper, one-use locals at the site (forwarded).
+ * F-Zero AX ships the pre-1.30 body (USA's size), so it shows nothing about 1.30's spelling. */
 static inline void *VoiceEnv(SndState *state, s32 i) {
     return state->voice[i].env;
 }
