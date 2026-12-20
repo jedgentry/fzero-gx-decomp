@@ -13491,7 +13491,7 @@
   {
     "module": "movie_module",
     "status": "matching",
-    "mw_version": "GC/2.7",
+    "mw_version": "GC/2.5",
     "extra_cflags": [
       "-use_lmw_stmw",
       "on",
