@@ -1,5 +1,5 @@
 #include "sofdec/mwply.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 1506 objdump lines differ here (most in mwSfdExecDecSvrHndl). */
 /* mwsfdsvr.c (CRI MWPLY): server functions of the player. The library is compiled with deferred
  * inlining, so this file is in the opposite order of the retail code. The call that retail does
  * not keep is marked; its message is in the retail .rodata of this file. */
