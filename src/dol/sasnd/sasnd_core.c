@@ -1815,9 +1815,11 @@ s32 fn_80065F34(char *name, u32 slot) {
     s32 pidx;
     s32 ret;
     u8 *bank;
+    /* WARNING: compiler-diff device, not original code: one-field struct carriers n and dst only steer
+     * register allocation (GC/1.3.2). As plain s32/u32: n 289 rows, dst 76 rows (AUDIT-aud5 F2). */
     struct { s32 value; } n;
     u8 *buf;
-    struct { u32 value; } dst;
+    struct { u32 value; } dst; /* WARNING: compiler-diff device, not original code: carrier, see n */
     s32 rem;
     s32 tries;
     u32 chunk;
