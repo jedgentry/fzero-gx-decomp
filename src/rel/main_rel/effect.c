@@ -5964,7 +5964,8 @@ void fn_1_62E9C(EffectObject *e) {
          * arm is folded by IroJump (its branch-around-jump removal); `(void)0;`, `(void)dist;`, `dist;`, `{}`,
          * `dist *= 1.0f;`, `dist += 0.0f;` and a jump to the loop end are folded too (21). belog: a MIN ternary's temporary cannot
          * coalesce with the named dist ("both virtual, not both temporaries"), leaving an `fmr` (21 under GC/1.3.2,
-         * 2.0-2.7; worse under 1.x). Only a self-assignment keeps the arm. */
+         * 2.0-2.7; worse under 1.x). Only a self-assignment keeps the arm. Round 13: a `register` ternary 21, the
+         * ternary with double arms 23, the negated ternary 25. */
         if (dist < eff_dist_to(e, &cam)) {
             dist = dist;
         } else {
