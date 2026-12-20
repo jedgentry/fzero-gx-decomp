@@ -1114,7 +1114,11 @@ void fn_1_14BFD8(s16 port, u8 *sel, s32 arg2) {
      * pressed pointers with index, pad-> and pointer read sites, an inline accessor taking the port, pointers declared
      * or defined at five other places, `(u8 *)lbl + port * 20` (151), `&lbl[0].pressed + port * 5` (153) and a local
      * `pads = lbl` (142) all fail; a separate `s32 idx = port` for the pointers reaches 22 (two mulli). Only a base of
-     * lbl + 8 folded into the symbol and indexed with the GamePad stride gives retail's tree. */
+     * lbl + 8 folded into the symbol and indexed with the GamePad stride gives retail's tree.
+     * Round 7 (irolog, GC/2.5): the optimizer decisions of the plain and the device spelling are identical; only the
+     * address tree differs, `(lbl + 8) + idx` against `(lbl + idx) + 8`, and with `lbl + idx` as a subexpression the
+     * `lbl[port]` reads of the first block share it (166 rows). `(GamePadWord *)&lbl[0].pressed + (s32)port * 5` also
+     * matches but needs two redundant casts (base and port); either alone fails (155 / 166). */
     pressed = &((GamePad *)&lbl_1_bss_9F8[0].pressed)[port].held;
     left = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 0)) && !blocked;
     right = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 1)) && !blocked;
