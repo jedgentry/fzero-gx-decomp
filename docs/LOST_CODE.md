@@ -19,10 +19,11 @@ neither as a device nor as natural C, and it is replaced by a real body when evi
 
 ## Where they are
 
-39 comments cover 41 stand-ins.
+40 comments cover 42 stand-ins.
 
 | File | Stand-in | What is left in retail | What we checked |
 |---|---|---|---|
+| `dol/av/avload.c` | `AvTextureListCreateTexObjs` | 0.0f and the unsigned conversion constant at the start of the pool, ahead of fn_800718BC's 10.0f | No function left in the file uses them in that order; Super Monkey Ball's version of the library has a texture-object builder at this place (evidence only, the body is written from this file's routines) |
 | `dol/av/avmaterial.c` | `avmaterial_stripped_layout` | The order of `.bss`, and 0.0 and 255.0 at the start of the pool | F-Zero AX has the same order and no such function either |
 | `rel/customize/customize.c` | `customize_layout_rodata_0` | 0, 320, 240, 0.001, 0.01, 0.5, 480, 2 | No file kept a copy of its body |
 | `rel/customize/customize.c` | `customize_layout_rodata_face` | "chara" and other strings, a white colour, literals | No copy of the body in any module |
@@ -64,7 +65,8 @@ neither as a device nor as natural C, and it is replaced by a real body when evi
 | `rel/winning/winning.c` | `winning_stripped_suffix` | 9.0 and 1.04 | No function reads the two together |
 
 `customize.c` also has two unread pieces of `.bss` (a word at 0x14 and 332 bytes at the end). They may be lost code or
-unused variables; they are marked as a device.
+unused variables; they carry a plain note ("Unknown retail objects, not code steering", owner decision C71(12)), not a
+device marker.
 
 ## If you want to solve one
 
