@@ -216,10 +216,19 @@ static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
  * Measured 2026-12-19 (CInline.c, irolog GC_2_6): with the default bottom-up inlining the halving runs until
  * inline_max_size is 1 for a caller over 7000, so no inline helper of any size expands in either caller, and no driver
  * option sets the two limits. In Dc11 the helper only routes `peek << 1` through an inline return temporary, which
- * expression propagation forwards into the first use and keeps for the second; plain C saying that matches Dc11. In
- * NintraBlock the inliner creates each helper's locals in reverse declaration order plus copies of parameters, an
- * object order a hand-merged body (about 7800 lines) does not have; calling the three helpers from NintraBlock directly
- * is 1463 lines even with the pragma. The original's inline setting remains unknown. */
+ * expression propagation forwards into the first use and keeps for the second; plain C saying that matches Dc11.
+ * Calling the three helpers from NintraBlock directly is 1463 lines even with the pragma.
+ * Measured 2026-12-19 with patched builds of the CC0 MWCC source (GC_2_6, which reproduces this file): the order in
+ * which the inliner creates a helper's locals does not matter (creating them in source order instead: same bytes).
+ * What matters is that it names every expanded local, parameter copy and return temporary as a compiler temporary
+ * (`@N`), and the code generator (CodeGen.c allocate_local_vregs) numbers such locals after all named ones, in the
+ * front-end temporary window; giving them ordinary names instead changes 4322 of NintraBlock's 4390 instructions. A
+ * hand merge with every parameter copy and return temporary written out is 7862 lines. C cannot declare a temporary
+ * (`$x` is rejected, `@` is not an identifier), so no macro or merged spelling reaches these bytes: the helpers are
+ * real inline functions and only their expansion needs a setting. `#pragma inline_bottom_up off` with an inline depth
+ * of 3 or more (`-inline auto,level=3`, or `inline_depth(4)`) also gives 0 lines (top-down inlining has no size check
+ * at an explicit depth), but bottom-up inlining is on by default and only that pragma turns it off, so it is not a
+ * removal. The original's inline setting remains unknown. */
 #pragma always_inline on
 static inline void mpvabdec_DecodeFirst(MPVABDECContext* ctx,
                                       MPVABDECBlock* block, u32 initial_buffer,

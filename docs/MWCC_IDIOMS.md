@@ -1649,9 +1649,18 @@ Read from the CC0 compiler source (CInline.c) and checked with irolog (GC_2_6 re
   the caller's expanded size estimate is over `inline_max_total_size`; the estimate does not change inside that loop, so
   a caller over 7000 gets a limit of 1 and no helper with a body expands in it. `-inline level=N` does not help: a callee
   over 512 is refused at every level. The driver has no option for either limit (only the pragmas).
-- The inliner creates a callee's locals in reverse declaration order, then copies of trivial arguments and of modified
-  parameters, a temporary for the return value and a label for each `return`. Locals are numbered by creation order,
-  so a hand-merged body numbers every former helper local the other way round.
+- The inliner creates a callee's locals, copies of trivial arguments and of modified parameters, a temporary for the
+  return value and a label for each `return`. Every one of these objects gets a compiler-temporary name (`@N`,
+  CInline_NewLocalObject). Measured with patched GC_2_6 builds (2026-12-19): their creation order does not matter
+  (creating them in source order instead gives the same bytes), their temporary names do. CodeGen.c
+  `allocate_local_vregs` numbers all named locals first and then, after `open_fe_temp_registers`, the locals whose name
+  starts with `@` or `$`; renaming the expanded objects to ordinary names changes 4322 of mpvabdec's NintraBlock's 4390
+  instructions. C cannot declare such a local (GC/1.3.2 rejects `$x`), so a hand-merged or macro body (block locals in
+  any order, explicit parameter copies and return temporaries: 7862 lines) never gives an expanded helper's registers.
+  An inline helper with locals or modified parameters that retail expands must stay an inline function.
+- With `#pragma inline_bottom_up off` and an explicit depth (`-inline auto,level=N` or `inline_depth(N)`), MWCC
+  expands every inline call up to that depth with no size check (CInline_InlineFunctionCheck). Bottom-up is the default
+  and only the pragma turns it off (the CC0 source sets it on at every compile; no driver option).
 - A one-line helper `return x << 1;` used as `u32 b = helper(peek);` leaves, after copy and expression propagation,
   `b = peek << 1` for the later uses of `b` and `(peek << 1)` recomputed in the first use (here `>> 11`, folded into one
   `rlwinm` of `peek`). Plain C written that way gives the same code; a plain `u32 b = peek << 1;` used everywhere does
