@@ -1,4 +1,5 @@
-/* dol/ax is built with the default flags: no per-unit extra_cflags (the five -inline on,noauto units match without it). */
+/* dol/ax is built with the Dolphin SDK library flags (GC/1.2.5n, -fp_contract off in units.json), nothing of its own
+ * (the five units once on -inline on,noauto match without it). */
 #include "version.h"
 #include <types.h>
 #include <dolphin/os/OSInterrupt.h>

@@ -1,6 +1,5 @@
 #include "sasnd/sasnd.h"
 #include "ppc_intrinsics.h"
-#pragma use_lmw_stmw on
 
 /* MSL __float_nan / __float_huge */
 extern unsigned long __float_nan[];

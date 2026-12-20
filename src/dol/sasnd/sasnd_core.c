@@ -1,3 +1,7 @@
+/* WARNING: compiler-diff device, not original code: this unit is built with -inline on,noauto,deferred; the other
+ * sasnd units have no deferred (config/GFZE01/units.json). Deferred code generation emits the functions and .bss
+ * objects in reverse order (see the note above the .bss definitions); without it 9972 lines differ and no call is
+ * inlined differently. With -inline auto,deferred fn_80065A7C is inlined at five sites (1800 lines). */
 #include "sasnd/sasnd.h"
 #include "dolphin/os/OSTime.h"
 #include "dolphin/os/OSInterrupt.h"
@@ -9,7 +13,6 @@
 #include "dolphin/hw_regs.h"
 #include "sdk_addresses.h"
 #include "dolphin/dvd.h"
-#pragma use_lmw_stmw on
 
 /* the AX voice block read by the sequencer tick */
 typedef struct SndAxVoice {

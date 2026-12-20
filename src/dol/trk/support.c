@@ -1,4 +1,4 @@
-/* Built with -use_lmw_stmw on (MetroTRK's library setting, on every C unit in src/dol/trk). */
+/* Built with MetroTRK's library flags, GC/1.3.2 -sdata 0 -sdata2 0 -str reuse,readonly -use_lmw_stmw on (units.json). */
 #include "types.h"
 #include "msl/string.h"
 

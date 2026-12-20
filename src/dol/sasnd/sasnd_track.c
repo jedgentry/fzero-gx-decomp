@@ -1,6 +1,10 @@
+/* WARNING: compiler-diff device, not original code: this unit keeps the DOL base -inline auto while the other sasnd
+ * units are built with -inline on,noauto (config/GFZE01/units.json). Retail inlines GetZoneLevel, GetZonePitch,
+ * GetPitchRatio and GetRatioFrac at some call sites and calls them at others, which only the auto-inliner does:
+ * under -inline on,noauto 5333 lines differ, and marking the four helpers inline inlines every site and drops their
+ * out-of-line copies (6526 lines). No compiler from GC/1.1 to GC/2.7 changes this (measured 2026-12-20). */
 #include "sasnd/sasnd.h"
 #include "ppc_intrinsics.h"
-#pragma use_lmw_stmw on
 
 SndTrack lbl_80192D68[16];
 

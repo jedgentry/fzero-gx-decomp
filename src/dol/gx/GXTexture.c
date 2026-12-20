@@ -465,6 +465,11 @@ GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback f) {
 }
 
 
+/* SDK source setting, not a compiler-diff device: the pikmin2 and tww copies of the SDK's GXTexture.c have one
+ * dont_inline on/reset pair (tp and ac carry 124 assertion statements instead). REVIEW NOTE: only the pragma lines
+ * were compared; the placement around __SetSURegs, which retail calls twice and -inline auto would inline, is
+ * ours. It replaces the unit flag -inline on,noauto (2172 differing lines without either). */
+#pragma dont_inline on
 static void __SetSURegs(u32 tmap, u32 tcoord) {
     u32 w;
     u32 h;
@@ -483,6 +488,7 @@ static void __SetSURegs(u32 tmap, u32 tcoord) {
     GX_WRITE_RAS_REG(gx->suTs1[tcoord]);
     gx->bpSentNot = 0;
 }
+#pragma dont_inline reset
 
 void __GXSetSUTexRegs(void) {
     u32 nStages;

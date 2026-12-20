@@ -11,6 +11,11 @@ static u32 ErrorTable[] = {
 OSSramEx *__OSLockSramEx(void);
 BOOL __OSUnlockSramEx(BOOL commit);
 
+/* SDK source setting, not a compiler-diff device: the pikmin2 copy of the SDK's dvderror.c has one dont_inline
+ * on/reset pair (tww, tp and ac have an assertion instead). REVIEW NOTE: only the pragma lines were compared; the
+ * placement around ErrorCode2Num, which retail calls and -inline auto would inline, is ours. It replaces the unit
+ * flag -inline on,noauto (122 differing lines without either). */
+#pragma dont_inline on
 u8 ErrorCode2Num(u32 errorCode) {
     u32 i;
 
@@ -24,6 +29,7 @@ u8 ErrorCode2Num(u32 errorCode) {
     }
     return 29;
 }
+#pragma dont_inline reset
 
 void __DVDStoreErrorCode(u32 error) {
     OSSramEx *sram;

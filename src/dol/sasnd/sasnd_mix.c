@@ -1,6 +1,5 @@
 #include "sasnd/sasnd.h"
 #include "dolphin/os/OSInterrupt.h"
-#pragma use_lmw_stmw on
 
 extern void AXFreeVoice(void *);
 extern u32 MIXReleaseChannel(void *);
