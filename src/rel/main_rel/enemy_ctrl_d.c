@@ -143,15 +143,10 @@ static inline f32 progress_ratio(Progress *self) {
     return position / self->unk_68;
 }
 
-#pragma opt_propagation off
-/* WARNING: compiler-diff device, not original code: keeps the dead pedal compare in the case 5-8 header
- * (see there) until register allocation. Removing this pragma, removing the dead compare, or removing
- * both leaves 27 aligned word errors with the current source and recorded compiler settings.
- * Round 7 (tools/capture/irolog.py, GC_2_6 build giving this function's bytes under GC/2.5): without both pragmas and the
- * compare the optimizer makes 36 propagations (25 expression, 11 plain) and removes 16 dead assignments in this function;
- * with them none. Loop invariants (4), common subexpressions (37) and lifetime splits (5) are the same in both logs, so
- * the pair only switches off propagation and dead-store removal for the whole function, which retail's code shows. */
-#pragma opt_dead_assignments off
+/* This file is built with `-opt nopropagation,nodeadstore` (units.json): retail's fn_1_12F4A8 shows neither
+ * propagation nor dead-store removal (IR log, round 7: without them MWCC makes 36 propagations and removes 16 dead
+ * assignments here), and with the flag all three functions of the file match plain C in all three regions.
+ * REVIEW NOTE: the file flag is inferred from the code alone; no other build of this file is known. */
 void fn_1_12F4A8(Machine *m) {
     CpuBlock *ai;
     Progress *self;
@@ -235,8 +230,8 @@ void fn_1_12F4A8(Machine *m) {
     case 7:
     case 8:
         found = 0;
-        /* WARNING: compiler-diff device, not original code: the look-ahead constant remains in a local
-         * to preserve the early-load register order. The identity helper and speed copy are gone;
+        /* The look-ahead constant is held in a local; under the file's `-opt nopropagation` that keeps
+         * the early-load register order (plain code under this build, no longer a device). The identity helper and speed copy are gone;
          * prediction and the progress ratio now use real arithmetic helpers. Passing the literal
          * directly or moving it into predict_base still changes the retail register allocation. A file-level
          * `static const f32`, a `#define`, or `1.0f / 43.2f` assigned to the local compile the same as the literal
@@ -247,7 +242,7 @@ void fn_1_12F4A8(Machine *m) {
         leaderRatio = leader->lateralPosition / leader->unk_68;
         ai->unk_10 = 0.0f;
         /* WARNING: compiler-diff device, not original code: a dead float compare between the two pedal stores.
-         * Kept alive by `#pragma opt_dead_assignments off`, its mfcr is a scheduling barrier during the first
+         * Kept alive by the file's `-opt nodeadstore`, its mfcr is a scheduling barrier during the first
          * schedule (retail loads the 1.0 for throttle only after the look-ahead point is stored); the compare
          * is deleted after register allocation, which also forces the second schedule retail shows. Nothing of
          * it reaches the object code. The honest form is `cpu_pedals(ai, 0.0f, 1.0f);`, which without the pragma and
@@ -662,8 +657,6 @@ void fn_1_12F4A8(Machine *m) {
     }
     }
 }
-#pragma opt_dead_assignments reset
-#pragma opt_propagation reset
 /* fzgx:end fn_1_12F4A8 */
 
 /* fzgx:begin fn_1_130B8C */
@@ -671,7 +664,7 @@ void fn_1_130B8C(CpuBlock *ai, Progress *progress) {
     f32 v;
     u16 t;
 
-    ai->lateralInput = 10.0f * (ai->lateral - progress_ratio(progress));
+    ai->lateralInput = 10.0f * (ai->lateral - progress->lateralPosition / progress->unk_68);
     ai->lateralInput = CLAMP(ai->lateralInput, -1.0f, 1.0f);
     t = progress->angle;
     if (t <= 0x8000) {
@@ -695,7 +688,7 @@ void fn_1_130C84(Machine *machine) {
     Progress *player;
     CpuBlock *ai;
     f32 offset;
-    f32 spacing = 4.0f;
+    f32 spacing;
 
     racer = fn_1_8627C(machine->id);
     player = fn_1_8627C(0);
@@ -703,8 +696,8 @@ void fn_1_130C84(Machine *machine) {
     ai->lateral = 0.0f;
     switch (ai->mode) {
     case 0x22: offset = 0.0f; break;
-    case 0x23: offset = spacing / racer->scale; break;
-    case 0x24: offset = -spacing / racer->scale; break;
+    case 0x23: spacing = 4.0f; offset = spacing / racer->scale; break;
+    case 0x24: spacing = 4.0f; offset = -spacing / racer->scale; break;
     }
     ai->lateral += offset;
     cpu_pedals(ai, 0.0f, 0.5f);

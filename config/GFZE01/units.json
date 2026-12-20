@@ -9969,7 +9969,10 @@
     ],
     "status": "matching",
     "mw_version": "GC/2.5",
-    "extra_cflags": [],
+    "extra_cflags": [
+      "-opt",
+      "nopropagation,nodeadstore"
+    ],
     "tu": "rel/main_rel/enemy_ctrl_d.c"
   },
   {
