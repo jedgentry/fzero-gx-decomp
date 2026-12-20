@@ -16,7 +16,7 @@
 #include "rel/profile/profile_state.h"
 #include "psvec.h"
 #include "dolphin/os/OSTime.h"
-
+/* WARNING: compiler-diff device, not original code: this TU is built with GC/2.5 (units.json mw_version) while main_rel's module compiler is GC/1.3.2; under GC/1.3.2 fn_1_12EF80 differs (20 objdump lines: its two loop counters swap r8 and r9 and one store moves). No source change that gives retail's code under GC/1.3.2 is known. Census 2026-12-20: 78 of main_rel's 85 GC/1.3.2 TUs also build identically under GC/2.5, so whether the per-TU compiler split is the original build's is not known. */
 typedef struct {
     u16 unk0;
     u32 unk4;
