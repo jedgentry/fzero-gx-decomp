@@ -1297,7 +1297,16 @@ static_check_row:
  * asm converters first and the C functions in reverse order. The tables and the initializer compiled as a TU of
  * their own (scratch compile, with and without deferred inlining) give the initializer's literals in a different
  * order from retail's. Cause unknown; the table definitions follow CRI CFT_version/CFT_dummy
- * and the CC0 MK Deception layout. */
+ * and the CC0 MK Deception layout.
+ * Round 13 (E3): without the pragma the .bss follows the order of first reference exactly; over all 720 orders of
+ * the initializer's five table set-ups and the CFT_dummy store, only cr_r, cr_g, cb_b, cb_g, y, CFT_dummy gives
+ * retail's .bss, and that body is 6 lines off (three `addi` issued in another order); 120 declaration orders do not
+ * change it. Retail's .bss is the exact reverse of MK Deception's declaration order, the mark of deferred code
+ * generation. With the two converters written as MK Deception writes them (C functions with an `asm {}` body under
+ * `peephole off`/`scheduling off`; the compiler then builds retail's frame itself) and the file in reverse order
+ * with `-inline deferred`, function order, .bss, .rodata and every C function are exact, but deferred code generation
+ * applies the pragma state at the end of the file, so the converters lose `peephole off` (26 and 21 lines); the
+ * same under GC/2.0-2.7. In an `asm {}` body MWCC also writes `addi r9,r8,0` as `mr r9,r8` (2 lines). */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */
