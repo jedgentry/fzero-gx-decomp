@@ -208,7 +208,11 @@ static inline void WriteBPReg(u32 value) {
     WAIT_GATHER_PIPE();
 }
 
-/* WARNING: compiler-diff device, not original code: without opt_lifetimes off fn_80072014 differs by 24 instructions.
+/* This file is built with `-opt nolifetimes` (units.json, owner decision 2026-12-19): fn_80072014 keeps `reg` in one
+ * register through every field insert (two `mr r10, r0`), as MWCC does for a variable it does not split into
+ * separate lifetimes, and with the flag all 21 functions of the file match plain C in USA, PAL and Japan.
+ * REVIEW NOTE: the file flag is inferred from the code alone; no other build of this file is known.
+ * History of the measurements: without the flag fn_80072014 differs by 24 instructions.
  * Retail keeps `reg` in one register through every field insert (two `mr r10, r0`), as MWCC does for a variable it
  * does not split into separate lifetimes. GXSetChanAmbColor has the same chain from plain C because a switch joins
  * its `reg`; nothing joins here. Tried: about 1,150 spellings (best 17 rows), every compiler from 1.0 to 3.0a5.2, and
@@ -231,7 +235,6 @@ static inline void WriteBPReg(u32 value) {
  * shares one register across both arms); it passed the full gate. Whether the file was built that way is an owner
  * decision (no other build of this file is known), so the pragma stays marked until then. The function cannot be a
  * translation unit of its own: the pooled 0.0f is shared by functions before and after it. */
-#pragma opt_lifetimes off
 void fn_80072014(GXStateColor color) {
     u32 reg;
 
@@ -248,14 +251,13 @@ void fn_80072014(GXStateColor color) {
     lbl_8019E250.colorReg = reg;
     WriteBPReg(reg);
 }
-#pragma opt_lifetimes reset
 
 void fn_800720B0(s32 arg0) {
-    u32 flags;
-    u32 mode;
-    u32 v;
     AvDispState *p;
     if (arg0 != 0) {
+        u32 flags;
+        u32 mode;
+        u32 v;
         p = &lbl_8019E250;
         flags = p->unk_2C;
         if (flags & 1) {
@@ -269,6 +271,7 @@ void fn_800720B0(s32 arg0) {
         }
         WriteBPReg(p->unk_24 = (v & 0xFF1FFFFF) | (mode << 21));
     } else {
+        u32 v;
         p = &lbl_8019E250;
         if (!(p->unk_2C & 1)) {
             return;

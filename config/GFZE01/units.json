@@ -2713,7 +2713,10 @@
     ],
     "status": "matching",
     "mw_version": "GC/2.5",
-    "extra_cflags": [],
+    "extra_cflags": [
+      "-opt",
+      "nolifetimes"
+    ],
     "collapsed": true,
     "split_next_for": {
       "GFZP01": {
