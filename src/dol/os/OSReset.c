@@ -156,13 +156,12 @@ static inline void KillThreads(void) {
 }
 
 void OSResetSystem(int arg0, u32 arg1, int arg2) {
-    /* LOST CODE (docs/LOST_CODE.md; owner ruling C81, docs/DEVICE_DECISIONS.md): an unrecovered construct of this
-     * SDK revision is gone from the source. Only the 16 bytes it gave the frame are left; the other SDK decomps
-     * keep the same stand-in (ac/sms 16 bytes, tww/mkdd/pikmin2/bfbb/mp4 12, sa2b/pikmin gated on
-     * OS_BUILD_VERSION >= 20011002, the revision that added real code here).
-     * STRIPPED-FUNCTION STAND-IN, not original code: an unread 16-byte array that only
-     * reserves frame space (GC/1.2.5n gives an unreferenced local array a home). Counted apart from the
-     * compiler-diff devices with the other stand-ins (C81); replaced when the construct is recovered. Retail's frame
+    /* UNRECOVERED SDK CONSTRUCT (owner ruling C81, docs/DEVICE_DECISIONS.md): counted with the
+     * STRIPPED-FUNCTION STAND-IN markers, although nothing was stripped here. The unread 16-byte array stands for an unrecovered
+     * construct of this SDK revision; only the 16 bytes it gave the frame are left (GC/1.2.5n gives an unreferenced
+     * local array a home). The other SDK decomps keep the same stand-in (ac/sms 16 bytes, tww/mkdd/pikmin2/bfbb/mp4
+     * 12, sa2b/pikmin gated on OS_BUILD_VERSION >= 20011002, the revision that added real code here). It is not
+     * original code and is replaced when the construct is recovered. Retail's frame
      * is 64 bytes; without it 48 (14 rows: stwu/stmw/lmw offsets). Tried: dead result locals
      * of OSDisableInterrupts (rc, rc2), u32[3], GC/1.2.5 and GC/1.1 without it: all 14 rows.
      * The CC0 SDK decomps pad this same function (sms char[0x10], tww/mkdd u32[3]); the
