@@ -15,7 +15,7 @@ void fn_1_F55C4(f32 *out, f32 *arg1, f32 *in, f32 *arg3);
 void fn_1_F56F8(f32 *out, f32 *in);
 void fn_1_F57A8(f32 *out, f32 *in);
 void fn_1_F588C(f32 *out, f32 *a, f32 *b, f32 t);
-void fn_1_F5A2C(void *dst_p, const void *a_p, const void *b_p, f32 t);
+void fn_1_F5A2C(void *dst_p, void *a_p, void *b_p, f32 t);
 
 f32 fn_1_F4E3C(s32 count, f32 *x, f32 *z, f32 *y, f32 value) {
     s32 lo;
@@ -275,10 +275,10 @@ typedef struct Vec4 {
     f32 w;
 } Vec4;
 
-void fn_1_F5A2C(void *dst_p, const void *a_p, const void *b_p, f32 t) {
+void fn_1_F5A2C(void *dst_p, void *a_p, void *b_p, f32 t) {
     Vec4 *dst = (Vec4 *)dst_p;
-    const Vec4 *a = (const Vec4 *)a_p;
-    const Vec4 *b = (const Vec4 *)b_p;
+    Vec4 *a = (Vec4 *)a_p;
+    Vec4 *b = (Vec4 *)b_p;
     f32 delta;
     f32 product;
     f32 start;

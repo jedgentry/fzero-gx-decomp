@@ -1,6 +1,6 @@
 #include "sofdec/mps.h"
 #include "sofdec/sfd_handle.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 288 objdump lines differ here (SFMPS_Init, SFD_SetElementOutSj, SFMPS_Finish, SFMPS_ExecServer). */
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 288 objdump lines differ here (SFMPS_Init, SFD_SetElementOutSj, SFMPS_Finish, SFMPS_ExecServer). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its sfd_mps.c with -inline auto (base), so CRI did set -inline per file, but not this value; no evidence for this one. */
 /* sfd_mps.c (CRI SFD): the transport that decodes the MPEG system stream. The library is compiled with
  * deferred inlining, so this file is in the opposite order of the retail code. */
 

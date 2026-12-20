@@ -54,7 +54,7 @@ extern s8 fn_1_1FE8(u16 *arg0, struct fn_1_1FE8_Arg1 *arg1, u32 arg2, s8 arg3);
 extern void fn_1_15659C();
 extern void fn_1_1304(Sig_fn_8001CF80_PADStatus *pads);
 extern void PADClamp(PADStatus *pads);
-extern void fn_1_1C00(const u8 *values, u32 flags, u16 *result);
+extern void fn_1_1C00(u8 *values, u32 flags, u16 *result);
 extern s32 fn_1_3FC28(void);
 extern void fn_1_21E4(PadAxes *axes);
 extern void fn_1_F2820(PadControl *controls, u8 *newly, u8 *previous);
@@ -373,7 +373,7 @@ s8 fn_1_1ACC(s8 arg0, u8 *arg1, u8 *arg2) {
     return res;
 }
 
-void fn_1_1C00(const u8 *values, u32 flags, u16 *result) {
+void fn_1_1C00(u8 *values, u32 flags, u16 *result) {
     u8 value0;
     u8 value1;
     s32 value2;
@@ -615,7 +615,7 @@ static void input_update_buttons(void) {
         buttons->held.buttons = pad->button;
         buttons->pressed.buttons = buttons->held.buttons & ~buttons->prev.buttons;
         buttons->released.buttons = buttons->prev.buttons & ~buttons->held.buttons;
-        fn_1_1C00((const u8 *)pad, buttons->prev.analog, &buttons->held.analog);
+        fn_1_1C00((u8 *)pad, buttons->prev.analog, &buttons->held.analog);
         stick->prev = stick->held;
         buttons->pressed.analog = buttons->held.analog & ~buttons->prev.analog;
         buttons->released.analog = buttons->prev.analog & ~buttons->held.analog;

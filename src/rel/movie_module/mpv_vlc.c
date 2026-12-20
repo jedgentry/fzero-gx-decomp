@@ -1,7 +1,7 @@
 #include "types.h"
 #include "sofdec/mpv_tables.h"
 #include "sofdec/mpv.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); the other MPV units use the base -inline auto. Without the flag 6546 objdump lines differ (most in mpvvlc_InitCbpSub2). */
+/* Built with -inline on,noauto,deferred (units.json extra_cflags), a per-file flag of CRI's build: the CC0 MK Deception decomp builds its mpv_vlc.c with -inline noauto,deferred too, while the other MPV files use the base -inline auto there as here. Without the flag 6546 objdump lines differ (most in mpvvlc_InitCbpSub2). */
 typedef struct DivResult {
     s32 quot;
     s32 rem;

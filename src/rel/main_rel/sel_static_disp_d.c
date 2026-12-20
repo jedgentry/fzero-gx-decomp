@@ -19,7 +19,7 @@
 #include "rel/main_rel/selection_text.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/game.h"
-/* WARNING: compiler-diff device, not original code: this TU is built with GC/2.5 (units.json mw_version) while main_rel's module compiler is GC/1.3.2; under GC/1.3.2 fn_1_14E96C and fn_1_14E9A8 differ (12 objdump lines: retail loads both floats before stwu, a shape GC/1.3.2 never emits). No source change that gives retail's code under GC/1.3.2 is known. Census 2026-12-20: 78 of main_rel's 85 GC/1.3.2 TUs also build identically under GC/2.5, so whether the per-TU compiler split is the original build's is not known. */
+
 extern u32 lbl_801A63C0;
 #include "game/scene_models.h"
 extern u8 __lower_map[];

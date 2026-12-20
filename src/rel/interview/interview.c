@@ -167,7 +167,7 @@ static inline s32 interview_ticket_shown(void) {
 }
 #include "game/scene_models.h"
 #include "game/mode.h"
-/* WARNING: compiler-diff device, not original code: the interview REL is built with GC/2.5 (units.json mw_version) while the RELs' base compiler is GC/1.3.2; under GC/1.3.2 fn_17_424C differs (38 objdump lines: 1.3.2 moves a store out of the loop, see the note in the function). Lane D3, 2026-12-20. */
+
 #include "game/pad_state.h"
 
 #include "game/game_main.h"
