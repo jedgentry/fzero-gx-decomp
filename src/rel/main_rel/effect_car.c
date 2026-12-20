@@ -3022,13 +3022,20 @@ void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32
 
 /* Set the translation column of the current matrix (locked cache). */
 
-void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
+/* REVIEW NOTE: `inline` is inferred from the code layout. Retail places the loop's entry block (`&work.pos`, kept in
+ * r26) after the loop, where both arms of the if/else branch to it, and adds a branch around it. MWCC builds that layout
+ * only when the arms already jump straight to the loop test before the IR optimizer finds the loop: then no block can
+ * be reused as the loop preheader and IRO_FindLoops appends a new one at the end of the function (mweppc IroLoop.c,
+ * CreatePreHeader with no fall-through predecessor). The arms' jumps are chained to the loop test only by
+ * COpt_SimpleOptimizer, which CInline_GenFunc runs on the body of an inline function (an `inline` one, or an
+ * auto-inline one of at most 30 statements; this body has more). The only caller (above) precedes the definition,
+ * so the call is not inlined. Plain, the same body puts `&work.pos` before the loop (19 differing lines). */
+inline void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     Vec3 pos;
     Vec3 dir;
     EffectObject work;
     Vec3 tmp;
     f32 *matrix;
-    Vec3 *velocity;
     u16 n;
     u32 random;
 
@@ -3043,18 +3050,6 @@ void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     } else {
         n = 3;
     }
-    /* WARNING: compiler-diff device, not original code: the goto pair to `setup` and back. Retail places the
-     * `velocity = &work.pos` block after the loop and both arms of the if/else branch to it; every natural
-     * spelling puts it in the loop preheader (19 rows: assignment before the loop, in the for-init, `&work.pos`
-     * at the call, while form; ternary 67, if-then default 54; the assignment inside the loop body at its top, middle
-     * or before the call 19; all the same under GC/2.5). Round 13: the assignment in both if/else arms 38.
- * Round 14 (mweppc IroLoop.c): retail's after-loop block is where IRO_FindLoops puts a loop preheader it creates
- * itself (CreatePreHeader with no fall-through predecessor appends it at the end); that happens only when the loop
- * test has no single outside predecessor ending in a jump. Structured C always gives one (the if/else join that
- * enters the loop), which IRO reuses, so `&work.pos` lands in the preheader. Measured 19 with `break` in place of
- * `return` (for and while), 25 with the arms swapped, 50 with the count as an inline helper, 60 through a pointer. */
-    goto setup; /* fzgx-allow: S1 shared loop-entry setup is laid out after the loop in retail */
-loop:
     for (; n != 0; n--) {
         work.scale = 0.2f;
         random = lbl_801A63C0 * 0x676A4B6B + 0x33CB;
@@ -3077,13 +3072,9 @@ loop:
             tmp.z = 3.0f * -(rand15() / 32767.0f);
             dir = tmp;
         }
-        lbl_8006E1B0(&dir, velocity);
+        lbl_8006E1B0(&dir, &work.pos);
         fn_1_59078(&work);
     }
-    return;
-setup:
-    velocity = &work.pos;
-    goto loop; /* fzgx-allow: S1 return from shared loop-entry setup */
 }
 #undef FN6FFA0_RAND
 /* LOST CODE (docs/LOST_CODE.md): the function that used these numbers is gone. Nothing shows what it did.
