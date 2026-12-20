@@ -1694,9 +1694,22 @@ and the plain body (both reproduce GC/1.3.2's bytes) differ only in the copy and
 hoist of the parameter: the decision is the back end's, not the source optimizer's. So no plain source compiled by a
 shipped compiler (all of 1.0 to 3.0a5.2 and 2.0p2 measured) gives retail's order; MK Deception's identical
 ADX_DecodeMono4 text gives that game's retail with stock GC/2.7. The steering stays, marked `MISSING CRI COMPILER
-BEHAVIOUR` (DECISIONS.md C76; docs/CRI_COMPILER.md). adx_bsps.c's `#pragma scheduling 7450` (ADX_DecodeInfoSpsd)
-is not part of this family: there retail loads the stack argument *before* the store through data_offset, the
-opposite of the order an escaped slot forces, and the pragma changes the scheduler's machine model, not alias sets.
+BEHAVIOUR` (DECISIONS.md C76; docs/CRI_COMPILER.md). adx_bsps.c's ADX_DecodeInfoSpsd is part of this family
+(round 13): an escaped slot is aliased by every store, so its load keeps its source position, which is after the
+prologue's `stmw` in the decoders and before the body's first store (through data_offset) there. The documented form
+(copies, dead compares at entry, `opt_dead_assignments off`) is exact when the copies are declared in the reverse of
+their assignment order; the `#pragma scheduling 7450` it used before is not a library setting.
+
+### Inline steps of a function number as temporaries (dol/ahx fn_800510D8, round 13)
+
+An inlined function's parameters and locals are numbered as compiler temporaries, above every local of the caller,
+so they colour before the caller's locals. fn_800510D8 (MPEG-1 Layer II header and bit allocation) written as one
+body is retail's instructions with 108 lines of other registers, for every declaration and set-up order tried
+(340); written as the ISO reference decoder's two steps, decode_info() and II_decode_bitalloc(), as `static inline`
+functions, it is exact. The tree had imitated this with a one-field carrier and a struct of eight loop locals,
+whose fields are also numbered as temporaries (belog: @253..@261). When a function's own locals lose every
+callee-saved register to strength-reduced pointers, look for a step of the algorithm that was a function of its
+own. Use `static inline`: plain `static` also emits an unused out-of-line copy.
 
 ### Which half of a 16/16 pack is loaded first (GC/1.3.2, cftfx.c fn_12_3DBE0)
 
