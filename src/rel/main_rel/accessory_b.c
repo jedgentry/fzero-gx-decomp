@@ -131,65 +131,53 @@ void fn_1_128F10(void) {
 }
 
 void Check(void) {
-    u32 inner_count;
-    u32 outer_count;
+    /* WARNING: compiler-diff device, not original code: one-field struct carrier. A plain `s16 item` at any
+     * scope or declaration position is allocated after the loop index instead of before the two counts' shadows
+     * (32-48 rows; all 5040 declaration orders of the function-scope form and the block-scope forms measured).
+     * The block that scopes the two counts belongs to the same steering: counts at function scope give 40 rows. */
     struct { s16 value; } item;
     u32 i;
     u32 j;
-    int found;
-    f32 limit;
-    u32 spell_call;
+    {
+        u32 inner_count;
+        u32 outer_count;
 
-{
-    u32 fzgx_loop_inner_count_553;
-    u32 fzgx_loop_outer_count_553;
-    spell_call = fn_1_86624();
+        inner_count = fn_1_86624();
+        outer_count = fn_1_58C4();
+        for (i = 0; i < outer_count; i++) {
+            item.value = fn_1_6B48(i);
+            if (item.value == 0xFFFFFFFF) {
+                ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
+                ((u32 *)&lbl_1_bss_89760)[i] = 0;
+            } else {
+                int found;
+                f32 limit;
 
-    fzgx_loop_inner_count_553 = spell_call;
-    fzgx_loop_outer_count_553 = fn_1_58C4();
-    i = 0;
-    while (i < fzgx_loop_outer_count_553) {
-        item.value = fn_1_6B48(i);
-        if (item.value == 0xFFFFFFFF) {
-            ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
-            ((u32 *)&lbl_1_bss_89760)[i] = 0;
-        } else {
-{
-    int fzgx_loop_found_1003;
-    f32 fzgx_loop_limit_1003;
-            fzgx_loop_found_1003 = 0;
-            fzgx_loop_limit_1003 = -4.8f;
-            j = 0;
-            while (j < fzgx_loop_inner_count_553) {
-                if (item.value != j) {
-                    f32 value = fn_1_8CAF4(item.value, j);
-                    if (!(value > fzgx_loop_limit_1003)) {
-                        if (!fzgx_loop_found_1003) {
-                            ((f32 *)&lbl_1_bss_89770)[i] = value;
-                            fzgx_loop_found_1003 = 1;
-                            ((u32 *)&lbl_1_bss_89760)[i] = j;
-                        }
-                        if (value > ((f32 *)&lbl_1_bss_89770)[i]) {
-                            ((u32 *)&lbl_1_bss_89760)[i] = j;
-                            ((f32 *)&lbl_1_bss_89770)[i] = value;
+                found = 0;
+                limit = -4.8f;
+                for (j = 0; j < inner_count; j++) {
+                    if (item.value != j) {
+                        f32 value = fn_1_8CAF4(item.value, j);
+                        if (!(value > limit)) {
+                            if (!found) {
+                                ((f32 *)&lbl_1_bss_89770)[i] = value;
+                                found = 1;
+                                ((u32 *)&lbl_1_bss_89760)[i] = j;
+                            }
+                            if (value > ((f32 *)&lbl_1_bss_89770)[i]) {
+                                ((u32 *)&lbl_1_bss_89760)[i] = j;
+                                ((f32 *)&lbl_1_bss_89770)[i] = value;
+                            }
                         }
                     }
                 }
-                j++;
-            }
-    found = fzgx_loop_found_1003;
-    limit = fzgx_loop_limit_1003;
-}
-            if (!found) {
-                ((u32 *)&lbl_1_bss_89760)[i] = 0;
-                ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
+                if (!found) {
+                    ((u32 *)&lbl_1_bss_89760)[i] = 0;
+                    ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
+                }
             }
         }
-        i++;
     }
-    inner_count = fzgx_loop_inner_count_553;
-    outer_count = fzgx_loop_outer_count_553;
-}
 }
 
 #include "mathutil_lc.h"
