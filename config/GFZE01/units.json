@@ -1003,9 +1003,7 @@
       "-str",
       "reuse,readonly",
       "-use_lmw_stmw",
-      "on",
-      "-inline",
-      "deferred"
+      "on"
     ],
     "collapsed": true
   },
@@ -1151,7 +1149,7 @@
       "-use_lmw_stmw",
       "on",
       "-inline",
-      "deferred"
+      "noauto,deferred"
     ],
     "collapsed": true
   },
@@ -2466,7 +2464,7 @@
       "fn_8000700C"
     ],
     "status": "matching",
-    "mw_version": "GC/1.3",
+    "mw_version": "GC/1.3.2",
     "extra_cflags": [],
     "collapsed": true
   },
@@ -2566,10 +2564,7 @@
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-inline",
-      "on,noauto"
-    ],
+    "extra_cflags": [],
     "collapsed": true
   },
   {
@@ -2766,10 +2761,7 @@
     ],
     "status": "matching",
     "mw_version": "GC/2.5",
-    "extra_cflags": [
-      "-inline",
-      "on,noauto"
-    ],
+    "extra_cflags": [],
     "collapsed": true
   },
   {
@@ -4222,7 +4214,11 @@
       "GFZP01": {
         ".text": "0x8003A2B8"
       }
-    }
+    },
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ]
   },
   {
     "module": "main",
@@ -6970,9 +6966,7 @@
     "mw_version": "GC/1.3.2",
     "extra_cflags": [
       "-use_lmw_stmw",
-      "on",
-      "-inline",
-      "on,noauto"
+      "on"
     ],
     "collapsed": true,
     "split_next_for": {
@@ -6991,9 +6985,7 @@
     "mw_version": "GC/1.3.2",
     "extra_cflags": [
       "-use_lmw_stmw",
-      "on",
-      "-inline",
-      "on,noauto"
+      "on"
     ],
     "collapsed": true,
     "split_next_for": {
@@ -7020,9 +7012,7 @@
     "mw_version": "GC/1.3.2",
     "extra_cflags": [
       "-use_lmw_stmw",
-      "on",
-      "-inline",
-      "on,noauto"
+      "on"
     ],
     "collapsed": true
   },
@@ -7039,9 +7029,7 @@
     "mw_version": "GC/1.3.2",
     "extra_cflags": [
       "-use_lmw_stmw",
-      "on",
-      "-inline",
-      "on,noauto"
+      "on"
     ]
   },
   {
@@ -7095,9 +7083,7 @@
     "mw_version": "GC/1.3.2",
     "extra_cflags": [
       "-use_lmw_stmw",
-      "on",
-      "-inline",
-      "on,noauto"
+      "on"
     ],
     "collapsed": true,
     "split_next_for": {
@@ -7325,17 +7311,55 @@
   },
   {
     "module": "main",
-    "source": "dol/trk/UDP_Stubs.c",
+    "source": "dol/trk/target_options.c",
     "symbols": [
       "GetUseSerialIO",
-      "SetUseSerialIO",
+      "SetUseSerialIO"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-sdata",
+      "0",
+      "-sdata2",
+      "0",
+      "-str",
+      "reuse,readonly",
+      "-use_lmw_stmw",
+      "on"
+    ],
+    "collapsed": true
+  },
+  {
+    "module": "main",
+    "source": "dol/trk/mslsupp.c",
+    "symbols": [
       "__position_file",
       "__close_file",
       "__open_file",
       "__write_file",
       "__read_file",
       "__TRK_write_console",
-      "__read_console",
+      "__read_console"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-sdata",
+      "0",
+      "-sdata2",
+      "0",
+      "-str",
+      "reuse,readonly",
+      "-use_lmw_stmw",
+      "on"
+    ],
+    "collapsed": true
+  },
+  {
+    "module": "main",
+    "source": "dol/trk/UDP_Stubs.c",
+    "symbols": [
       "udp_cc_post_stop",
       "udp_cc_pre_continue",
       "udp_cc_peek",

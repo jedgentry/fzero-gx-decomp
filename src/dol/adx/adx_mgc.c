@@ -1,8 +1,7 @@
-/* WARNING: compiler-diff device, not original code: this unit adds -inline deferred to the dol/adx flag set
- * (config/GFZE01/units.json). Deferred code generation changes the order in which the functions and the .bss
- * objects come out; no call is inlined differently. Without it 1196 lines of the object differ. No other adx
- * unit needs it, and no CC0/MIT config builds CRI ADX per file to compare (2026-12-20). The original file may have
- * been written in the order deferred output implies; that order is not known, so the flag stays marked. */
+/* Build: the dol/adx flag set plus -inline noauto,deferred, the setting the MK Deception decomp (CC0) gives this same
+ * file (libadxgca adx_mgc.c, ADX 7.17) in CRI's per-file build list. Deferred code generation emits the functions
+ * in reverse, which is why retail's addresses run from ADXM_ShutdownThrd down to ADXM_WaitVsync while the file (in
+ * the MKD order) runs the other way. */
 #include "types.h"
 #include "dolphin/vi.h"
 #include "dolphin/os/OSInterrupt.h"
