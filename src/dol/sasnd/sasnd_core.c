@@ -1,10 +1,11 @@
 /* WARNING: compiler-diff device, not original code: this unit is built with -inline on,noauto,deferred; the other
- * sasnd units have no deferred (config/GFZE01/units.json). Deferred code generation emits the functions and .bss
- * objects in reverse order (see the note above the .bss definitions); without it 9972 lines differ and no call is
- * inlined differently. With -inline auto,deferred fn_80065A7C is inlined at five sites (1800 lines).
+ * sasnd units use the DOL default -inline auto (config/GFZE01/units.json). Deferred code generation emits the
+ * functions and .bss objects in reverse order (see the note above the .bss definitions); without it 9972 lines differ
+ * and no call is inlined differently. Under -inline auto (with or without deferred) the 4-statement queue push
+ * fn_80065A7C is inlined at its five call sites (1800 lines); retail calls it, and in address order it precedes all
+ * of them, so no file order avoids that. No gap in .text suggests a TU boundary around it.
  * Round 13 (lane E2): link-tested without deferred (DOL differs, not only the object); no CC0/MIT decomp builds this
- * library; a single sasnd-wide inline set does not exist (auto: ctrl 3695, mix 1016 lines; noauto: track 5333;
- * deferred: ctrl/fx/mix/voice differ). */
+ * library. Lane G2: the other five sasnd units now share one set (auto); this unit is the only outlier. */
 #include "sasnd/sasnd.h"
 #include "dolphin/os/OSTime.h"
 #include "dolphin/os/OSInterrupt.h"
