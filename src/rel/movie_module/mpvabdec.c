@@ -189,7 +189,9 @@ static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
     return lookahead << 1;
 }
 
-/* WARNING: compiler-diff device, not original code: `#pragma always_inline on` only makes MWCC expand the four helpers
+/* Note (owner decision 2026-12-19: a plain note, not a device): the four helpers below are real inline functions in the original (their registers come from
+ * compiler-named inline temporaries that no C spelling can declare; see the 2026-12-19 measurements below). Which
+ * setting expanded them is unknown; `#pragma always_inline on` stands in for it. It only makes MWCC expand the four helpers
  * below (they exceed its default inline_max_size and inline_max_total_size), which this reconstruction needs. Without it
  * MPVABDEC_NintraBlock is 43 instructions instead of 4390 and MPVABDEC_IntraBlockDc11 differs too (7870 lines). It
  * replaces the earlier pair `inline_max_size(100000)` + `inline_max_total_size(100000)` with the same output, measured
