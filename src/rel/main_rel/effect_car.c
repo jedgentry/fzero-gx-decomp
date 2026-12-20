@@ -3042,7 +3042,7 @@ void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
      * `velocity = &work.pos` block after the loop and both arms of the if/else branch to it; every natural
      * spelling puts it in the loop preheader (19 rows: assignment before the loop, in the for-init, `&work.pos`
      * at the call, while form; ternary 67, if-then default 54; the assignment inside the loop body at its top, middle
-     * or before the call 19; all the same under GC/2.5). */
+     * or before the call 19; all the same under GC/2.5). Round 13: the assignment in both if/else arms 38. */
     goto setup; /* fzgx-allow: S1 shared loop-entry setup is laid out after the loop in retail */
 loop:
     for (; n != 0; n--) {
