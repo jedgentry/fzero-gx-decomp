@@ -9026,7 +9026,13 @@ static inline void fn_1_8A1B4_add(CarTime *dst, CarTime *a, CarTime *b) {
  * deleted after the first schedule is made by the scheduler/peephole, not by an IR decision.
  * Round 8, without the device: GC 2.0, 2.5, 2.6, 2.7 give the same 2 lines; 1.3, 1.3.2r, 1.2.5n and 2.0p2 are far off;
  * -O3 and -opt nodeadstore 6, no other -O level or -opt switch closes it. The function cannot be a translation unit with
- * flags of its own: its pooled literals (base lbl_1_rodata_3508) are shared with functions before and after it. */
+ * flags of its own: its pooled literals (base lbl_1_rodata_3508) are shared with functions before and after it.
+ * Round 10: the whole file with `-opt nodeadstore` (this pragma's effect as a file flag, `d = 0.0f` kept) changes 17 other
+ * functions, so no file flag explains it. Every step between the two schedules that can touch a block (forward peephole,
+ * coalescing, same-colour copies, dead code at colouring, spill code, post-colour value numbering, the last peephole, block
+ * merging) needs an instruction this block does not have in retail, or a copy or dead value that the IR optimizer removes
+ * before code generation (measured: copies through named locals, a float out-parameter of an inline helper with a dead
+ * first store, a repeated compare of best or r: 2 rows or worse). */
 #pragma opt_dead_assignments off
 
 void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
