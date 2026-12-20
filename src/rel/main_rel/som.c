@@ -8,8 +8,13 @@
 #include "ppc_intrinsics.h"
 #include "rel/main_rel/globals.h"
 
-volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 retail reloads it at every use, with no call or store between the loads */
-volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 retail reloads it at every use, with no call or store between the loads */
+/* WARNING: compiler-diff device, not original code: the two stream buffer sizes are volatile, so MWCC reloads them at
+ * every use and keeps their loads in order with the volatile stream state below. Measured without the qualifier:
+ * lbl_1_data_5184 plain gives 123 rows in fn_1_1304C and 63 in fn_1_1361C; lbl_1_data_5180 plain gives 12 rows in
+ * fn_1_1350C (its load moves ahead of the lbl_1_bss_3B28 load, which has the same qualifier). The qualifier may be
+ * the original's (the rest of this file's streaming state has it in retail too), but nothing in the bytes shows it. */
+volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 see the WARNING above */
+volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 see the WARNING above */
 char lbl_1_data_5188[] = "som.c";
 
 extern u32 lbl_1_bss_3BBC;
