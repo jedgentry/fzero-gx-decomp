@@ -625,6 +625,9 @@ static int sftim_IsNtscFilm(SfdHandle *handle) {
 
 static float sftim_ToFloat(int value);
 
+/* WARNING: compiler-diff device, not original code: part of the sftim_IsGetFrmTime device below (used only there).
+ * Its inlined return value is the second compiler temporary the callback needs; with a direct table index the
+ * function is 90 lines (measured 2026-12-19). */
 static inline SfdTimeSourceFn sftim_ReadTimeFn(SfdTimeSourceFn *sources, int index) {
     return sources[index];
 }
@@ -658,7 +661,17 @@ static inline SfdTimeSourceFn sftim_ReadTimeFn(SfdTimeSourceFn *sources, int ind
  * variable (all emit code retail lacks) or a type difference (one variable is read with one type). The inliner substitutes
  * `handle`, `&clock_value` and `&clock_scale` directly, so SFTIM_GetTime spelled any other way gives the same IR. The callback
  * as `?:`, a condition-embedded assignment or a plain indexed read (pragma kept) is 153 to 161 lines; a carrier inside
- * sftim_CallTimeFn with the plain call is 90. */
+ * sftim_CallTimeFn with the plain call is 90
+ * Back-end log (belog, GC_2_6 log valid, 2026-12-19): the value in r31 is the address temp of lbl_12_bss_7C64 (`library`
+ * itself is propagated away). It gets r31 only if its degree is still >= K=29 when the first simplify sweep reaches it.
+ * IR temps it interferes with are numbered below it: the two CSE temps (with opt_common_subs on) are pushed first and cost
+ * one degree each; IR temps coalesced into r12 for the indirect call count but are never pushed. Retail therefore needs
+ * no IR CSE here and a callback that passes through two compiler temporaries (the getter's return and the carrier);
+ * sftim_CallTimeFn gives one, and adding one there (getter in it, plain SFTIM_GetTime call, pragma) matches this function
+ * but rotates the registers of SFTIM_GetTimeSub and SFD_GetTime (38 lines each), so this copy is separate code. A named
+ * local is never a compiler temporary: its copies stay (`both virtual, not both temporaries`), hence 153 to 161 lines.
+ * The carrier in an inner block also gives 0; a one-field struct table entry copied whole is 177; file-level
+ * `-opt nocse` breaks sftim_Tc2Time59D/29D/23D and SFTIM_UpdateItime. */
 #pragma opt_common_subs off
 void sftim_IsGetFrmTime(SfdHandle *handle, int value, int scale, int *ready, int adjustment) {
     SfdTimerLibraryWork *library;
