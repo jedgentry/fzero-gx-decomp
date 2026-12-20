@@ -644,7 +644,15 @@ static inline SfdTimeSourceFn sftim_ReadTimeFn(SfdTimeSourceFn *sources, int ind
  * alone does not change the plain form (still 90 lines). The clock pair as an SfdFrameTime local is 148 lines (58 in
  * the device form), as `int clock[2]` 104.
  * Measured 2026-12-19 (whole file): the plain form is 90 lines under GC/1.3.2r, 2.0, 2.5, 2.6 and 2.7 too (2.0p2: 130);
- * no -O level and no -opt switch closes it without breaking other functions of the file. */
+ * no -O level and no -opt switch closes it without breaking other functions of the file.
+ * Measured 2026-12-19 against the CC0 compiler's IroCSE.c: each of the two replacements alone gives the 90 lines (a named
+ * local for either value, with the pragma, is 90), and neither can be blocked by spelling: the mullw read of clock_scale
+ * sits in the block right after its `== 1` test with only the read of `adjustment` between, and the else-arm read of
+ * current_time_value starts its block. CSE stops only at a call, an unresolved indirect store or an assignment to the
+ * variable (all emit code retail lacks) or a type difference (one variable is read with one type). The inliner substitutes
+ * `handle`, `&clock_value` and `&clock_scale` directly, so SFTIM_GetTime spelled any other way gives the same IR. The callback
+ * as `?:`, a condition-embedded assignment or a plain indexed read (pragma kept) is 153 to 161 lines; a carrier inside
+ * sftim_CallTimeFn with the plain call is 90. */
 #pragma opt_common_subs off
 void sftim_IsGetFrmTime(SfdHandle *handle, int value, int scale, int *ready, int adjustment) {
     SfdTimerLibraryWork *library;
