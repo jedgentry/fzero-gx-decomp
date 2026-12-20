@@ -61,10 +61,13 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
 }
 
 /* Key-on reset of one slot for fn_80063F38: restart its envelope state and reload the split's settings.
- * REVIEW NOTE: inferred inline function (name ours). The allocator capture of retail (lane G2, EXP-g2 cap_base.txt)
- * numbers `split` and the slot index among the inline temporaries, not the named locals: written in place they
- * are locals and take r27 instead of r28 (8 rows). The other two events stay in the switch; fn_80063F38 is called,
- * not inlined, in either spelling of the pitch case. */
+ * WARNING: compiler-diff device, not original code: SndSlotKeyOn is a one-caller inline (name ours) kept for the
+ * allocator: written in place, `split` is a named local and takes r27 instead of retail's r28 (8 rows). No second
+ * game shows this helper (critic #76; C81 grants one-caller inlines only with a two-game codegen proof).
+ * Details: the allocator capture of retail (lane G2, EXP-g2 cap_base.txt) numbers `split` and the slot index among
+ * the inline temporaries, not the named locals; it shows that `split` lived in some inline function's scope, not
+ * this boundary. The other two events stay in the switch; fn_80063F38 is called, not inlined, in either spelling
+ * of the pitch case. */
 static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
