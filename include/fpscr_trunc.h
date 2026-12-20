@@ -19,6 +19,10 @@
  *
  * As in fpscr_floor, the stack word pair is an s32 array, not a double: retail homes it
  * at 4-byte alignment. Each inline site gets its own home. */
+/* WARNING: compiler-diff device, not original code: fctiwz exists in C ((s32)x); this asm only moves the
+ * conversion's stack home to a 4-aligned slot among the locals. Measured 2026-12-20 with the C cast in its place:
+ * fn_1_144F40 254 rows, fn_1_139440 38. It is the retail instruction sequence at both sites (D2 sibling-kernel
+ * rule), but no evidence says the original wrote assembly here. */
 static inline s32 fpscr_trunc(register f32 x) {
     register f64 t;
     s32 w[2];

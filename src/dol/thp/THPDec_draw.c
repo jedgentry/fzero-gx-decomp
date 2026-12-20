@@ -202,6 +202,10 @@ static inline void JpegDecInit(JpegDec *dec) {
 }
 
 int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *info) {
+    /* WARNING: compiler-diff device, not original code: the one-field struct carriers len and j only steer
+     * register allocation of the APPn skip loop (GC/1.2.5n). As plain u16/u32: len 22 rows (r4/r5 swapped), j 78
+     * rows (counter scheduled early in the unrolled loop). Tried: every declaration order, both declared in the
+     * marker block, j reusing k, len as seglen, u32 len: 100-223 rows. */
     struct { u16 value; } len;
     u8 found;
     u8 marker;
@@ -211,7 +215,7 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
     u32 seglen;
     u32 k;
     JpegDec *dec = work;
-    struct { u32 value; } j;
+    struct { u32 value; } j; /* WARNING: compiler-diff device, not original code: carrier, see len */
 
     bad = 0;
     switch (info->format) {

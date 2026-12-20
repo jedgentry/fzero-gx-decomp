@@ -19,6 +19,15 @@
  * `value` must be a `register` variable or parameter. This is a macro, not an inline function, because an
  * inline function's parameter would be a register object of its own. The technique (not code) is the dead
  * `mr r6` consumers of the RE4 decomp's ADX_DecodeSte4AsMono (adonis-singh/re4, src/lib/adx_dcd5.c). */
+#ifdef __MWERKS__
+
 #define ADX_COMPILER_DIFF_DEAD_WRITE(value) asm { mr r6, value }
+
+#else
+
+/* Other compilers (ports): the same operation in plain C. */
+#define ADX_COMPILER_DIFF_DEAD_WRITE(value) ((void)0)
+
+#endif
 
 #endif

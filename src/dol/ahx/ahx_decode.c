@@ -351,6 +351,9 @@ u32 fn_800510C4(AhxDecoder *decoder) {
 s32 fn_800510D8(AhxDecoder *obj) {
     s32 count;
     s32 total;
+    /* WARNING: compiler-diff device, not original code: the one-field carrier dec and the loops struct
+     * (eight loop locals grouped in one object) only steer register allocation (GC/1.3.2). Plain AhxBits *dec:
+     * 28 rows; loops as eight plain locals: 36; both plain: 64 (dec first or last). */
     struct { AhxBits *value; } dec;
     struct {
         AhxEntry *entries;

@@ -19,6 +19,8 @@
  * cb, cr, y0 and y1 are big-endian words of four samples. cb_rotate and cr_rotate select chroma sample k,
  * high_rotate and low_rotate select luma samples n and n + 1 (see the four wrappers below). All operands
  * must be `register` variables. A macro is one logical line, hence the ';' after each instruction. */
+#ifdef __MWERKS__
+
 #define CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, cb_rotate, cr_rotate, high_rotate, low_rotate) \
     asm { \
         rlwinm row0, cb, cb_rotate, 8, 15; \
@@ -29,6 +31,23 @@
         rlwimi row0, y0, low_rotate, 16, 23; \
         rlwimi row1, y1, low_rotate, 16, 23; \
     }
+
+#else
+
+/* Other compilers (ports): the same operation in plain C. */
+#define CFT_ROTL_(v, n) (((u32)(v) << (n)) | ((u32)(v) >> ((32 - (n)) & 31)))
+#define CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, cb_rotate, cr_rotate, high_rotate, low_rotate) \
+    do { \
+        (row0) = CFT_ROTL_(cb, cb_rotate) & 0x00FF0000; \
+        (row0) = ((row0) & ~0xFFu) | (CFT_ROTL_(cr, cr_rotate) & 0xFF); \
+        (row1) = (row0); \
+        (row0) = ((row0) & 0x00FFFFFF) | (CFT_ROTL_(y0, high_rotate) & 0xFF000000); \
+        (row1) = ((row1) & 0x00FFFFFF) | (CFT_ROTL_(y1, high_rotate) & 0xFF000000); \
+        (row0) = ((row0) & 0xFFFF00FF) | (CFT_ROTL_(y0, low_rotate) & 0x0000FF00); \
+        (row1) = ((row1) & 0xFFFF00FF) | (CFT_ROTL_(y1, low_rotate) & 0x0000FF00); \
+    } while (0)
+
+#endif
 
 /* Chroma sample k of the current Cb/Cr words with the first or second half of the current luma words. */
 #define CFT_YUYV_PACK_C0_Y01(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 24, 8, 0, 24)
