@@ -2122,7 +2122,8 @@ void fn_1_4A0D8(const char *s) {
 #endif
 
         if ((s32)pkt.image < 0) {
-            /* WARNING: compiler-diff device, not original code (owner-approved 2026-11-09, narrowed 2026-12-14).
+            /* Note (owner decision 2026-12-19: a plain note, not a device; owner-approved 2026-11-09, narrowed 2026-12-14): the arm's original content is
+             * unknown; `x = x;` stands for a statement that survives the IR and emits no code (proof below).
              * No glyph drawn: x and y keep the previous glyph's position, which the ruby anchor reads on the next
              * pass. Retail keeps an empty arm here (bge +8; b); with the arm really empty MWCC emits one branch
              * (blt) and the function is 87 lines off, and the only difference is that missing `b`. A copy that
