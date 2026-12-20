@@ -1,6 +1,22 @@
 #include "types.h"
 #include "sofdec/mpvidct_ppc.h"
-/* WARNING: compiler-diff device, not original code: built with GC/2.5 (units.json mw_version; 2.6 and 2.7 give the same object), the game RELs' compiler, while every other CRI unit of movie_module is GC/1.3.2; under GC/2.5 eight other CRI units differ (cftcoladj, cftfx, cftyp422_ppc, mpv_cdec, mpv_lib, mwsfdcre, sfd_trn, sfd_tst; round 13), so the library stays GC/1.3.2. Under GC/1.3.2, 1.3.2r and 2.0, DCT_FsriInitScanTbl's unrolled loop stores destination[i] before it loads source[i + 1] (4 objdump lines); 2.5, 2.6 and 2.7 hoist the load, and only because `source` is const (without const 2.5 and 2.7 give the 1.3.2 order). No GC/1.3.2 spelling tried reaches it: no const, pointer increments, a local for the scan value, pointer parameters, a char or u8 destination, a const char source. Round 13 (G1): CRI's own version strings name a MW 2.4.7 compiler ("Append: MW2407 GC05Sep2002Patch3" in dct_ver.c, mpv_lib.c, sfd_lib.c, mwsfdlib.c; GC/1.3.2 is 2.4.2, GC/2.5 is 2.4.7 build 105 of February 2003, before the May 2003 build), so the library may be GC/2.5 as a whole: under GC/2.5 cftcoladj, cftfx, cftyp422_ppc, mpv_lib and mpv_cdec match once decompiler-added const is dropped and sfd_trn once the transport_setup field loses const; mwsfdcre and sfd_tst still differ (a load retail schedules above a store), so the library is not moved and this stays marked. Round 14 (h6): every CRI unit was built in one run (version strings May 9 2003 15:17:25-15:19:52), so one compiler built them all, but none we have does: over all 22 GC builds this file matches only under 2.5, 2.6 and 2.7, while sfd_tst.c and mwsfdcre.c match only under 1.3.2-2.0p2 (2.5-2.7: a load retail schedules above the last store of a compiler-generated stack copy, 16 and 18 lines); GC/2.0 (2.4.7, the MW2407 of the strings) also builds cftcoladj and mpv_lib once decompiler const is dropped. The two behaviours change at the same version line in the CC0 mweppc Alias.c (make_distinct_virtual_alias/is_safe_const: a pointer-to-const parameter becomes a read-only object only from 2.5). Tried under 1.3.2/2.0/2.0p1 without result: `__restrict` on either or both parameters, `*const` parameters, a `const signed char *const` local, pointer increments with const or restrict, a temporary for the scan value. */
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): built with GC/2.5 (units.json mw_version;
+ * 2.6 and 2.7 give the same object), while every other CRI unit of movie_module is built with GC/2.0 (configure.py).
+ * Owner ruling C83 (docs/DEVICE_DECISIONS.md), the class of C76. Under GC/2.0 (also 1.3.2 and 1.3.2r)
+ * DCT_FsriInitScanTbl's loop, unrolled twice, stores destination[i] before it loads source[i + 1] (4 objdump lines);
+ * 2.5, 2.6 and 2.7 hoist the load, and only because `source` points to const (without const 2.5 and 2.7 give the 2.0
+ * order). The back-end log (tools/capture/belog.py, round-15 follow-up) shows why: GC/2.0 adds a `memory (may alias)`
+ * dependence edge from the stb of destination[i] to the lbz of source[i + 1] once the const parameter pointer has been
+ * advanced (strength reduction gives it an `addi rN,rN,2` definition on the loop's back edge). While the base is
+ * still the parameter itself (straight-line code) GC/2.0 keeps the const pointer distinct, and GC/2.5 keeps it
+ * distinct through the advanced pointer too; the two PCode listings are otherwise the same up to scheduling. The CC0
+ * mweppc compiler source agrees (Alias.c gather_instruction_alias/is_address_load; GC/2.5 rewrote that code).
+ * Retail's pointers are parameters: retail uses r3 and r4 as received and advances them with `addi`, and the only
+ * caller, mpv_bdec.c fn_12_6FEC, passes two stack arrays in an external call, so a distinct-object form does not
+ * apply. No GC/2.0 source gives retail's order; 2.0p1 and 2.0p2 are further off (792 and 687 lines), and CRI's
+ * "Patch3" build of the September 2002 compiler is not available. Tried without result under 1.3.2/2.0 (rounds
+ * 13-14): __restrict on either or both parameters, `*const` parameters, a const local copy, pointer increments, a
+ * scan-value temporary, char/u8 element types. */
 typedef struct DctFsriParams {
     s8 coded[0x28];
     s32 coded_block_pattern;

@@ -35,6 +35,7 @@ turns up.
 | `src/dol/adx/adx_dcd5.c` | 10 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono (parameter copies only), ADX_DecodeMono4 |
 | `src/dol/adx/adx_bwav.c` | 3 | ADX_DecodeInfoWav |
 | `src/dol/adx/adx_bsps.c` | 2 | ADX_DecodeInfoSpsd |
+| `src/rel/movie_module/dct_fsri.c` | 1 | DCT_FsriInitScanTbl (a unit compiler, not a steering construct; see below) |
 
 adx_bwav's WAV_SWAP32 macro is a REVIEW NOTE, not a CRI marker (DECISIONS.md C78: CRI's own adx_bau.c has a SWAP32
 macro). ADX_DecodeInfoSpsd used `#pragma scheduling 7450` until 2026-12-20 (round 13); that is not a library
@@ -53,3 +54,14 @@ off`, and the parameter copies it needs). These are ordinary steering and carry 
   writes that reorder the first schedule, and the dead `zero` arm of the inner-loop clamp.
 - `include/adx_compiler_diff.h`: the `ADX_COMPILER_DIFF_DEAD_WRITE` macro (a dead inline `mr r6`; asm-only
   steering, technique from a project that is not a permitted evidence source).
+
+## Sofdec: dct_fsri.c (owner ruling C83, 2026-12-20)
+
+The same label covers one Sofdec unit with a different mechanism. CRI's Sofdec units in movie_module are built with
+GC/2.0, the MW 2.4.7 line their version string names; dct_fsri.c is built with GC/2.5. Under GC/2.0 the loop of
+DCT_FsriInitScanTbl stores `destination[i]` before it loads `source[i + 1]`; retail hoists the load, as GC/2.5 does.
+The back-end log (`tools/capture/belog.py`) shows a `memory (may alias)` edge from that store to that load under
+GC/2.0 once the const parameter pointer has been advanced by `addi` in the loop; GC/2.5 keeps the pointer distinct.
+Retail's pointers are parameters, advanced by `addi`, and the only caller passes two stack arrays, so no GC/2.0 source
+gives retail's order. Nothing is added to the C: the stand-in is the unit's compiler. It is replaced if a CRI build
+of the compiler ("Patch3") turns up.
