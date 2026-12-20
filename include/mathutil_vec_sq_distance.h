@@ -19,6 +19,10 @@
  * gives 22 differing rows there; C differences plus mathutil_sum_of_sq_3 give 11. */
 #ifdef __MWERKS__
 
+/* WARNING: compiler-diff device, not original code: the computation is plain C; the asm fixes the load order and
+ * the accumulation register. Measured 2026-12-20 on fn_1_1177C4 with a C body (sum, or accumulated in x): 111
+ * rows. Covered by the D2 sibling-kernel rule (SMB1's mathutil_vec_distance without the sqrt), but no exact
+ * SMB1 counterpart exists. */
 static inline f32 mathutil_vec_sq_distance(register Vec3 *a, register Vec3 *b) {
     register f32 x1, y1, z1, x2, y2, z2;
     asm {
