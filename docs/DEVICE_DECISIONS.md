@@ -28,3 +28,11 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   (sel_static.c, used by game.c and sel.c). Checked against other decompilations (SMB1, bfbb and others use the
   same qualifier on callback-written globals). Not covered, still devices: som.c `lbl_1_data_5180/5184`,
   `lbl_1_bss_3B28/3B2C` and sound.c's `loc_8`.
+- **C80 (2026-12-20).** The owner took the critic's verdicts on the remaining questions. (1) CRI files whose
+  per-file `-inline` value in the CC0 MK Deception build equals ours are CRI build configuration, not devices:
+  mpv_vlc.c (`noauto,deferred`), cftfx.c (`auto,deferred`), adx_mgc.c (`noauto,deferred`), alongside mpv_lib.c.
+  The same unusual value is needed by two games' builds of the same CRI file. (2) som.c `lbl_1_bss_3B28` is
+  `volatile` in the original: retail reads, stores and reloads it with no call in between, which only a qualified
+  access gives. `lbl_1_bss_3B2C` (load order only) stays a device. Not decided, still devices: the MK Deception
+  `dont_inline` pragmas for the SFD/SFX outliers, FLAG_CLEAR as a macro, winning.c's flag, cftyp422, the OSReset
+  pad and gxcache's GC/2.5.

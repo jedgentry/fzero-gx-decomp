@@ -42,15 +42,16 @@ extern volatile SomSource lbl_1_bss_3B30; /* fzgx-allow: S2 see the REVIEW NOTE 
 
 extern u8 fn_1_1361C(void *file, void *buffers);
 extern u8 lbl_1_bss_1800[];
-/* The stream reader's byte index and file position (fn_1_1350C).
- * WARNING: compiler-diff device, not original code: both are volatile, but nothing writes them outside synchronous
+/* The stream reader's byte index (fn_1_1350C). Retail reads, reads, stores and reloads it with no call in between
+ * (`lwz r0,0(r6); lwz r5,0(r6); addi; stw r0,0(r6); lwz r5,0(r6)`), which only a qualified access gives; plain C
+ * forwards the stored value (15 rows in fn_1_1350C without it, measured 2026-12-20). The bytes prove the qualifier
+ * (owner decision C80, after the C79 check EXP-vol). */
+extern volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own store (C80) */
+/* The stream reader's file position (fn_1_1350C).
+ * WARNING: compiler-diff device, not original code: it is qualified, but nothing writes it outside synchronous
  * code (reset in fn_1_12B88, updated only in fn_1_1350C, which is called directly; the file's only callback,
- * fn_1_1383C, writes lbl_1_bss_3BBC), so no reason for the qualifier is known and it is not covered by owner
- * decision C79. Measured without it (2026-12-20): lbl_1_bss_3B28 plain gives 15 rows in fn_1_1350C (retail reads,
- * reads, stores and reloads it with no call in between, `lwz r0,0(r6); lwz r5,0(r6); addi; stw r0,0(r6); lwz
- * r5,0(r6)`, which only a qualified access gives; plain C forwards the stored value); lbl_1_bss_3B2C plain gives 4
- * rows (load order only). */
-extern volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 see the WARNING above */
+ * fn_1_1383C, writes lbl_1_bss_3BBC), so no reason for the qualifier is known and C79/C80 do not cover it.
+ * Measured without it (2026-12-20): plain gives 4 rows in fn_1_1350C (load order only). */
 extern volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the WARNING above */
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);

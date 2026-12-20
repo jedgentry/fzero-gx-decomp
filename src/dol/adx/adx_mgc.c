@@ -1,6 +1,6 @@
-/* WARNING: compiler-diff device, not original code: this unit adds -inline noauto,deferred to the dol/adx flag set
+/* CRI build configuration (owner decision C80): this unit adds -inline noauto,deferred to the dol/adx flag set
  * (config/GFZE01/units.json). Deferred code generation emits the functions and .bss objects in reverse; no call is
- * inlined differently. Without it 1196 lines of the object differ. Evidence, not yet ruled on by the owner: the MK
+ * inlined differently. Without it 1196 lines of the object differ. Evidence: the MK
  * Deception decomp (CC0) gives this same file (libadxgca adx_mgc.c, ADX 7.17) exactly -inline noauto,deferred in
  * CRI's per-file build list, the only ADX file there with deferred generation, and its file order is ours: retail's
  * addresses run from ADXM_ShutdownThrd down to ADXM_WaitVsync while the file (in the MKD order) runs the other way. */
