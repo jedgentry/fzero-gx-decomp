@@ -1,4 +1,5 @@
-/* Built with the dol/av set (GC/2.5). This unit and gxutil.c (PAL) decide the set: GC/2.5-2.7 give retail; GC/1.3-2.0
+/* Build configuration (owner ruling C81, docs/DEVICE_DECISIONS.md: dol/av is one GC/2.5 library).
+ * Built with the dol/av set (GC/2.5). This unit and gxutil.c (PAL) decide the set: GC/2.5-2.7 give retail; GC/1.3-2.0
  * schedule the colour parameter's load in fn_800736C0 and fn_800744F8 later (8 lines, the early-return spelling too),
  * 2.0p1/2.0p2 16/38, GC/1.0-1.2.5n about 1800. Every other dol/av unit gives the same object under GC/1.3.2 and
  * GC/2.5 in E, J and P (mathutil_quat once its slerp inputs are plain pointers, as in SMB1). GC/2.5 is also the
