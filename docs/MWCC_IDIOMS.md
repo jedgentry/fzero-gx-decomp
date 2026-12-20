@@ -1729,3 +1729,15 @@ code-generator temporary): `a` is loaded first and the registers follow retail. 
 packs replaced the volatile view (0 diff lines); building the word in `a` instead gives 16 to 26 lines. The
 `((a & 0xFFFF) << 16)` spelling fixes the load order but not the registers (24 lines), so it is not evidence of the
 original spelling on its own.
+
+### A local that holds a volatile read and feeds a call argument raises every neighbour's degree (sfd_tim.c, GC/1.3.2)
+Measured 2026-12-19 with tools/capture/capture_native.py on sftim_IsGetFrmTime. `frame_clock = handle->...frame_clock;`
+(the field is volatile) followed by `fn_12_332DC(value, scale, frame_clock, ...)`: copy propagation does not forward a
+volatile read, so the named local survives as a web; the coalescer merges it into the argument register r5, so it emits
+no `mr` and is never pushed by simplify, but it still counts in the degree of every web live at that point. Writing the
+read inside the call instead leaves no such web. In sftim_IsGetFrmTime this one web lifts the address temp of the
+library work area from 28 to 29 at its first-sweep visit and gives retail's r31; the MK Deception source of the same
+function writes exactly this local. A web that must stay in pass 2 can gain degree from a coalesced argument web without
+any change in the code; IR temps numbered below it that simplify pushes first (CSE temps, short-lived parameters) cost
+one each. Check the neighbour list in the capture (`coloring-*-before.json`, `neighbors`, `coalesced`): every member of a
+coalesced class counts separately.
