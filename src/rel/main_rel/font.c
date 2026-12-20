@@ -2131,7 +2131,8 @@ void fn_1_4A0D8(const char *s) {
              * Measured with the arm empty (all 87 lines off, GFZE01): swapped arms (`if (image >= 0) {..} else {}`), a nested
              * empty `if` or an `else if` in the else, `!(image < 0)`, a shared inline predicate used as the test, a predicate
              * call with unused result in the arm, and a jump over the body. `else if (image >= 0)` after the empty arm gives
-             * `blt; blt` (8 lines), not `bge +8; b`. Only a statement that survives the IR and emits nothing keeps the pair. */
+             * `blt; blt` (8 lines), not `bge +8; b`. Only a statement that survives the IR and emits nothing keeps the pair.
+             * GFZJ01 and GFZP01 retail have the same pair here, so the regions give no hint of the arm's content. */
             x = x;
         } else {
             if (pkt.flags & 0x400000) {
