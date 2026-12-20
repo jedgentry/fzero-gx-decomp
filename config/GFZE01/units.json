@@ -1149,7 +1149,7 @@
       "-use_lmw_stmw",
       "on",
       "-inline",
-      "deferred"
+      "noauto,deferred"
     ],
     "collapsed": true
   },
