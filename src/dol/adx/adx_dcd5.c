@@ -205,7 +205,12 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * without product/sum/shifted locals) is 45 rows off for the low left sample, 62 for both low samples or all
  * four; through PredictSample 143 to 168. MK Deception's ADX_DecodeMono4 history update (the high sample kept in
  * its own local and copied to the history at the end of the iteration) for the left channel: 101 to 233. The
- * plain statement form stays the closest (6 rows). */
+ * plain statement form stays the closest (6 rows).
+ * Round 14 (H1): the whole file built with `-opt nopropagation` in place of this pragma keeps AsMono, Ste4 and
+ * Mono4 exact but puts ADX_DecodeSte4AsSte 30 rows off, so it is not a file setting. The natural body with the
+ * escape family is 303 rows under GC/1.3, 1.3.2 and 1.3.2r, 313 under 2.0-2.7, 353 under 1.2.5/1.2.5n, also with
+ * SA2B's (CC0) CRI flags `-opt peep -opt schedule -fp_contract on`. MK Deception builds all four decoders as one
+ * archive member (adx_dcd5.o), so there is no separate TU; no second retail copy of this function is available. */
 #pragma opt_propagation off
 /* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
  * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`;
