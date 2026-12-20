@@ -204,9 +204,12 @@ static inline void JpegDecInit(JpegDec *dec) {
 /* APPn marker segment: skip it. Every marker of fn_8003C1A4's loop is read by a handler that returns a status
  * (`r = handler(dec); if (r != 0) goto failed;`), as in the SDK's THP decoder (THPVideoDecode's __THPRead* handlers,
  * CC0 decomps of the THP library); this one cannot fail. Small enough to be inlined.
- * REVIEW NOTE: inferred. The handler and its name are ours; the bytes need exactly this shape: an inlined call whose
- * result is assigned gives the frame home retail has (64 bytes, GC/1.2.5n), while the COM and restart segments stay
- * open code (as handlers too: 78 and 20 rows; the previous SegLen/SkipSegment pair is no longer needed). */
+ * WARNING: compiler-diff device, not original code: a one-caller status handler kept for its GC/1.2.5n frame home.
+ * The SDK's THPVideoDecode skips APPn and COM segments inline (CC0 pikmin2/sms THPDec.c) and gives a status only
+ * to handlers that can fail; the DD segment as the handler matches equally, so the bytes do not choose this one
+ * (crit15 #86). It replaces the larger SegLen/SkipSegment pair. The handler and its name are ours. What the bytes
+ * need is an inlined call whose result is assigned: it gives the frame home retail has (64 bytes, GC/1.2.5n), while
+ * the COM and restart segments stay open code (as handlers too: 78 and 20 rows; the previous SegLen/SkipSegment pair is no longer needed). */
 static inline u8 SkipAppSegment(JpegDec *dec) {
     u32 j;
     u16 len;
