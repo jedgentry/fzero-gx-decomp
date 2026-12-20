@@ -7325,17 +7325,55 @@
   },
   {
     "module": "main",
-    "source": "dol/trk/UDP_Stubs.c",
+    "source": "dol/trk/target_options.c",
     "symbols": [
       "GetUseSerialIO",
-      "SetUseSerialIO",
+      "SetUseSerialIO"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-sdata",
+      "0",
+      "-sdata2",
+      "0",
+      "-str",
+      "reuse,readonly",
+      "-use_lmw_stmw",
+      "on"
+    ],
+    "collapsed": true
+  },
+  {
+    "module": "main",
+    "source": "dol/trk/mslsupp.c",
+    "symbols": [
       "__position_file",
       "__close_file",
       "__open_file",
       "__write_file",
       "__read_file",
       "__TRK_write_console",
-      "__read_console",
+      "__read_console"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-sdata",
+      "0",
+      "-sdata2",
+      "0",
+      "-str",
+      "reuse,readonly",
+      "-use_lmw_stmw",
+      "on"
+    ],
+    "collapsed": true
+  },
+  {
+    "module": "main",
+    "source": "dol/trk/UDP_Stubs.c",
+    "symbols": [
       "udp_cc_post_stop",
       "udp_cc_pre_continue",
       "udp_cc_peek",
