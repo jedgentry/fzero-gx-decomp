@@ -1,7 +1,7 @@
 #ifndef ADX_COMPILER_DIFF_H
 #define ADX_COMPILER_DIFF_H
 
-/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md).
+/* WARNING: compiler-diff device, not original code: asm-only steering (docs/ASM_POLICY.md: the worst kind).
  *
  * The entry-block instruction order and register colouring of the ADX decoders are not reproduced by any
  * shipped compiler or flag set we measured (cause unknown). They are reproduced here by dead register
@@ -18,7 +18,10 @@
  *
  * `value` must be a `register` variable or parameter. This is a macro, not an inline function, because an
  * inline function's parameter would be a register object of its own. The technique (not code) is the dead
- * `mr r6` consumers of the RE4 decomp's ADX_DecodeSte4AsMono (adonis-singh/re4, src/lib/adx_dcd5.c). */
+ * `mr r6` consumers of the RE4 decomp's ADX_DecodeSte4AsMono (adonis-singh/re4, src/lib/adx_dcd5.c); that
+ * project is not one of the permitted evidence sources, so nothing here counts as evidence of the original.
+ * Only ADX_DecodeSte4AsMono uses it. Measured 2026-12-20 (GC/1.3.2): replacing its seven writes with C dead
+ * copies, compares or differences, with or without `opt_dead_assignments off`, is 192 to 297 rows off. */
 #define ADX_COMPILER_DIFF_DEAD_WRITE(value) asm { mr r6, value }
 
 #endif

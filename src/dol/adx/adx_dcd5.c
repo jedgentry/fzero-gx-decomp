@@ -190,15 +190,17 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
 }
 #pragma opt_dead_assignments reset
 
-/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead arm in ADX_DecodeSte4AsMono's inner loop and the
+/* WARNING: compiler-diff device, not original code: (ordinary steering, outside the escape law of docs/CRI_COMPILER.md) keeps the dead arm in ADX_DecodeSte4AsMono's inner loop and the
  * copies of its stack-passed parameters alive until register allocation (see there). Measured (round 4, one device
  * removed from this body at a time): without this pragma the function is 313 rows off, whatever else is natural;
  * with it, and with the dead arm replaced by the plain prediction, 6 rows. The pragma is what keeps the coefficient
  * copies c0 and c1 in the argument registers r9 and r10; using coefficient0 and coefficient1 directly under it is
- * 116 rows off. */
+ * 116 rows off. Tried: rounds 3-12 (EXP-t1, u1, a28a, d8): every source order, the escape family of the other
+ * decoders alone (9 rows at best), C dead copies in place of the asm writes under this pragma (192-297 rows). */
 #pragma opt_propagation off
-/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): coefficient1 is `register` only so that it can be the
- * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`. */
+/* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
+ * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`;
+ * without `register` and the four entry-block writes the body is 6 rows off (a28a, t15.py). */
 int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
                 short coefficient0, register short coefficient1, short *random_state,
@@ -232,17 +234,19 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     c0 = coefficient0;
     multiplier = random_multiplier;
     increment = random_increment;
-    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead writes of the three stack-parameter addresses
+    /* WARNING: compiler-diff device, not original code: dead asm writes of the three stack-parameter addresses
      * (ADX_COMPILER_DIFF_DEAD_WRITE, adx_compiler_diff.h); nothing of them reaches the object code. They make
      * MWCC treat the parameter slots as escaped, so the final scheduler orders the three parameter loads
-     * after the prologue's stmw, as retail does. */
+     * after the prologue's stmw, as retail does. That effect is the escape of docs/CRI_COMPILER.md, but the form is
+     * asm-only steering, not the documented dead compare: compares (or C dead copies) in their place are 192 to 297
+     * rows off (d8, a28a: compares plus the rest of the escape family alone reach 9 rows at best). */
     escaped_address = &random_state;
     ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
     escaped_address = &random_multiplier;
     ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
     escaped_address = &random_increment;
     ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
-    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead_sum and the four dead writes are dead readers
+    /* WARNING: compiler-diff device, not original code: dead_sum and the four dead asm writes are dead readers
      * of entry-block values; nothing of them reaches the object code. They make the first scheduling issue
      * the state, multiplier and increment loads before the `srawi` of num_samples / 2 and the four delay
      * loads after it, which is retail's colouring: the `add` temporary of the division is r12 (it no longer
@@ -302,7 +306,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
             output_left[0] = mixed;
             low_left = lbl_800911E0[packed_left & 15];
             low_right = lbl_800911E0[packed_right & 15];
-            /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the left prediction is split into the locals
+            /* WARNING: compiler-diff device, not original code: the left prediction is split into the locals
              * product/sum/shifted, and the clamp carries a dead arm (`zero` is always 0) that redefines
              * older_right and older_left. With `#pragma opt_propagation off` the arm survives to register
              * allocation and is folded afterwards, so it emits nothing; it only lengthens shifted's and sum's
