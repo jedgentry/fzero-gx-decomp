@@ -2872,13 +2872,13 @@ void sound_stream_fade(u32 arg0, s32 arg1) {
     s32 v0_2;
     f32 v1;
     s32 v0;
-    /* The int round trip goes through memory in retail: fctiwz, store to this slot, and an immediate reload with nothing
-     * between. MWCC's back-end value numbering (ValueNumbering.c simpleload) replaces such a reload with the stored
-     * register unless the access is qualified, and no other construct was found to keep it (unions, bit-fields,
-     * pointers, arrays, compound literals, compiler builds 1.1-2.7 and -opt switches all measured), so the original
-     * is taken to have qualified this temporary (owner decision 2026-12-19: a plain note, not a device).
-     * REVIEW NOTE: inferred from the compiler source and the bytes; no other function in GX or F-Zero AX shows the
-     * pattern, so it is not corroborated the way _prolog_c's qualified index is.
+    /* WARNING: compiler-diff device, not original code: `volatile` on loc_8 keeps the int round trip through memory.
+     * Retail converts with fctiwz, stores to this slot and reloads it immediately with nothing between. MWCC's back-end
+     * value numbering (ValueNumbering.c simpleload) replaces such a reload with the stored register unless the access
+     * is qualified, and no other construct was found to keep it (unions, bit-fields, pointers, arrays, compound
+     * literals, compiler builds 1.1-2.7 and -opt switches all measured). Whether the original qualified this
+     * temporary is not known: no other function in GX or F-Zero AX shows the pattern, so it is not corroborated the
+     * way _prolog_c's qualified index is. No owner decision covers it (DECISIONS.md C77).
      * Measurement history: a plain s32 changes 90 disassembly lines.
      * Tried: helpers that take the value or the result by pointer, pointer to const included, and structs, unions and
      * arrays; MWCC keeps the value in a register in all of them. No other function in GX has this store and reload.
