@@ -1156,7 +1156,7 @@ u32 unk_3c;
 } Node;
 
 /* Creates the letter object for one character of the name. */
-static inline void name_entry_add_letter(u8 index, const u8 *ch, MenuColor color) {
+static inline void name_entry_add_letter(u8 index, u8 *ch, MenuColor *color) {
     struct fn_10_2325C_obj *e;
 
     e = fn_1_45D0(__OSCurrHeap, 0x12, "name_entry.c", VERSION_SELECT(212, 312, 212));
@@ -1168,7 +1168,7 @@ static inline void name_entry_add_letter(u8 index, const u8 *ch, MenuColor color
     e->unk_6 = e->unk_A;
     e->name[0] = ch[0];
     e->name[1] = ch[1];
-    e->color = color;
+    e->color = *color;
     e->unk_C = index;
     fn_1_3F8C("name_entry_fixed_letter", (TaskCallback)fn_10_2325C, e, 0xB);
 }
@@ -1189,7 +1189,7 @@ static void name_entry_set_default_name(void) {
             fn_1_435C(lbl_10_bss_55CD8->unk_8);
             i = 0;
             while (lbl_10_bss_55CD8->name[i * 2] != 0) {
-                name_entry_add_letter(i, &lbl_10_bss_55CD8->name[i * 2], color);
+                name_entry_add_letter(i, &lbl_10_bss_55CD8->name[i * 2], &color);
                 i++;
             }
         }
@@ -1282,7 +1282,7 @@ s32 fn_10_25888(void) {
             fn_1_435C(lbl_10_bss_55CD8->unk_8);
             i = 0;
             while (lbl_10_bss_55CD8->name[i * 2] != 0) {
-                name_entry_add_letter(i, &lbl_10_bss_55CD8->name[i * 2], color);
+                name_entry_add_letter(i, &lbl_10_bss_55CD8->name[i * 2], &color);
                 i++;
             }
         }
