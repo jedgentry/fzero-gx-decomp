@@ -212,7 +212,14 @@ static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
  * (r12/r29 swapped between the shifted lookahead and the escape value; a copy, a two-step local, a top-level local in any
  * position, the shift in the macro argument: all the same). Without the pragma GC/1.3 matches Dc11 and IntraBlock but not
  * NintraBlock (4372 lines); 1.3.2r, 2.0, 2.5-2.7 behave like 1.3.2; 1.2.5n, 2.0p1, 2.0p2 change all three; no -O level or
- * -opt switch helps. */
+ * -opt switch helps.
+ * Measured 2026-12-19 (CInline.c, irolog GC_2_6): with the default bottom-up inlining the halving runs until
+ * inline_max_size is 1 for a caller over 7000, so no inline helper of any size expands in either caller, and no driver
+ * option sets the two limits. In Dc11 the helper only routes `peek << 1` through an inline return temporary, which
+ * expression propagation forwards into the first use and keeps for the second; plain C saying that matches Dc11. In
+ * NintraBlock the inliner creates each helper's locals in reverse declaration order plus copies of parameters, an
+ * object order a hand-merged body (about 7800 lines) does not have; calling the three helpers from NintraBlock directly
+ * is 1463 lines even with the pragma. The original's inline setting remains unknown. */
 #pragma always_inline on
 static inline void mpvabdec_DecodeFirst(MPVABDECContext* ctx,
                                       MPVABDECBlock* block, u32 initial_buffer,
