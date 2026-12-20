@@ -8336,7 +8336,7 @@
       "fn_1_15F618"
     ],
     "status": "matching",
-    "mw_version": "GC/2.0",
+    "mw_version": "GC/2.5",
     "extra_cflags": [
       "-fp_contract",
       "off"
