@@ -95,11 +95,10 @@ typedef struct {
 
 /* main_rel game state and interfaces */
 /* fzgx-allow: S2 handle slots: fn_10_C654 callbacks queued through fn_1_46B44 write them later.
-   REVIEW NOTE: the qualifier is taken as the original type of this main_rel array. Evidence: without it fn_10_5230 differs
-   by 88 lines and _prolog by 14 (the address is kept across the queue call instead of being rebuilt); main_rel's
-   game.c declares the array with the same qualifier and matches with it (all 158 functions, measured 2026-12-20). Destroy
-   callbacks that fn_1_451E4 runs later from its queue write these slots, which is the reason a programmer would
-   qualify them (DECISIONS C79). */
+   Original type: callback-cleared handle; triple-checked 2026-12-20 (owner decision C79, docs/DEVICE_DECISIONS.md).
+   The callbacks are queued commands that fn_1_451E4 runs later on the main thread, which is why the slots are
+   qualified. Without the qualifier fn_10_5230 differs by 88 lines and _prolog by 14 (the address is kept across the
+   queue call instead of being rebuilt); main_rel's game.c declares the array the same way (all 158 functions). */
 extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see above */
 #include "game/mode.h"
 
@@ -242,10 +241,12 @@ s16 lbl_10_data_554[4] = { 6, 2, 5, 4 };
 s16 lbl_10_data_55C[4] = { 6, 2, 5, 4 };
 s32 lbl_10_data_564[2] = { -1, -1 };
 char *lbl_10_data_574 = "CAR_SEL";
-/* Heap handle: fn_10_C5E0, queued through fn_1_46B44, frees the heap and writes -1 here from the loader.
-   REVIEW NOTE: the qualifier is inferred from the same queued-handle pattern as lbl_1_bss_8B5F4 (see there) and
-   story_mode.c's lbl_7_data_12E74; retail reloads the handle after storing it. Unqualified, fn_10_B2C8 differs
-   by 127 lines, _prolog by 105, fn_10_5230 by 75 without it. */
+/* Heap handle: fn_10_C5E0, queued through fn_1_46B44, frees the heap and writes -1 here when fn_1_451E4 runs the
+   queued command on the main thread.
+   Original type: callback-cleared handle; triple-checked 2026-12-20 (owner decision C79, docs/DEVICE_DECISIONS.md).
+   Retail stores the handle and reloads it with no call in between, which no unqualified spelling under any
+   compiler 1.3.2-2.7 gives (fn_10_B2C8 127 lines, _prolog 105, fn_10_5230 75); story_mode.c's lbl_7_data_12E74 is
+   the same pattern. */
 void *volatile lbl_10_data_578 = (void *)-1; /* fzgx-allow: S2 see above */
 char lbl_10_data_57C[] = "sel.c";
 char lbl_10_data_584[] = "Wrong CarMap col row\n";

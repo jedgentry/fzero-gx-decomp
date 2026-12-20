@@ -1944,10 +1944,10 @@ extern u8 lbl_1_bss_6F317;
 extern u8 lbl_1_bss_6F31A;
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
-/* REVIEW NOTE: the volatile qualifier is inferred (pending an owner ruling). The handle slots are written later by
-   loader callbacks queued through fn_1_46B44, and retail rebuilds the array's address after each call, which the
-   qualifier gives: with it game.c matches without the former fn_1_30054_prepare helper (all 158 functions), and
-   sel.c needs the same qualifier (lane D6 measurements, 2026-12-20). */
+/* Original type: callback-cleared handle; triple-checked 2026-12-20 (owner decision C79, docs/DEVICE_DECISIONS.md).
+   The handle slots are written by callbacks queued through fn_1_46B44, which fn_1_451E4 runs later on the main
+   thread. Retail rebuilds the array's address after each call, which the qualifier gives: with it game.c matches
+   without the former fn_1_30054_prepare helper (all 158 functions), and sel.c needs the same qualifier. */
 extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see the REVIEW NOTE above */
 extern u8 lbl_1_bss_8E51D;
 #include "game/mode.h"
