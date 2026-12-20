@@ -158,6 +158,9 @@ s32 t;
 u8 s;
 SndSlot *slot;
 SndState *state;
+/* WARNING: compiler-diff device, not original code: one-field struct carrier that only steers register
+ * allocation (GC/1.3.2). As a plain SndHeader *: 24 rows (base 4), in every declaration position (first, after
+ * param, after slot, last). */
 struct { SndHeader *ptr; } in;
 state = lbl_801A6C80 ;
 slot = (&((SndSlot *)state->slot)[(u8)((&state->voice[id])->slot)]) ;
