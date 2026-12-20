@@ -2851,7 +2851,12 @@ void fn_1_E2DCC(void) {
 static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 0.5f, 0.5f, 0.5f};
 
 /* fzgx-tu: fn_1_E3324 */
-/* Gives every object of the six groups the course attribute string (fn_1_E1A00). */
+/* Gives every object of the six groups the course attribute string (fn_1_E1A00).
+ * WARNING: compiler-diff device, not original code: a one-caller inner inline (its only caller is
+ * phys_reset_objects), kept so that `name` is an inline temporary numbered below loop 2's counters, as retail's
+ * registers need. Its existence is inferred only from that numbering (belog, GC/2.5). fn_1_E7764 inlines the same
+ * loop, but no single declaration order serves both fn_1_E7764 and fn_1_E3778, so one shared helper cannot be the
+ * original's (crit15 #89). */
 static inline void phys_set_object_attrs(void) {
     s16 j;
     s16 i;
