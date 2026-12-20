@@ -1581,6 +1581,19 @@ instrumented build of the CC0 compiler, GC_2_6 model) makes its caller SFTIM_IsG
 below 439 the whole file matches with no `dont_inline`, and emission order is unchanged. At the default 512 it does not:
 the reconstructed body is about 60 estimate units smaller than that would need. A body is never padded to pass the limit.
 
+The 30-statement count is taken when the function is generated, before its own calls to `inline` helpers are
+expanded: such a call counts as one statement. A reconstruction that wraps open code in `static inline` helpers can
+therefore make a function small enough for automatic inlining that retail calls, which then looks like a file that
+needs `-inline noauto` (round 13, lane G2). Measured cases: avmaterial.c fn_80076238 / fn_80076790 (SMB1's avdisp.c
+writes the same matrix setup out; written out, the file builds with dol/av's `-inline auto`), sasnd_mix.c
+fn_80069B10 (sasnd_voice.c writes the voice stop out six times), gxcache.c fn_800747D0 (exactly at the limit; the
+file's usual early-return test adds the statement). The reverse also holds: the allocator shows where a value lived.
+An inline function's locals are numbered among the inline temporaries, above the named locals (capture_native
+report), so a value whose web sits there was an inline-function local in the original (sasnd_ctrl.c `split`:
+written out as a local it takes another register; kept in a per-event inline helper with the switch in the caller,
+both the registers and the auto-inline decision match). Find the needed count with `((void)0);` padding first, then
+look for the original's structure; never keep the padding.
+
 ### Two reads that are not merged were two different expressions
 
 MWCC merges two reads of one expression when nothing is stored between them. Retail code that loads the same
