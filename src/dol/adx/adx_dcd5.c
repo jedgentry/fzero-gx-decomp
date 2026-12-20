@@ -270,7 +270,15 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
      * `extsh r9` comes earlier and the two `lis` use swapped registers). Measured and ruled
      * out: all 720 orders of the six entry statements (the five copies and
      * `num_blocks`), also without the `num_blocks` local, and 1500 random orders
-     * that also place the four delay loads among them: none is below 14 rows. */
+     * that also place the four delay loads among them: none is below 14 rows.
+     * Round 16 (K1), scheduler log (belog, GC/2.6: the natural body there has the same 14 entry rows and this
+     * body removes them, so the log covers this block): in the first scheduling of the entry block the two `lis`
+     * win cycles 0 and 1 because each uncovers a successor (its `addi`) and the loads uncover none; the
+     * `rlwinm`/`add` of num_samples / 2 waits a cycle on num_samples' entry copy, so the `add` result lives
+     * across the stack and delay loads and is coloured r18. The dead writes give the escape `addi`s, the
+     * delay_left copy and the `srawi` successors in this block, so those win the early slots, the division
+     * finishes before the loads and its `add` result is coloured r12, as in retail. Patched GC/1.3.2 with stack
+     * parameters escaped from entry (EXP-d21a) does not change this: the natural body is 301 rows off there too. */
     dead_sum = (int)state + multiplier;
     ADX_COMPILER_DIFF_DEAD_WRITE(dead_sum);
     ADX_COMPILER_DIFF_DEAD_WRITE(num_blocks);
