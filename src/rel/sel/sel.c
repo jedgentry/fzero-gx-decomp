@@ -19,7 +19,7 @@
 #include "sofdec/sj.h"
 #include "rel/main_rel/task.h"
 #include "rel/main_rel/task_manager.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags, shared with record.c; sel_b.c and name_entry.c use the base -inline auto and change under noauto). Without it 19568 objdump lines differ (most in fn_10_6518, fn_10_B2C8 and fn_10_9788). */
 /* ---- sel.c: character, course and machine select (fze.sel.rel, first translation unit) ---- */
 
 /* __LINE__ of an allocation call after fn_10_B2C8: the Japanese file is 19 lines shorter there. */
@@ -3342,7 +3342,7 @@ void fn_10_5230(void) {
         fn_1_7B084((void *)kinds[lbl_1_bss_9C.chapter], 1);
         fn_1_9A958(kinds[lbl_1_bss_9C.chapter], 1);
         fn_1_46B44(fn_10_C654, &lbl_1_bss_8B5F4[1]);
-        /* fzgx-allow: S2 retail reads unk_4 again off a fresh base after the call */
+        /* retail reads unk_4 again off a fresh base after the call */
         lbl_1_bss_8B5F4[2] = lbl_1_bss_8B5F4[1];
         fn_1_46EA8(1);
         fn_1_4100C();
@@ -3359,7 +3359,7 @@ void fn_10_5230(void) {
         fn_1_7B084((void *)gs->unk_90, 1);
         fn_1_9A958(gs->unk_90, 1);
         fn_1_46B44(fn_10_C654, &lbl_1_bss_8B5F4[1]);
-        /* fzgx-allow: S2 retail reads unk_4 again off a fresh base after the call */
+        /* retail reads unk_4 again off a fresh base after the call */
         lbl_1_bss_8B5F4[2] = lbl_1_bss_8B5F4[1];
         fn_1_4100C();
         fn_1_41104(2);
