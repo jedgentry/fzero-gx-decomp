@@ -3670,8 +3670,11 @@ s32 lbl_7_data_12E68 = -1;
 s32 lbl_7_data_12E6C = -1;
 
 u32 lbl_7_data_12E70 = -1;
-/* heap handle: fn_7_4094, queued through fn_1_46B44, frees the heap and writes -1 here */
-volatile u32 lbl_7_data_12E74 = -1;
+/* Heap handle: fn_7_4094, queued through fn_1_46B44, frees the heap and writes -1 here from the loader.
+   REVIEW NOTE: the qualifier is inferred from the same queued-handle pattern as sel.c's handles, where main_rel's game.c
+   gives direct evidence for lbl_1_bss_8B5F4. Unqualified, fn_7_520 differs by 51 lines (the handle is not
+   reloaded after the store). */
+volatile u32 lbl_7_data_12E74 = -1; /* fzgx-allow: S2 see above */
 
 s32 lbl_7_data_12E78 = -1;
 
