@@ -71,6 +71,8 @@ int SFTRN_InitHn(SfdHandle *handle, SfdTransportState *transports, SfdBufferCrea
         state->parameter_1C = 8;
         state->state = -1;
     }
+    /* The set-up tables are const objects in .rodata, but CRI's sftrn_BuildAll takes a plain pointer (a const
+     * parameter changes MW 2.4.7 scheduling); the MK Deception decomp also passes a non-const one here. */
     if (sftrn_BuildAll(handle, (SfdTransportSetup *)setup) != 0) {
         return fn_12_24A88(handle, 0xFF000302);
     }
