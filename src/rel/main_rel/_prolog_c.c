@@ -25,7 +25,7 @@ void fn_1_3BDC(u32 arg0) {
 }
 
 /* Microseconds elapsed since the tick stored in slot arg0 (the expression is the SDK's OSTicksToMicroseconds). */
-/* WARNING: compiler-diff device, not original code: the volatile parameter. Without it 7 rows
+/* NOTE (owner decision 2026-12-19: a plain note, not a device): the volatile parameter. Without it 7 rows
  * differ: the slot index stays in a register. Retail stores it to the frame before the call and loads it back
  * afterwards. Measured with GC/1.3.2: taking the parameter's address with its own type, a struct, union or
  * `register` parameter, a K&R definition, optimization levels 0 to 4 and every compiler build from 1.0 to 3.0a5.2
