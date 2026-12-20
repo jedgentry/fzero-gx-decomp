@@ -1,6 +1,8 @@
 /* WARNING: compiler-diff device, not original code: this unit is built with -inline on,noauto (config/GFZE01/units.json);
  * the rest of dol/av uses the base -inline auto. Under -inline auto 2439 lines differ: the auto-inliner inlines more
- * than a dozen small helpers that retail calls. No evidence for a per-file AV setting or pragma was found (2026-12-20). */
+ * than a dozen small helpers that retail calls. No evidence for a per-file AV setting or pragma was found (2026-12-20).
+ * Round 13 (lane E2): link-tested under auto (fails); every other dol/av unit except mathutil_quat (vec_is_zero) and
+ * render_util is indifferent to noauto, so no single AV setting covers both. */
 /* Materials: turns model materials and texture layers into TEV, texture-matrix and lighting state. */
 #include "types.h"
 #include "dolphin/gx/GXFunc.h"

@@ -2,7 +2,9 @@
  * units are built with -inline on,noauto (config/GFZE01/units.json). Retail inlines GetZoneLevel, GetZonePitch,
  * GetPitchRatio and GetRatioFrac at some call sites and calls them at others, which only the auto-inliner does:
  * under -inline on,noauto 5333 lines differ, and marking the four helpers inline inlines every site and drops their
- * out-of-line copies (6526 lines). No compiler from GC/1.1 to GC/2.7 changes this (measured 2026-12-20). */
+ * out-of-line copies (6526 lines). No compiler from GC/1.1 to GC/2.7 changes this (measured 2026-12-20).
+ * Round 13 (lane E2): link-tested under noauto (DOL differs); see sasnd_core.c for the library-wide grid; no
+ * external build of sasnd found. */
 #include "sasnd/sasnd.h"
 #include "ppc_intrinsics.h"
 
