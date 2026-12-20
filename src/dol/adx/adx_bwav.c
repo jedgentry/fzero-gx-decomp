@@ -288,10 +288,11 @@ s16 ADXB_DecodeHeaderWav(AdxBasicDecoder *arg0, u8 *arg1, s32 arg2) {
 
 #define WAV_SWAP16(x) ((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8))
 
-/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): WAV_SWAP32 is a macro rather than a static inline
- * function only because `#pragma opt_dead_assignments off` (below) keeps the inline function's parameter
- * assignment, which changes the scratch registers of the header decode; the macro compiles exactly as the
- * inline function does without the pragma. */
+/* REVIEW NOTE (owner decision C78, 2026-12-20): WAV_SWAP32 is a macro, as CRI's own byte swap is: adx_bau.c in the
+ * same library (AU_GetInfo) matches retail only with its SWAP32 macro (an inline function is 1-2 instructions off
+ * there). Here a static inline function would also differ, because `#pragma opt_dead_assignments off` (below)
+ * keeps the inline function's parameter assignment; without the pragma the macro and the inline function compile
+ * the same. */
 #define WAV_SWAP32(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 
 /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the start of
