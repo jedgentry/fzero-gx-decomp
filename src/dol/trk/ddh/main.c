@@ -1,4 +1,5 @@
-/* Built with -use_lmw_stmw on (MetroTRK's library setting, on every C unit in src/dol/trk). */
+/* Built with MetroTRK's library flags, GC/1.3.2 -sdata 0 -sdata2 0 -str reuse,readonly -use_lmw_stmw on, plus -sdata 8
+ * (units.json), as the tp and ac configs build this file. */
 #include "types.h"
 
 typedef struct CircleBuffer {
