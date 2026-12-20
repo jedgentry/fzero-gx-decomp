@@ -210,7 +210,7 @@ struct Fn195158Car {
 
 
 
-typedef f32 fzgx_Mtx[3][4];
+typedef f32 Mtx[3][4];
 
 typedef struct Fn1967A8Resource Fn1967A8Resource;
 
@@ -337,18 +337,16 @@ u8 pad[8];
 u8 *data;
 } A7B5C_Src;
 
-typedef Vec3 fzgx_Vec;
-
 typedef struct fn_1_A89B0_Obj {
-    fzgx_Mtx mtx;           /* 0x000 */
-    fzgx_Vec pos[2][4];     /* 0x030, 0x060 */
+    Mtx mtx;           /* 0x000 */
+    Vec3 pos[2][4];     /* 0x030, 0x060 */
     u8 pad_90[0xC0 - 0x90];
-    fzgx_Vec ofs[2];        /* 0x0C0, 0x0CC */
+    Vec3 ofs[2];        /* 0x0C0, 0x0CC */
     u8 pad_d8[0x10C - 0xD8];
     f32 len1;               /* 0x10C */
     f32 len2;               /* 0x110 */
     u8 pad_114[0x12C - 0x114];
-    fzgx_Mtx joints[7];     /* 0x12C */
+    Mtx joints[7];     /* 0x12C */
 } fn_1_A89B0_Obj;
 
 typedef struct fn_1_A89B0_Arg1 {
@@ -1258,15 +1256,15 @@ void fn_1_A8834(FnA8834Camera *cam, FnA8834Vehicle *veh) {
 #define MTXA (mathutilData->mtxA)
 
 void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side) {
-    fzgx_Vec tip;
-    fzgx_Vec dir;
-    fzgx_Vec bend;
-    fzgx_Vec mid;
+    Vec3 tip;
+    Vec3 dir;
+    Vec3 bend;
+    Vec3 mid;
     f32 a;
     f32 b;
     f32 scale;
     f32 *vec;
-    fzgx_Vec *ofs;
+    Vec3 *ofs;
     s32 j1;
     s32 j2;
     f32 *m2;
