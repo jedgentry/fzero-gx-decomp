@@ -1821,18 +1821,15 @@ s32 fn_80065F34(char *name, u32 slot) {
     s32 pidx;
     s32 ret;
     u8 *bank;
-    /* WARNING: compiler-diff device, not original code: one-field struct carriers n and dst only steer
-     * register allocation (GC/1.3.2). As plain s32/u32: n 289 rows, dst 76 rows (AUDIT-aud5 F2). */
-    struct { s32 value; } n;
+    s32 n;
+    u32 dst;
     u8 *buf;
-    struct { u32 value; } dst; /* WARNING: compiler-diff device, not original code: carrier, see n */
     s32 rem;
     s32 tries;
     u32 chunk;
     BOOL enabled;
     SndState *p;
     DVDFileInfo fi;
-    s32 len;
 
     ret = 0;
     if (slot >= 16) {
@@ -1844,18 +1841,18 @@ s32 fn_80065F34(char *name, u32 slot) {
             return -1;
         }
         SND_ALLOC(hdr, 0x20);
-        len = DVDReadPrio(&fi, hdr, 0x20, 0, 2);
-        off = len;
-        DCInvalidateRange(hdr, len);
+        n = DVDReadPrio(&fi, hdr, 0x20, 0, 2);
+        off = n;
+        DCInvalidateRange(hdr, n);
         if (hdr[0] == 0x67636178) {
             if (hdr[1] == 0x4454504B) {
                 if (hdr[2] >= 0x2280000) {
                     if (lbl_801A6C80->unk_45F == 0) {
                         OSFreeToHeap(__OSCurrHeap, hdr);
                         SND_ALLOC(hdr, 0x80);
-                        n.value = DVDReadPrio(&fi, hdr, 0x80, off, 2);
-                        off += n.value;
-                        DCInvalidateRange(hdr, n.value);
+                        n = DVDReadPrio(&fi, hdr, 0x80, off, 2);
+                        off += n;
+                        DCInvalidateRange(hdr, n);
                         if (fn_80065B08(hdr) != 0) {
                             ret = -4;
                         }
@@ -1871,9 +1868,9 @@ s32 fn_80065F34(char *name, u32 slot) {
 
             OSFreeToHeap(__OSCurrHeap, hdr);
             SND_ALLOC(hdr, 0x40);
-            n.value = DVDReadPrio(&fi, hdr, 0x40, off, 2);
+            n = DVDReadPrio(&fi, hdr, 0x40, off, 2);
             off += 0x20;
-            DCInvalidateRange(hdr, n.value);
+            DCInvalidateRange(hdr, n);
             if (hdr[1] == 0x54424C44 && ret == 0) {
                 p = lbl_801A6C80;
                 idx = -1;
@@ -1890,9 +1887,9 @@ s32 fn_80065F34(char *name, u32 slot) {
                     }
                     if (idx >= 0) {
                         bank = (u8 *)p->unk_104[idx];
-                        n.value = DVDReadPrio(&fi, bank, size, off, 2);
-                        off += n.value;
-                        DCInvalidateRange(bank, n.value);
+                        n = DVDReadPrio(&fi, bank, size, off, 2);
+                        off += n;
+                        DCInvalidateRange(bank, n);
                         lbl_801A6C80->unk_184[idx] = 1;
                         lbl_801A6C80->chan[slot].bank = (SndBank *)bank;
                         lbl_801A6C80->chan[slot].unk_C = cnt;
@@ -1915,9 +1912,9 @@ s32 fn_80065F34(char *name, u32 slot) {
             if (ret == 0) {
                 OSFreeToHeap(__OSCurrHeap, hdr);
                 SND_ALLOC(hdr, 0x40);
-                n.value = DVDReadPrio(&fi, hdr, 0x40, off, 2);
+                n = DVDReadPrio(&fi, hdr, 0x40, off, 2);
                 off += 0x20;
-                DCInvalidateRange(hdr, n.value);
+                DCInvalidateRange(hdr, n);
                 if (hdr[1] == 0x50434D44) {
                     p = lbl_801A6C80;
                     psize = hdr[3];
@@ -1934,8 +1931,8 @@ s32 fn_80065F34(char *name, u32 slot) {
                         if (psize != 0) {
                             SND_ALLOC(buf, psize);
                             if (buf != NULL) {
-                                n.value = DVDReadPrio(&fi, buf, psize, off, 2);
-                                DCInvalidateRange(buf, n.value);
+                                n = DVDReadPrio(&fi, buf, psize, off, 2);
+                                DCInvalidateRange(buf, n);
                                 lbl_801A6C7C = 1;
                                 ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, lbl_801A6C80->unk_1AC[pidx], psize, fn_80065AD0);
                                 while (1) {
@@ -1960,23 +1957,23 @@ s32 fn_80065F34(char *name, u32 slot) {
                                 }
                                 if (buf != NULL) {
                                     read_len = psize;
-                                    dst.value = lbl_801A6C80->unk_1AC[pidx];
+                                    dst = lbl_801A6C80->unk_1AC[pidx];
                                     while ((s32)(rem - psize) > 0) {
-                                        n.value = DVDReadPrio(&fi, buf, read_len, off, 2);
-                                        off += n.value;
-                                        rem -= n.value;
-                                        DCInvalidateRange(buf, n.value);
+                                        n = DVDReadPrio(&fi, buf, read_len, off, 2);
+                                        off += n;
+                                        rem -= n;
+                                        DCInvalidateRange(buf, n);
                                         lbl_801A6C7C = 1;
-                                        ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst.value, psize, fn_80065AC4);
+                                        ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst, psize, fn_80065AC4);
                                         while (lbl_801A6C7C != 0) {
                                         }
-                                        dst.value += n.value;
+                                        dst += n;
                                     }
                                     if (rem >= 0) {
-                                        n.value = DVDReadPrio(&fi, buf, rem, off, 2);
-                                        DCInvalidateRange(buf, n.value);
+                                        n = DVDReadPrio(&fi, buf, rem, off, 2);
+                                        DCInvalidateRange(buf, n);
                                         lbl_801A6C7C = 1;
-                                        ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst.value, rem, fn_80065AD0);
+                                        ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst, rem, fn_80065AD0);
                                         while (1) {
                                             if (lbl_801A6C7C == 0) {
                                                 break;
@@ -1986,23 +1983,23 @@ s32 fn_80065F34(char *name, u32 slot) {
                                 } else {
                                     if ((psize = fn_80065F34_read_size(lbl_801A6C80)) != 0) {
                                         buf = lbl_801A6C80->unk_198;
-                                        dst.value = lbl_801A6C80->unk_1AC[pidx];
+                                        dst = lbl_801A6C80->unk_1AC[pidx];
                                         while ((s32)(rem - psize) >= 0) {
-                                            n.value = DVDReadPrio(&fi, buf, psize, off, 2);
-                                            off += n.value;
-                                            rem -= n.value;
-                                            DCInvalidateRange(buf, n.value);
+                                            n = DVDReadPrio(&fi, buf, psize, off, 2);
+                                            off += n;
+                                            rem -= n;
+                                            DCInvalidateRange(buf, n);
                                             lbl_801A6C7C = 1;
-                                            ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst.value, psize, fn_80065AC4);
+                                            ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst, psize, fn_80065AC4);
                                             while (lbl_801A6C7C != 0) {
                                             }
-                                            dst.value += n.value;
+                                            dst += n;
                                         }
                                         if (rem != 0) {
-                                            n.value = DVDReadPrio(&fi, buf, rem, off, 2);
-                                            DCInvalidateRange(buf, n.value);
+                                            n = DVDReadPrio(&fi, buf, rem, off, 2);
+                                            DCInvalidateRange(buf, n);
                                             lbl_801A6C7C = 1;
-                                            ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst.value, rem, fn_80065AC4);
+                                            ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst, rem, fn_80065AC4);
                                             while (1) {
                                                 if (lbl_801A6C7C == 0) {
                                                     break;
