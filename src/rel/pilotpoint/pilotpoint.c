@@ -4379,13 +4379,13 @@ extern u8 fn_1_15B408(void);
 extern s16 fn_1_14F090(s16, s16);
 /* sel_static_disp.c defines the 5th to 8th parameters as int and void *; retail passes them sign-extended */
 
-struct { s32 unk_0; } lbl_14_bss_9460;
+s32 lbl_14_bss_9460;
 PPRecord lbl_14_bss_9464;
 
 void fn_14_B484(void);
 
 void fn_14_B398(void) {
-    lbl_14_bss_9460.unk_0 = 0;
+    lbl_14_bss_9460 = 0;
     lbl_14_bss_0 = 480;
     fn_1_128E8C(fn_1_128DD8(lbl_1_bss_8B3A0.unk_90), &lbl_14_bss_9464);
     fn_1_159AE0();
@@ -4589,7 +4589,7 @@ void fn_14_B484(void) {
 
 /* fzgx:begin fn_14_BCDC */
 void fn_14_BCDC(void) {
-    lbl_14_bss_9460.unk_0 = 0;
+    lbl_14_bss_9460 = 0;
     lbl_14_bss_0 = 366;
 }
 /* fzgx:end fn_14_BCDC */
@@ -5290,7 +5290,7 @@ void fn_14_DC90(f32 alpha) {
     fn_1_49590(0.5f);
     fn_1_4954C(0.07f);
     if (fn_1_B7E98(1) != 0) {
-        if (lbl_14_bss_9460.unk_0 != 0) {
+        if (lbl_14_bss_9460 != 0) {
             fn_1_496FC(320.0f, 364.0f);
             fn_1_4955C(0.5416667f, 0.5416667f);
             {
@@ -5314,7 +5314,7 @@ void fn_14_DC90(f32 alpha) {
             fn_14_1090_Color unread_524 = {0xFF, 0xFF, 0xFF, 0xFF}; /* Not read by any code. Kept as in the retail data order. */
             fn_14_1090_Color unread_528 = {0x19, 0xFF, 0x19, 0xFF}; /* Not read by any code. Kept as in the retail data order. */
         }
-    } else if (lbl_14_bss_9460.unk_0 != 0) {
+    } else if (lbl_14_bss_9460 != 0) {
         fn_1_496FC(320.0f, 364.0f);
         fn_1_4955C(0.5416667f, 0.5416667f);
         {
@@ -5325,7 +5325,7 @@ void fn_14_DC90(f32 alpha) {
         fn_1_4AE0C(lbl_14_data_3370[lbl_801A66B4]);
         fn_1_4AE0C(lbl_14_data_33F0[lbl_801A66B4]);
     }
-    if ((lbl_14_bss_9460.unk_0 != 0 || fn_1_B7E98(1) != 0) && lbl_1_bss_962 != SCENE_ID(0xAF)) {
+    if ((lbl_14_bss_9460 != 0 || fn_1_B7E98(1) != 0) && lbl_1_bss_962 != SCENE_ID(0xAF)) {
         fn_14_1090_Color out;
         fn_14_1090_Color c = {0xFF, 0xFF, 0xFF, 0x00};
 
