@@ -1,4 +1,6 @@
-/* dol/ahx is built with the same library flags as dol/adx: -sdata 0 -sdata2 0 -str reuse,readonly -use_lmw_stmw on -inline on,noauto (units.json extra_cflags, identical on every ahx unit). */
+/* dol/ahx is built with the same library flags as dol/adx: GC/1.3.2 -sdata 0 -sdata2 0 -str reuse,readonly
+ * -use_lmw_stmw on (units.json extra_cflags, identical on every ahx unit; -inline on,noauto changed nothing and
+ * was dropped). */
 #include "types.h"
 
 typedef struct AhxPlayer AhxPlayer;

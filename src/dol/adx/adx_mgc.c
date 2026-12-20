@@ -1,3 +1,8 @@
+/* WARNING: compiler-diff device, not original code: this unit adds -inline deferred to the dol/adx flag set
+ * (config/GFZE01/units.json). Deferred code generation changes the order in which the functions and the .bss
+ * objects come out; no call is inlined differently. Without it 1196 lines of the object differ. No other adx
+ * unit needs it, and no CC0/MIT config builds CRI ADX per file to compare (2026-12-20). The original file may have
+ * been written in the order deferred output implies; that order is not known, so the flag stays marked. */
 #include "types.h"
 #include "dolphin/vi.h"
 #include "dolphin/os/OSInterrupt.h"

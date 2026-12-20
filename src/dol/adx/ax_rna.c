@@ -1,4 +1,6 @@
-/* dol/adx is one library built with one flag set: -sdata 0 -sdata2 0 -str reuse,readonly -use_lmw_stmw on (config/GFZE01/units.json extra_cflags, identical on every adx unit), with the base -inline auto. */
+/* dol/adx is one library built with one flag set: GC/1.3.2 -sdata 0 -sdata2 0 -str reuse,readonly -use_lmw_stmw on
+ * (config/GFZE01/units.json extra_cflags) with the base -inline auto. adx_fini.c and adx_mgc.c add -inline deferred
+ * (marked in those files). dol/ahx uses the same set. */
 #include "types.h"
 #include "msl/string.h"
 
