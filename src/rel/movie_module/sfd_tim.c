@@ -629,90 +629,57 @@ static int sftim_IsNtscFilm(SfdHandle *handle) {
 
 static float sftim_ToFloat(int value);
 
-/* WARNING: compiler-diff device, not original code: part of the sftim_IsGetFrmTime device below (used only there).
- * Its inlined return value is the second compiler temporary the callback needs; with a direct table index the
- * function is 90 lines (measured 2026-12-19). */
-static inline SfdTimeSourceFn sftim_ReadTimeFn(SfdTimeSourceFn *sources, int index) {
-    return sources[index];
-}
-
-/* WARNING: compiler-diff device, not original code: with opt_common_subs on, and without the one-field
- * carrier callback and the expanded SFTIM_GetTime, the library pointer is in r27 and not in r31 (45 words).
- * A plain call of SFTIM_GetTime with neither gives retail's instructions with only the registers different:
- * one rotation of five registers (retail: library r31, handle, value, scale, ready r27..r30; plain: library r27,
- * the four parameters r28..r31). The pragma with a plain call, and the carrier and the expansion without the
- * pragma, each leave the same 45 words.
- * Measured on the plain form, no effect: the pointer declared last, initialised at its declaration, typed as the
- * whole work area, read through an inline getter, `register`, -O4,p, `-opt nocse`, GC/1.3.2r and GC/2.0.
- * Measured with tools/capture/capture_native.py (GC/1.3.2): CSE creates two named temps < v46 (@376 for
- * current_time_value, @377 for clock_scale), dropping &lbl_12_bss_7C64 from p1deg=29 (Pass 2, r31) to
- * p1deg=27 (< K=29, Pass 1, r27).
- * Measured 2026-12-15, one change at a time on the hand-expanded form: the callback as a plain local
- * `SfdTimeSourceFn callback;` instead of the one-field carrier is 158 lines (with and without the pragma); carrier
- * without the pragma 90; an explicit local for current_time_value 90; the three locals of sftim_CallTimeFn in any
- * of the six orders, with the plain call, 90; the library assignment after the time read, a `timer` local, or a local
- * for `library->source`, 90 to 176. Only pragma, carrier and hand expansion together give 0.
- * IR log (tools/capture/irolog.py, 2026-12-19): the plain form's CSE pass replaces the reload of current_time_value
- * in the else arm and two reads of the address-taken local clock_scale by cached temps; retail reloads each. The pragma
- * alone does not change the plain form (still 90 lines). The clock pair as an SfdFrameTime local is 148 lines (58 in
- * the device form), as `int clock[2]` 104.
- * Measured 2026-12-19 (whole file): the plain form is 90 lines under GC/1.3.2r, 2.0, 2.5, 2.6 and 2.7 too (2.0p2: 130);
- * no -O level and no -opt switch closes it without breaking other functions of the file.
- * Measured 2026-12-19 against the CC0 compiler's IroCSE.c: each of the two replacements alone gives the 90 lines (a named
- * local for either value, with the pragma, is 90), and neither can be blocked by spelling: the mullw read of clock_scale
- * sits in the block right after its `== 1` test with only the read of `adjustment` between, and the else-arm read of
- * current_time_value starts its block. CSE stops only at a call, an unresolved indirect store or an assignment to the
- * variable (all emit code retail lacks) or a type difference (one variable is read with one type). The inliner substitutes
- * `handle`, `&clock_value` and `&clock_scale` directly, so SFTIM_GetTime spelled any other way gives the same IR. The callback
- * as `?:`, a condition-embedded assignment or a plain indexed read (pragma kept) is 153 to 161 lines; a carrier inside
- * sftim_CallTimeFn with the plain call is 90
- * Back-end log (belog, GC_2_6 log valid, 2026-12-19): the value in r31 is the address temp of lbl_12_bss_7C64 (`library`
- * itself is propagated away). It gets r31 only if its degree is still >= K=29 when the first simplify sweep reaches it.
- * IR temps it interferes with are numbered below it: the two CSE temps (with opt_common_subs on) are pushed first and cost
- * one degree each; IR temps coalesced into r12 for the indirect call count but are never pushed. Retail therefore needs
- * no IR CSE here and a callback that passes through two compiler temporaries (the getter's return and the carrier);
- * sftim_CallTimeFn gives one, and adding one there (getter in it, plain SFTIM_GetTime call, pragma) matches this function
- * but rotates the registers of SFTIM_GetTimeSub and SFD_GetTime (38 lines each), so this copy is separate code. A named
- * local is never a compiler temporary: its copies stay (`both virtual, not both temporaries`), hence 153 to 161 lines.
- * The carrier in an inner block also gives 0; a one-field struct table entry copied whole is 177; file-level
- * `-opt nocse` breaks sftim_Tc2Time59D/29D/23D and SFTIM_UpdateItime. */
+/* WARNING: compiler-diff device, not original code: with opt_common_subs on, the library pointer is in r27 and not
+ * in r31 (90 lines, 45 words): retail's instructions with one rotation of five registers (retail: library r31, handle,
+ * value, scale, ready r27..r30; with CSE: library r27, the four parameters r28..r31).
+ * Mechanism (tools/capture/capture_native.py, GC/1.3.2, and the back-end log belog): the value in r31 is the address temp
+ * of lbl_12_bss_7C64 (`library` itself is propagated away). It gets r31 only if its interference degree is still >= 29
+ * when the first simplify sweep reaches it; neighbours numbered below it are pushed first and cost one each. Its degree
+ * is 30: 12 physical registers, the five parameters, the callback in r12 (SFTIM_GetTime's get_time and the address of
+ * sftim_GetTimeNone), frame_clock (its field's qualifier keeps the read from being forwarded; coalesced into r5, the argument of
+ * fn_12_332DC, so never pushed) and later back-end temps. Without CSE only `adjustment` is pushed first: 29, r31. With
+ * CSE the two CSE temps (the else-arm read of current_time_value and the reads of the address-taken clock_scale) are
+ * IR temps, numbered below the address temp, and are pushed first too: 27, r27.
+ * CSE cannot be stopped by spelling (CC0 MWCC IroCSE.c): the mullw read of clock_scale sits in the block right after
+ * its `== 1` test with only the read of `adjustment` between, and the else-arm read of current_time_value starts its
+ * block. CSE stops only at a call, an unresolved indirect store or an assignment to the variable (all emit code retail
+ * lacks) or a type difference (one variable is read with one type). Qualifying current_time_value or clock_scale so
+ * that reads cannot merge forces reloads retail does not have (145 / 160 lines); retail loads each once.
+ * Measured, no effect on the plain form: the pointer declared last, initialised at its declaration, typed as the whole
+ * work area, read through an inline getter, `register`, -O4,p, a `timer` local, a `clock_rate` local, the two-step
+ * target_time of MK Deception, an explicit local for current_time_value, the clock pair as an SfdFrameTime local
+ * (148) or `int clock[2]` (104), GC/1.3.2r, 2.0, 2.5, 2.6 and 2.7 (2.0p2: 130). File-level `-opt nocse` breaks
+ * sftim_Tc2Time59D/29D/23D and SFTIM_UpdateItime.
+ * The CC0 MK Deception sfd_tim.c (a later Sofdec version) wraps SFTIM_InitHn in `#pragma push`, `opt_propagation off`,
+ * `pop`, so CRI did use optimizer pragmas in this file; nothing shows one here. */
 #pragma opt_common_subs off
 void sftim_IsGetFrmTime(SfdHandle *handle, int value, int scale, int *ready, int adjustment) {
     SfdTimerLibraryWork *library;
     int clock_value;
     int clock_scale;
-    int token;
-    struct {
-        SfdTimeSourceFn value;
-    } callback;
+    int frame_clock;
     float target_time;
     float tolerance;
     float current_time;
     int repeat_count;
 
     library = &lbl_12_bss_7C64.timer_work;
-    if (handle->timer_state.current_time_value == -5) {
-        fn_12_24970(&token);
-        callback.value = sftim_ReadTimeFn(handle->timer_state.time_sources, SFSET_GetCond(handle, 15));
-        if (callback.value == 0) {
-            callback.value = sftim_GetTimeNone;
-        }
-        callback.value(handle, &clock_value, &clock_scale);
-        fn_12_24950(&token);
-    } else {
-        clock_value = handle->timer_state.current_time_value;
-        clock_scale = handle->timer_state.current_time_scale;
-    }
+    SFTIM_GetTime(handle, &clock_value, &clock_scale);
     if (clock_scale == 1) {
         if (clock_value == -2) {
             *ready = 1;
         } else if (handle->timer_state.frame_clock < 0) {
             handle->timer_state.frame_clock = 0;
             *ready = 1;
-        } else if (fn_12_332DC(value, scale, handle->timer_state.frame_clock, library->source) != 0) {
-            *ready = 1;
         } else {
-            *ready = 0;
+            /* REVIEW NOTE: frame_clock read into a local as in the CC0 MK Deception sfd_tim.c (same function, later
+             * version); the register colouring depends on it (see the note above the function). */
+            frame_clock = handle->timer_state.frame_clock;
+            if (fn_12_332DC(value, scale, frame_clock, library->source) != 0) {
+                *ready = 1;
+            } else {
+                *ready = 0;
+            }
         }
         return;
     }
