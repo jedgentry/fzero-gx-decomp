@@ -8334,16 +8334,15 @@ void fn_10_22998(u32 * arg0) {
      * it by dx (needle: (346.0f + ...) - dx, emblem: 166.0f - dx). Here the
      * panel stays in place. */
     f32 dx = 0.0f;
-    /* Row of the machine data: gauge, needle, machine icon, time and emblem.
-     * WARNING: compiler-diff device, not original code: `y` holds 344.0f in a
-     * float variable that is never changed. The bytes need a float variable
-     * here (retail converts it at run time: fctiwz, stfd, lwz r4), but do not
-     * show which one the original had. Measured 2026-12-20 (GFZE01): the
-     * literal written at the five uses instead folds the conversion to
-     * `li r4, 344`, 25 lines off. Nothing else was tried.
-     * No owner decision covers it (DECISIONS.md C77; the note said "owner
-     * decision pending" since 2026-11-25). */
-    f32 y = 344.0f;
+    /* Panel origin. The machine data row is placed relative to it, as in F-Zero AX's version of this panel
+     * (fzD.pilotpoint.rel 90012c10, evidence only): there the origin is two float locals (48, 87, in f30/f29)
+     * and every element sits at a constant offset from them, the emblem at (118 + x, 130 + y) and the needle
+     * plate at (298 + x, 130 + y). This copy has the same x offsets from 38 and the same row offset from 214.
+     * MWCC folds each sum to a constant but still converts the emblem's y at run time (fctiwz, stfd, lwz r4),
+     * as retail does; a literal 344.0f there is folded to `li r4, 344` (25 lines off).
+     * REVIEW NOTE: the origin values are inferred from the offsets; the names are ours. */
+    f32 x0 = 38.0f;
+    f32 y0 = 214.0f;
     
     
     if (arg0 == 0) {
@@ -8513,14 +8512,14 @@ void fn_10_22998(u32 * arg0) {
     fn_1_4F734(&loc_1C);
     loc_1C = lbl_1_rodata_26F8;
     loc_1C.image = 0x9102;
-    loc_1C.x = (336.0f);
-    loc_1C.y = y;
+    loc_1C.x = 298.0f + x0;
+    loc_1C.y = 130.0f + y0;
     loc_1C.flags = 10;
     fn_1_4F734(&loc_1C);
     loc_1C = lbl_1_rodata_26F8;
     loc_1C.image = 0x9103;
-    loc_1C.x = ((336.0f) + gauge_offset(v0)) - dx,
-    loc_1C.y = y,
+    loc_1C.x = ((298.0f + x0) + gauge_offset(v0)) - dx,
+    loc_1C.y = 130.0f + y0,
     loc_1C.flags = 10,
     loc_1C.z = loc_1C.z - (0.001f),
     fn_1_4F734(&loc_1C),
@@ -8529,15 +8528,15 @@ void fn_10_22998(u32 * arg0) {
     fn_1_51564(0, 0, 64, 64, 6, 7),
     v28 = (s32)v2 < 0 ? 0 : ((s32)v2 <= 41 ? (s32)v2 : 41),
     fn_1_5158C(&loc_1C, loc_1C.image, (s16)(v28 % 6), (s16)(v28 / 6)),
-    loc_1C.x = (276.0f),
-    loc_1C.y = y,
+    loc_1C.x = 238.0f + x0,
+    loc_1C.y = 130.0f + y0,
     loc_1C.flags = 10,
     loc_1C.z = (0.099f),
     fn_1_4F734(&loc_1C),
-    fn_1_496FC((4.6e+02f), y),
+    fn_1_496FC(422.0f + x0, 130.0f + y0),
     fn_1_4955C((1.0f), (1.0833334f)),
     fn_1_4AE0C((const char *)("%01d'%02d\"%03d"), v1 / 1000 / 60, v1 / 1000 % 60, v1 % 1000),
-    draw_emblem(156.0f - dx, y, (s16)v2, (u8 *)arg0);
+    draw_emblem(118.0f + x0 - dx, 130.0f + y0, (s16)v2, (u8 *)arg0);
     }
 }
 /* fzgx:end fn_10_22998 */
