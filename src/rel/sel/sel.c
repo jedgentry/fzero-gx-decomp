@@ -26,38 +26,10 @@
 #define SEL_LATE_LINE(n) VERSION_SELECT(n, n, (n) - 19)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 /* one cursor slot of a course entry: RaceSelectCourse.unk_14 selects the active one */
 
 
-
-
-
 /* one course entry of the table at SelState.unk_A4 */
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 typedef struct {
@@ -116,20 +88,6 @@ typedef struct {
 } SelCarEntry;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 typedef struct {
     s16 id;
     u8 pad_2[2];
@@ -137,9 +95,14 @@ typedef struct {
 } SelCell;
 
 /* main_rel game state and interfaces */
-extern volatile u32 lbl_1_bss_8B5F4[8];  /* fzgx-allow: S2 handle slots: fn_10_C654 callbacks queued through fn_1_46B44 write them later */
+/* fzgx-allow: S2 handle slots: fn_10_C654 callbacks queued through fn_1_46B44 write them later.
+   REVIEW NOTE: the qualifier is taken as the original type of this main_rel array. Evidence: without it fn_10_5230 differs
+   by 88 lines and _prolog by 14 (the address is kept across the queue call instead of being rebuilt); in main_rel,
+   game.c declares it unqualified and needs a helper (fn_1_30054_prepare) only to rebuild the address the same
+   way, and with the qualifier game.c matches without that helper (all 158 functions, measured 2026-12-20). The loader
+   thread writes these slots, which is the reason a programmer would qualify them. */
+extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see above */
 #include "game/mode.h"
-
 
 
 #include "game/system_cursor.h"
@@ -280,8 +243,11 @@ s16 lbl_10_data_554[4] = { 6, 2, 5, 4 };
 s16 lbl_10_data_55C[4] = { 6, 2, 5, 4 };
 s32 lbl_10_data_564[2] = { -1, -1 };
 char *lbl_10_data_574 = "CAR_SEL";
-/* heap handle: fn_10_C5E0, queued through fn_1_46B44, frees the heap and writes -1 here */
-void *volatile lbl_10_data_578 = (void *)-1;
+/* Heap handle: fn_10_C5E0, queued through fn_1_46B44, frees the heap and writes -1 here from the loader.
+   REVIEW NOTE: the qualifier is inferred from the same queued-handle pattern as lbl_1_bss_8B5F4 (see there) and
+   story_mode.c's lbl_7_data_12E74; retail reloads the handle after storing it. Unqualified, fn_10_B2C8 differs
+   by 127 lines, _prolog by 105, fn_10_5230 by 75 without it. */
+void *volatile lbl_10_data_578 = (void *)-1; /* fzgx-allow: S2 see above */
 char lbl_10_data_57C[] = "sel.c";
 char lbl_10_data_584[] = "Wrong CarMap col row\n";
 
@@ -310,10 +276,6 @@ u8 lbl_10_bss_493A0[0x5B20];
 u8 lbl_10_bss_4EEC0[0x2880];
 /* ---- private types of the TU1 blocks */
 
-/* fn_10_D2C */
-/* fn_10_D2C */
-/* fn_10_D2C */
-/* fn_10_D2C */
 /* fn_10_D2C */
 typedef struct {
     u8 unk_0;
@@ -406,13 +368,9 @@ typedef struct ADXTHandle {
 } ADXTHandle;
 
 
-
-
-
 /* fn_10_3350 */
 typedef signed short s16;
 
-/* fn_10_3350 */
 
 /* fn_10_3350 */
 typedef unsigned char u8;
@@ -420,9 +378,6 @@ typedef unsigned char u8;
 /* fn_10_3350 */
 typedef unsigned short u16;
 
-/* fn_10_3350 */
-
-/* fn_10_3350 */
 
 /* fn_10_3350 */
 typedef struct {
@@ -474,7 +429,6 @@ typedef struct {
 } SelFnEntry;
 
 
-
 /* fn_10_3DE0 */
 typedef struct fn_10_3DE0_SelObject {
     u8 pad000[0x390];
@@ -507,14 +461,6 @@ typedef signed char s8;
 
 /* fn_10_3F54 */
 typedef double f64;
-
-
-
-
-
-/* fn_10_4838 */
-
-
 
 
 /* fn_10_4AE0 */
@@ -567,52 +513,6 @@ typedef struct {
     u8 pad_64[0x4];
 } fn_10_5230_Desc;
 
-/* fn_10_5230 */
-
-/* fn_10_578C */
-typedef struct fn_10_578C_AdxSjdHandle fn_10_578C_AdxSjdHandle;
-
-/* fn_10_578C */
-typedef struct fn_10_578C_ADXStream fn_10_578C_ADXStream;
-
-/* fn_10_578C */
-typedef struct fn_10_578C_AXRNAHandle fn_10_578C_AXRNAHandle;
-
-/* fn_10_578C */
-typedef struct fn_10_578C_LSCObject fn_10_578C_LSCObject;
-
-/* fn_10_578C */
-typedef struct fn_10_578C_ADX_AMP fn_10_578C_ADX_AMP;
-
-
-/* fn_10_5E94 */
-typedef signed char fn_10_5E94_s8;
-
-/* fn_10_5E94 */
-typedef signed short fn_10_5E94_s16;
-
-/* fn_10_5E94 */
-typedef signed long fn_10_5E94_s32;
-
-/* fn_10_5E94 */
-typedef unsigned char fn_10_5E94_u8;
-
-/* fn_10_5E94 */
-typedef unsigned short fn_10_5E94_u16;
-
-/* fn_10_5E94 */
-typedef unsigned long fn_10_5E94_u32;
-
-/* fn_10_5E94 */
-typedef float fn_10_5E94_f32;
-
-
-
-/* fn_10_5E94 */
-typedef struct fn_10_5E94_FontDrawPacket fn_10_5E94_FontDrawPacket;
-
-
-
 
 /* fn_10_6518 */
 typedef struct {
@@ -636,30 +536,15 @@ typedef struct {
     u8 pad_64[0x4];
 } fn_10_6518_Desc;
 
-/* fn_10_6518 */
-
-
-
-
-
-
-
-
-
-
-
 
 /* fn_10_8870 */
 typedef struct Sig_ADXT_Stop_ADXTHandle Sig_ADXT_Stop_ADXTHandle;
-
-
 
 
 /* fn_10_8BB8 */
 struct S14 {
     u32 f;
 };
-
 
 
 /* fn_10_8F0C */
@@ -670,7 +555,6 @@ typedef struct {
     u8 pad_18[8];
     u16 unk_20;
 } fn_10_8F0C_SelSub;
-
 
 
 /* fn_10_924C */
@@ -714,103 +598,7 @@ typedef struct {
     s16 unk_6;
 } SelObjA25C;
 
-/* fn_10_A480 */
-typedef signed char fn_10_A480_s8;
 
-/* fn_10_A480 */
-typedef signed short fn_10_A480_s16;
-
-/* fn_10_A480 */
-typedef signed long fn_10_A480_s32;
-
-/* fn_10_A480 */
-typedef unsigned char fn_10_A480_u8;
-
-/* fn_10_A480 */
-typedef unsigned short fn_10_A480_u16;
-
-/* fn_10_A480 */
-typedef unsigned long fn_10_A480_u32;
-
-/* fn_10_A480 */
-typedef float fn_10_A480_f32;
-
-
-
-/* fn_10_A480 */
-typedef struct fn_10_A480_FontDrawPacket fn_10_A480_FontDrawPacket;
-
-
-/* fn_10_A480 */
-struct fn_10_A480_Arg0 {
-fn_10_A480_u8 pad_0[4];
-fn_10_A480_s16 unk_4;
-fn_10_A480_s16 unk_6;
-fn_10_A480_u8 pad_8[0x8C];
-fn_10_A480_u32 unk_94;
-};
-
-/* fn_10_A480 */
-
-/* fn_10_A634 */
-typedef signed char fn_10_A634_s8;
-
-/* fn_10_A634 */
-typedef signed short fn_10_A634_s16;
-
-/* fn_10_A634 */
-typedef signed long fn_10_A634_s32;
-
-/* fn_10_A634 */
-typedef unsigned char fn_10_A634_u8;
-
-/* fn_10_A634 */
-typedef unsigned short fn_10_A634_u16;
-
-/* fn_10_A634 */
-typedef unsigned long fn_10_A634_u32;
-
-/* fn_10_A634 */
-typedef float fn_10_A634_f32;
-
-
-
-/* fn_10_A634 */
-typedef struct fn_10_A634_FontDrawPacket fn_10_A634_FontDrawPacket;
-
-
-/* fn_10_A634 */
-
-
-
-/* fn_10_AB98 */
-typedef signed char fn_10_AB98_s8;
-
-/* fn_10_AB98 */
-typedef signed short fn_10_AB98_s16;
-
-/* fn_10_AB98 */
-typedef signed long fn_10_AB98_s32;
-
-/* fn_10_AB98 */
-typedef unsigned char fn_10_AB98_u8;
-
-/* fn_10_AB98 */
-typedef unsigned short fn_10_AB98_u16;
-
-/* fn_10_AB98 */
-typedef unsigned long fn_10_AB98_u32;
-
-/* fn_10_AB98 */
-typedef float fn_10_AB98_f32;
-
-
-
-/* fn_10_AB98 */
-typedef struct fn_10_AB98_FontDrawPacket fn_10_AB98_FontDrawPacket;
-
-
-/* fn_10_AE14 */
 
 /* fn_10_B2C8 */
 typedef struct {
@@ -868,7 +656,6 @@ typedef struct {
     s8 unk_12;
     u8 pad_13;
 } fn_10_B2C8_Slot;
-
 
 
 /* fn_10_C210 */
@@ -982,7 +769,7 @@ void fn_10_96F8(void *first, void *second);
 void fn_10_9788(RaceSelect *menu);
 s16 fn_10_A0E8(RaceSelect *state);
 void fn_10_A25C(SelObjA25C *obj);
-void fn_10_A480(struct fn_10_A480_Arg0 *arg0);
+void fn_10_A480(RaceSelect *menu);
 void fn_10_A634(RaceSelect *state);
 int fn_10_A7DC(s16 mode);
 void fn_10_A90C(RaceSelect *state);
@@ -1137,7 +924,7 @@ fn_10_5230_Desc lbl_10_bss_51B14;
 extern int fn_1_13FB24(u32);
 extern u32 fn_1_F9FEC(void);
 extern void fn_1_12F128(s16);
-extern fn_10_5E94_u32 fn_1_13FA88(fn_10_5E94_s16);
+extern u32 fn_1_13FA88(s16);
 extern u8 fn_1_D6740(u8);
 extern u8 fn_1_D66B0(void);
 extern void fn_1_D66F8(u8, s8 *, s8 *);
@@ -1927,7 +1714,7 @@ void fn_10_1544(void) {
                 }
                 break;
             case 2:
-                fn_10_A480( (struct fn_10_A480_Arg0 *)(RaceSelect *)(menu));
+                fn_10_A480(menu);
                 SCAN_PLAYERS(i, 4);
                 if (delta > 0) {
                     confirm();
@@ -2867,7 +2654,7 @@ void fn_10_3DE0(u8 index, MachineRecord *entries, s16 slot) {
 
         if (entry->flags & 0x40000000) {
             object->flags390 |= 0x04000000;
-            object->data3a0 = &(*(u8 (*)[23328])&lbl_10_bss_493A0)[i * 0xa20];
+            object->data3a0 = &lbl_10_bss_493A0[i * 0xa20];
         } else {
             entry->entrant.car = value;
             *(CopyData *)object =
@@ -3109,7 +2896,7 @@ void fn_10_436C(void) {
 
 void fn_10_4568(void) {
     fn_1_435C((void *)( (lbl_10_bss_49388)));
-    lbl_10_bss_51740 = (fn_1_3F8C( ((*(char (*)[18])&"SelStartYourEngineDisp")), (TaskCallback)fn_10_21E30, (0), 8));
+    lbl_10_bss_51740 = fn_1_3F8C("SelStartYourEngineDisp", (TaskCallback)fn_10_21E30, 0, 8);
     fn_1_4A00(1, lbl_10_bss_4938C, (lbl_10_bss_49388));
     lbl_10_bss_51744 = 0;
     lbl_10_bss_14 = (-1);
@@ -3178,7 +2965,7 @@ void fn_10_4790(void) {
     lbl_10_bss_51744 = 0;
     lbl_10_bss_14 = (-1);
     fn_10_25E1C();
-    fn_1_15BB34((*(u8 (*)[8])&lbl_10_data_54C));
+    fn_1_15BB34((u8 *)&lbl_10_data_54C);
     lbl_1_bss_8B3A0.courses->unk_22 = 0;
 }
 /* fzgx:end fn_10_4790 */
@@ -3512,7 +3299,7 @@ void fn_10_5230(void) {
     desc->unk_16 = lbl_10_data_45A;
     desc->unk_18 = lbl_10_data_45C;
     desc->unk_20 = lbl_10_bss_517EC;
-    desc->unk_24 = (*(u8 (*)[0x198])&lbl_10_bss_5197C);
+    desc->unk_24 = lbl_10_bss_5197C;
     desc->unk_2C = 8;
     desc->unk_28 = 8;
     desc->unk_30 = 0xF0000000;
@@ -4214,7 +4001,6 @@ void fn_10_6518(void) {
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 
 
-
 void fn_10_7130(void) {
     s16 value;
     s32 off;
@@ -4254,7 +4040,7 @@ void fn_10_7130(void) {
     fn_1_12B3F8((*(u8 (*)[0x14])&lbl_10_bss_51B14),
                 lbl_10_bss_49384,
                 lbl_10_bss_49388,
-                (*(u8 (*)[0x10])&lbl_10_bss_51758),
+                (u8 *)lbl_10_bss_51758,
                 (*(u8 (*)[0x20])&lbl_10_bss_51768),
                 &lbl_10_bss_51740);
     {
@@ -4281,7 +4067,7 @@ void fn_10_7320(void) {
     fn_1_4A00(1, lbl_10_bss_4938C, (lbl_10_bss_49388));
     lbl_10_bss_51744 = 0;
     fn_1_435C((void *)( (lbl_10_bss_49388)));
-    lbl_10_bss_51740 = (fn_1_3F8C( ((*(char (*)[18])&"SelMagCardCheckDisp")), (TaskCallback)fn_10_1B658, (0), 8));
+    lbl_10_bss_51740 = fn_1_3F8C("SelMagCardCheckDisp", (TaskCallback)fn_10_1B658, 0, 8);
     fn_1_12F1E8(480);
     lbl_10_bss_14 = (-1);
 }
@@ -4420,7 +4206,7 @@ void fn_10_75D4(void) {
     players->players[player].car = 0x31;
     if (!(gs->flags & (1U << 31))) {
         fn_1_12BF7C(lbl_10_bss_517EC, 1, fn_1_A5D88(), 0x1E0);
-        fn_1_12BF7C((*(u8 (*)[0x200])&lbl_10_bss_5197C), 1, fn_1_A5D88(), 0x1E0);
+        fn_1_12BF7C(lbl_10_bss_5197C, 1, fn_1_A5D88(), 0x1E0);
     }
     if (!(gs->flags & (1U << 31))) {
         const char *names[1] = {"SEL_WAIT"};
@@ -4668,7 +4454,7 @@ void fn_10_7E84(void) {
 
 void fn_10_7FC0(void) {
     fn_1_435C((void *)( (lbl_10_bss_49388)));
-    lbl_10_bss_51740 = (fn_1_3F8C( ((*(char (*)[18])&"SelMagCardBuyDisp")), (TaskCallback)fn_10_1B65C, (0), 8));
+    lbl_10_bss_51740 = fn_1_3F8C("SelMagCardBuyDisp", (TaskCallback)fn_10_1B65C, 0, 8);
     fn_1_12F1E8(480);
     fn_1_4A00(1, lbl_10_bss_4938C, (lbl_10_bss_49388));
     lbl_10_bss_51744 = 0;
@@ -4877,19 +4663,9 @@ u8 fn_10_8780(void) {
     if (lbl_10_bss_55601 == 0) {
         return 0;
     }
-    if (fn_1_D66A8() == 0) {
-        if (fn_1_D66A0(0x10) == 0) {
-            /* Retail converges both failure paths here. */
-            goto fail;
-        }
+    if ((fn_1_D66A8() == 0 && fn_1_D66A0(0x10) == 0) || lbl_10_bss_55600 != 0) {
+        return 0;
     }
-    if (lbl_10_bss_55600 == 0) {
-        /* Retail places the success block after the failure block. */
-        goto success;
-    }
-fail:
-    return 0;
-success:
     return 1;
 }
 /* fzgx:end fn_10_8780 */
@@ -4994,7 +4770,6 @@ void fn_10_8B0C(void) {
 /* fzgx:end fn_10_8B0C */
 
 /* fzgx:begin fn_10_8BB8 */
-
 
 
 void fn_10_8BB8(void) {
@@ -5281,7 +5056,7 @@ void fn_10_948C(void *context, void *arg) {
 void fn_10_95A0(fn_10_95A0_SelBlock *data) {
     s16 i;
     fn_10_95A0_SelBlock *block;
-    s32 value = (*(u32 (*)[])&lbl_10_data_564)[0];
+    s32 value = lbl_10_data_564[0];
 
     if ((lbl_1_bss_8B3A0.flags & ((u32)1 << 31)) == 0) {
         if (value != -1) {
@@ -5301,27 +5076,27 @@ void fn_10_95A0(fn_10_95A0_SelBlock *data) {
 
         if (value != -1) {
             fn_1_12A734(value);
-            (*(u32 (*)[])&lbl_10_data_564)[0] = -1;
+            lbl_10_data_564[0] = -1;
         }
 
         block = data;
         i = 0;
         while (i < 0x21) {
-            block->a = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->b = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->c = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->d = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->e = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->f = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->g = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->h = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block->a = lbl_10_data_564[0];
+            block->b = lbl_10_data_564[0];
+            block->c = lbl_10_data_564[0];
+            block->d = lbl_10_data_564[0];
+            block->e = lbl_10_data_564[0];
+            block->f = lbl_10_data_564[0];
+            block->g = lbl_10_data_564[0];
+            block->h = lbl_10_data_564[0];
             i += 8;
             block = (fn_10_95A0_SelBlock *)((u8 *)block + 0x2200);
         }
 
         block = (fn_10_95A0_SelBlock *)((u8 *)data + i * 0x440);
         while (i < 0x29) {
-            block->a = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block->a = lbl_10_data_564[0];
             i++;
             block = (fn_10_95A0_SelBlock *)((u8 *)block + 0x440);
         }
@@ -5669,64 +5444,73 @@ void fn_10_A25C(SelObjA25C *obj) {
 
 /* fzgx:begin fn_10_A480 */
 
-void fn_10_A480(struct fn_10_A480_Arg0 *arg0) {
-fn_10_A480_s16 v4 = 0;
-fn_10_A480_s32 temp;
-fn_10_A480_s16 v1;
-fn_10_A480_s16 v2;
-fn_10_A480_s16 v3;
-fn_10_A480_s32 v12;
-fn_10_A480_s32 lower;
-fn_10_A480_s32 v10;
-fn_10_A480_s32 v5;
-temp = 30;
-if ((arg0->unk_94 & 2) != 0) {
-temp = (*(fn_10_A480_s8 (*)[1])&(*(fn_10_A480_u8 *)(&lbl_10_bss_4938E)))[0];
-}
-v1 = (fn_10_A480_s16)temp ;
-v2 = 0;
-goto loop_test; /* Keep the verified branch to loop_test. */
+void fn_10_A480(RaceSelect *menu) {
+    s16 dir = 0;
+    s32 max_in;
+    s16 max;
+    s16 i;
+    s16 port;
+    s32 min;
+    s32 lower;
+    s32 value;
+    s32 wrap;
+
+    max_in = 30;
+    if (menu->flags & 2) {
+        max_in = lbl_10_bss_4938E;
+    }
+    max = (s16)max_in;
+    /* WARNING: compiler-diff device, not original code: retail runs an empty counted loop over the four ports
+       here. Every structured spelling (for/while with an empty body, `;`, an empty inline call, `if (0)`,
+       `continue`, a label, `do {} while (0)`, a dead assignment, `4 > i`, `++i`, `i += 1`) is unrolled or
+       removed by the IR optimizer (IRO_FindEmptyLoops; 69 lines); `i = i + 1` keeps the loop but adds an
+       `extsh` (51 lines). The jump form is the only one measured that keeps it ("NonStandard while loop
+       layout" in the irolog). The original loop body was probably compiled out (e.g. a release-empty macro). */
+    i = 0;
+    goto loop_test; /* fzgx-allow: S1 device above */
 loop_body:
-v2++;
+    i++;
 loop_test:
-if (v2 < 4) goto loop_body; /* Keep the verified branch to loop_body. */
-for (v3 = 0; v3 < 4; v3++) {
-if (lbl_1_bss_9C8[v3].err != -1 && PPC_RLWNM(lbl_1_bss_8B3A0.player_bits, (v3 + 1) & 31, 31, 31)) {
-if (PAD_BIT(lbl_1_bss_9F8[v3].repeat.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[v3].repeat.analog, 3)) {
-v4--;
-}
-if (PAD_BIT(lbl_1_bss_9F8[v3].repeat.buttons, 2) || PAD_BIT(lbl_1_bss_9F8[v3].repeat.analog, 2)) {
-v4++;
-}
-if (PAD_BIT(lbl_1_bss_9F8[v3].repeat.buttons, 2) || PAD_BIT(lbl_1_bss_9F8[v3].repeat.analog, 2)) {
-fn_1_12F128(v3);
-} else if (PAD_BIT(lbl_1_bss_9F8[v3].repeat.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[v3].repeat.analog, 3)) {
-fn_1_12F128(v3);
-}
-}
-}
-v10 = arg0->unk_6 + v4;
-v5 = v1;
-if (v10 > v1) {
-v10 = 1;
-if (arg0->unk_4 > 1) {
-v10 = arg0->unk_4;
-}
-} else {
-lower = arg0->unk_4;
-v12 = 1;
-if (lower > 1) {
-v12 = lower;
-}
-if (v10 < v12) {
-v10 = v5;
-}
-}
-arg0->unk_6 = v10;
-if (v4 != 0) {
-sound_se_play(0xA9010000);
-(*(fn_10_A480_u32 *)&lbl_801A66A8) = 0;
-}
+    if (i < 4) {
+        goto loop_body; /* fzgx-allow: S1 device above */
+    }
+    for (port = 0; port < 4; port++) {
+        if (lbl_1_bss_9C8[port].err != -1 && PPC_RLWNM(lbl_1_bss_8B3A0.player_bits, (port + 1) & 31, 31, 31)) {
+            if (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 3)) {
+                dir--;
+            }
+            if (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 2) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 2)) {
+                dir++;
+            }
+            if (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 2) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 2)) {
+                fn_1_12F128(port);
+            } else if (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 3)) {
+                fn_1_12F128(port);
+            }
+        }
+    }
+    value = menu->unk_6 + dir;
+    wrap = max;
+    if (value > max) {
+        value = 1;
+        if (menu->unk_4 > 1) {
+            value = menu->unk_4;
+        }
+    } else {
+        lower = menu->unk_4;
+        min = 1;
+        if (lower > 1) {
+            min = lower;
+        }
+        if (value < min) {
+            value = wrap;
+        }
+    }
+    menu->unk_6 = value;
+    if (dir != 0) {
+        sound_se_play(0xA9010000);
+        lbl_801A66A8 = 0;
+    }
 }
 
 /* fzgx:end fn_10_A480 */
@@ -5734,12 +5518,12 @@ sound_se_play(0xA9010000);
 /* fzgx:begin fn_10_A634 */
 
 void fn_10_A634(RaceSelect *state) {
-fn_10_A634_s32 v0;
-fn_10_A634_s16 v2;
-fn_10_A634_s16 v1;
-fn_10_A634_s32 out;
-fn_10_A634_s32 v8;
-fn_10_A634_s32 v9;
+s32 v0;
+s16 v2;
+s16 v1;
+s32 out;
+s32 v8;
+s32 v9;
 v0 = SelLastRowVisible();
 v2 = 0;
 for (v1 = 0; v1 < 4; v1++) {
@@ -5862,31 +5646,31 @@ void fn_10_A90C(RaceSelect *state) {
 /* fzgx:end fn_10_A90C */
 
 /* fzgx:begin fn_10_AB98 */
-static inline fn_10_AB98_s16 sel_sign(fn_10_AB98_s16 x) {
+static inline s16 sel_sign(s16 x) {
 return x < 0 ? -1 : (x > 0);
 }
 
-static inline void sel_move_cursor(RaceSelect *cursor, fn_10_AB98_s32 step) {
-fn_10_AB98_s8 i;
-fn_10_AB98_s32 blocked;
-fn_10_AB98_s32 pos;
-fn_10_AB98_s32 next;
-fn_10_AB98_s16 count;
-fn_10_AB98_s16 dir;
-fn_10_AB98_s32 tmp_ra6;
+static inline void sel_move_cursor(RaceSelect *cursor, s32 step) {
+s8 i;
+s32 blocked;
+s32 pos;
+s32 next;
+s16 count;
+s16 dir;
+s32 tmp_ra6;
 if (cursor->group == 0) {
 pos = cursor->unk_90;
 pos = pos < 0 ? step : (pos > 110 ? 110 : pos);
-if ((cursor->flags & 2) != 0 && (fn_10_AB98_s8)(*(fn_10_AB98_u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[pos] == 0) {
+if ((cursor->flags & 2) != 0 && (s8)(*(u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[pos] == 0) {
 step = 1;
 }
-count = PPC_ABS((fn_10_AB98_s16)step);
+count = PPC_ABS((s16)step);
 dir = sel_sign(step);
 while (count-- > 0) {
 next = pos + dir;
 pos = next > 110 ? 0 : (next < 0 ? 110 : next);
 if ((cursor->flags & 2) != 0) {
-while ((fn_10_AB98_s8)(*(fn_10_AB98_u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[pos] == 0) {
+while ((s8)(*(u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[pos] == 0) {
 next = pos + dir;
 pos = next > 110 ? 0 : (next < 0 ? 110 : next);
 }
@@ -5900,14 +5684,14 @@ do {
 blocked = 0;
 next = cursor->column + step;
 cursor->column = next > 5 ? blocked : (next < 0 ? 5 : next);
-cursor->unk_90 = ((fn_10_AB98_s16)fn_1_12EF24( (s16)(cursor->group), (s16)(cursor->column)));
+cursor->unk_90 = ((s16)fn_1_12EF24( (s16)(cursor->group), (s16)(cursor->column)));
 if (cursor->unk_90 == -1 && step == 0) {
 step = 1;
 }
 if (cursor->group == 5) {
 tmp_ra6 = cursor->column;
-if ((tmp_ra6 == 5 && ((fn_10_AB98_s32)fn_1_F89E4(0)) == 0) ||
-(cursor->column != 5 && ((fn_10_AB98_s32)fn_1_F89E4(cursor->column + 1)) == 0)) {
+if ((tmp_ra6 == 5 && ((s32)fn_1_F89E4(0)) == 0) ||
+(cursor->column != 5 && ((s32)fn_1_F89E4(cursor->column + 1)) == 0)) {
 blocked = 1;
 if (step == 0) {
 step = blocked;
@@ -5915,7 +5699,7 @@ step = blocked;
 }
 }
 i++;
-if (cursor->unk_90 != -1 && (fn_10_AB98_s8)(*(fn_10_AB98_u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[cursor->unk_90] != 0 && blocked == 0) {
+if (cursor->unk_90 != -1 && (s8)(*(u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[cursor->unk_90] != 0 && blocked == 0) {
 break;
 }
 } while (i < 6);
@@ -5938,23 +5722,6 @@ sel_move_cursor(cursor, 0);
 
 #define WRAP(v, max) ((v) > (max) ? 0 : (v) < 0 ? (max) : (v))
 
-
-
-static inline s16 fn_10_AE14_option_input(u8 *ctrls, GamePad *pads) {
-    s16 i;
-    u32 rep;
-    s16 vdir = 0;
-    for (i = 0; i < 4; ctrls += 12, pads++, i++) {
-        if (ctrls[10] != -1 && PPC_RLWNM(lbl_1_bss_8B3A0.player_bits, (i + 1) & 31, 31, 31)) {
-            if ((pads->repeat.analog >> 8) & 1) vdir--;
-            if ((pads->repeat.analog >> 9) & 1) vdir++;
-            rep = pads->repeat.analog;
-            if ((rep >> 9) & 1) fn_1_12F128(i);
-            else if ((rep >> 8) & 1) fn_1_12F128(i);
-        }
-    }
-    return vdir;
-}
 
 static inline void fn_10_AE14_tail(RaceSelect *cursor, s32 dir, s16 old) {
     s32 move_;
@@ -6014,8 +5781,12 @@ static inline void fn_10_AE14_tail(RaceSelect *cursor, s32 dir, s16 old) {
 }
 
 void fn_10_AE14(RaceSelect *cursor) {
+    /* WARNING: compiler-diff device, not original code: the one-field struct makes the port counter an IR temporary
+       numbered below the loop's two strength-reduced pad pointers, so it takes r24 under them as in retail. A plain
+       `s16 i` is a named local and takes r26 (34 lines; belog 2026-12-20). Measured without effect: declaration
+       order, block scope, s8/u16/s32, sharing the counter with the second pad loop (56), pointer walks over
+       lbl_1_bss_9C8/9F8 (190-206), the loop or its body in an inline helper (34-46). */
     struct { s16 value; } i;
-    u8 *pad;
     s32 dir;
     dir = 0;
     for (i.value = 0; i.value < 4; i.value++) {
@@ -6060,16 +5831,6 @@ void fn_10_AE14(RaceSelect *cursor) {
 /* fzgx:end fn_10_AE14 */
 
 /* fzgx:begin fn_10_B2C8 */
-/* one 0x20-byte player record of lbl_1_bss_8B3A0.mode */
-
-/* fzgx-allow: S2 registers the handle for its destroy callback, which writes it */
-
-/* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-
-/* the retail TU's .data objects this function uses, at their retail offsets */
-
-/* fzgx-allow: S2 heap handle: fn_10_C5E0 ( (void * *)(void *)(registered via fn_1_46B44)) frees the heap and writes -1 here */
-
 static inline void fn_10_B2C8_start(void) {
     fn_1_46BFC();
     lbl_10_bss_C = 1;
@@ -6693,9 +6454,9 @@ void fn_10_C49C(void) {
     if (fn_1_1317B4() == 1) {
         if (fn_1_B7C5C() == 0) {
             fn_80008BA8(&lbl_10_bss_3C0[4], (void *)((*(u32 (*)[2])&lbl_10_bss_5565C)[0]), 0x20700);
-            (*(u8 (*)[16])&(*((Obj_10_bss_49390 *)&lbl_10_bss_49390)))[0] = 1;
+            lbl_10_bss_49390[0] = 1;
         } else {
-            (*(u8 (*)[16])&(*((Obj_10_bss_49390 *)&lbl_10_bss_49390)))[0] = 0;
+            lbl_10_bss_49390[0] = 0;
         }
     }
     fn_1_131004();
@@ -6705,19 +6466,11 @@ void fn_10_C49C(void) {
 
 /* fzgx:begin fn_10_C594 */
 void fn_10_C594(void) {
-    // The retail loop checks its continuation conditions before entering the body.
-    goto check;
-body:
-    fn_1_451E4();
-    fn_1_3308();
-    fn_1_D3214();
-    VIWaitForRetrace();
-check:
-    if (fn_1_467F4() != 0) {
-        goto body; // Continue the irreducible retail loop.
-    }
-    if (fn_1_13018() != 0) {
-        goto body; // Continue the irreducible retail loop.
+    while (fn_1_467F4() != 0 || fn_1_13018() != 0) {
+        fn_1_451E4();
+        fn_1_3308();
+        fn_1_D3214();
+        VIWaitForRetrace();
     }
     fn_8006FDEC();
 }
@@ -6901,7 +6654,7 @@ void fn_10_CA90(void) {
 
 void fn_10_CA94(void) {
     fn_1_435C((void *)( (lbl_10_bss_49388)));
-    lbl_10_bss_51740 = (fn_1_3F8C( ((*(char (*)[18])&"SelMagCardSucceedDisp")), (TaskCallback)fn_10_1B660, (0), 8));
+    lbl_10_bss_51740 = fn_1_3F8C("SelMagCardSucceedDisp", (TaskCallback)fn_10_1B660, 0, 8);
     fn_1_12F1E8(480);
     fn_1_4A00(1, lbl_10_bss_4938C, (lbl_10_bss_49388));
     lbl_10_bss_51744 = 0;
@@ -7067,20 +6820,9 @@ void fn_10_CFDC(void) {
     }
 
     state->value += state->step;
-    do {
-        if (state->step > 0) {
-            if (state->value >= state->limit) {
-                break;
-            }
-        }
-        if (state->step >= 0) {
-            return;
-        }
-        if (state->value > lbl_1_bss_8B3A0.limit) {
-            return;
-        }
-    } while (0);
-    state->flags_140 = 0;
+    if ((state->step > 0 && state->value >= state->limit) || (state->step < 0 && state->value <= lbl_1_bss_8B3A0.limit)) {
+        state->flags_140 = 0;
+    }
 }
 
 extern void fn_1_12B4(void);
