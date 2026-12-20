@@ -1003,9 +1003,7 @@
       "-str",
       "reuse,readonly",
       "-use_lmw_stmw",
-      "on",
-      "-inline",
-      "deferred"
+      "on"
     ],
     "collapsed": true
   },
