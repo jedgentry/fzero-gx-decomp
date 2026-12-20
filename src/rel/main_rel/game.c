@@ -2791,7 +2791,13 @@ static inline void fn_1_2CBAC_unlock(void) {
    stores only two real differences remain (the order and registers of the loop set-up, and retail's second compare of
    found); an empty `if (found)` or one with a second operand (`found && rank == 0`, a nested test) is removed by the
    optimizer and does not restore the compare; looping with `i` instead of `count`, a pointer walk over the row and a
-   flat index do not change the set-up. */
+   flat index do not change the set-up.
+   Round 7 (tools/capture/irolog.py, GC_2_6 build giving this function's bytes): against the natural body (no pragma, no
+   dead stores) the log of this body adds one loop-invariant hoist in the search loop (the dead `n * 2`), one common
+   subexpression replacement (that `n * 2` shared with the strength-reduced row pointer's start) and splits `i` into three
+   ranges; the natural body removes the two dead stores in the IR instead. So the dead store is what makes `n * 2` exist
+   before the loop, which is retail's order of the set-up; a real user of `n * 2` in the loop is the only source-level way
+   to the same hoist and was measured worse (46 rows). */
 #pragma opt_dead_assignments off
 
 void fn_1_2CBAC(void) {
