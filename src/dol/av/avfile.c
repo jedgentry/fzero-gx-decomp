@@ -1,3 +1,5 @@
+/* WARNING: compiler-diff device, not original code: the only unit built with GC/1.3 (config/GFZE01/units.json); dol/av is
+ * GC/1.3.2. Under GC/1.3.2, GC/2.0 and GC/2.6 56 lines differ, under GC/1.2.5n 861 (measured 2026-12-20). */
 #include "types.h"
 #include "msl/string.h"
 #include "dolphin/os/OSError.h"

@@ -1,3 +1,7 @@
+/* WARNING: compiler-diff device, not original code: this unit is built with GC/2.5 -inline on,noauto
+ * (config/GFZE01/units.json); dol/av is GC/1.3.2 -inline auto. Under GC/1.3.2 -inline on,noauto 26 lines differ
+ * (GC/2.6 and GC/2.7 also give retail, GC/2.0 does not); under -inline auto fn_800747D0 is inlined at both of its call
+ * sites (288 lines). Measured 2026-12-20. */
 /* GX state cache: setters that skip GX calls which would not change the state. */
 #include "types.h"
 #include "msl/string.h"

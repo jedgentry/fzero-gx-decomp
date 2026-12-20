@@ -1,3 +1,5 @@
+/* Build setting: GC/1.3.2 with no flags, the dol/av library set, not lg.c's GC/2.0p2
+ * set (554 lines differ under it). */
 #include "types.h"
 #include "dolphin/gx/GXFunc.h"
 #include "dol/gxutil.h"
