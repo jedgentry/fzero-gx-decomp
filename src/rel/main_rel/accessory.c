@@ -95,7 +95,8 @@ struct BgEntry {
     u8 pad_0[0x8];
     u32 unk_8;
     BgOwner *unk_C;
-    u8 pad_10[0x24];
+    struct BgObjUnk10 *unk_10;
+    u8 pad_14[0x20];
     Vec3 unk_34;
     u8 pad_40[0x28];
 };
@@ -130,19 +131,11 @@ typedef struct {
 } Fn107E90Context;
 
 /* fn_1_107F74 */
-typedef struct {
+typedef struct BgObjUnk10 {
     u8 pad_0[0x8];
     u8 unk_8[0xC];
     f32 unk_14;
 } BgObjUnk10;
-
-typedef struct {
-    u8 pad_0[0x8];
-    u32 unk_8;  // 7 loads, 0 stores
-    u32 unk_C;  // 4 loads, 0 stores
-    BgObjUnk10 *unk_10;  // 3 loads, 0 stores
-    u8 pad_14[0x1C5C];
-} Obj_1_bss_86ED0_L;
 
 /* fn_1_107F74 */
 typedef struct {
@@ -2492,8 +2485,6 @@ void fn_1_107F50(void *arg0) {
     fn_1_107F74((void *)arg0, 1);
 }
 
-/* VIEWS */
-#define lbl_1_bss_86ED0 (*(Obj_1_bss_86ED0_L *)&lbl_1_bss_86ED0)
 // offsets and widths are facts, names are not. Regenerate rather than hand-edit padding.
 
 // lbl_1_bss_960: .bss size 0x2, referenced by 110 functions, shape {'object': 231}
@@ -2513,7 +2504,7 @@ void fn_1_107F50(void *arg0) {
 
 void fn_1_107F74(BgObj *obj, int flag) {
     u32 i;
-    Obj_1_bss_86ED0_L *e;
+    BgEntry *e;
     u8 *ent;
     s32 r;
     u32 *ids;
@@ -2521,9 +2512,9 @@ void fn_1_107F74(BgObj *obj, int flag) {
     char **names2;
     BgObjModel *model;
     if (obj == NULL) return;
-    e = &lbl_1_bss_86ED0;
-    for (i = 0; i < 0x46; i++, e = (Obj_1_bss_86ED0_L *)((u8 *)e + 0x68)) {
-        if (e == NULL || e->unk_C != (u32)obj) continue;
+    e = lbl_1_bss_86ED0;
+    for (i = 0; i < 70; i++, e++) {
+        if (e == NULL || e->unk_C != (BgOwner *)obj) continue;
         ids = lbl_1_data_3FFBC;
         model = obj->unk_150;
         ent = model->unk_08 + ids[e->unk_8] * 0x18c;
@@ -2559,7 +2550,6 @@ void fn_1_107F74(BgObj *obj, int flag) {
     }
 }
 
-#undef lbl_1_bss_86ED0
 #undef REL_MAIN_REL_GLOBALS_H
 #undef REL_MAIN_REL_BG_COMMON_H
 #undef FZGX_TYPES_LBL_1_BSS_86ED0
@@ -7516,6 +7506,14 @@ void fn_1_1166EC(Fn1154D0Object *obj) {
 
 #define REL_MAIN_REL_ACCESSORY_H
 
+/* Squared length of a vector in memory. REVIEW NOTE: inferred helper. Retail keeps fn_1_11677C's displacement in
+   the frame (stored, then reloaded after the sqrt call) while it squares the values just computed: a by-address
+   inline call gives exactly that; the plain sum_of_sq_3 call lets MWCC keep the vector in registers (302 rows).
+   The engine's math library (as in Super Monkey Ball, read as evidence only) has such a by-pointer squared length. */
+static inline f32 vec_sq_len(Vec3 *v) {
+    return mathutil_sum_of_sq_3(v->x, v->y, v->z);
+}
+
 void fn_1_11677C(void *arg0) {
     struct fn_1_11677C_Part { u8 pad_0[0x88]; Vec3 matrix; u8 pad_94[0xF8]; };
     struct fn_1_11677C_Rig { u8 pad_0[0x150]; RopeModel *model; };
@@ -7592,9 +7590,7 @@ void fn_1_11677C(void *arg0) {
     Vec3 loc_84 = {0.0f, 0.0f, 0.0f};
     f32 loc_74[4];
     Vec3 loc_68;
-    /* Keep the displacement in memory across the math-library call. */
     struct { f32 a[3]; } loc_5C;
-    void *displacement_ref = &loc_5C;
     struct { f32 a[3]; } loc_50;
     struct { f32 a[3]; } loc_44;
     struct { f32 a[3]; } loc_38;
@@ -7685,7 +7681,7 @@ void fn_1_11677C(void *arg0) {
     loc_5C.a[0] = v3->pos.x - loc_50.a[0];
     loc_5C.a[1] = v3->pos.y - loc_50.a[1];
     loc_5C.a[2] = v3->pos.z - loc_50.a[2];
-    v50 = mathutil_sum_of_sq_3(loc_5C.a[0], loc_5C.a[1], loc_5C.a[2]);
+    v50 = vec_sq_len((Vec3 *)&loc_5C);
     if (v50 > v45) {
     v1 = lbl_8006D0B4(v45 / v50);
     v3->pos.x = loc_50.a[0] + loc_5C.a[0] * v1;
@@ -9524,11 +9520,9 @@ void fn_1_11B958(Work_11B958 *arg0) {
 /* rel/main_rel/accessory.h: inlined above */
 
 void fn_1_11BFCC(Obj11BFCC *obj) {
-    s32 i1;
-    Node11BFCC *a1;
-    struct { u32 v; } g;
+    u32 g;
+    Node11BFCC *front;
     Node11BFCC *back;
-    struct { Node11BFCC *v; } front;
     Row11BFCC tmp;
     Node11BFCC *b1;
     u32 i4;
@@ -9574,8 +9568,7 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
         }
     }
 
-    row = obj->nodes;
-    for (g.v = 0; g.v < (obj->count >> 3); g.v++, row += 8) {
+    for (g = 0, row = obj->nodes; g < (obj->count >> 3); g++, row += 8) {
         for (i2 = 0, a2 = row; i2 < 8; i2++, a2++) {
             for (j2 = i2 + 1, b2 = a2 + 1; j2 < 8; j2++, b2++) {
                 if (a2->unk_14 < b2->unk_14) {
@@ -9583,15 +9576,15 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
                 }
             }
         }
-        front.v = tmp.n;
-        back = front.v;
+        front = tmp.n;
+        back = front;
         *back = row[0];
         scan = row + 1;
-        front.v = (back += 7) - 6;
+        front = (back += 7) - 6;
         for (part_i = 1; part_i < 8; part_i++, scan++) {
             if (scan->unk_18 > 0.0f) {
-                *front.v = *scan;
-                front.v++;
+                *front = *scan;
+                front++;
             } else {
                 *back = *scan;
                 back--;
@@ -9599,10 +9592,10 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
         }
         for (copy_i = 0, dest = row, src = tmp.n; copy_i < 8; copy_i++, src++, dest++) {
             *dest = *src;
-            if (g.v == (obj->count >> 3) - 1) {
+            if (g == (obj->count >> 3) - 1) {
                 dest->unk_40 = 0.0f;
             } else {
-                dest->unk_40 = -(f32)g.v / ((obj->count >> 3) - 1);
+                dest->unk_40 = -(f32)g / ((obj->count >> 3) - 1);
             }
         }
     }
@@ -9611,8 +9604,7 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
     obj->edges = fn_1_4630(__OSCurrHeap, obj->edgeCount * sizeof(Edge11BFCC), "accessory.c", 0x1f83);
 
     e = 0;
-    row = obj->nodes;
-    for (g.v = 0; g.v < (obj->count >> 3) - 1; g.v++, row += 8) {
+    for (g = 0, row = obj->nodes; g < (obj->count >> 3) - 1; g++, row += 8) {
         for (i4 = 0, a4 = row; i4 < 7; i4++, a4++) {
             obj->edges[e].a = a4;
             obj->edges[e].b = a4 + 1;

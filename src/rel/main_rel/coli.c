@@ -4576,42 +4576,40 @@ static inline int fn_1_192E8_allowed(struct fn_1_192E8_Context *ctx,
     needed = wall->unk_0 & mask;
     other = ctx->table->ids[index];
     if (needed == (needed & flags)) {
-        if (ctx->table->objects[index] != wall) {
-            if (!fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f)) goto failed; /* Keep the verified branch to failed. */
-        }
-        if (fn_1_7B054() == 0x10) {
-            if (id >= 0x5F && id <= 0x79 && !(other >= 0x5F && other <= 0x79)) {
-                mode = lbl_801A66CC->coli.index;
-                if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
-            }
-            return 1;
-        } else if (fn_1_7B054() == 0x1C) {
-            if (id >= 0x74 && id <= 0x90) {
-                if (other < 0x74) {
-                    mode = lbl_801A66CC->coli.index;
-                    if ((mode == 1 && side == 1) || (mode == 2 && side == 0)) return 0;
-                }
-                if (other > 0x90) {
+        if (ctx->table->objects[index] == wall || fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f)) {
+            if (fn_1_7B054() == 0x10) {
+                if (id >= 0x5F && id <= 0x79 && !(other >= 0x5F && other <= 0x79)) {
                     mode = lbl_801A66CC->coli.index;
                     if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
                 }
                 return 1;
-            } else if (id >= 0xA8 && id <= 0xC6) {
-                if (other < 0xA8) {
-                    mode = lbl_801A66CC->coli.index;
-                    if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
-                }
-                if (other > 0xC6) {
-                    mode = lbl_801A66CC->coli.index;
-                    if ((mode == 1 && side == 1) || (mode == 2 && side == 0)) return 0;
+            } else if (fn_1_7B054() == 0x1C) {
+                if (id >= 0x74 && id <= 0x90) {
+                    if (other < 0x74) {
+                        mode = lbl_801A66CC->coli.index;
+                        if ((mode == 1 && side == 1) || (mode == 2 && side == 0)) return 0;
+                    }
+                    if (other > 0x90) {
+                        mode = lbl_801A66CC->coli.index;
+                        if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
+                    }
+                    return 1;
+                } else if (id >= 0xA8 && id <= 0xC6) {
+                    if (other < 0xA8) {
+                        mode = lbl_801A66CC->coli.index;
+                        if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
+                    }
+                    if (other > 0xC6) {
+                        mode = lbl_801A66CC->coli.index;
+                        if ((mode == 1 && side == 1) || (mode == 2 && side == 0)) return 0;
+                    }
+                    return 1;
                 }
                 return 1;
             }
             return 1;
         }
-        return 1;
     }
-failed:
     return 0;
 }
 
@@ -7918,7 +7916,7 @@ void fn_1_2192C(void *self, void *arg, f32 t) {
 /* fzgx:end fn_1_2192C */
 
 /* fzgx:begin fn_1_21950 */
-#define GX_FIFO (*(volatile f32 *)((u8 *)0xCC010000 - 0x8000))  /* fzgx-allow: A2 GX write-gather FIFO pipe */
+#define GX_FIFO (*(volatile f32 *)GX_FIFO_BASE)  /* fzgx-allow: A2,S2 GX write-gather FIFO (hw_regs.h) */
 
 static inline void gx_pos3(f32 x, f32 y, f32 z) {
     GX_FIFO = x;

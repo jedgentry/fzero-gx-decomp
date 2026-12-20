@@ -5933,8 +5933,6 @@ void fn_1_62C84(EffectObject *p) {
 /* fzgx:end fn_1_62C84 */
 
 /* fzgx:begin fn_1_62E9C */
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
-
 static inline f32 eff_dist_to(EffectObject *e, Vec3 *p) {
     return lbl_8006D0B4(mathutil_vec_distance_sq((Vec3 *)&e->pos, (Vec3 *)p));
 }
@@ -5961,7 +5959,10 @@ void fn_1_62E9C(EffectObject *e) {
     dist = eff_dist_to(e, &cam);
     for (i = 1; i < count; i++) {
         fn_1_681C(i, &cam);
-        /* the macro evaluates the distance twice, as retail does */
+        /* WARNING: compiler-diff device, not original code: the self-assignment `dist = dist;`. Retail evaluates the
+         * distance twice (compare, then the else arm) and keeps an empty then arm (`bge else; b join`); the
+         * self-assignment gives that arm. Measured without it: MIN ternary, empty then arm, `if (!(dist < d))`
+         * and `;` arm 21 rows each; `if (dist >= d) dist = d;` 4 rows (cror/bne for bge/b). */
         if (dist < eff_dist_to(e, &cam)) {
             dist = dist;
         } else {
