@@ -153,10 +153,10 @@ extern void GXSetZCompLoc(u32);
 extern void GXSetChanMatColor();
 extern void GXSetLineWidth(u8, u32);
 
-/* fzgx-allow: A1 SDK absolute-addressed OS clock globals */
+/* SDK absolute-addressed OS clock globals */
 u32 __OSBusClock : (0x80000000 + 0xF8);
 u32 __OSCoreClock : (0x80000000 + 0xFC);
-/* fzgx-allow: A1 SDK absolute-addressed GX write-gather pipe */
+/* SDK absolute-addressed GX write-gather pipe */
 volatile PerfWGPipe __GXWGFifo : FZGX_ADDR_GXFIFO;
 
 void __PERFDrawInit(u32 arg0) {

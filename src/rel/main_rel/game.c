@@ -1973,7 +1973,6 @@ extern u32 lbl_801A63C0;
 /* The current heap handle of the DOL's allocator (a locked copy of the SDK's OSAlloc.c: OSInitAlloc = OSInitAlloc sets it
    to -1, OSSetCurrentHeap = OSSetCurrentHeap). The SDK declares its __OSCurrHeap with the same qualifier. Every real use is
    the load `lis; addi; lwz 0(rX)`. */
-/* fzgx-allow: S2 the SDK's OSAlloc.c declares the current heap handle volatile */
 /* REVIEW NOTE: retail loads the current heap handle at 21 places in this file, each after a loading step, and never uses
    the value. The handle is volatile, so each load stands for a real expression in the source: most likely a heap report
    that the release build compiled out. The reads are retail's; only this function and its name are inferred. */
@@ -7836,8 +7835,6 @@ void fn_1_39420(void)
 /* fn_1_395CC: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
 /* Obj3C30: see Obj3C30 */
-
-/* fzgx-allow: S2 retail reads this word before fn_1_435C and discards it */
 
 void fn_1_395CC(void)
 {

@@ -3555,7 +3555,7 @@ void fn_10_5230(void) {
         fn_1_7B084((void *)kinds[lbl_1_bss_9C.chapter], 1);
         fn_1_9A958(kinds[lbl_1_bss_9C.chapter], 1);
         fn_1_46B44(fn_10_C654, &lbl_1_bss_8B5F4[1]);
-        /* fzgx-allow: S2 retail reads unk_4 again off a fresh base after the call */
+        /* retail reads unk_4 again off a fresh base after the call */
         lbl_1_bss_8B5F4[2] = lbl_1_bss_8B5F4[1];
         fn_1_46EA8(1);
         fn_1_4100C();
@@ -3572,7 +3572,7 @@ void fn_10_5230(void) {
         fn_1_7B084((void *)gs->unk_90, 1);
         fn_1_9A958(gs->unk_90, 1);
         fn_1_46B44(fn_10_C654, &lbl_1_bss_8B5F4[1]);
-        /* fzgx-allow: S2 retail reads unk_4 again off a fresh base after the call */
+        /* retail reads unk_4 again off a fresh base after the call */
         lbl_1_bss_8B5F4[2] = lbl_1_bss_8B5F4[1];
         fn_1_4100C();
         fn_1_41104(2);
@@ -6062,13 +6062,9 @@ void fn_10_AE14(RaceSelect *cursor) {
 /* fzgx:begin fn_10_B2C8 */
 /* one 0x20-byte player record of lbl_1_bss_8B3A0.mode */
 
-/* fzgx-allow: S2 registers the handle for its destroy callback, which writes it */
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 
 /* the retail TU's .data objects this function uses, at their retail offsets */
-
-/* fzgx-allow: S2 heap handle: fn_10_C5E0 ( (void * *)(void *)(registered via fn_1_46B44)) frees the heap and writes -1 here */
 
 static inline void fn_10_B2C8_start(void) {
     fn_1_46BFC();

@@ -1300,7 +1300,7 @@ void cbForCancelSync(s32 result, DVDCommandBlock *block) {
 }
 
 DVDDiskID *DVDGetCurrentDiskID(void) {
-    return (DVDDiskID *)0x80000000; /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    return (DVDDiskID *)0x80000000; /* fzgx-allow: A2 unnamed OS/hardware memory */
 }
 
 BOOL DVDCheckDisk(void) {

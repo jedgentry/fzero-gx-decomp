@@ -4182,8 +4182,6 @@ void fn_1_10B800(struct Accessory *acc) {
     }
 }
 
-/* fzgx-allow: S2 pool primer sink */
-
 #define LINK(e, p, q)                                                              \
     obj->edges[e].a = p;                                                         \
     obj->edges[e].b = q;                                                         \
@@ -4438,8 +4436,6 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
 #undef INDEX
 #undef dif
 #undef delta
-
-/* fzgx-allow: S2 pool primer sink */
 
 void fn_1_10C4E4(Graph10C4E4 *g) {
     u32 a;
@@ -8013,7 +8009,6 @@ void fn_1_117424(Rope_117424 *rope) {
 #undef ROPE_INDEX
 
 /* VIEWS */
-/* fzgx-allow: S2 pool primer sink */
 
 /* (a - b) . (a - b): Super Monkey Ball's mathutil_vec_distance kernel without the sqrt. */
 

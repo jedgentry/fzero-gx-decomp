@@ -28,7 +28,7 @@ static inline void mathutil_mtxA_set_translate(register Vec3 *v) {
         lfs x, v->x
         lfs y, v->y
         lfs z, v->z
-        lis mtxA, 0xE000  /* fzgx-allow: A2 locked matrix */
+        lis mtxA, 0xE000  /* locked matrix */
         stfs x, 0x0C(mtxA)
         stfs y, 0x1C(mtxA)
         stfs z, 0x2C(mtxA)

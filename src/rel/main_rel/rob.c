@@ -5633,7 +5633,6 @@ void RobDispClip(void *arg0) {
 #include "mathutil_lc.h"
 f32 lbl_1_data_27AB0[2] = {0};
 f32 lbl_1_data_27AB8[2] = {0};
-/* fzgx-allow: S2 pool primer sink */
 
 /* the model a slot points at: its data block at unk_8 */
 

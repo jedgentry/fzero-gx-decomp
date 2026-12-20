@@ -3104,7 +3104,7 @@ void fn_1_A2FC8(s32 arg0, f32 arg1, u32 unused2, u32 unused3, u32 unused4) {
     }
 
 tail:
-    /* fzgx-allow: S1 shared tail reached from three exits */
+    /* shared tail reached from three exits */
     lbl_1_bss_6F24C[id].a++;
     lbl_1_bss_6F24C[id].b = 0;
     if (lbl_1_bss_6F24C[id].a > 6) {

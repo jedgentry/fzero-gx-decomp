@@ -4166,11 +4166,7 @@ void fn_1_AB61C(fn_1_AB61C_MemcardArg *arg) {
 #endif
 }
 
-/* fzgx-allow: A1 absolute retail data address */
-
 #define DATA_A9011300 0xA9011300
-
-/* fzgx-allow: A1 absolute retail data address */
 
 #define DATA_A9011100 0xA9011100
 
@@ -4332,10 +4328,6 @@ void fn_1_ABB24(fn_1_ABB24_MemcardArg *arg) {
 
 /* VIEWS */
 /* lbl_1_bss_9F8: .bss size 0x50, referenced by 67 functions, shape {'object': 301} */
-
-/* fzgx-allow: A1 absolute retail data address */
-
-/* fzgx-allow: A1 absolute retail data address */
 
 void fn_1_ABB4C(MemcardArg *arg) {
 MemcardState *state;
@@ -9576,8 +9568,6 @@ void fn_1_B5258(char *destination, void *unused, const char *source, const char 
 
 /* FILE-SCOPE */ typedef const char *MsgRow[6];
 
-/* fzgx-allow: S2 pool primer sink */
-
 /* a black-to-white pulse (fn_80007F70), fast or slow; defined here so its colours land at .rodata 0x4CD4,
  * where fn_1_B5310 and fn_1_B5654 read the same pairs */
 
@@ -9681,8 +9671,6 @@ void fn_1_B5310(void) {
 
 /* FILE-SCOPE */ typedef const char *MsgRow[6];
 
-/* fzgx-allow: S2 pool primer sink */
-
 /* a black-to-white pulse (fn_80007F70), fast or slow; defined here so its colours land at .rodata 0x4CD4,
  * where fn_1_B5310 and fn_1_B5654 read the same pairs */
 
@@ -9783,8 +9771,6 @@ void fn_1_B5654(void) {
 /* a message table row: one string per language */
 
 /* FILE-SCOPE */ typedef const char *MsgRow[6];
-
-/* fzgx-allow: S2 pool primer sink */
 
 /* a black-to-white pulse (fn_80007F70), fast or slow; defined here so its colours land at .rodata 0x4CD4,
  * where fn_1_B5310 and fn_1_B5654 read the same pairs */
@@ -9913,8 +9899,6 @@ void fn_1_B5F00(const FontDrawPacket *packet, FontVertex *vertex) {
 /* a message table row: one string per language */
 
 /* FILE-SCOPE */ typedef const char *MsgRow[6];
-
-/* fzgx-allow: S2 pool primer sink */
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
@@ -10256,8 +10240,6 @@ void fn_1_B5F20(void) {
 #define lbl_1_bss_71810 (*(u8 (*)[0xA1])&lbl_1_bss_71810)
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
 /* FILE-SCOPE */ typedef char *StrRow_1_B6B28[6];
-
-/* fzgx-allow: A1 absolute retail data address */
 
 /* Tint colour for the overlay text: pool colour with full alpha. */
 
@@ -13504,8 +13486,6 @@ void fn_1_BF700(s32 index, s32 cell, s32 mode, s32 x, s32 y, f32 scale_x, f32 sc
 }
 
 
-/* fzgx-allow: S2 pool primer sink */
-
 static const f32 C_1C8 = 0.0f;
 
 static const f32 C_1E0 = 1.0f;
@@ -13531,13 +13511,13 @@ void fn_1_BF9C4(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4) {
 #if VERSION != VERSION_JPN
     if (lbl_801A66B4 != 5) {
         fn_1_49590(C_23C);
-        fn_1_495B0(0x80000000); // fzgx-allow: A1 bitmask
+        fn_1_495B0(0x80000000); // bitmask
     }
 #endif
     fn_1_494DC(8);
     fn_1_49738(fn_1_5233C);
     fn_1_49748(C_1C8);
-    fn_1_495B0(0x80000000); // fzgx-allow: A1 bitmask
+    fn_1_495B0(0x80000000); // bitmask
     fn_1_495C8(1);
     temp = size / C_5D8;
     fn_1_4955C(temp, temp);
@@ -13551,12 +13531,12 @@ void fn_1_BF9C4(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4) {
 #if VERSION != VERSION_JPN
     if (lbl_801A66B4 != 5) {
         fn_1_49590(C_23C);
-        fn_1_495B0(0x80000000); // fzgx-allow: A1 bitmask
+        fn_1_495B0(0x80000000); // bitmask
     }
 #endif
     fn_1_49738(fn_1_5233C);
     fn_1_49748(C_1E0);
-    fn_1_495B0(0x80000000); // fzgx-allow: A1 bitmask
+    fn_1_495B0(0x80000000); // bitmask
     fn_1_495C8(1);
     fn_1_4966C(C_5DC, C_1C8);
     temp = size / C_5D8;
@@ -13568,7 +13548,6 @@ void fn_1_BF9C4(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4) {
 }
 
 /* VIEWS */
-/* fzgx-allow: S2 pool primer sink */
 
 /* parameter order from the callers (BC310 passes the two ints in r4/r5 and the floats in f1/f2) */
 void fn_1_BFBF4(s32 arg0, s32 arg3, s32 arg4, f32 arg1, f32 arg2)
@@ -13594,13 +13573,11 @@ void fn_1_BFCF8(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 arg5
 #if VERSION != VERSION_JPN
     if (lbl_801A66B4 != 5) {
         fn_1_49590(0.5f);
-        // fzgx-allow: A1 target uses the absolute sentinel address.
         fn_1_495B0((s32)0x80000000);
     }
 #endif
 
     fn_1_494DC(6);
-    // fzgx-allow: A1 target uses the absolute sentinel address.
     fn_1_495B0((s32)0x80000000);
     fn_1_495C8(1);
     fn_1_4955C(0.9f * arg5, (1.2 * arg5));
@@ -13723,8 +13700,6 @@ void fn_1_C00EC(u8 a, u8 b, s32 x, s32 y, f32 scale) {
 #undef CLAMP01
 #undef X
 
-/* fzgx-allow: S2 pool primer sink */
-
 void fn_1_C023C(s32 a, s32 b, f32 value, s32 c, s32 d, s32 e, s32 f, s32 g, f32 unused) {
     static const u32 color_t29[1] = {0xFFFFA0FF};
     Fn1C023CBuf local_b;
@@ -13747,7 +13722,6 @@ void fn_1_C023C(s32 a, s32 b, f32 value, s32 c, s32 d, s32 e, s32 f, s32 g, f32 
 }
 
 /* VIEWS */
-/* fzgx-allow: S2 pool primer sink */
 
 void fn_1_C0374(s32 arg0, s32 arg1, f32 value, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, f32 unused) {
     static const u32 color_t30[1] = {0xFFFFA0FF};

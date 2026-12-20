@@ -96548,7 +96548,7 @@ void fn_17_8E68(s16 arg0, s16 arg1) {
     OSTicksToCalendarTime(OSGetTime(), &time);
     fn_1_49410();
     fn_1_494DC(6);
-    fn_1_495B0(0x80000000); /* fzgx-allow: A1 non-address bit pattern */
+    fn_1_495B0(0x80000000); /* non-address bit pattern */
     fn_1_4954C(2.0f);
     fn_1_4955C(0.7f, 0.7f);
     fn_1_495FC();
