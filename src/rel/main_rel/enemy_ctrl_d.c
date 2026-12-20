@@ -248,7 +248,15 @@ void fn_1_12F4A8(Machine *m) {
          * it reaches the object code. The honest form is `cpu_pedals(ai, 0.0f, 1.0f);`, which without the pragma and
          * the compare leaves 44 lines (retail stores both pedals later, between the loads of the look-ahead
          * code); a clamp of the throttle or brake argument inside cpu_pedals folds away or breaks the other
-         * callers (about 600 lines). */
+         * callers (about 600 lines).
+         * Back-end log (round 9): the compare's mfcr is a serialising node in the first schedule of this block,
+         * so every instruction before it (look-ahead point, both ratios, the brake store) is scheduled ahead of
+         * every one after it (the throttle, unk_24 and lateral stores and the loop set-up); colouring deletes the
+         * mfcr and peephole the fcmpo, which flags the block for the second schedule. The bytes fix only the shape:
+         * any unread float compare of two memory loads into an int local, exactly between the two pedal stores,
+         * is exact (e.g. `leader->distance > self->distance`, the case-29 `ahead29` test); a dead load, copy,
+         * subtraction, register compare or literal compare is not (42-68 lines), and a compare before the brake
+         * store or after the throttle store leaves 34/64. Which compare the original had is unknown. */
         pedalCmp = ai->unk_10 < ai->throttle;
         ai->throttle = 1.0f;
         ai->unk_24 = 0.0f;
