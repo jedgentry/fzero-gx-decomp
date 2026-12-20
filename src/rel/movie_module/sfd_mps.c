@@ -1,6 +1,6 @@
 #include "sofdec/mps.h"
 #include "sofdec/sfd_handle.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 288 objdump lines differ here (SFMPS_Init, SFD_SetElementOutSj, SFMPS_Finish, SFMPS_ExecServer). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its sfd_mps.c with -inline auto (base), so CRI did set -inline per file, but not this value; no evidence for this one. */
+/* WARNING: compiler-diff device, not original code: built with -inline noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 288 objdump lines differ here (sfmps_ExecServerSub is expanded into SFMPS_ExecServer). OPEN OWNER QUESTION (round 14, lane h4): the CC0 Shadow the Hedgehog decomp (another game's CRI Sofdec, GC/2.7) builds its whole SFD library, sfd_mps.c included, with this same value. The CC0 MK Deception decomp builds sfd_mps.c with base -inline auto and `#pragma dont_inline on` around SFMPS_ExecServer; that form (its file order, no deferral, no override) is also identical here in E/J/P. Two decomps, two mechanisms; neither is CRI's source. */
 /* sfd_mps.c (CRI SFD): the transport that decodes the MPEG system stream. The library is compiled with
  * deferred inlining, so this file is in the opposite order of the retail code. */
 
