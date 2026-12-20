@@ -12,7 +12,7 @@
 #include "mathutil.h"
 #include "mathutil_vec_distance_sq.h"
 #include "psvec.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags; no other main_rel TU uses it). Without it 2884 objdump lines differ: fn_1_CC5C and fn_1_C770 inline helpers that retail calls (see the note below). */
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags; no other main_rel TU uses it). Without it 2884 objdump lines differ: fn_1_CC5C and fn_1_C770 inline helpers that retail calls (see the note below). Round 13: still needed under GC/2.5, now the game compiler (2884 objdump lines without it); retail calls helpers that auto inlining folds in. */
 /* The free debug camera and its key editor: fly the camera with the sticks, store two keys and
  * play them back (NORMAL, EASE_OUT, EASE_IN_OUT), print them as table rows for the camera data.
  * Built with -inline on,noauto: retail calls camera_save_slot, camera_snapshot, fn_1_C10C,

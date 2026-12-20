@@ -19,7 +19,7 @@
 #include "sofdec/sj.h"
 #include "rel/main_rel/task.h"
 #include "rel/main_rel/task_manager.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags, shared with record.c; sel_b.c and name_entry.c use the base -inline auto and change under noauto). Without it 19568 objdump lines differ (most in fn_10_6518, fn_10_B2C8 and fn_10_9788). */
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags, shared with record.c; sel_b.c and name_entry.c use the base -inline auto and change under noauto). Without it 19568 objdump lines differ (most in fn_10_6518, fn_10_B2C8 and fn_10_9788). Round 13: still needed under GC/2.5, now the game compiler (19568 objdump lines without it); retail calls helpers that auto inlining folds in. */
 /* ---- sel.c: character, course and machine select (fze.sel.rel, first translation unit) ---- */
 
 /* __LINE__ of an allocation call after fn_10_B2C8: the Japanese file is 19 lines shorter there. */

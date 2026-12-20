@@ -1,7 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/heap.h"
 #include "rel/main_rel/motasglist.h"
-/* WARNING: compiler-diff device, not original code: built with -pool off (units.json extra_cflags; no other main_rel TU uses it). Retail keeps this file's .rodata constants (1.0f, 10000.0f and the two int-to-double words) as separate 8-byte objects; without the flag GC/1.3.2 pools them (836 objdump lines in fn_1_42044, fn_1_42254, fn_1_41E34, fn_1_41F58 and fn_1_42458). Tried: including msl/math.h (the unpooled-.rodata law) gives the same code but adds math.h's 0.5 and 3.0 constants, which retail lacks; GC/1.3.2r without the flag is identical (1.3.2r never pools .rodata) but is only another per-unit override (66 of 106 game TUs differ under 1.3.2r). */
+/* WARNING: compiler-diff device, not original code: built with -pool off (units.json extra_cflags; no other main_rel TU uses it). Retail keeps this file's .rodata constants (1.0f, 10000.0f and the two int-to-double words) as separate 8-byte objects; without the flag GC/2.5 (the game compiler; GC/1.3.2 alike) pools them (836 objdump lines in fn_1_42044, fn_1_42254, fn_1_41E34, fn_1_41F58 and fn_1_42458). Tried: including msl/math.h (the unpooled-.rodata law) gives the same code but adds math.h's 0.5 and 3.0 constants, which retail lacks; GC/1.3.2r without the flag is identical (1.3.2r never pools .rodata) but is only another per-unit override (66 of 106 game TUs differ under 1.3.2r). Round 13: math.h under GC/2.5, 2.6 and 2.7 still adds the 0.5/3.0 objects. */
 typedef MotaSignal SigData;
 
 struct fn_1_41BDC_MotasglistData;
@@ -67,7 +67,7 @@ struct Pool {
     u32 unk_0;
 };
 
-struct SigPtr {
+struct SigPtr { /* WARNING: compiler-diff device, not original code: a one-field carrier for the zero signal address used by fn_1_41518; a plain `SigData *sig` local differs by 1963 objdump lines (register and loop shape, measured GC/2.5, round 13). Found unmarked in round 13; not otherwise investigated. */
     SigData *value;
 };
 

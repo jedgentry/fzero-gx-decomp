@@ -20,7 +20,7 @@
 #include "game/pad.h"
 #include "scene_id.h"
 #include "rel/main_rel/grand_prix_cup.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags), while the RELs' base flags have -inline auto; winning.c is the REL's only unit. Without it 7659 objdump lines differ (most in fn_15_4578 and fn_15_3368). */
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags), while the RELs' base flags have -inline auto; winning.c is the REL's only unit. Without it 7659 objdump lines differ (most in fn_15_4578 and fn_15_3368). Round 13: still needed under GC/2.5, now the game compiler (7659 objdump lines without it); retail calls helpers that auto inlining folds in. */
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 
 

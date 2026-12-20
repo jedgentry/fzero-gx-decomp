@@ -15,7 +15,7 @@
 #include "rel/sel/globals.h"
 #include "rel/sel/name_entry.h"
 #include "font.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto in GFZE01 and GFZP01 (units.json extra_cflags; GFZJ01 builds it with the base -inline auto through extra_cflags_for). Without it GFZE01's fn_10_266AC differs (611 objdump lines). */
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto in GFZE01 and GFZP01 (units.json extra_cflags; GFZJ01 builds it with the base -inline auto through extra_cflags_for). Without it GFZE01's fn_10_266AC differs (611 objdump lines). Round 13: still needed under GC/2.5, now the game compiler (611 objdump lines without it); retail calls helpers that auto inlining folds in. */
 extern u8 fn_1_B7C00(void);
 extern void fn_1_14BD94(void *);
 #include "game/pad.h"
