@@ -107,6 +107,7 @@ bg_common_start_records  # bg_common.c, inlined one time in Starter
 bg_win_c_layout_rodata_DD68  # bg_win_c.c, Lost-code stand-in (docs/LOST_CODE.md). Layout stub holding the unread .rodata 0xDD68..0xDDBC (a stripped helper). Retail has no copy
 fn_1_9AF80_restart  # background.c, inlined two times in fn_1_9AF80
 ghost_probe_7E9E8  # ghost.c, Lost-code stand-in (docs/LOST_CODE.md). Stands in for a stripped function that first used lbl_1_bss_7E9E8 (.bss first-use order); retail has no copy
+som_probe_1810  # som.c, Lost-code stand-in (docs/LOST_CODE.md). Stands in for a stripped function that first used the decoder thread object lbl_1_bss_1810 (.bss first-use order); retail has no copy
 ghost_debug_strings  # ghost.c, Lost-code stand-in (docs/LOST_CODE.md). Keeps the .data strings of stripped printing functions; retail has no copy
 phys_move  # phys.c, inlined in fn_1_E3C38 and fn_1_E5CC4; defined right after fn_1_DD890 because retail pools the gravity constant there
 phys_print_vec  # phys.c, no retail caller: reconstructed from its three format strings (.data, after those of fn_1_E52F8)

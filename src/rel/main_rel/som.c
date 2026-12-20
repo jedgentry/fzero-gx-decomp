@@ -19,22 +19,32 @@
  * code, in AX's order).
  * The decoder thread (lbl_1_bss_1810) is never started in either game, so there is no asynchronous reader either.
  * Also measured in fn_1_1350C with plain 5180 (2026-12-20): the compare written 5180 <= 3B28 12 rows, `++` in the
- * compare or in the index 20, the sum operands swapped 20. */
+ * compare or in the index 20, the sum operands swapped 20. The two words are initialised .data, so they cannot belong
+ * to a qualified stream-state object in .bss; `static`, plain or qualified, and a definition after the code instead
+ * of before it change nothing (plain: 127 rows in fn_1_1304C, 21 in fn_1_1361C, 12 in fn_1_1350C). Nothing in any GX
+ * module refers to them but this file's code (no relocation from code or data elsewhere). */
 volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 see the WARNING above */
 volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 see the WARNING above */
 char lbl_1_data_5188[] = "som.c";
 
-extern u32 lbl_1_bss_3BBC;
 
 
 typedef void (*SomCallback)(u32);
+
+/* The decoder's argument block and its thread (an OSThread and its 0x2000-byte stack: 0x318 + 0x2000 bytes).
+ * The stream state below is defined here, before the code, as separate objects: MWCC then addresses the file's
+ * .bss through one base (the section start, 0x1800) in fn_1_1304C and fn_1_1361C, which use three and four of them
+ * (`lwz r0,0x232C(r31)`), and by name in the functions that use one or two (fn_1_1350C, fn_1_12B88, fn_1_1383C), as
+ * retail does. One struct holding the whole area does not match: MWCC then reaches the cursor, request and ready flag
+ * through the base in every function (measured, 2026-12-20). */
+u8 lbl_1_bss_1800[0x10] __attribute__((aligned(32)));
+u8 lbl_1_bss_1810[8984] __attribute__((aligned(16)));
 
 /* A file request of the stream decoder: a file name, where to decode to, and a callback that gets the size. */
 typedef struct SomSource {
     char name[0x80];
     u8 *dst;
     SomCallback callback;
-    u8 pad_88[0x4];
 } SomSource;
 
 // REVIEW NOTE: inferred. The request object is volatile because retail keeps the three stores of fn_1_12FD4 in source
@@ -45,27 +55,32 @@ typedef struct SomSource {
 // toggle, ready flag) is volatile in retail too. A pointer to volatile inside fn_1_12FD4 gives the same bytes; they
 // cannot tell which of the two the original had. fn_1_1304C reads through a plain pointer (a volatile one is 2 rows
 // off).
-extern volatile SomSource lbl_1_bss_3B30; /* fzgx-allow: S2 see the REVIEW NOTE above */
+volatile SomSource lbl_1_bss_3B30; /* fzgx-allow: S2 see the REVIEW NOTE above */
 
 extern u8 fn_1_1361C(void *file, void *buffers);
-extern u8 lbl_1_bss_1800[];
 /* The stream reader's byte index (fn_1_1350C). Retail reads, reads, stores and reloads it with no call in between
  * (`lwz r0,0(r6); lwz r5,0(r6); addi; stw r0,0(r6); lwz r5,0(r6)`), which only a qualified access gives; plain C
  * forwards the stored value (15 rows in fn_1_1350C without it, measured 2026-12-20). The bytes prove the qualifier
  * (owner decision C80, after the C79 check EXP-vol). */
-extern volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own store (C80) */
-/* The stream reader's file position (fn_1_1350C). fn_1_1361C uses the same word as the stream's file offset
- * (SomRing.w232c: lbl_1_bss_1800 + 0x232C).
+volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own store (C80) */
+/* The stream reader's file position (fn_1_1350C); fn_1_1361C uses the same word as the stream's file offset.
  * WARNING: compiler-diff device, not original code: it is qualified, but nothing writes it outside synchronous
  * code (reset in fn_1_12B88, updated only in fn_1_1350C and fn_1_1361C, which are called directly; the file's only
  * callback, fn_1_1383C, writes lbl_1_bss_3BBC), so no reason for the qualifier is proven and C79/C80 do not cover it.
  * Measured without it (2026-12-20): plain gives 4 rows in fn_1_1350C (load order only: retail loads it before
  * lbl_1_data_5180; with 5180 plain as well the pair stays misordered, 12 rows; the sum's operands swapped, 20).
  * The qualifier is neutral in fn_1_1361C, where the other words of the same stream state need it (cursor 3B28,
- * buffer toggle, ready flag: 19, 108 and 60 rows plain), so it fits a qualified stream state; that is consistency,
- * not proof (owner question, EXP-h3 notes). */
-extern volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the WARNING above */
-extern u8 lbl_1_bss_1810[8984];
+ * buffer toggle, ready flag: 23, 112 and 64 rows plain), so it fits a qualified stream state; that is consistency,
+ * not proof (owner question, EXP-h3 notes). The stream state is separate objects, not one struct (see
+ * lbl_1_bss_1800), so a qualifier on a containing object cannot explain this word either. */
+volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the WARNING above */
+/* The streaming reader's buffer toggle. Retail stores it and reloads it with no call in between (fn_1_1361C:
+ * `stb r0,0x23B8(r31); lbz r0,0x23B8(r31)`), which only a qualified access gives, as for lbl_1_bss_3B28 (C80);
+ * plain, fn_1_1361C differs by 112 rows. */
+volatile u8 lbl_1_bss_3BB8; /* fzgx-allow: S2 retail reloads it after its own store */
+/* The streaming reader's DMA-ready flag: cleared before each read, set by the completion callback fn_1_1383C and
+ * polled in fn_1_1361C's wait loop (plain: 64 rows in fn_1_1361C). */
+volatile s32 lbl_1_bss_3BBC; /* fzgx-allow: S2 set by the DMA completion callback */
 extern void fn_8000659C(void);
 extern u32 OSIsThreadTerminated(u8 *);
 
@@ -82,6 +97,19 @@ u32 fn_1_12860(u32 arg0, u32 arg1) {
     state[2] = 0;
     return fn_1_1289C(state)[0];
 }
+
+/* LOST CODE (docs/LOST_CODE.md): a function that used the decoder's thread object is gone. Only the position of the
+ * object is left.
+ * STRIPPED-FUNCTION STAND-IN, not original code. MWCC lays out the .bss objects of this file in first-use order;
+ * retail places the thread object lbl_1_bss_1810 right after the argument block and before the reader state that
+ * fn_1_12B88 uses first (3B28, 3B2C), although the first retail function that uses it is fn_1_13018. A function the
+ * linker stripped (it is compiled where it is defined) must have used it here, after fn_1_12860; without one the
+ * thread object lands after the request object and every displacement off the file's .bss base in fn_1_1304C and
+ * fn_1_1361C moves (measured). fn_1_1289C has a thread entry's shape (one pointer argument, returns a pointer) and
+ * fn_1_13018 asks whether the thread has finished, so the lost function probably started the decoder thread; that
+ * is inferred, and this stub does not try to be it. It is stripped too (strip_allow.txt). */
+static void som_probe_1810(void) { lbl_1_bss_1810[0] = 0; }
+
 
 typedef struct SomLzssArgs {
     u8 *src;
@@ -295,20 +323,12 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
     long i;
     u8 c;
 
-    typedef struct {
-        u8 pad_00[0x2328];
-        u32 unk_2328;
-        u32 unk_232C;
-        u8 pad_2330[0x88];
-        u8 unk_23B8;
-    } SomState;
-    SomState *som_state = (SomState *)lbl_1_bss_1800;
 
     dst = source->dst;
     callback = source->callback;
-    som_state->unk_2328 = 0;
-    som_state->unk_232C = 0;
-    som_state->unk_23B8 = 0;
+    lbl_1_bss_3B28 = 0;
+    lbl_1_bss_3B2C = 0;
+    lbl_1_bss_3BB8 = 0;
     if (image != 0) {
         fn_80008BA8(file, image, 0x5c);
     } else if (fn_1_45730(source, file) == 0) {
@@ -419,62 +439,51 @@ extern void fn_1_1383C(void);
 extern void fn_8000659C(void);
 extern void fn_1_3308(void);
 extern void fn_1_D3214(void);
-typedef struct {
-    u8 _0[0x2328];
-    volatile u32 w2328;   // 0x2328  read cursor (active buffer)
-    u32 w232c;   // 0x232c  write offset
-    u8 _pad1[0x23b8 - 0x232c - 4];
-    volatile u8 b23b8;    // 0x23b8  buffer toggle
-    u8 _pad2[3];
-    volatile s32 w23bc;   // 0x23bc  DMA-ready flag
-} SomRing;
-
 
 u8 fn_1_1361C(void *a, void *b_ptr) {
     u32 *b = (u32 *)b_ptr;
-    SomRing *s = (SomRing *)lbl_1_bss_1800;
     int n;
 
-    if (s->w232c == 0) {
+    if (lbl_1_bss_3B2C == 0) {
         n = lbl_1_data_5184;
-        s->b23b8 = 0;
-        if (s->w232c + lbl_1_data_5184 > fn_1_45B2C(a)) {
-            n = ((fn_1_45B2C(a) - s->w232c) + 0x1f) & ~0x1f;
+        lbl_1_bss_3BB8 = 0;
+        if (lbl_1_bss_3B2C + lbl_1_data_5184 > fn_1_45B2C(a)) {
+            n = ((fn_1_45B2C(a) - lbl_1_bss_3B2C) + 0x1f) & ~0x1f;
         }
         if (n > 0) {
-            DCInvalidateRange((void *)b[s->b23b8], lbl_1_data_5184);
-            s->w23bc = 0;
-            fn_1_45964(a, (void *)b[s->b23b8], n, s->w232c, fn_1_1383C);
+            DCInvalidateRange((void *)b[lbl_1_bss_3BB8], lbl_1_data_5184);
+            lbl_1_bss_3BBC = 0;
+            fn_1_45964(a, (void *)b[lbl_1_bss_3BB8], n, lbl_1_bss_3B2C, fn_1_1383C);
         }
-        s->w232c += lbl_1_data_5184;
-        s->b23b8 = 1 - s->b23b8;
+        lbl_1_bss_3B2C += lbl_1_data_5184;
+        lbl_1_bss_3BB8 = 1 - lbl_1_bss_3BB8;
     }
 
-    if (s->w2328 == 0) {
+    if (lbl_1_bss_3B28 == 0) {
         n = lbl_1_data_5184;
-        if (s->w232c + lbl_1_data_5184 > fn_1_45B2C(a)) {
-            n = ((fn_1_45B2C(a) - s->w232c) + 0x1f) & ~0x1f;
+        if (lbl_1_bss_3B2C + lbl_1_data_5184 > fn_1_45B2C(a)) {
+            n = ((fn_1_45B2C(a) - lbl_1_bss_3B2C) + 0x1f) & ~0x1f;
         }
-        while (s->w23bc == 0) {
+        while (lbl_1_bss_3BBC == 0) {
             fn_8000659C();
             fn_1_3308();
             fn_1_D3214();
             VIWaitForRetrace();
         }
         if (n > 0) {
-            DCInvalidateRange((void *)b[s->b23b8], lbl_1_data_5184);
-            s->w23bc = 0;
-            fn_1_45964(a, (void *)b[s->b23b8], n, s->w232c, fn_1_1383C);
+            DCInvalidateRange((void *)b[lbl_1_bss_3BB8], lbl_1_data_5184);
+            lbl_1_bss_3BBC = 0;
+            fn_1_45964(a, (void *)b[lbl_1_bss_3BB8], n, lbl_1_bss_3B2C, fn_1_1383C);
         }
-        s->w232c += lbl_1_data_5184;
-        s->b23b8 = 1 - s->b23b8;
+        lbl_1_bss_3B2C += lbl_1_data_5184;
+        lbl_1_bss_3BB8 = 1 - lbl_1_bss_3BB8;
     }
 
     {
-        u8 *buf = (u8 *)b[s->b23b8];
-        u8 ret = buf[s->w2328];
-        s->w2328 = s->w2328 + 1;
-        if (s->w2328 >= lbl_1_data_5184) s->w2328 = 0;
+        u8 *buf = (u8 *)b[lbl_1_bss_3BB8];
+        u8 ret = buf[lbl_1_bss_3B28];
+        lbl_1_bss_3B28 = lbl_1_bss_3B28 + 1;
+        if (lbl_1_bss_3B28 >= lbl_1_data_5184) lbl_1_bss_3B28 = 0;
         return ret;
     }
 }
@@ -485,9 +494,3 @@ void fn_1_1383C(void) {
 
 /* MWCC emits .bss objects defined after code in reverse definition order. */
 u8 lbl_1_bss_3BC0[0x20] __attribute__((aligned(32)));
-u32 lbl_1_bss_3BBC __attribute__((aligned(4)));
-volatile SomSource lbl_1_bss_3B30 __attribute__((aligned(16))); /* fzgx-allow: S2 see its declaration */
-volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see its declaration */
-volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 see its declaration */
-u8 lbl_1_bss_1810[8984] __attribute__((aligned(16)));
-u8 lbl_1_bss_1800[0x10] __attribute__((aligned(32)));
