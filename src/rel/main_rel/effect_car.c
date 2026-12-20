@@ -30,10 +30,6 @@
 #include "game/main_rel/car_types.h"
 
 
-struct fn_1_6AF70_lbl_801A66A0 {
-    u32 unk_0;
-};
-
 typedef struct EffectCarObj {
     u8 pad_00[0x18];
     s16 unk_18;
@@ -1446,7 +1442,7 @@ void fn_1_6AF70(EffectCarObj *arg0, Vec3 *arg1) {
     *(u16 *)((u8 *)&loc_5C + 26) = 0;
     v1 = &v0->unk_244[0];
     if (fn_1_58C4() >= 2 || (s8)v0->unk_475 == -1) {
-        if ((*((struct fn_1_6AF70_lbl_801A66A0 *)&lbl_801A66A0)).unk_0 % 5 != 0) return;
+        if (lbl_801A66A0 % 5 != 0) return;
     }
     for (v75 = 4; v75 > 0; v75--, v1++) {
     v5 = v1->unk_0;
@@ -3201,7 +3197,8 @@ void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     /* WARNING: compiler-diff device, not original code: the goto pair to `setup` and back. Retail places the
      * `velocity = &work.pos` block after the loop and both arms of the if/else branch to it; every natural
      * spelling puts it in the loop preheader (19 rows: assignment before the loop, in the for-init, `&work.pos`
-     * at the call, while form; ternary 67, if-then default 54). */
+     * at the call, while form; ternary 67, if-then default 54; the assignment inside the loop body at its top, middle
+     * or before the call 19; all the same under GC/2.5). */
     goto setup; /* fzgx-allow: S1 shared loop-entry setup is laid out after the loop in retail */
 loop:
     for (; n != 0; n--) {
