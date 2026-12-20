@@ -201,12 +201,28 @@ static inline void JpegDecInit(JpegDec *dec) {
     }
 }
 
+/* Big-endian length word at the start of a marker segment (APPn and COM).
+ * REVIEW NOTE: both helpers are inferred from codegen; the names are ours. Read as open code, the
+ * APPn skip loop allocates and schedules differently and the frame is 8 bytes short of retail's 64
+ * (22-100 rows, GC/1.2.5n); with the APPn skip as an inline function and both length reads through
+ * SegLen (an inline result assigned to a local gets a frame home under 1.2.5n) the function is exact
+ * in GFZE01, GFZJ01 and GFZP01. Measured: SegLen returning u16 89-111 rows, u32 20; open-coded APPn
+ * skip with SegLen 78; a shared SkipBytes(dec, n) for both skips 10 (one block-layout jump missing). */
+static inline int SegLen(JpegDec *dec) {
+    return (dec->ptr[0] << 8) | dec->ptr[1];
+}
+
+static inline void SkipSegment(JpegDec *dec) {
+    u32 j;
+    u16 len;
+
+    len = SegLen(dec);
+    for (j = 0; j < len; j++) {
+        dec->ptr++;
+    }
+}
+
 int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *info) {
-    /* WARNING: compiler-diff device, not original code: the one-field struct carriers len and j only steer
-     * register allocation of the APPn skip loop (GC/1.2.5n). As plain u16/u32: len 22 rows (r4/r5 swapped), j 78
-     * rows (counter scheduled early in the unrolled loop). Tried: every declaration order, both declared in the
-     * marker block, j reusing k, len as seglen, u32 len: 100-223 rows. */
-    struct { u16 value; } len;
     u8 found;
     u8 marker;
     u8 r;
@@ -215,7 +231,6 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
     u32 seglen;
     u32 k;
     JpegDec *dec = work;
-    struct { u32 value; } j; /* WARNING: compiler-diff device, not original code: carrier, see len */
 
     bad = 0;
     switch (info->format) {
@@ -292,12 +307,9 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
             }
         } else if (marker < 0xE0) {
         } else if (marker >= 0xE0 && marker <= 0xEF) {
-            len.value = (dec->ptr[0] << 8) | dec->ptr[1];
-            for (j.value = 0; j.value < len.value; j.value++) {
-                dec->ptr++;
-            }
+            SkipSegment(dec);
         } else if (marker == 0xFE) {
-            seglen = (dec->ptr[0] << 8) | dec->ptr[1];
+            seglen = SegLen(dec);
             dec->ptr += 2;
             for (k = 0; k < seglen - 2; k++) {
                 dec->ptr++;
