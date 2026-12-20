@@ -2887,7 +2887,15 @@ void sound_stream_fade(u32 arg0, s32 arg1) {
  * Round 7 (irolog + variants, 112/29 = rows against retail): `s32 *p = &loc_8` used for both accesses gives 29 rows, with or
  * without `#pragma opt_pointer_analysis off` (address-taken noregister local: the store stays, the reload is forwarded);
  * `s32 loc_8[1]`, `loc_8[arg0 & 1]`, a pointer chosen by a condition, and a C99 compound literal give 87 to 167 or 112.
- * Only the qualifier keeps both the store and the reload of the int. */
+ * Only the qualifier keeps both the store and the reload of the int.
+ * Round 9 (compiler source + irolog, GC/1.3.2 = mweppc GC_2_6 for both bodies): with an address-taken slot the final IR
+ * still has the store and the reload; the back end's value numbering (ValueNumbering.c simpleload) then replaces a
+ * load that follows a store of the same object, offset and size with the stored register, unless the access has
+ * fIsVolatile (set only by the qualifier). Retail has no instruction between the two, so no call, pointer store or
+ * block join can explain the reload; the frame allocator never overlaps two locals; a 31-bit field stays in memory but is forwarded (46 rows),
+ * a 32-bit field or union { s32; f64 } is kept in a register (112). None of the callees takes a pointer, so no
+ * out-parameter call. The pattern (fctiwz, stw, immediate lwz) occurs nowhere else in the 16 GX targets or in
+ * F-Zero AX (main.dol and all RELs); SMB1 (GC/1.1) has address-taken stack round trips, but its compiler differs. */
     volatile s32 loc_8;  /* fzgx-allow: S2 retail round-trips the float through a stack slot */
     u8 *v11;
     s32 i;

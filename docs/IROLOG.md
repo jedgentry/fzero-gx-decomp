@@ -88,3 +88,11 @@ Validated 2026-12-19:
   `mr r41,r34` is `NO-UNIT` (it reads the `mr` issued one cycle earlier), so `li r36,0` goes first. The f64 carrier's
   extra constant-propagation pass forwards `count`, so cycle 0 is `mr r34,r5`, `mr r32,r3`, and in cycle 1 `mr r41,r34`
   is issuable and beats `li` on rank. The final schedule keeps that order: `mr r3,r5` before `li r8,0` as in retail.
+- A frame slot that the IR keeps (address-taken or punned local) loses its reload in the back end, not in the IR:
+  `removecommonsubexpressions` (ValueNumbering.c `simpleload`) replaces a load that follows a store of the same object,
+  offset and size with the stored register (`can_reuse_stored_value`: stw/lwz, stfs/lfs, sth/lha...). It keeps the load
+  only for an access flagged `fIsVolatile` (the qualifier), a different alias (another object, offset or size, or a
+  pointer-op store), a call or worst-case pointer store between them, or a block with two or more predecessors. The
+  frame allocator (`compress_data_area`) gives every used local its own memory, so two objects never share a slot.
+  Under GC/1.3.2-2.x, `stw rX,d(r1); lwz rX,d(r1)` with nothing between therefore needs a qualified local
+  (sound.c sound_stream_fade, round 9). SMB1 (GC/1.1) has one such reload in sel_ngc_rel; its cause was not checked.
