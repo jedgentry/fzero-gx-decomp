@@ -2070,7 +2070,7 @@ void fn_1_ACF30(MemcardObject_ACD04* obj);
 void fn_1_AD098(void);
 void fn_1_AD09C(void);
 void fn_1_AD0A0(void *arg0);
-void fn_1_AD140(const u8 *status_byte);
+void fn_1_AD140(u8 *status_byte);
 void fn_1_AD164(void);
 void fn_1_AD168(Fn1AD168Obj *obj);
 void fn_1_AD1AC(Fn1AD1ACObject *object);
@@ -5109,7 +5109,7 @@ void fn_1_AD0A0(void *arg0) {
 
 // Dispatches the memory-card status byte to the shared status handler.
 
-void fn_1_AD140(const u8 *status_byte) {
+void fn_1_AD140(u8 *status_byte) {
     fn_1_B7FDC(*status_byte);
 }
 
