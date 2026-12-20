@@ -5444,11 +5444,29 @@ void fn_10_A25C(SelObjA25C *obj) {
 
 /* fzgx:begin fn_10_A480 */
 
+/* Number of ports with a controller (PADRead's error is not PAD_ERR_NO_CONTROLLER). F-Zero AX's debug build of this
+ * menu (fzD.sel.rel) calls such a function here and stores the result in a local it never reads; with the function
+ * inlined and its result dead, only the empty counted loop over the four ports is left, as in retail.
+ * REVIEW NOTE: the pointer walk is inferred: indexing lbl_1_bss_9C8[i] (the AX debug build's form) lets MWCC share the
+ * array address with the port loop below and load it before this loop (87 differing lines). */
+static inline s32 sel_count_pads(void) {
+    s32 n = 0;
+    s16 i;
+    PADStatus *pad = lbl_1_bss_9C8;
+
+    for (i = 0; i < 4; i++, pad++) {
+        if (pad->err != -1) {
+            n++;
+        }
+    }
+    return n;
+}
+
 void fn_10_A480(RaceSelect *menu) {
     s16 dir = 0;
+    s32 pads = 0;
     s32 max_in;
     s16 max;
-    s16 i;
     s16 port;
     s32 min;
     s32 lower;
@@ -5460,20 +5478,7 @@ void fn_10_A480(RaceSelect *menu) {
         max_in = lbl_10_bss_4938E;
     }
     max = (s16)max_in;
-    /* WARNING: compiler-diff device, not original code: retail runs an empty counted loop over the four ports
-       here. Every structured spelling (for/while with an empty body, `;`, an empty inline call, `if (0)`,
-       `continue`, a label, `do {} while (0)`, a dead assignment, `4 > i`, `++i`, `i += 1`) is unrolled or
-       removed by the IR optimizer (IRO_FindEmptyLoops; 69 lines); `i = i + 1` keeps the loop but adds an
-       `extsh` (51 lines). The jump form is the only one measured that keeps it ("NonStandard while loop
-       layout" in the irolog). The original loop body was probably compiled out (e.g. a release-empty macro). */
-    i = 0;
-    goto loop_test; /* fzgx-allow: S1 device above */
-loop_body:
-    i++;
-loop_test:
-    if (i < 4) {
-        goto loop_body; /* fzgx-allow: S1 device above */
-    }
+    pads = sel_count_pads();
     for (port = 0; port < 4; port++) {
         if (lbl_1_bss_9C8[port].err != -1 && PPC_RLWNM(lbl_1_bss_8B3A0.player_bits, (port + 1) & 31, 31, 31)) {
             if (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 3)) {
