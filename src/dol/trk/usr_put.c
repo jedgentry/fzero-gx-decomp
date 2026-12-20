@@ -107,16 +107,14 @@ s32 usr_puts_serial(const char *arg0) {
     s32 rc = 0;
     s8 ch;
     s32 r;
-    struct {
-        u8 a[2];
-    } loc_8;
+    char buf[2];
 
     while (rc == 0 && (ch = *arg0++) != 0) {
         r = GetTRKConnected();
-        loc_8.a[0] = ch;
-        loc_8.a[1] = '\0';
+        buf[0] = ch;
+        buf[1] = '\0';
         SetTRKConnected(0);
-        OSReport((const char *)&loc_8);
+        OSReport(buf);
         SetTRKConnected(r);
         rc = 0;
     }
