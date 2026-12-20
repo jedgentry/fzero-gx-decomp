@@ -36,6 +36,11 @@
  *   the compiler treats the intrinsic like a call, so the global pointer is loaded again for the store, as retail
  *   does; `&= ~0x40000000` keeps it in a register (55 lines). Tried without a match: `x = x & ~M`, reversed operands,
  *   casts, `^=`, a constant mask, `p[0].f =`/`(*p).f =` targets, an inline helper and a bit-field view (byte access).
+ *   Also a volatile-qualified access to the field (55 lines). Why no plain form can work: the read reuses the pointer
+ *   loaded in the loop condition, so the reuse is the IR's global common-subexpression pass; that pass drops an
+ *   available load only at an assignment to its variable, an indirect store, an asm statement or a function call
+ *   (IRO_GetExprKills, IroCSE.c), and the IR log shows __rlwinm as a Funccall node. Of these only a call-like node
+ *   emits no code of its own. The back end's local load reuse cannot merge the two loads, which sit in different blocks.
  * F-Zero AX's optimized modules (fz.title.rel 9000e7c4, fz.sel.rel 9002867c) reload the pointer the same way, which
  * fits an intrinsic but does not prove it; SMB1 (same studio, older compiler) clears with plain `&= ~` throughout. */
 #define FLAG_CLEAR(word, n) ((word) = PPC_RLWINM((word), 0, (32 - (n)) & 31, (30 - (n)) & 31))

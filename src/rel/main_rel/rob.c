@@ -5679,7 +5679,14 @@ static inline void fn_1_92554_items(AvModel *node, Car92554 *car) {
  * a match: `base = (u8 *)mathutilData` in the for header or before the loop, base declared before p, a block-scope
  * `MathutilData *mu` (declared first or last, initialised or assigned), and `mathutilData->mtxA[i][3]` read directly
  * (all 28 lines); `lbl_801A6D00->mtxA` (86). Earlier: ~40 variants (cardev/r3_92554). It replaced
- * `#pragma opt_dead_assignments off`; the 2026-11-24 acceptance was not recorded as an owner decision (C77). */
+ * `#pragma opt_dead_assignments off`; the 2026-11-24 acceptance was not recorded as an owner decision (C77).
+ * Round 13: the accepted kernel mathutil_mtxA_get_translate_vec in place of psvec_set: 28 (same swap, else exact);
+ * `base = (u8 *)&mathutilData->mtxA[0][0]`, `->mtxA`, `->mtxA[0]`, `LC_BASE`, an inline accessor returning the
+ * pointer, a function-scope `f32 *` local: 28-50; p as a block-scope local in all 24 orders: 28-69. Back-end log:
+ * with the helper, base's address is taken when copy propagation runs, so base = constant is not propagated; its
+ * loop webs become split temporaries created after p's, coloured after p (p r20, base r21). Every constant spelling
+ * is propagated and hoisted as an earlier `lis` temporary that is coloured first and takes r20. F-Zero AX main.dol
+ * 8009dea8 (the same function) keeps the same order (base r24 above p r23) and does not show the source form. */
 static inline void fn_1_92554_mtxA(u8 **mtx) {
     *mtx = (u8 *)mathutilData;
 }
