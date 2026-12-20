@@ -5931,18 +5931,30 @@ void fn_1_62C84(EffectObject *p) {
 /* fzgx:end fn_1_62C84 */
 
 /* fzgx:begin fn_1_62E9C */
-static inline f32 eff_dist_to(EffectObject *e, Vec3 *p) {
-    return lbl_8006D0B4(mathutil_vec_distance_sq((Vec3 *)&e->pos, (Vec3 *)p));
+/* Distance from pos to the nearest camera. REVIEW NOTE: the helper and its name are inferred. The same loop,
+ * with the minimum written as a ternary, is a static inline in bg_lig_b.c, bg_san.c, effect_car.c and mdlload.c
+ * and an out-of-line function in bg_san_c.c (fn_1_DC084); retail inlines it here. */
+static inline f32 nearest_camera(Vec3 *pos) {
+    Vec3 cam;
+    u32 count;
+    u32 i;
+    f32 dist;
+
+    count = fn_1_58C4();
+    fn_1_681C(0, &cam);
+    dist = lbl_8006D0B4(mathutil_vec_distance_sq(pos, &cam));
+    for (i = 1; i < count; i++) {
+        fn_1_681C(i, &cam);
+        dist = dist < lbl_8006D0B4(mathutil_vec_distance_sq(pos, &cam)) ? dist : lbl_8006D0B4(mathutil_vec_distance_sq(pos, &cam));
+    }
+    return dist;
 }
 
 void fn_1_62E9C(EffectObject *e) {
     struct EffPacket62E9C pkt;
     Vec3 tpos;
-    Vec3 cam;
     f32 alpha;
     f32 dist;
-    u32 count;
-    u32 i;
 
     alpha = 1.0f;
     lbl_8006DCA4();
@@ -5952,26 +5964,7 @@ void fn_1_62E9C(EffectObject *e) {
     mathutil_mtxA_rotate_x(e->rot.x);
     mathutil_mtxA_rotate_z(e->rot.z);
 
-    count = fn_1_58C4();
-    fn_1_681C(0, &cam);
-    dist = eff_dist_to(e, &cam);
-    for (i = 1; i < count; i++) {
-        fn_1_681C(i, &cam);
-        /* WARNING: compiler-diff device, not original code: the self-assignment `dist = dist;`. Retail evaluates the
-         * distance twice (compare, then the else arm) and keeps an empty then arm (`bge else; b join`); the
-         * self-assignment gives that arm. Measured without it: MIN ternary, empty then arm, `if (!(dist < d))`
-         * and `;` arm 21 rows each; `if (dist >= d) dist = d;` 4 rows (cror/bne for bge/b). irolog: an empty then
-         * arm is folded by IroJump (its branch-around-jump removal); `(void)0;`, `(void)dist;`, `dist;`, `{}`,
-         * `dist *= 1.0f;`, `dist += 0.0f;` and a jump to the loop end are folded too (21). belog: a MIN ternary's temporary cannot
-         * coalesce with the named dist ("both virtual, not both temporaries"), leaving an `fmr` (21 under GC/1.3.2,
-         * 2.0-2.7; worse under 1.x). Only a self-assignment keeps the arm. Round 13: a `register` ternary 21, the
-         * ternary with double arms 23, the negated ternary 25. */
-        if (dist < eff_dist_to(e, &cam)) {
-            dist = dist;
-        } else {
-            dist = eff_dist_to(e, &cam);
-        }
-    }
+    dist = nearest_camera(&e->pos);
 
     if (dist <= 5.0) {
         return;
