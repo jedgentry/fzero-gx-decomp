@@ -1,5 +1,5 @@
 #include "types.h"
-/* Built with -inline auto,deferred (units.json extra_cflags), a per-file flag of CRI's build: the CC0 MK Deception decomp builds its cftfx.c with -inline auto,deferred too; cftcoladj.c and cftyp422_ppc.c use the base -inline auto (with deferred they differ by 1080 and 4256 objdump lines). Without it 1690 objdump lines differ here (the functions also come out in the reverse order, see below). */
+/* WARNING: compiler-diff device, not original code: built with -inline auto,deferred (units.json extra_cflags). Evidence, not yet ruled on by the owner: the CC0 MK Deception decomp (a later CRI Sofdec) builds its cftfx.c with exactly -inline auto,deferred; cftcoladj.c and cftyp422_ppc.c use the base -inline auto (with deferred they differ by 1080 and 4256 objdump lines). Without it 1690 objdump lines differ here (the functions also come out in the reverse order, see below). */
 typedef unsigned char CFTConvTable[256];
 
 typedef float CFTMtx3D[3][3];

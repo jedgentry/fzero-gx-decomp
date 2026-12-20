@@ -14022,7 +14022,7 @@
       "-str",
       "reuse,readonly",
       "-inline",
-      "on,noauto,deferred"
+      "noauto,deferred"
     ]
   },
   {
