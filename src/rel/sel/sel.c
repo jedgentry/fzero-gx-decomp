@@ -98,7 +98,7 @@ typedef struct {
 /* fzgx-allow: S2 handle slots: fn_10_C654 callbacks queued through fn_1_46B44 write them later.
    REVIEW NOTE: the qualifier is taken as the original type of this main_rel array. Evidence: without it fn_10_5230 differs
    by 88 lines and _prolog by 14 (the address is kept across the queue call instead of being rebuilt); main_rel's
-   game.c declares the array volatile as well and matches with it (all 158 functions, measured 2026-12-20). Destroy
+   game.c declares the array with the same qualifier and matches with it (all 158 functions, measured 2026-12-20). Destroy
    callbacks that fn_1_451E4 runs later from its queue write these slots, which is the reason a programmer would
    qualify them (DECISIONS C79). */
 extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see above */
