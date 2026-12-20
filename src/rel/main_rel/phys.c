@@ -2847,18 +2847,54 @@ void fn_1_E2DCC(void) {
 static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 0.5f, 0.5f, 0.5f};
 
 /* fzgx-tu: fn_1_E3324 */
-/* Calls fn_1_E252C(group, index, object) for every object of the six groups. */
-static inline void phys_init_each_object(void) {
+/* Gives every object of the six groups the course attribute string (fn_1_E1A00). */
+static inline void phys_set_object_attrs(void) {
+    s16 j;
+    s16 i;
+    void *p;
+    s16 n;
+    u8 *name = lbl_1_data_3DDA8;
+
+    for (i = 0; i < 6; i++) {
+        n = fn_1_E5430(i);
+        p = fn_1_E54A8(i, 0);
+        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
+            fn_1_E1A00(p, name);
+        }
+    }
+}
+
+/* Shared by fn_1_E3324 and fn_1_E3778: attributes, per-object init (fn_1_E252C) between fn_1_E2DCC and
+ * fn_1_E2AE8, then mode 13 puts every group-4 object into state 3.
+ * REVIEW NOTE: the two helper boundaries are inferred from register allocation, measured with the back-end log
+ * (belog, GC/2.5): retail colours the second loop's counters first and the attribute string right after them,
+ * in r28 with no copy. That order needs the second loop and the mode-13 loop in this function's own locals and
+ * the first loop (with its string local) in an inner inline function: inline locals are numbered by inline
+ * order, and only inline/temporary locals may coalesce the string's address (a plain local of fn_1_E3778 gives
+ * an `addi r0; mr` copy, 53 rows). fn_1_E7764 inlines the same first loop with the same string local. */
+static inline void phys_reset_objects(void) {
+    s16 k;
     s16 j;
     s16 n;
     void *p;
     s16 i;
+
+    phys_set_object_attrs();
+    fn_1_E2DCC();
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
         p = fn_1_E54A8(i, 0);
         for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
             fn_1_E252C(i, j, p);
         }
+    }
+    fn_1_E2AE8();
+    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
+    case 13:
+        for (k = 0; k < fn_1_E5430(4); k++) {
+            fn_1_E5930(fn_1_E54A8(4, k), 3);
+        }
+        break;
     }
 }
 
@@ -2903,22 +2939,6 @@ static inline s32 fn_1_E3324_count_story_triggers(void) {
 }
 
 void fn_1_E3324(void) {
-    s16 n;
-    void *p;
-    s16 i;
-    /* WARNING: compiler-diff device, not original code: one-field carrier for the name table address, which keeps
-     * it a declared local in r27 (retail) instead of a rematerialised constant. Measured: a plain `u8 *name` local
-     * gives 99 rows (an `addi r0; mr` copy and a register shift), passing lbl_1_data_3DDA8 directly 24 (the hoisted
-     * address takes r29), a string literal 26, and the loop as a shared inline helper (fn_1_E7764's E7764Loop1
-     * form, in five declaration orders) 52-64. F-Zero AX (main.dol 800e2388/800e63b4, evidence only) passes the
-     * string directly here (hoisted straight into a callee-saved register; its plain-local caller 800e863c shows the
-     * `addi r0; mr` copy instead); in GX the direct argument is at best 14 rows in fn_1_E3778 (n/i/p/j declared
-     * n, i, p, j: only i and the hoisted address swap r30/r28): the hoisted address is a code-generator temporary
-     * that colours before the inlined phys_init_each_object's locals, while the carrier's scalarized member
-     * (IRO_ScalarizeClassDataMembers) colours after them. */
-    struct { u8 *value; } name;
-    s16 j;
-
     switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
     case 13:
         lbl_1_bss_7AEAC = fn_1_FB0A8()->unk_A;
@@ -2933,24 +2953,7 @@ void fn_1_E3324(void) {
         lbl_1_bss_7AE9C = lbl_1_bss_3BE0->unk_B4;
     }
     fn_1_E1C10();
-    name.value = lbl_1_data_3DDA8;
-    for (i = 0; i < 6; i++) {
-        n = fn_1_E5430(i);
-        p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
-            fn_1_E1A00(p, name.value);
-        }
-    }
-    fn_1_E2DCC();
-    phys_init_each_object();
-    fn_1_E2AE8();
-    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
-    case 13:
-        for (i = 0; i < fn_1_E5430(4); i++) {
-            fn_1_E5930(fn_1_E54A8(4, i), 3);
-        }
-        break;
-    }
+    phys_reset_objects();
     if (fn_1_E5430(2) != 0) {
         fn_1_E87A4(320.0f, 224.0f);
         lbl_1_bss_7AEB8.flags |= 0x80000000;
@@ -3018,32 +3021,7 @@ void fn_1_E35F0(void) {
 
 
 void fn_1_E3778(void) {
-    s16 n;
-    /* WARNING: compiler-diff device, not original code: the same carrier as fn_1_E3324's (plain `u8 *name` 53
-     * rows, direct argument 20, shared inline helper 48-60). */
-    struct { u8 *value; } name;
-    void *p;
-    s16 i;
-    s16 j;
-
-    name.value = lbl_1_data_3DDA8;
-    for (i = 0; i < 6; i++) {
-        n = fn_1_E5430(i);
-        p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
-            fn_1_E1A00(p, name.value);
-        }
-    }
-    fn_1_E2DCC();
-    phys_init_each_object();
-    fn_1_E2AE8();
-    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
-    case 13:
-        for (j = 0; j < fn_1_E5430(4); j++) {
-            fn_1_E5930(fn_1_E54A8(4, j), 3);
-        }
-        break;
-    }
+    phys_reset_objects();
 }
 
 /* fzgx-tu: PhysObjDisp */
