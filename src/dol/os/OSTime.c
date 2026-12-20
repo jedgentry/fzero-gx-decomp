@@ -65,8 +65,8 @@ static inline s32 GetLeapDays(s32 year) {
 
 /* The SDK's assertion on days (in the tp and ac copies of OSTime.c) compiles to nothing here, but it puts GetDates
  * over the -inline auto size limit (a statement count), so OSTicksToCalendarTime calls it as in retail (193
- * differing lines without it). REVIEW NOTE: condition written from the function; this SDK revision's text is not
- * known. */
+ * differing lines without it). REVIEW NOTE: the count and the condition follow the tp/ac copies; the condition
+ * compiles to nothing, only the count reaches the bytes. This SDK revision's text is not known. */
 void GetDates(s32 days, OSCalendarTime *cal) {
     s32 year;
     s32 totalDays;
