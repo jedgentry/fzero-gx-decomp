@@ -9,7 +9,6 @@
 #include "dolphin/hw_regs.h"
 #include "sdk_addresses.h"
 #include "dolphin/dvd.h"
-#pragma use_lmw_stmw on
 
 /* the AX voice block read by the sequencer tick */
 typedef struct SndAxVoice {

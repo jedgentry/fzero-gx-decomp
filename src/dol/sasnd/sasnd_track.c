@@ -1,6 +1,5 @@
 #include "sasnd/sasnd.h"
 #include "ppc_intrinsics.h"
-#pragma use_lmw_stmw on
 
 SndTrack lbl_80192D68[16];
 
