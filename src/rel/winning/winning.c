@@ -20,7 +20,7 @@
 #include "game/pad.h"
 #include "scene_id.h"
 #include "rel/main_rel/grand_prix_cup.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags), while the RELs' base flags have -inline auto; winning.c is the REL's only unit. Without it 7659 objdump lines differ (most in fn_15_4578 and fn_15_3368). */
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 
 
