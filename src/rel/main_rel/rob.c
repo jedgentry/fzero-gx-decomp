@@ -5689,7 +5689,13 @@ static inline void fn_1_92554_items(AvModel *node, Car92554 *car) {
  * 8009dea8 (the same function) keeps the same order (base r24 above p r23) and does not show the source form.
  * Round 14: `base` as the model data (as in the GUSTER/GOROH blocks) and p as the matrix: 28; the two wheel loops as
  * one inline helper called twice: p lands in r20, but the helper's counter and the hoisted `lis` swap (48-94 over 30
- * local orders); indexed `ra[w]`/`prev[w]` loops: 56, with this helper as well. */
+ * local orders); indexed `ra[w]`/`prev[w]` loops: 56, with this helper as well.
+ * Round 16 (belog GC_2_6): in the plain form the constant becomes a back-end lowering temporary (v318/v332, numbered
+ * above every optimizer web) and colours before p's split webs (v64/v65), so it takes r20. Retail needs base as a
+ * web created after p's split, i.e. a variable that copy propagation keeps; IsPropagatable (IroPropagate.c) keeps
+ * only assignments to qualified objects or with mismatched types, and a kill needs base's address taken. Reads via
+ * mathutilDataV 28, the assignment inside the loop body 92, a block-scope `u8 *const` 28, the translate kernel
+ * on a plainly assigned base 28 (on this helper's base: 4, i.e. exact). */
 static inline void fn_1_92554_mtxA(u8 **mtx) {
     *mtx = (u8 *)mathutilData;
 }

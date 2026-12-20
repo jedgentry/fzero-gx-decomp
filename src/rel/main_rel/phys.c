@@ -54,7 +54,13 @@
  * locals are numbered below every front-end temporary and IRO temporaries are created after inlining, so only a local
  * of an inline function expanded directly into fn_1_DFBBC is numbered there. That tree is 686 by MWCC's estimate with
  * the present helpers (630 with them written out). push_apart's body written in fn_1_DFBBC itself (no size test) is
- * 169 to 203 rows. */
+ * 169 to 203 rows.
+ * Round 16 (same estimator): the limit has no
+ * command-line form (CCompiler.c sets 512, only the pragma changes it). Of every spelling measured, only dropping the
+ * decompiler casts in place()/separate() keeps the code and lowers the estimate (push_out 697, push_apart 672);
+ * calling push_apart without the push_out wrapper changes fn_1_DFBBC (84 rows), pointer locals for &obj->unk_54 and
+ * &car->pos change it (628 rows), and Vec3-typed kernel parameters would save only 39 more. The original's tree was
+ * at least 185 nodes smaller than any code-identical form found, or the limit was raised. */
 #pragma inline_max_size(800)
 
 
