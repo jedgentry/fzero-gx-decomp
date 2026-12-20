@@ -11,11 +11,7 @@
 #include "rel/main_rel/pad_analog.h"
 #include "rel/main_rel/task.h"
 #include "rel/main_rel/heap.h"
-
-/* MWCC intrinsic __rlwnm: no C form emits retail's rlwnm (measured; owner 2026-12-04).
- * BIT_TEST_MSB(word, n) tests bit 0x80000000 >> n of word; BIT_TEST(word, n) tests bit 1 << n. */
-#define BIT_TEST_MSB(word, n) PPC_RLWNM((word), ((n) + 1) & 31, 31, 31)
-#define BIT_TEST(word, n) PPC_RLWNM((word), (32 - (n)) & 31, 31, 31)
+#include "game/flag_bit.h"
 
 
 

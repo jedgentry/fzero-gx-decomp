@@ -25,6 +25,12 @@
  * one-bit rlwinm. It tests a bit; FLAG_CLEAR below clears one. */
 #define FLAG_BIT(word, n) PPC_RLWINM((word), (32 - (n)) & 31, 31, 31)
 
+/* The same one-bit test with a variable bit number, through MWCC's __rlwnm: no C form emits retail's rlwnm
+ * (measured; owner 2026-12-04). The code numbers bits two ways, and both appear beside `31 - j` shifts:
+ * BIT_TEST(word, n) tests bit 1 << n, BIT_TEST_MSB(word, n) tests bit 0x80000000 >> n. */
+#define BIT_TEST(word, n) PPC_RLWNM((word), (32 - (n)) & 31, 31, 31)
+#define BIT_TEST_MSB(word, n) PPC_RLWNM((word), ((n) + 1) & 31, 31, 31)
+
 /* Clears bit n of a flag word.
  *
  * WARNING: compiler-diff device, not original code: plain `word &= ~MASK` is the original form and matches at every

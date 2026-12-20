@@ -27,10 +27,7 @@
 #include "mathutil_lc.h"
 #include "version.h"
 #include "game/rand.h"
-
-/* MWCC intrinsic __rlwnm: no C form emits retail's rlwnm (measured; owner 2026-12-04).
- * BIT_TEST(word, n) tests bit 1 << n of word. */
-#define BIT_TEST(word, n) PPC_RLWNM((word), (32 - (n)) & 31, 31, 31)
+#include "game/flag_bit.h"
 
 /* the background module's per-background name-match rule: type 0 prefix, 1 exact, 2 suffix; a NULL name ends a list */
 typedef struct {
