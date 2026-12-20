@@ -27,12 +27,17 @@
 
 /* Clears bit n of a flag word.
  *
- * REVIEW NOTE: inferred, name and text are ours. F-Zero AX supports it but does not prove it. Its debug modules clear
- * bits 30, 29 and 28 in three statements (fzD.title.rel 90015c84, fzD.sel.rel 900353d0), each one read, one rlwinm
- * with a wrapped mask and one store, with no local in between; `&= ~MASK` gives the same code there. Its optimized
- * modules (fz.title.rel 9000e7c4, fz.sel.rel 9002867c) load the pointer again between the read and the store of bit
- * 30, as GX does, and `&= ~MASK` does not: the compiler keeps no global in a register across the intrinsic. Other
- * source could reload the pointer as well. Use it only where `&= ~MASK` does not match. */
+ * WARNING: compiler-diff device, not original code: plain `word &= ~MASK` is the original form and matches at every
+ * other clear (19 sites in coli.c and the three name_entry.c files were plain-tested and use it). This macro is
+ * kept only at the four sites where the plain form does not match, each marked at the site:
+ * - main_rel/coli.c fn_1_1D0CC `if (inside) FLAG_CLEAR(mask, 29)`: the intrinsic's argument receives the propagated
+ *   literal and is not folded (retail `lis r0,0x2000; rlwinm`); 537 lines with `&=`, 275 with any folded form.
+ * - sel/name_entry.c fn_10_25888, option/name_entry.c fn_4_D420, title/name_entry.c fn_8_FC5C, the clear of bit 30:
+ *   the compiler treats the intrinsic like a call, so the global pointer is loaded again for the store, as retail
+ *   does; `&= ~0x40000000` keeps it in a register (55 lines). Tried without a match: `x = x & ~M`, reversed operands,
+ *   casts, `^=`, a constant mask, `p[0].f =`/`(*p).f =` targets, an inline helper and a bit-field view (byte access).
+ * F-Zero AX's optimized modules (fz.title.rel 9000e7c4, fz.sel.rel 9002867c) reload the pointer the same way, which
+ * fits an intrinsic but does not prove it; SMB1 (same studio, older compiler) clears with plain `&= ~` throughout. */
 #define FLAG_CLEAR(word, n) ((word) = PPC_RLWINM((word), 0, (32 - (n)) & 31, (30 - (n)) & 31))
 
 #endif

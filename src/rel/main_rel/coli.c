@@ -4926,17 +4926,17 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
     if (!(seg->unk_0 & 0x400) && !(seg->unk_0 & 0x800)) {
         w = 0.5f + lbl_801A66CC->coli.unk_1B4 / scale->x;
         if ((-w > p1.x && -w > p0.x) || (w < p1.x && w < p0.x)) rail = 0;
-        if (lbl_801A66CC->coli.count > 1 && p0.y > 5.0f && p1.y > 5.0f) FLAG_CLEAR(rail, 29);
+        if (lbl_801A66CC->coli.count > 1 && p0.y > 5.0f && p1.y > 5.0f) rail &= ~0x20000000;
     }
     if (fn_1_7B054() == 3 && lbl_801A66CC->coli.segment >= 0x7C && lbl_801A66CC->coli.segment <= 0x8B &&
         p0.y > 50.0f && p1.y > 50.0f) {
-        FLAG_CLEAR(rail, 29);
+        rail &= ~0x20000000;
     }
     if (p0.x > 0.0f) right = 0;
     /* retail reloads p0.x here */
     if (!(*(f32 *)&p0 > 0.0f)) left = 0;
     above = 0.0f >= p0.y;
-    if (above) FLAG_CLEAR(rail, 29);
+    if (above) rail &= ~0x20000000;
     in = fn_1_19AE0_match(ctx, seg, id);
     if (!((-w > p1.x && -w > p0.x) || (w < p1.x && w < p0.x))) {
         t = p1.y / (p1.y - p0.y);
@@ -5076,7 +5076,7 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
             p1.x /= scale->x;
             lbl_8006DB30();
         }
-        if (w <= p0.x) FLAG_CLEAR(rail, 30);
+        if (w <= p0.x) rail &= ~0x40000000;
         if (left) {
             if (fn_1_192E8((void *)arg0, (void *)arg1, (void *)&p0, (void *)&p1, (void *)seg, (void *)&scale->x, (void *)ctx, id, (void *)&rail, !FLAG_BIT(hit, 29), -1.0f)) {
                 hit |= 0x40000000;
@@ -5513,7 +5513,7 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
     /* retail reloads p0.x here */
     if (!(*(f32 *)&p0 > 0.0f)) left = 0;
     above = h >= p0.y;
-    if (above) FLAG_CLEAR(rail, 29);
+    if (above) rail &= ~0x20000000;
     in = fn_1_1B2A4_match(ctx, seg, id);
     if (!((-0.5f > p1.x && -0.5f > p0.x) || (0.5f < p1.x && 0.5f < p0.x))) {
         t = (p1.y - h) / (p1.y - p0.y);
@@ -5637,7 +5637,7 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
         mathutil_mtxA_translate_y(lift2);
         p0.y -= lift2;
         p1.y -= lift2;
-        if (0.5f <= p0.x) FLAG_CLEAR(rail, 30);
+        if (0.5f <= p0.x) rail &= ~0x40000000;
         if (left) {
             if (fn_1_192E8((void *)arg0, (void *)arg1, (void *)&p0, (void *)&p1, (void *)seg, (void *)&scale->x, (void *)ctx, id, (void *)&rail, !FLAG_BIT(hit, 29), -1.0f)) {
                 hit |= 0x40000000;
@@ -5917,7 +5917,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
     h *= scale[1];
     below = h >= pa.y;
     if (below) {
-        FLAG_CLEAR(mask, 29);
+        mask &= ~0x20000000;
     }
 
     ok = fn_1_1C0D0_pick(use_own ? lbl_801A66CC->coli.ctx : ctx, wall, id);
@@ -6069,7 +6069,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         mathutil_mtxA_translate_x(dx1);
         fn_1_1C0D0_project(a, b, &pa, &pb, scale);
         if (-0.5f >= pa.x) {
-            FLAG_CLEAR(mask, 31);
+            mask &= ~0x80000000;
         }
         if (fn_1_192E8((void *)a, (void *)b, (void *)&pa, (void *)&pb, (void *)wall, (void *)scale, (void *)ctx, id, (void *)&mask, !FLAG_BIT(hit, 29), 1.0f)) {
             hit |= 0x80000000;
@@ -6098,7 +6098,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         mathutil_mtxA_translate_x(dx1);
         fn_1_1C0D0_project(a, b, &pa, &pb, scale);
         if (0.5f <= pa.x) {
-            FLAG_CLEAR(mask, 30);
+            mask &= ~0x40000000;
         }
         if (fn_1_192E8((void *)a, (void *)b, (void *)&pa, (void *)&pb, (void *)wall, (void *)scale, (void *)ctx, id, (void *)&mask, !FLAG_BIT(hit, 29), -1.0f)) {
             hit |= 0x40000000;
@@ -6270,10 +6270,13 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
     sign = bit0 ? 1.0f : -1.0f;
     psvec_sub_vec3(&v0, &v1, &d);
     inside = !(sign * ((v0.x * v0.x) + (v0.y * v0.y) - 0.25f) >= 0.0f);
-    /* REVIEW NOTE: FLAG_CLEAR is inferred here and at this file's other clears. With `&= ~0x20000000` the
-     * compiler takes the constant from a register (654 words differ in this function). F-Zero AX (disc GFZJ8P
-     * Rev C, main.dol, address 800263bc) clears the same bits with one rlwinm each, but `&= ~MASK` gives that code
-     * there too, so it does not decide between them. */
+    /* WARNING: compiler-diff device, not original code: FLAG_CLEAR (game/flag_bit.h) clears the bit with the
+     * __rlwinm intrinsic. mask still holds the literal 0x20000000 here; copy propagation forwards it into the
+     * intrinsic's argument and nothing folds it, which gives retail's `lis r0,0x2000; rlwinm mask,r0,0,3,1`.
+     * `mask &= ~0x20000000` (also `mask = mask & ~...`, `^=`, `-=`, `0xDFFFFFFF`, reversed operands) is not
+     * propagated, its read being the assignment's own target: 537 differing lines, every register renumbered.
+     * Forms that are propagated (`(u32)mask & ~...`, an inline helper) fold to `li 0`: 275 lines. F-Zero AX
+     * (main.dol 800263bc) clears with one rlwinm as well and does not decide. This file's other clears are plain. */
     if (inside) FLAG_CLEAR(mask, 29);
     ok[0] = allowed(arg5, arg3, arg7, 2);
     a = dot2(&d, &d);
@@ -6313,7 +6316,7 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
             t = 0.0f;
         }
     }
-    if (FLAG_BIT(found, 29) && !bit0 && (arg2 & 0x04000000) && !out) FLAG_CLEAR(found, 29);
+    if (FLAG_BIT(found, 29) && !bit0 && (arg2 & 0x04000000) && !out) found &= ~0x20000000;
     if (found != 0) {
         psvec_scale_add(&v1, &d, t, &p);
         if (FLAG_BIT(found, 25)) {
