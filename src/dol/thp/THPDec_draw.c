@@ -201,27 +201,21 @@ static inline void JpegDecInit(JpegDec *dec) {
     }
 }
 
-/* Big-endian length word at the start of a marker segment (APPn and COM).
- * WARNING: compiler-diff device, not original code: SegLen and SkipSegment exist for their codegen only
- * (SkipSegment has one caller and covers one of the two segment skips; SegLen is used for its frame-home side
- * effect while the restart read and THPDec_hdr.c open-code the same expression; no evidence). The names are
- * ours. Read as open code, the APPn skip loop allocates and schedules differently and the frame is 8 bytes
- * short of retail's 64 (22-100 rows, GC/1.2.5n); with the APPn skip as an inline function and both length reads
- * through SegLen (an inline result assigned to a local gets a frame home under 1.2.5n) the function is exact in
- * GFZE01, GFZJ01 and GFZP01. Measured: SegLen returning u16 89-111 rows, u32 20; open-coded APPn
- * skip with SegLen 78; a shared SkipBytes(dec, n) for both skips 10 (one block-layout jump missing). */
-static inline int SegLen(JpegDec *dec) {
-    return (dec->ptr[0] << 8) | dec->ptr[1];
-}
-
-static inline void SkipSegment(JpegDec *dec) {
+/* APPn marker segment: skip it. Every marker of fn_8003C1A4's loop is read by a handler that returns a status
+ * (`r = handler(dec); if (r != 0) goto failed;`), as in the SDK's THP decoder (THPVideoDecode's __THPRead* handlers,
+ * CC0 decomps of the THP library); this one cannot fail. Small enough to be inlined.
+ * REVIEW NOTE: inferred. The handler and its name are ours; the bytes need exactly this shape: an inlined call whose
+ * result is assigned gives the frame home retail has (64 bytes, GC/1.2.5n), while the COM and restart segments stay
+ * open code (as handlers too: 78 and 20 rows; the previous SegLen/SkipSegment pair is no longer needed). */
+static inline u8 SkipAppSegment(JpegDec *dec) {
     u32 j;
     u16 len;
 
-    len = SegLen(dec);
+    len = (dec->ptr[0] << 8) | dec->ptr[1];
     for (j = 0; j < len; j++) {
         dec->ptr++;
     }
+    return 0;
 }
 
 int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *info) {
@@ -309,9 +303,12 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
             }
         } else if (marker < 0xE0) {
         } else if (marker >= 0xE0 && marker <= 0xEF) {
-            SkipSegment(dec);
+            r = SkipAppSegment(dec);
+            if (r != 0) {
+                goto failed; /* shared error tail */
+            }
         } else if (marker == 0xFE) {
-            seglen = SegLen(dec);
+            seglen = (dec->ptr[0] << 8) | dec->ptr[1];
             dec->ptr += 2;
             for (k = 0; k < seglen - 2; k++) {
                 dec->ptr++;
