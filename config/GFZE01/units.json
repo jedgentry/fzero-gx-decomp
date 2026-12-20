@@ -13697,9 +13697,7 @@
       "-use_lmw_stmw",
       "on",
       "-str",
-      "reuse,readonly",
-      "-inline",
-      "on,noauto"
+      "reuse,readonly"
     ],
     "collapsed": true
   },

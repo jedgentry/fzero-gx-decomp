@@ -1,7 +1,6 @@
 #include "types.h"
 #include "msl/stdlib.h"
 #include "sofdec/mpv_context.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags); the other MPV units use the base -inline auto. Without it 313 objdump lines differ (fn_12_8A10 and fn_12_89D4). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its mpv_cdec.c with -inline auto (base), so CRI did set -inline per file, but not this value; no evidence for this one. */
 extern void fn_12_4F18(DctFsriParams *params);
 
 s32 fn_12_72F4(MPVContext *context) {
@@ -529,18 +528,9 @@ void fn_12_87FC(MPVContext *context) {
     fn_12_7E58((const f64 *)sources->prediction0, &block, forward + 1);
 }
 
-static inline void decode8(u8 *dst, const s16 *source, const u8 *table) {
-    dst[0] = table[source[0]];
-    dst[1] = table[source[1]];
-    dst[2] = table[source[2]];
-    dst[3] = table[source[3]];
-    dst[4] = table[source[4]];
-    dst[5] = table[source[5]];
-    dst[6] = table[source[6]];
-    dst[7] = table[source[7]];
-}
-
-/* Clips the six IDCT blocks into their output blocks and copies each to `output`. */
+/* Clips the six IDCT blocks into their output blocks and copies each to `output`. The eight clipped
+ * stores are written in the row loop: with them the function has 31 statements, one over MWCC's automatic-
+ * inlining limit, so fn_12_89D4 and fn_12_8A10 call it as in retail (a one-line helper for them leaves 24). */
 void fn_12_8878(s16 *source, f64 *output, MPVOutputBlocks *blocks, const u8 *table) {
     MPVOutputBlock *p;
     s32 groups;
@@ -557,7 +547,14 @@ void fn_12_8878(s16 *source, f64 *output, MPVOutputBlocks *blocks, const u8 *tab
         p++;
         base = dst;
         for (rows = 8; rows != 0; rows--) {
-            decode8(dst, source, table);
+            dst[0] = table[source[0]];
+            dst[1] = table[source[1]];
+            dst[2] = table[source[2]];
+            dst[3] = table[source[3]];
+            dst[4] = table[source[4]];
+            dst[5] = table[source[5]];
+            dst[6] = table[source[6]];
+            dst[7] = table[source[7]];
             dst += stride;
             source += 8;
         }
