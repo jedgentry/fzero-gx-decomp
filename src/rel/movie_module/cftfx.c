@@ -326,8 +326,8 @@ typedef struct MovieDst {
 void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, const u32 *table) {
     s32 width;
     u32 offset3;
-    s32 x;
     u32 a;
+    s32 x;
     u32 b;
     s32 y;
     s32 height;
@@ -335,41 +335,18 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
     const u8 *luma;
     u32 *output0;
     u32 *output1;
-    /* WARNING: compiler-diff device, not original code: one-field carriers and their dead zero values; as plain s32
-     * 74 diff lines, without the zeros 18. Measured 2026-12-15 (the earlier note, "shift of output_skip too early",
-     * was wrong for this body): the row end `y = y - y_step + rewind` is retail's form (`subf r3,y_step,y;
-     * add y,r3,rewind`, the sum goes through a temporary in r3). With plain s32 or u32 locals that expression flips the
-     * whole allocation (90 to 125 lines: y_step and rewind land in r0 and r3, caller-saved registers); the two-statement form
-     * `y -= y_step; y += rewind;` keeps the allocation but writes the difference back into y's register (4 lines).
-     * Not changed by: types of the three values, a local for the stride, word steps on a u32 pointer, the sum through
-     * a/b/pixels/the four indexes/row/x as the temporary, zeros on plain locals, a parameter copy. One local struct
-     * with the three fields behaves exactly like the three one-field carriers (right allocation; 14 to 18 lines without
-     * the zeros, 2 with them), so what the carriers supply is struct-field numbering, and the zeros fix the claim order
-     * of r26..r28. Nothing here says the original had a struct. With the helper gone (2026-12-19) the same holds: plain
-     * s32 locals 74 lines with or without zeros; one 3-field struct with the zeros 0, without them 18.
-     * Likely original (2026-12-16): r27 and r26 are `(stride >> 2) << 2` and `<< 4` (clrrwi, extlwi), the byte steps of
-     * a `const u32 *` luma pointer stepped by `y_step = source->y_stride / sizeof(u32)` (`luma += y_step;`, `luma =
-     * luma - y_step * 4 + 1;`, `luma = luma - y_step + y_step * 4;`), with `output0 += output_skip * 4` for
-     * output_skip = stride - width, the form of the CC0 MK Deception sibling cnvStaticYcc420plnToA256V. All three steps
-     * are then compiler temporaries and no carrier or zero is needed: 9 words, only a rotation of r26..r28 (ours y4 r28,
-     * y16 r27, skip r26; retail skip r28, y4 r27, y16 r26). Declaration order, initialisation order, tail statement
-     * order, step types, loop form, a dead `low` temporary, an inlined body helper and named byte steps (25-30 words)
-     * do not rotate it; the mweppc IR log does not reproduce this function under any 2.x build.
-     * Measured 2026-12-19 (whole file): only GC/1.3.2 builds this file (1.3, 1.3.2r, 2.0-2.7, 1.2.5n each change other
-     * functions); with the carriers and the load-order view below removed no -O level and no -opt switch closes this function
-     * (74 lines at best) without breaking a sibling. Measured 2026-12-19 (r10): unchanged after the view was replaced by the
-     * packed-word-through-b form (plain s32 locals 74 with or without zeros); m24a's carrier-free bodies stay at 4.
-     * Mechanism (GC/1.3.2 allocator capture, tools/capture/capture_native.py, 2026-12-19): the carriers become IR
-     * temporaries created before every other one, so the three values are numbered above all named locals and below the
-     * code-generator temporaries, skip > y_step > rewind. Colouring then visits them late enough that their degree stays
-     * at 27 (K = 29) despite the row-end temporary `y - y_step` (r3), and gives r28/r27/r26. As plain locals the degree
-     * reaches 29-31 with that temporary and they take r0/r3 (two-statement row end: 4 lines; locals defined after
-     * output_skip, k3 form: right registers but the skip shift scheduled first, 4 lines). As loop-motion temporaries of the
-     * "likely original" sketch they are created innermost loop first, so skip comes last: the r26..r28 rotation
-     * (18 lines). Steps as parameters of an inlined helper: 120. Searches over these families (94,000 bodies) 20 at best. */
-    struct { s32 value; } output_skip;
-    struct { s32 value; } y_step;
-    struct { s32 value; } rewind;
+    /* REVIEW NOTE (inferred): the three loop steps are plain locals. Their registers (output_skip r28, y_step r27,
+     * rewind r26) follow from the optimizer step that makes each value (GC/1.3.2 allocator capture,
+     * tools/capture/capture_native.py, 2026-12-19): `output_skip * 4` in the row-block tail is a loop invariant and is
+     * hoisted first; y_step repeats the expression of rewind's first value, so it becomes a common subexpression next;
+     * rewind's scaled value is a second live range of rewind and is split off last. Retail needs that order.
+     * Measured (diff lines): rewind in one statement, `(stride << 2) & ~15` or `y_step * 4`, 78; `rewind = rewind * 4`
+     * or `rewind << 2` (folded into its uses) 18; y_step before rewind's first value 76; the stride in a local 102;
+     * output_skip scaled in its definition 66; `x` declared before `a` 98. This replaces one-field struct carriers with
+     * dead zero stores, which were a compiler-diff device. */
+    s32 output_skip;
+    s32 y_step;
+    s32 rewind;
     u32 pixels;
     u32 offset1;
     u32 offset0;
@@ -381,24 +358,21 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
     u32 low_entry;
     u32 high_entry;
 
-    output_skip.value = 0;
-    y_step.value = 0;
-    rewind.value = 0;
     width = destination->width / 4;
-    b = source->y_stride;
     output0 = (u32 *)destination->data;
     luma = source->y;
     height = destination->height / 4;
     output1 = output0 + 8;
-    y_step.value = b & ~3;
-    rewind.value = (b << 2) & ~15;
-    output_skip.value = (destination->stride - destination->width) << 4;
+    output_skip = destination->stride - destination->width;
+    rewind = source->y_stride & ~3;
+    y_step = source->y_stride & ~3;
+    rewind = (rewind << 2) & ~15;
 
     for (y = 0; y < height; y++) {
         for (x = 0; x < width; x++) {
             for (row = 0; row < 4; row++) {
                 pixels = *(const u32 *)luma;
-                luma += y_step.value;
+                luma += y_step;
                 offset0 = (pixels >> 22) & 0x3FC;
                 offset1 = (pixels >> 14) & 0x3FC;
                 offset3 = (pixels << 2) & 0x3FC;
@@ -429,12 +403,12 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
             }
             output0 += 8;
             output1 += 8;
-            luma -= rewind.value;
+            luma -= rewind;
             luma += 4;
         }
-        output0 = (u32 *)((u8 *)output0 + output_skip.value);
-        output1 = (u32 *)((u8 *)output1 + output_skip.value);
-        luma = luma - y_step.value + rewind.value;
+        output0 += output_skip * 4;
+        output1 += output_skip * 4;
+        luma = luma - y_step + rewind;
     }
 }
 
