@@ -2797,7 +2797,13 @@ static inline void fn_1_2CBAC_unlock(void) {
    subexpression replacement (that `n * 2` shared with the strength-reduced row pointer's start) and splits `i` into three
    ranges; the natural body removes the two dead stores in the IR instead. So the dead store is what makes `n * 2` exist
    before the loop, which is retail's order of the set-up; a real user of `n * 2` in the loop is the only source-level way
-   to the same hoist and was measured worse (46 rows). */
+   to the same hoist and was measured worse (46 rows).
+   Round 9 (back-end log, tools/capture/belog.py, GC_2_6 build giving this function's bytes): in the loop set-up block the
+   dead `(s16)(n * 2)` is an extsh whose only input is n * 2, so in the first schedule n * 2 uncovers it and is issued at
+   cycle 1, ahead of diff * 4; the extsh is deleted at colouring and the final schedule keeps that order. Without it
+   diff * 4 goes first. A source form must therefore give an instruction fed only by n * 2 that is gone from the final
+   code; no live statement does. A TU of its own with -opt nodeadstore is excluded: the static GXColor lbl_1_rodata_BD8
+   is read by the functions on both sides of this one (fn_1_2C97C, disp_fail_record, fn_1_2E3B4). */
 #pragma opt_dead_assignments off
 
 void fn_1_2CBAC(void) {
