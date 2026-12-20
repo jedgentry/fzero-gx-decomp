@@ -150,78 +150,93 @@ extern void fn_80062654(u8);
 #endif
 extern void fn_80064E84(u8, u8);
 
+/* The note's pitch and volume envelope depths from the sample header, scaled by the slot's depth.
+ * REVIEW NOTE: the two inline helpers and their names are inferred. Written inline in
+ * fn_8005C298, the header pointer and the reloaded state pointer swap r7/r8 (24 rows, in every
+ * declaration position); passed to an inline helper, as here, the function is exact. */
+static inline void SetPitchEnvDepth(s32 id, SndHeader *hdr, SndNote *note, SndSlot *slot) {
+    s8 v;
+    s32 t;
+
+    v = hdr->unk_D;
+    if (v > 0) {
+        t = (v + 1) * 1200;
+        t >>= 7;
+        t *= slot->unk_13;
+        t >>= 7;
+        t += note->unk_28;
+        if (t > 1200) {
+            t = 1200;
+        }
+    } else if (v < 0) {
+        t = PPC_FABS(v);
+        t *= 1200;
+        t >>= 7;
+        t *= slot->unk_13;
+        t >>= 7;
+        t = note->unk_28 - t;
+        if (t < 0) {
+            t = 0;
+        }
+    } else {
+        t = note->unk_28;
+    }
+    lbl_801A6C80->voice[id].unk_E8 = t << 16;
+}
+
+static inline void SetVolEnvDepth(s32 id, SndHeader *hdr, SndNote *note) {
+    SndState *state;
+    u8 s;
+    s8 v;
+    s32 t;
+
+    state = lbl_801A6C80;
+    s = state->voice[id].slot;
+    v = hdr->unk_F;
+    if (v > 0) {
+        t = (v + 1) * 120;
+        t >>= 7;
+        t *= ((SndSlot *)state->slot)[s].unk_13;
+        t >>= 7;
+        t = note->unk_2A + t;
+        if (t > 120) {
+            t = 120;
+        }
+    } else if (v < 0) {
+        t = PPC_FABS(v);
+        t *= 120;
+        t >>= 7;
+        t *= ((SndSlot *)state->slot)[s].unk_13;
+        t >>= 7;
+        t = note->unk_2A - t;
+        if (t < 0) {
+            t = 0;
+        }
+    } else {
+        t = note->unk_2A;
+    }
+    lbl_801A6C80->voice[id].volEnv = t << 16;
+    lbl_801A6C80->voice[id].volDelta = (lbl_801A6C80->voice[id].vol - t) << 16;
+}
+
 void fn_8005C298(s32 id, u8 mode) {
-SndNote *param;
-s8 v;
-s32 t;
-u8 s;
-SndSlot *slot;
-SndState *state;
-/* WARNING: compiler-diff device, not original code: one-field struct carrier that only steers register
- * allocation (GC/1.3.2). As a plain SndHeader *: 24 rows (base 4), in every declaration position (first, after
- * param, after slot, last). */
-struct { SndHeader *ptr; } in;
-state = lbl_801A6C80 ;
-slot = (&((SndSlot *)state->slot)[(u8)((&state->voice[id])->slot)]) ;
-if (slot->seq == 0) {
-return;
-}
-in.ptr = (&state->voice[id])->hdr;
-param = (&state->voice[id])->note;
-if (mode != 1) {
-return;
-}
-v = in.ptr->unk_D;
-if (v > 0) {
-t = (v + 1) * 1200;
-t >>= 7;
-t *= slot->unk_13;
-t >>= 7;
-t += param->unk_28;
-if (t > 1200) {
-t = 1200;
-}
-} else if (v < 0) {
-t = PPC_FABS(v);
-t *= 1200;
-t >>= 7;
-t *= slot->unk_13;
-t >>= 7;
-t = param->unk_28 - t;
-if (t < 0) {
-t = 0;
-}
-} else {
-t = param->unk_28;
-}
-(&lbl_801A6C80->voice[id])->unk_E8 = t << 16;
-state = lbl_801A6C80 ;
-s = (&state->voice[id])->slot;
-v = in.ptr->unk_F;
-if (v > 0) {
-t = (v + 1) * 120;
-t >>= 7;
-t *= (&((SndSlot *)state->slot)[s]) ->unk_13;
-t >>= 7;
-t = param->unk_2A + t;
-if (t > 120) {
-t = 120;
-}
-} else if (v < 0) {
-t = PPC_FABS(v);
-t *= 120;
-t >>= 7;
-t *= (&((SndSlot *)state->slot)[s]) ->unk_13;
-t >>= 7;
-t = param->unk_2A - t;
-if (t < 0) {
-t = 0;
-}
-} else {
-t = param->unk_2A;
-}
-(&lbl_801A6C80->voice[id])->volEnv = t << 16;
-(&lbl_801A6C80->voice[id])->volDelta = ((&lbl_801A6C80->voice[id])->vol - t) << 16;
+    SndNote *note;
+    SndSlot *slot;
+    SndState *state;
+    SndHeader *hdr;
+
+    state = lbl_801A6C80;
+    slot = &((SndSlot *)state->slot)[(u8)state->voice[id].slot];
+    if (slot->seq == 0) {
+        return;
+    }
+    hdr = state->voice[id].hdr;
+    note = state->voice[id].note;
+    if (mode != 1) {
+        return;
+    }
+    SetPitchEnvDepth(id, hdr, note, slot);
+    SetVolEnvDepth(id, hdr, note);
 }
 
 static inline s16 Pitch(u8 slot, u8 *seq, u8 key, SndHeader *hdr, s16 *rnd, SndNote *note) {
