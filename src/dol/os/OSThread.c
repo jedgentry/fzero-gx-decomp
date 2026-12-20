@@ -203,16 +203,19 @@ s32 OSEnableScheduler(void) {
     return count;
 }
 
-/* SDK source setting, not a compiler-diff device: the SDK's OSThread.c has one dont_inline on/reset pair (in the
- * mkdd, pikmin2, tww, mp4 and pikmin copies; later revisions in tp and ac have none but carry 64 assertion
- * statements, which also keep UnsetRun above the -inline auto size limit). REVIEW NOTE: only their pragma lines
- * were compared; the placement around UnsetRun, the one function retail never inlines, is ours. It replaces the
- * unit flag -inline on,noauto (2358 differing lines without either). */
-#pragma dont_inline on
+/* The SDK's assertions (the tp and ac copies of OSThread.c have these three in UnsetRun). They compile to nothing
+ * here, but they put UnsetRun over the -inline auto size limit (a statement count), so it stays out of line as in
+ * retail (2358 differing lines without them). REVIEW NOTE: conditions written from the function's invariants; this
+ * SDK revision's exact assertion text is not known. */
 void UnsetRun(OSThread *thread) {
     OSThreadQueue *queue;
     OSThread *next;
     OSThread *prev;
+
+    ASSERT(thread->state == OS_THREAD_STATE_READY);
+    ASSERT(0 <= thread->priority && thread->priority <= 31);
+    ASSERT(thread->queue == &RunQueue[thread->priority]);
+
     queue = thread->queue;
     next = thread->link.next;
     prev = thread->link.prev;
@@ -231,7 +234,6 @@ void UnsetRun(OSThread *thread) {
     }
     thread->queue = 0;
 }
-#pragma dont_inline reset
 
 OSPriority __OSGetEffectivePriority(OSThread *thread) {
     OSPriority priority;
