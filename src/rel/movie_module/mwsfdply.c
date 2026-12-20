@@ -1,6 +1,6 @@
 #include "sofdec/mwply.h"
 #include "msl/string.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 396 objdump lines differ here (mwSfdStartFname, fn_12_399B4, mwPlySfdStart and three more). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its mwsfdply.c with -inline auto (base), so CRI did set -inline per file, but not this value; no evidence for this one. */
+/* WARNING: compiler-diff device, not original code: built with -inline noauto,deferred (units.json extra_cflags); most SFD/MWPLY units use -inline auto,deferred, under which 396 objdump lines differ here (mwSfdStartFnameSub is expanded into mwSfdStartFname). OPEN OWNER QUESTION (round 14, lane h4): the CC0 Shadow the Hedgehog decomp (another game's CRI Sofdec, GC/2.7) builds its whole MWSFD library, mwsfply.c included, with -inline noauto, expanding exactly mw_sfd_start_ex and mwPlySfdStandby as here with this same value. The CC0 MK Deception decomp builds mwsfdply.c with base -inline auto and `#pragma dont_inline on` around mwSfdStartFname; that form (its file order, no deferral, no override) is also identical here in E/J/P. Two decomps, two mechanisms; neither is CRI's source. */
 /* mwsfdply.c (CRI MWPLY): start, stop and pause. The library is compiled with deferred inlining,
  * so this file is in the opposite order of the retail code. */
 
