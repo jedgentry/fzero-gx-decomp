@@ -2,7 +2,7 @@
 #include "msl/string.h"
 #include "sofdec/sfd_tim.h"
 #include "sofdec/sfd_mpv_tables.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 8769 objdump lines differ here (most in fn_12_28CC4 and fn_12_284F8). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its sfd_mpv.c with -inline auto,deferred, so CRI did set -inline per file, but not this value; no evidence for this one. */
+/* WARNING: compiler-diff device, not original code: built with -inline noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 8769 objdump lines differ here (fn_12_269E4, fn_12_28304 and fn_12_29FF8 are expanded into their callers). OPEN OWNER QUESTION (round 14, lane h4): the CC0 Shadow the Hedgehog decomp (another game's CRI Sofdec, GC/2.7) builds its whole SFD library, sfd_mpv.c included, with this same value. MK Deception and SA2B (CC0) build sfd_mpv auto,deferred; their files have no pragma on these three functions (MKD's only one is on sfmpv_ChkFatal, which this version lacks). dont_inline around the three is identical in E/J/P, a placement of ours. Two decomps, two mechanisms; neither is CRI's source. */
 typedef struct SfdMpvTimeCodeSnapshot {
     int valid;
     SfdTimeCode timecode;
