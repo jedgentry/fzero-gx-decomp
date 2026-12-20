@@ -1,5 +1,5 @@
 /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
-/* Compile settings (units.json): GC/2.5 with -fp_contract off. With contraction on, fn_1_492F0, fn_1_4A0D8,
+/* Compile settings: GC/2.5 (the game RELs' compiler) with -fp_contract off (units.json). With contraction on, fn_1_492F0, fn_1_4A0D8,
  * fn_1_4B6D4, fn_1_4B788 and fn_1_4C16C fuse multiply-adds that retail does not have (57, 646, 36, 36 and
  * 709 words off), and no function of the TU needs it on. sprite.c shows the same (fn_1_530C8, fn_1_539CC). */
 #include "types.h"
@@ -23,7 +23,7 @@
 #include "font.h"
 #include "game/vec3.h"
 #include "mathutil_mtxA_translate_col.h"
-/* WARNING: compiler-diff device, not original code: this TU is built with GC/2.5 (units.json mw_version) while main_rel's module compiler is GC/1.3.2; under GC/1.3.2 92 objdump lines differ in seven functions (52 in fn_1_48D80). No source change that gives retail's code under GC/1.3.2 is known. Census 2026-12-20: 78 of main_rel's 85 GC/1.3.2 TUs also build identically under GC/2.5, so whether the per-TU compiler split is the original build's is not known. */
+
 #include "font_color.h"
 #include "version.h"
 

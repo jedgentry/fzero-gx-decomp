@@ -294,11 +294,20 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
+# Compiler of each REL. The game modules (main_rel, sel, title, customize...) are built with
+# GC/2.5: most of their code builds identically under GC/1.3.2, but sel_static_disp_b/_d, bg_win_c,
+# screen_effect, interview and others carry shapes GC/1.3.2 never emits (owner decision C78,
+# 2026-12-20). movie_module is CRI's Sofdec library, built with GC/1.3.2.
+# tools/fzgx/project.py default_compiler() mirrors this rule for the fzgx tools.
+REL_COMPILERS = {"movie_module": "GC/1.3.2"}
+GAME_REL_COMPILER = "GC/2.5"
+
+
 # Helper function for REL script objects
 def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
-        "mw_version": "GC/1.3.2",
+        "mw_version": REL_COMPILERS.get(lib_name, GAME_REL_COMPILER),
         "cflags": cflags_rel,
         "progress_category": "game",
         "objects": objects,

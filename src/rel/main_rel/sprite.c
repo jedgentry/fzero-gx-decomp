@@ -1,4 +1,4 @@
-/* Compile settings (units.json): GC/2.5 with -fp_contract off. The flag is this TU's measured setting, not
+/* Compile settings: GC/2.5 (the game RELs' compiler) with -fp_contract off (units.json). The flag is this TU's measured setting, not
  * per-function steering: with contraction on, fn_1_530C8 and fn_1_539CC fuse multiply-adds that retail does
  * not have (289 and 80 words off), and no function of the TU needs it on. font.c shows the same in five
  * functions (fn_1_492F0, fn_1_4A0D8, fn_1_4B6D4, fn_1_4B788, fn_1_4C16C). */
@@ -22,7 +22,7 @@
 #include "dolphin/GXVert.h"
 #include "rel/main_rel/bitmap_resource.h"
 #include "psvec_fill.h"
-/* WARNING: compiler-diff device, not original code: this TU is built with GC/2.5 (units.json mw_version) while main_rel's module compiler is GC/1.3.2; under GC/1.3.2 398 objdump lines differ (272 in fn_1_5233C). No source change that gives retail's code under GC/1.3.2 is known. Census 2026-12-20: 78 of main_rel's 85 GC/1.3.2 TUs also build identically under GC/2.5, so whether the per-TU compiler split is the original build's is not known. */
+
 
 /* fn_1_487EC */
 typedef struct { u32 dummy[8]; } GXTexObj;

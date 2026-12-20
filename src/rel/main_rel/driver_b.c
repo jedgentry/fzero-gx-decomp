@@ -5,7 +5,7 @@
 #include "dolphin/gx/GXStruct.h"
 #include "version.h"
 #include "dolphin/GXVert.h"
-/* WARNING: compiler-diff device, not original code: this TU is built with GC/2.5 (units.json mw_version) while main_rel's module compiler is GC/1.3.2; under GC/1.3.2 1538 objdump lines differ in all six functions (most in fn_1_A9B70). No source change that gives retail's code under GC/1.3.2 is known. Census 2026-12-20: 78 of main_rel's 85 GC/1.3.2 TUs also build identically under GC/2.5, so whether the per-TU compiler split is the original build's is not known. */
+
 
 typedef f32 Mtx44[4][4];
 

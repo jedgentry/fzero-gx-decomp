@@ -10,7 +10,7 @@
 #include "font_color.h"
 #include "game/pad.h"
 #include "version.h"
-/* WARNING: compiler-diff device, not original code: this TU is built with GC/2.5 (units.json mw_version) while main_rel's module compiler is GC/1.3.2; under GC/1.3.2 8099 objdump lines differ in every function (most in fn_1_15C6C0); GC/2.0, the earlier setting, gives the same code as GC/2.5, and bg_win.c and bg_win_b.c build identically under GC/1.3.2. No source change that gives retail's code under GC/1.3.2 is known. Census 2026-12-20: 78 of main_rel's 85 GC/1.3.2 TUs also build identically under GC/2.5, so whether the per-TU compiler split is the original build's is not known. */
+
 /* GFZJ01 lacks one entry of the image table below 0x941E, so its ids from 0x9420 on are one lower. */
 #define BG_WIN_IMAGE(usa) VERSION_SELECT(usa, usa, (usa) - 1)
 

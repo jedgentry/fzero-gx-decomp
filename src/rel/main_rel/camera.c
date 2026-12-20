@@ -14,7 +14,7 @@
 #include "msl/math.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
-/* WARNING: compiler-diff device, not original code: this TU is built with GC/2.5 (units.json mw_version) while main_rel's module compiler is GC/1.3.2; under GC/1.3.2 fn_1_56B8 differs (36 objdump lines: GC/1.3.2 batches the loads of the stack copy ahead of the stores, retail stores each field before the next load). No source change that gives retail's code under GC/1.3.2 is known. Census 2026-12-20: 78 of main_rel's 85 GC/1.3.2 TUs also build identically under GC/2.5, so whether the per-TU compiler split is the original build's is not known. */
+
 #include "psvec.h"
 #include "dolphin/os/OSFastCast.h"
 #include "mathutil_lc.h"

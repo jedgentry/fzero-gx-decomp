@@ -28,7 +28,7 @@
 #include "rel/main_rel/burner.h"
 #include "fpscr_trunc.h"
 #include "psvec.h"
-/* WARNING: compiler-diff device, not original code: this TU is built with GC/2.5 (units.json mw_version) while main_rel's module compiler is GC/1.3.2; under GC/1.3.2 fn_1_141A80 differs (8 objdump lines: the load/store order of an 11-byte struct copy). No source change that gives retail's code under GC/1.3.2 is known. Census 2026-12-20: 78 of main_rel's 85 GC/1.3.2 TUs also build identically under GC/2.5, so whether the per-TU compiler split is the original build's is not known. */ /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
+
 typedef struct {
     f32 x, y, z;
 } StatVec;
