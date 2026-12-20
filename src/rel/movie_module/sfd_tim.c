@@ -650,8 +650,8 @@ static float sftim_ToFloat(int value);
  * target_time of MK Deception, an explicit local for current_time_value, the clock pair as an SfdFrameTime local
  * (148) or `int clock[2]` (104), GC/1.3.2r, 2.0, 2.5, 2.6 and 2.7 (2.0p2: 130). File-level `-opt nocse` breaks
  * sftim_Tc2Time59D/29D/23D and SFTIM_UpdateItime.
- * The CC0 MK Deception sfd_tim.c (a later Sofdec version) wraps SFTIM_InitHn in `#pragma push`, `opt_propagation off`,
- * `pop`, so CRI did use optimizer pragmas in this file; nothing shows one here. */
+ * The CC0 MK Deception decompilation builds SFTIM_InitHn under `opt_propagation off`; whether CRI's source had such
+ * pragmas is not known, and nothing places one on this function. */
 #pragma opt_common_subs off
 void sftim_IsGetFrmTime(SfdHandle *handle, int value, int scale, int *ready, int adjustment) {
     SfdTimerLibraryWork *library;

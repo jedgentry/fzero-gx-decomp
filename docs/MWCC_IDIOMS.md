@@ -1736,8 +1736,8 @@ Measured 2026-12-19 with tools/capture/capture_native.py on sftim_IsGetFrmTime. 
 volatile read, so the named local survives as a web; the coalescer merges it into the argument register r5, so it emits
 no `mr` and is never pushed by simplify, but it still counts in the degree of every web live at that point. Writing the
 read inside the call instead leaves no such web. In sftim_IsGetFrmTime this one web lifts the address temp of the
-library work area from 28 to 29 at its first-sweep visit and gives retail's r31; the MK Deception source of the same
-function writes exactly this local. A web that must stay in pass 2 can gain degree from a coalesced argument web without
+library work area from 28 to 29 at its first-sweep visit and gives retail's r31; the CC0 MK Deception decompilation
+reconstructs the same function with exactly this local. A web that must stay in pass 2 can gain degree from a coalesced argument web without
 any change in the code; IR temps numbered below it that simplify pushes first (CSE temps, short-lived parameters) cost
 one each. Check the neighbour list in the capture (`coloring-*-before.json`, `neighbors`, `coalesced`): every member of a
 coalesced class counts separately.
