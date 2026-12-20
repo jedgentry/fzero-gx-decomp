@@ -2803,7 +2803,12 @@ static inline void fn_1_2CBAC_unlock(void) {
    cycle 1, ahead of diff * 4; the extsh is deleted at colouring and the final schedule keeps that order. Without it
    diff * 4 goes first. A source form must therefore give an instruction fed only by n * 2 that is gone from the final
    code; no live statement does. A TU of its own with -opt nodeadstore is excluded: the static GXColor lbl_1_rodata_BD8
-   is read by the functions on both sides of this one (fn_1_2C97C, disp_fail_record, fn_1_2E3B4). */
+   is read by the functions on both sides of this one (fn_1_2C97C, disp_fail_record, fn_1_2E3B4).
+   Round 10: without the dead store diff * 4 and n * 2 tie in that first schedule (same height, nothing uncovered) and
+   block order decides. That order comes from strength reduction, which builds the row pointer's start as the invariant
+   part (row + diff * 4) plus the counter's start (n * 2), always in that order: ten spellings of the read (s16 indexes,
+   a start pointer, an accessor) give the same tree. An unused s16 inline parameter fed n * 2 is removed by the IR like
+   any dead store; an s16 n or a car-search helper with an s16 count leaves an extsh in the final code. */
 #pragma opt_dead_assignments off
 
 void fn_1_2CBAC(void) {
