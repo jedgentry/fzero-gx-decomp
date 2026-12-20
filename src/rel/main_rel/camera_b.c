@@ -608,8 +608,10 @@ return (*(u32 *)&x & 0x7F800000) == 0x7F800000;
 }
 #define CLAMPV90(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 static inline f32 scale_clamp90(f32 v, f32 k, f32 lo, f32 hi) { return CLAMPV90(v * k, lo, hi); }
-/* WARNING: compiler-diff device, not original code: one-caller inline predicate (courses 0x21 and 0x57 take the
- * special side offsets) with no second caller or other evidence. Retail computes the course flag as a 0/1 value after
+/* REVIEW NOTE: inferred one-caller inline predicate (name ours; courses 0x21 and 0x57 take the special side
+ * offsets). Owner ruling C81 (docs/DEVICE_DECISIONS.md): a one-caller inline whose existence compiled code in two
+ * games shows is direct evidence, not a device; GX and F-Zero AX both build the flag as a 0/1 value after the call at
+ * this site, the shape a value-returning inline function produces. Retail computes the course flag as a 0/1 value after
  * the v3 test; measured without it: if/else flag, `||` with an assignment (360 rows) and the earlier label-and-jump form.
  * Round 13: F-Zero AX has the same materialized 0/1 flag at the same site but no helper or second caller to show it was
  * one; flag-variable forms 16-370 rows. */
