@@ -146,7 +146,11 @@ static inline f32 progress_ratio(Progress *self) {
 #pragma opt_propagation off
 /* WARNING: compiler-diff device, not original code: keeps the dead pedal compare in the case 5-8 header
  * (see there) until register allocation. Removing this pragma, removing the dead compare, or removing
- * both leaves 27 aligned word errors with the current source and recorded compiler settings. */
+ * both leaves 27 aligned word errors with the current source and recorded compiler settings.
+ * Round 7 (tools/capture/irolog.py, GC_2_6 build giving this function's bytes under GC/2.5): without both pragmas and the
+ * compare the optimizer makes 36 propagations (25 expression, 11 plain) and removes 16 dead assignments in this function;
+ * with them none. Loop invariants (4), common subexpressions (37) and lifetime splits (5) are the same in both logs, so
+ * the pair only switches off propagation and dead-store removal for the whole function, which retail's code shows. */
 #pragma opt_dead_assignments off
 void fn_1_12F4A8(Machine *m) {
     CpuBlock *ai;
