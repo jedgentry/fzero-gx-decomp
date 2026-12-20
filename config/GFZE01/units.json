@@ -14631,7 +14631,7 @@
       "-str",
       "reuse,readonly",
       "-inline",
-      "on,noauto"
+      "noauto"
     ],
     "source": "rel/movie_module/sfd_hds.c",
     "symbols": [

@@ -1,7 +1,7 @@
 #include "types.h"
 #include "sofdec/sfd_header.h"
 #include "sofdec/sfh.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags); most SFD units use -inline auto,deferred (1545 objdump lines differ with it here). Without the flag 589 objdump lines differ (fn_12_247BC, fn_12_24670, fn_12_245C4 and five more). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its sfd_hds.c with -inline auto (base), so CRI did set -inline per file, but not this value; no evidence for this one. */
+/* WARNING: compiler-diff device, not original code: built with -inline noauto (units.json extra_cflags); most SFD units use -inline auto,deferred (1545 objdump lines differ with it here). Without the flag 589 objdump lines differ (fn_12_24570 and fn_12_24670 are expanded into their callers). OPEN OWNER QUESTION (round 14, lane h4): the CC0 Shadow the Hedgehog decomp (another game's CRI Sofdec, GC/2.7) builds its SFD header parser (sfd_hdr.c) with -inline noauto, though deferred, with this same value. The CC0 MK Deception decomp builds sfd_hds.c with base -inline auto and `#pragma dont_inline on` around SFHDS_ProcessHdr (fn_12_24570) and keeps SFHDS_SetHdr (fn_12_247BC) as asm; here that form leaves fn_12_247BC 200 lines off unless `#pragma auto_inline off` also surrounds fn_12_24670 (identical in E/J/P, a placement of ours). Two decomps, two mechanisms; neither is CRI's source. */
 typedef struct SfdSeekWork {
     u8 pad_00[0x0C];
     SfdHeaderState header_state;
