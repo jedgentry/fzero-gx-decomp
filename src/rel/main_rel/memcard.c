@@ -8759,8 +8759,14 @@ void fn_1_B3900(MemcardObj *arg0) {
             }
             }
         /* Retail reloads arg0->unk_24 here; the natural `(state = arg0->unk_24)->unk_8` spelling misses. */
-        /* WARNING: compiler-diff device, not original code: the volatile view forces that reload. */
-        } else if (((((GamePad *)(uintptr_t)&lbl_1_bss_9F8[0])->pressed.buttons >> 10) & 1) && (((volatile MemcardObj *)arg0)->unk_24->unk_8 & 0x400)) {
+        /* WARNING: compiler-diff device, not original code: the redundant cast of arg0 forces that reload.
+         * Measured (irolog, round 7): the natural spelling is CSE'd with `f = arg0->unk_24->unk_8` at the top of
+         * case 1 (`Replacing common sub`); the cast makes the load's base a temp assignment that expression
+         * propagation only forwards after CSE. No qualifier is needed (an earlier version used a qualified view); a cast to any
+         * struct type view of arg0 steers the same, a cast of arg0->unk_24 alone, an inline helper, a local copy of
+         * arg0 or reading f/state do not. An original with a differently typed object view here would explain it;
+         * nothing proves that. */
+        } else if (((((GamePad *)(uintptr_t)&lbl_1_bss_9F8[0])->pressed.buttons >> 10) & 1) && (((MemcardObj *)arg0)->unk_24->unk_8 & 0x400)) {
             arg0->unk_3 = 5;
             arg0->unk_24->unk_8 &= ~0x400;
             arg0->unk_24->unk_8 |= 0x200;
