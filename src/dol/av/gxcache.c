@@ -1,6 +1,8 @@
-/* Built with GC/2.5 (config/GFZE01/units.json), like gxutil.c, the GX wrapper file linked right before it (rest of
- * dol/av: GC/1.3.2). Under GC/1.3.2 two functions schedule differently (26 lines); GC/2.6/2.7 also give retail.
- * REVIEW NOTE: the compiler is inferred from the code and the gxutil.c neighbour; no build of this file is known.
+/* WARNING: compiler-diff device, not original code: built with GC/2.5 (config/GFZE01/units.json mw_version), a
+ * per-unit compiler that differs from the rest of dol/av (GC/1.3.2). Under GC/1.3.2 two functions schedule
+ * differently (26 lines); GC/2.6/2.7 also give retail. The only support is that gxutil.c, the GX wrapper file
+ * linked right before it, also builds with GC/2.5, so the pair may be one set; no owner ruling records that and no
+ * build of this file is known.
  * fn_800747D0 (the channel setter) tests its cached state with the early return the other multi-field setters of
  * this file use. That form is one statement longer than `if (changed) { ... }`, which puts the function over MWCC's
  * 30-statement auto-inline limit (CInline_IsSmallFunction), so the file builds with the default -inline auto; with
