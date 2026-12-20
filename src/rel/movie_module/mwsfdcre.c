@@ -2,7 +2,7 @@
 #include "msl/string.h"
 #include "sofdec/sfd_header_inf.h"
 #include "sofdec/uty_ppc.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 2206 objdump lines differ here (most in mwsfcre_CreateSfd). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its mwsfdcre.c with -inline auto (base), so CRI did set -inline per file, but not this value; no evidence for this one. */
+/* WARNING: compiler-diff device, not original code: built with -inline noauto,deferred (units.json extra_cflags); most SFD/MWPLY units use -inline auto,deferred, under which 2202 objdump lines differ here (mwsfcre_MallocRfb is expanded into mwsfcre_CreateSfd). OPEN OWNER QUESTION (round 14, lane h4): the CC0 Shadow the Hedgehog decomp (another game's CRI Sofdec, GC/2.7) builds its whole MWSFD library, mwsfcre.c included, with -inline noauto with this same value. The CC0 MK Deception decomp builds mwsfdcre.c with base -inline auto and no pragma; here the .bss order (reverse declaration) shows deferral, and without deferral .bss follows first use and differs. A dont_inline pair around mwsfcre_MallocRfb is identical in E/J/P, a placement of ours. Two decomps, two mechanisms; neither is CRI's source. */
 /* mwsfdcre.c (CRI MWPLY): creation and destruction of a player. The library is compiled with deferred
  * inlining, so this file is in the opposite order of the retail code. The calls that retail does not
  * keep are marked; their messages are in the retail .rodata of this file. */
