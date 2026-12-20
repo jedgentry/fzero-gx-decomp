@@ -1327,7 +1327,18 @@ static_check_row:
  * this object names the initializer) or C++. Deferred generation restores each function's saved options, and
  * peephole is not one of them (CMach_SetBackEndOptions), nor does `optimization_level 0` stop the peephole passes
  * (CodeGen.c gates them on copts.peephole only). Every CRI string of this library was built in one run
- * (May 9 2003 15:17:25-15:19:52, "Append: MW2407"). */
+ * (May 9 2003 15:17:25-15:19:52, "Append: MW2407").
+ * Round 16 (k7, GC/2.0, the library compiler): the measurements repeat (no pragma: initializer 16 lines, .bss by
+ * first use; file reversed with `-inline auto,deferred`: C functions and .rodata exact, converters as C functions
+ * with asm bodies 26 and 21 lines; tables extern here: 69). This is one translation unit: the initializer shares five
+ * coefficients and the 2^52 constant with fn_12_3B65C in one deduplicated pool, and MK Deception's link map names
+ * one cftyp422_ppc.o. Zero initializers (`{0}`, `{0.0f}`, `{0, 0}`, also with `explicit_zero_data off`) still go
+ * to .data. Any compiled reference to the five tables in .bss order between fn_12_3D144 and the initializer gives
+ * the retail object without the pragma (a test function), so the pragma stands for one early reference in that
+ * order. fn_12_3D144's set-up looks compiled (`addi r9,r8,0` off the pool base, srawi/addze, stack-slot locals,
+ * the GQR set-up scheduled among the loads), as in the converter Shadow the Hedgehog's CC0 project matches as C
+ * with asm statements; generated before the initializer, its hoisted order (y first) would set the pool order
+ * (Shadow needs a stand-in for exactly that). Inference: CRI generated both converters late as well. */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */
