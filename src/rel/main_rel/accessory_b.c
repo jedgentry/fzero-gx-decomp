@@ -138,7 +138,10 @@ void Check(void) {
      * Round 13: `s32 item` assigned through `(s16)` 12 rows (its extsh temporary colours before outer_count; all 120
      * function-scope orders and the block orders 12-50); the per-player body or the search as an inline helper 62;
      * fn_1_6B48 returning s16 32-67; the same under GC/2.5. Round 13: walking two element pointers as F-Zero AX does
-     * (r29/r28 stepped by 4), all 240 orders of a plain `s16 item` with them: 44 at best. */
+     * (r29/r28 stepped by 4), all 240 orders of a plain `s16 item` with them: 44 at best. Round 14: a one-caller
+     * inline getter `static inline s16 player_item(u32 i) { return fn_1_6B48(i); }` gives 0 rows (the s16 return
+     * makes the narrowed value a compiler temporary, the same steering as this carrier); used for CheckDisp's
+     * `id` too it costs CheckDisp 16 rows, an s32 getter 32, `register s16 item` 32, `item == -1` 57. */
     struct { s16 value; } item;
     u32 i;
     u32 j;

@@ -3047,7 +3047,12 @@ void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
      * `velocity = &work.pos` block after the loop and both arms of the if/else branch to it; every natural
      * spelling puts it in the loop preheader (19 rows: assignment before the loop, in the for-init, `&work.pos`
      * at the call, while form; ternary 67, if-then default 54; the assignment inside the loop body at its top, middle
-     * or before the call 19; all the same under GC/2.5). Round 13: the assignment in both if/else arms 38. */
+     * or before the call 19; all the same under GC/2.5). Round 13: the assignment in both if/else arms 38.
+ * Round 14 (mweppc IroLoop.c): retail's after-loop block is where IRO_FindLoops puts a loop preheader it creates
+ * itself (CreatePreHeader with no fall-through predecessor appends it at the end); that happens only when the loop
+ * test has no single outside predecessor ending in a jump. Structured C always gives one (the if/else join that
+ * enters the loop), which IRO reuses, so `&work.pos` lands in the preheader. Measured 19 with `break` in place of
+ * `return` (for and while), 25 with the arms swapped, 50 with the count as an inline helper, 60 through a pointer. */
     goto setup; /* fzgx-allow: S1 shared loop-entry setup is laid out after the loop in retail */
 loop:
     for (; n != 0; n--) {
