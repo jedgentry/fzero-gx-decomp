@@ -172,7 +172,10 @@ int ADXB_DecodeHeaderSpsd(AdxBasicDecoder *decoder, SpsdHeader *input, u32 input
 }
 
 /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the start of
- * ADX_DecodeInfoSpsd alive until register allocation (see there). */
+ * ADX_DecodeInfoSpsd alive until register allocation (see there). This is the class of owner decision C76
+ * (docs/DEVICE_DECISIONS.md), on the d21a proof: a GC/1.3.2 copy patched to treat stack-passed parameters as escaped
+ * from entry makes the plain body exact (4 lines -> 0), the cause of ADX_DecodeMono4/Ste4/InfoWav. The audit's
+ * objection to the earlier `#pragma scheduling 7450` form (the opposite of the escape) is resolved by that proof. */
 #pragma opt_dead_assignments off
 int ADX_DecodeInfoSpsd(SpsdHeader *header, int size, short *data_offset, signed char *encoding, signed char *bits,
                 signed char *block_align, signed char *channels, int *sample_rate, int *sample_count,
