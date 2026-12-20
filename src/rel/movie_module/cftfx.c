@@ -335,7 +335,11 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
     const u8 *luma;
     u32 *output0;
     u32 *output1;
-    /* REVIEW NOTE (inferred): the three loop steps are plain locals. Their registers (output_skip r28, y_step r27,
+    /* Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The set-up of
+     * y_step and rewind is a stand-in: the aligned stride is computed twice and rewind is built in two steps with a
+     * redundant `& ~15`, shaped so the optimizer creates the three values in retail's order; spellings with the same
+     * meaning differ (`& ~0xF` 0 lines, `& 0xFFFFFFF0` 18), so the original form is unknown (critic review, round 11).
+     * REVIEW NOTE (inferred): the three loop steps are plain locals. Their registers (output_skip r28, y_step r27,
      * rewind r26) follow from the optimizer step that makes each value (GC/1.3.2 allocator capture,
      * tools/capture/capture_native.py, 2026-12-19): `output_skip * 4` in the row-block tail is a loop invariant and is
      * hoisted first; y_step repeats the expression of rewind's first value, so it becomes a common subexpression next;
