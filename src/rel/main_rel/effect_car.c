@@ -3022,14 +3022,18 @@ void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32
 
 /* Set the translation column of the current matrix (locked cache). */
 
-/* REVIEW NOTE: `inline` is inferred from the code layout. Retail places the loop's entry block (`&work.pos`, kept in
+/* WARNING: compiler-diff device, not original code: `inline` only puts the body through the inline-candidate path;
+ * the original was most likely a body of at most 30 statements (an auto-inline candidate), not found (crit15 #85).
+ * Retail places the loop's entry block (`&work.pos`, kept in
  * r26) after the loop, where both arms of the if/else branch to it, and adds a branch around it. MWCC builds that layout
  * only when the arms already jump straight to the loop test before the IR optimizer finds the loop: then no block can
  * be reused as the loop preheader and IRO_FindLoops appends a new one at the end of the function (mweppc IroLoop.c,
  * CreatePreHeader with no fall-through predecessor). The arms' jumps are chained to the loop test only by
  * COpt_SimpleOptimizer, which CInline_GenFunc runs on the body of an inline function (an `inline` one, or an
  * auto-inline one of at most 30 statements; this body has more). The only caller (above) precedes the definition,
- * so the call is not inlined. Plain, the same body puts `&work.pos` before the loop (19 differing lines). */
+ * so the call is not inlined. Plain, the same body puts `&work.pos` before the loop (19 differing lines). Earlier
+ * device: a goto pair to a `setup` block after the loop (rounds 12-14). Dropping statements until the body is an
+ * auto-inline candidate flips to the retail layout too; the nearest such body found is 3 statements over. */
 inline void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     Vec3 pos;
     Vec3 dir;
