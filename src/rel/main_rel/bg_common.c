@@ -1458,7 +1458,7 @@ typedef struct StarterState {
 
 /* WARNING: compiler-diff device, not original code: one-caller inline with no evidence; the last pass index, one
  * fewer with four players. Retail recomputes it with a store and a conditional store at every loop test, which the
- * inline gives; measured without it: a ternary in the condition 232 rows, the goto-entered do/while it replaced. */
+ * inline gives; measured without it: a ternary in the condition 232 rows, the jump-entered do/while it replaced. */
 static inline s32 bg_pass_limit(s32 four_players) {
     s32 n = 2;
     if (four_players != 0) n = 1;

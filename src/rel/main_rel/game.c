@@ -1689,7 +1689,7 @@ extern s32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
 extern void fn_1_46A60(void);
 extern u32 fn_1_46A8C(u32);
-extern u32 fn_1_46B44(void *, volatile void *);
+extern u32 fn_1_46B44(void *, volatile void *); /* fzgx-allow: S2 the handle slots, see lbl_1_bss_8B5F4 */
 extern u32 fn_1_46C60(void);
 extern void fn_1_46EA8(u32);
 extern void fn_1_46EE8(void);
@@ -1948,7 +1948,7 @@ extern u8 lbl_1_bss_8B5F1;
    loader callbacks queued through fn_1_46B44, and retail rebuilds the array's address after each call, which the
    qualifier gives: with it game.c matches without the former fn_1_30054_prepare helper (all 158 functions), and
    sel.c needs the same qualifier (lane D6 measurements, 2026-12-20). */
-extern volatile u32 lbl_1_bss_8B5F4[8];
+extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see the REVIEW NOTE above */
 extern u8 lbl_1_bss_8E51D;
 #include "game/mode.h"
 
