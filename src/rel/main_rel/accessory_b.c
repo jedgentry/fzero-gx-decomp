@@ -137,7 +137,8 @@ void Check(void) {
      * The block that scopes the two counts belongs to the same steering: counts at function scope give 40 rows.
      * Round 13: `s32 item` assigned through `(s16)` 12 rows (its extsh temporary colours before outer_count; all 120
      * function-scope orders and the block orders 12-50); the per-player body or the search as an inline helper 62;
-     * fn_1_6B48 returning s16 32-67; the same under GC/2.5. */
+     * fn_1_6B48 returning s16 32-67; the same under GC/2.5. Round 13: walking two element pointers as F-Zero AX does
+     * (r29/r28 stepped by 4), all 240 orders of a plain `s16 item` with them: 44 at best. */
     struct { s16 value; } item;
     u32 i;
     u32 j;
