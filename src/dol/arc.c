@@ -124,7 +124,7 @@ s32 ARCConvertPathToEntrynum(ARCHandle *handle, u8 *pathPtr) {
             }
             stringPtr = (u8 *)(handle->FSTStringStart + stringOff(i));
             if (isSame(ptr, stringPtr) == TRUE) {
-                goto next_hier;
+                goto next_hier; // fzgx-allow: S1 the SDK path walk leaves the search loop this way
             }
         }
         return -1;

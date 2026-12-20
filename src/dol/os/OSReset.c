@@ -161,7 +161,7 @@ void OSResetSystem(int arg0, u32 arg1, int arg2) {
      * is 64 bytes; without it 48 (14 rows: stwu/stmw/lmw offsets). Tried: dead result locals
      * of OSDisableInterrupts (rc, rc2), u32[3], GC/1.2.5 and GC/1.1 without it: all 14 rows.
      * The CC0 SDK decomps pad this same function (sms char[0x10], tww/mkdd u32[3]); the
-     * original's 16 bytes are not known. `volatile` was not needed and is dropped. */
+     * original's 16 bytes are not known. The old qualifier on it was not needed and is dropped. */
     u8 resetWork[16];
     BOOL v0;
     OSSram *t5;
