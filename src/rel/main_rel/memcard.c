@@ -1512,13 +1512,6 @@ typedef struct B40State {
     f32 unk_38;
 } B40State;
 
-/* fn_1_B3900 */
-typedef union B40InputBits {
-    struct { u16 pad : 7; u16 value : 9; } a;
-    struct { u16 pad : 4; u16 value : 12; } b;
-    struct { u16 pad : 5; u16 value : 11; } c;
-} B40InputBits;
-
 /* fn_1_B4AC0 */
 typedef struct {
     u16 unk_0, unk_2;
@@ -9030,10 +9023,9 @@ void fn_1_B40C0(void *arg0)
             s->unk_24->unk_8 &= ~0x200;
             if ((done = s->unk_24->unk_8) & 0x8000) {
                 s->unk_3 = 27;
-            /* Sample controller input independently of work-state writes. */
-            } else if (((((B40InputBits *)&lbl_1_bss_9F8[0].pressed.buttons)->a.value >> 8) & 1)) {
+            } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 8)) {
                 s->unk_3 = 27;
-            } else if (((((B40InputBits *)&lbl_1_bss_9F8[0].pressed.buttons)->b.value >> 11) & 1) && !(done & 2)) {
+            } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 11) && !(done & 2)) {
                 if (s->unk_5 == 3 && s->unk_C != 0) {
                     while (CARDUnmount(s->unk_0) == -1) {}
                     fn_1_46B4(__OSCurrHeap, (void *)s->unk_C, "memcard.c", MC_LINE(0x1bd0));
@@ -9050,8 +9042,7 @@ void fn_1_B40C0(void *arg0)
                 s->unk_8 = -1;
                 s->unk_A = -1;
                 s->unk_2A &= ~4;
-            /* Sample the input and work pointer again for the format action. */
-            } else if ((((((B40InputBits *)&lbl_1_bss_9F8[0].pressed.buttons)->c.value >> 10) & 1)) && ((*(B40Work **)&s->unk_24)->unk_8 & 0x400)) {
+            } else if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 10) && (s->unk_24->unk_8 & 0x400)) {
                 s->unk_3 = 5;
                 s->unk_24->unk_8 &= ~0x400;
                 s->unk_24->unk_8 |= 0x200;
