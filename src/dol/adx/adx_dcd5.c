@@ -198,7 +198,14 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * 116 rows off. Tried: rounds 3-12 (EXP-t1, u1, a28a, d8): every source order, the escape family of the other
  * decoders alone (9 rows at best), C dead copies in place of the asm writes under this pragma (192-297 rows).
  * Round 13 (E3): the escape family alone (copies, compares, opt_dead_assignments off) with the gain update and the
- * sample decode/mix as inline helpers (their locals then number as temporaries): 129 to 319 rows. */
+ * sample decode/mix as inline helpers (their locals then number as temporaries): 129 to 319 rows.
+ * Round 13 (G4): MK Deception (CC0) has no C for this function to compare: it builds ADX_DecodeSte4AsMono and
+ * ADX_DecodeSte4AsSte from retail assembly sequences (only Ste4 and Mono4 are C there). With every other device
+ * kept, the dead arm replaced by one inline sample step (nibble * gain plus the prediction, clamped; with or
+ * without product/sum/shifted locals) is 45 rows off for the low left sample, 62 for both low samples or all
+ * four; through PredictSample 143 to 168. MK Deception's ADX_DecodeMono4 history update (the high sample kept in
+ * its own local and copied to the history at the end of the iteration) for the left channel: 101 to 233. The
+ * plain statement form stays the closest (6 rows). */
 #pragma opt_propagation off
 /* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
  * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`;
