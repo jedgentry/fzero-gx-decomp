@@ -35,3 +35,10 @@ seconds.
   candidate, a bit-field replacement, defined or used by asm, or (C++ only) used at a call with
   exception actions. A compound assignment ties a definition to the previous value and keeps one range.
 - `-inline always` (undocumented driver option) sets the same flag as `#pragma always_inline on`.
+- Conversion stack slots (`maketemporary`, CodeGen.c) are released only by `free_temporaries`, which runs at a label,
+  a goto, a conditional branch and a return statement. Every int-to-float conversion inside one statement takes a new
+  slot; an inlined function's return is a goto, so a conversion after an inline expansion reuses the slot
+  (interview.c fn_17_802C at PAL).
+- Copy/constant propagation also forwards a literal stored to a global into a later plain read of it (memcard.c
+  fn_1_B4AC0: `g = 0;` then `__rlwimi(g, ...)` gets the literal). A bit-field store's container is not an IR read, so
+  there the backend's value numbering forwards the stored register instead. Constant folding leaves `x | 0` as `ori`.

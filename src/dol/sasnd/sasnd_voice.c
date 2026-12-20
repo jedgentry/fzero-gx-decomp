@@ -1005,7 +1005,11 @@ static inline SndWave *GetBankWave(u16 sample) {
  * Measured, round 6 (rows against retail at PAL, base 90): a `SndVoice *v = &lbl_801A6C80->voice[voice]` local for every
  * voice site 1702..1790, with a second local for voice2 1866..2056, one only for the envelope 1252, a local copy of
  * lbl_801A6C80 1745..2439; all of them also fail at USA and JPN, where plain access is exact. Retail keeps voice * 280
- * in r26 and reloads the global each time, which none of these forms reproduces. */
+ * in r26 and reloads the global each time, which none of these forms reproduces.
+ * Round 8 (IR log of the PAL body, GC_2_6 model, same bytes): with plain access IRO_CommonSubs moves 36 common
+ * subexpressions against 19 with the helper; the inline's parameter copies make each site's envelope address a new
+ * expression, so it is not kept across the calls. Also 1481 (the plain count): the articulator chain as an inline
+ * helper used for both voices (by index or with the state), and `&...env`, `&...env[0]`, `(void *)...env`. */
 static inline void *VoiceEnv(SndState *state, s32 i) {
     return state->voice[i].env;
 }

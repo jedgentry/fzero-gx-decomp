@@ -96211,7 +96211,14 @@ static inline f32 fn_17_802C_Clamp(f32 v, f32 lo, f32 hi) {
  * fn_17_802C_Clamp) give 408 rows at PAL and are exact at USA/JPN; one fade helper with a direction flag 470 (200 at
  * USA/JPN). Conversely the PAL helper used at USA/JPN gives 212 rows, and a helper returning only the s32 remaining
  * frames (conversion left at the call site) is exact at PAL but 312 rows at USA/JPN. So no one source serves all three
- * regions, and the regions' code does not differ elsewhere in this function. */
+ * regions, and the regions' code does not differ elsewhere in this function.
+ * Round 8: the code generator frees conversion slots only at a label, jump, conditional branch or return statement
+ * (mweppc CodeGen.c free_temporaries); PAL retail evaluates the fade expression three times per clamp (three
+ * fn_80008E30 calls) and every conversion uses 8(r1), so each evaluation contains a statement boundary. An inline wrapper
+ * of the PAL frame conversion (`IV_UNPACK` as `iv_unpack(x) { return fn_80008E30(x); }`) does the same: fn_17_802C exact
+ * at PAL and all 79 functions of the file unchanged in all three regions. It is not adopted: the same wrapper breaks
+ * title.c fn_8_1394 (516 lines), live_camera.c fn_1_103B0 (30) and camera_b.c fn_1_AFC8 (32) at PAL, which call
+ * fn_80008E30 directly. The bare casts stay 282 lines at PAL under 1.3, 2.0p1 and 2.0p2 (1.2.5n 717, 1.3.2r 921). */
 #if VERSION == VERSION_PAL
 static inline f32 iv_ratio(s32 start, s32 frames) {
     return (f32)(start + frames - lbl_17_bss_20) / frames;

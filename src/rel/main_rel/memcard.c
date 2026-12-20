@@ -9338,7 +9338,13 @@ typedef void (*MemcardChannelFunc)(fn_1_B4AC0_Channel *);
  * destination as a real union of u8 and bit-field struct instead of a view (177), a named zero local for the first store (50,
  * unchanged), a second `= 0` per arm (170). A `stick` wider than u8 or u16 adds a `clrlwi` before the last insert, which only
  * shifts every later branch offset (169 lines). What remains is the allocator: retail's per-arm base `li r4,0` is a copy of the
- * stored zero that was not coalesced, here it shares the stored zero's register. */
+ * stored zero that was not coalesced, here it shares the stored zero's register.
+ * Round 8 (irolog, GC_2_6 model = GC/1.3.2 bytes): with the macro, IRO copy/constant propagation replaces the first insert's
+ * read of the byte by the literal 0 from `= 0` (the literal is then materialised in each arm). A bit-field store keeps its
+ * container out of IR propagation; the backend's value numbering then forwards the stored register instead (the shared
+ * zero above). Plain masks get the literal too, but constant folding leaves `(b & 0xF) | 0` as `ori r,r,0` (48 lines),
+ * `|=` folds to `clrlwi` (156), and the peephole only forms `rlwimi` from `or` of two registers. No C operator keeps a
+ * propagated zero in a register; the three regions' code here is the same. */
 #define PAD_FIELD_INSERT(reg, val, rot, mb, me) ((reg) = PPC_RLWIMI((reg), (val), (rot), (mb), (me)))
 #define SET_DIRS_LOW(val) PAD_FIELD_INSERT(lbl_1_bss_77309, (val), 0, 28, 31)
 #define SET_DIRS_HIGH(buttons) PAD_FIELD_INSERT(lbl_1_bss_77309, (buttons), 28, 24, 27)
