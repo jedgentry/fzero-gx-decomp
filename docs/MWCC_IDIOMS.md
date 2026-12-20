@@ -1545,6 +1545,15 @@ A file whose public functions are expanded in their callers was built with autom
 that is still called then had a pragma or was over one of the limits in the original
 (sfd_tim.c SFTIM_IsGetFrmTimeTunit, open).
 
+The size limit is transitive (CInline_InlineFunctionCheck, bottom-up mode, which is MWCC's default): a call is
+expanded only if the callee's size estimate is at most `inline_max_size` (512), and the estimate adds, recursively, the
+estimate of every callee of the callee that is itself expandable (declared `inline`, or automatic). So a three-line
+automatic candidate that calls an explicit `inline` function too big to expand is itself not expanded, and both calls
+stay. Measured 2026-12-19 with GC/1.3.2 on sfd_tim.c: sftim_IsGetFrmTime declared `inline` (estimate 439, printed by an
+instrumented build of the CC0 compiler, GC_2_6 model) makes its caller SFTIM_IsGetFrmTimeTunit 466; with the limit
+below 439 the whole file matches with no `dont_inline`, and emission order is unchanged. At the default 512 it does not:
+the reconstructed body is about 60 estimate units smaller than that would need. A body is never padded to pass the limit.
+
 ### Two reads that are not merged were two different expressions
 
 MWCC merges two reads of one expression when nothing is stored between them. Retail code that loads the same

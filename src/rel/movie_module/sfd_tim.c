@@ -593,7 +593,13 @@ int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
  * 2.0p1 and 2.0p2 change other functions of the file, so they are not this file's compiler; -O2, -O3, -O4,s and every
  * -opt switch leave it expanded. With `deferred` really removed (both -inline values replaced) the call stays, but only
  * because the callee is then defined after its caller; such a build emits functions in source order, so the source would
- * have to follow retail's address order, where this function precedes its caller and is expanded again. */
+ * have to follow retail's address order, where this function precedes its caller and is expanded again.
+ * Measured 2026-12-19 (CC0 MWCC inliner, instrumented; then GC/1.3.2): the one inliner rule that refuses an automatic
+ * candidate this small is the transitive size estimate, which adds the estimate of every expandable function it calls.
+ * Declared `inline`, sftim_IsGetFrmTime (over 30 statements, so never automatic) would count: its estimate is 439 and
+ * this function's 466, and with the limit (`inline_max_size`, default 512) below 439 the whole file matches without
+ * this pragma, both calls kept, order unchanged. At the default limit the reconstructed body is about 60 units short,
+ * so the original either had a larger sftim_IsGetFrmTime body, a lower limit, or this pragma; nothing shows which. */
 #pragma dont_inline on
 int SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, int value, int scale) {
     int ready;
