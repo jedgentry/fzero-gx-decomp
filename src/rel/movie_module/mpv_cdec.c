@@ -1,7 +1,7 @@
 #include "types.h"
 #include "msl/stdlib.h"
 #include "sofdec/mpv_context.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags); the other MPV units use the base -inline auto. Without it 313 objdump lines differ (fn_12_8A10 and fn_12_89D4). */
 extern void fn_12_4F18(DctFsriParams *params);
 
 s32 fn_12_72F4(MPVContext *context) {
