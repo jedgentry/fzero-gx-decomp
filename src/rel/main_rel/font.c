@@ -2132,7 +2132,12 @@ void fn_1_4A0D8(const char *s) {
              * empty `if` or an `else if` in the else, `!(image < 0)`, a shared inline predicate used as the test, a predicate
              * call with unused result in the arm, and a jump over the body. `else if (image >= 0)` after the empty arm gives
              * `blt; blt` (8 lines), not `bge +8; b`. Only a statement that survives the IR and emits nothing keeps the pair.
-             * GFZJ01 and GFZP01 retail have the same pair here, so the regions give no hint of the arm's content. */
+             * GFZJ01 and GFZP01 retail have the same pair here, so the regions give no hint of the arm's content.
+             * Round 9: the IR log (GC/2.5, valid) shows the empty arm is folded by IRO_RemoveRedundantJumps (its "branch around
+             * jump" rewrite) inside the IR fixpoint loop, which also runs label removal, propagation and dead-store removal; so
+             * a label, `(void)x;`, `x;`, an unused local `f32 ax = x;` or a `do { .. break; } while (0)` block all give 87.
+             * The whole draw block as an inline helper that returns the anchor is not inlined at default settings (959).
+             * F-Zero AX's main.dol (evidence only) has the same `bge +8; b` pair at the same test of the same function. */
             x = x;
         } else {
             if (pkt.flags & 0x400000) {
