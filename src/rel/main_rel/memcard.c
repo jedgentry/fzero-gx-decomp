@@ -9333,7 +9333,12 @@ typedef void (*MemcardChannelFunc)(fn_1_B4AC0_Channel *);
  * forwarded byte reload), but the second value numbering pass matches that `li` to the stored zero's `li` and turns it
  * into a copy, which colouring merges. It cannot match the intrinsic's `li`, which comes from the intrinsic's own `mr`
  * and keeps a third operand. A local `or` destination also escapes the match, but only when the zero reaches it through
- * a struct or union member read; a plain read of the u8 global is folded in the IR. See docs/MWCC_IDIOMS.md. */
+ * a struct or union member read; a plain read of the u8 global is folded in the IR. See docs/MWCC_IDIOMS.md.
+ * Round 11 (evidence search, all negative): no other Amusement Vision code shows the intrinsic's shape (an rlwimi into a
+ * register just set by li): none of Super Monkey Ball's 375 unmatched-asm rlwimi sites, nothing in F-Zero AX outside this
+ * same function (main.dol and every REL of three revisions), nothing else in this game. GX's register field macro is not
+ * the source either: its (size, shift) form writes the high nibble as a shift by 8 then rotate 4, and MWCC keeps that
+ * shift (`srawi; rlwimi rot 4`, 169-172 lines), where retail rotates the raw buttons by 28. */
 #define PAD_FIELD_INSERT(reg, val, rot, mb, me) ((reg) = PPC_RLWIMI((reg), (val), (rot), (mb), (me)))
 #define SET_DIRS_LOW(val) PAD_FIELD_INSERT(lbl_1_bss_77309, (val), 0, 28, 31)
 #define SET_DIRS_HIGH(buttons) PAD_FIELD_INSERT(lbl_1_bss_77309, (buttons), 28, 24, 27)
