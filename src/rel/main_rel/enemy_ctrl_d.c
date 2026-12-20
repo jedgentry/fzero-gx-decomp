@@ -143,7 +143,7 @@ static inline f32 progress_ratio(Progress *self) {
     return position / self->unk_68;
 }
 
-/* This file is built with `-opt nopropagation,nodeadstore` (units.json): retail's fn_1_12F4A8 shows neither
+/* This file is built with `-opt nopropagation,nodeadstore` (units.json, owner decision 2026-12-19, DECISIONS.md C76): retail's fn_1_12F4A8 shows neither
  * propagation nor dead-store removal (IR log, round 7: without them MWCC makes 36 propagations and removes 16 dead
  * assignments here), and with the flag all three functions of the file match plain C in all three regions.
  * REVIEW NOTE: the file flag is inferred from the code alone; no other build of this file is known. */
@@ -184,8 +184,8 @@ void fn_1_12F4A8(Machine *m) {
     Vec3 pt;
     Vec3 diff;
     Vec3 cross;
-    f32 lookScale; /* compiler-diff device locals, see the case 5-8 header */
-    s32 pedalCmp;
+    f32 lookScale; /* look-ahead constant held in a local, see the case 5-8 header */
+    s32 pedalCmp; /* stand-in, see the note in case 5-8 */
 
     level = lbl_1_bss_9C.difficulty;
     self = fn_1_8627C(m->id);
