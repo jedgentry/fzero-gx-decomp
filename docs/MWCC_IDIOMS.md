@@ -1370,7 +1370,13 @@ if GX's own bytes ask for it.
   block boundary between the definition and the use keeps `p` in a register, even when the branch that made the boundary is
   deleted later: `if (c) goto next; next:`, `while (1) { ...; break; }` and a one-iteration `for` all do it and leave no
   instruction. `do { } while (0)`, `if (1)`, an empty `if (c) { }` and inline functions do not. That is what retail shows in
-  sel_static_disp.c `fn_1_13EA9C`; the control flow that was there is unknown, so its pragma stays marked.
+  sel_static_disp.c `fn_1_13EA9C`. There the boundary is a switch on a local that holds a constant (the file's
+  format-to-alignment switch, `SET_TEXT_ALIGN(format)` with `format = 9`): a switch on a literal is deleted before
+  IRO_ExpressionPropagation, a switch on a variable only after it, because constant propagation runs first in the
+  same pass and conditionals are evaluated after both (mweppc IrOptimizer.c). The same holds for any branch whose
+  condition becomes constant only through copy propagation; an inline function's constant argument does not count,
+  the inliner substitutes an unmodified parameter directly. An inline function also changes auto-inline decisions
+  of its callers (fn_1_1358BC was then inlined into fn_1_13E080); a macro does not.
 - Look for `extern` declarations inside functions that disagree with the definition. sasnd_voice.c declared `fn_8005D258` as
   `s32 (..., u32, ...)` in two callers and defined it as `s16 (..., u8, ...)`; with the one true prototype the callers also
   need no `(s16)` re-assignment of the result.
@@ -1575,8 +1581,8 @@ expression, 0 with the object named in that one read, 190 with the name everywhe
 MWCC forms the address of a local where it is used (`addi r3,r1,40` at the call). A pointer variable that holds
 such an address is replaced by it, across any number of calls, by the passes behind `opt_propagation`; pointer
 analysis off alone does not stop that (GC/2.5), and passing the pointer through an inline function's parameter
-does not either. Retail code that works the address out once and keeps it in a saved register has no known plain
-source form (sel_static_disp.c fn_1_13EA9C, open).
+does not either. Only a basic-block boundary between definition and use keeps the pointer; see "Two more levers from
+the near-miss pass" for one that leaves no instruction (sel_static_disp.c fn_1_13EA9C, a switch on a local constant).
 
 ### lg.c was built by a compiler we do not have, and a model of it exists
 
