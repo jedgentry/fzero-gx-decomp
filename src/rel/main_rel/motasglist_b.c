@@ -433,7 +433,7 @@ void fn_1_4247C(Object4247C *object, u8 *entries, u8 *data) {
     u8 *p;
     u32 i;
     u32 length;
-    u32 next;
+    u32 size;
     u8 *quat;
     u8 *quat2;
 
@@ -484,16 +484,16 @@ void fn_1_4247C(Object4247C *object, u8 *entries, u8 *data) {
         *(u32 *)(object->entries + offset + 0xD0) = 0;
         fn_1_4247C_set((MotVec3 *)(object->entries + offset + 0xB8));
         lbl_8006D784(object->entries + offset + 0x88);
-        /* Name record: the name, its terminating NUL and padding to a multiple of 4. The record size is built
-         * with `+=` from the 1 for the NUL. REVIEW NOTE: inferred from the bytes: retail adds the padded length to
-         * 1 in a register of its own (`addi r0,len,1; add p,p,r0`). A plain `next = length + 1` is forwarded into
-         * `p += next` by expression propagation (IroPropagate.c accepts only `x = e` assignments) and comes out as
-         * `add p,p,len; addi p,p,1`; a constant `next += 1` is an increment and is propagated the same way. */
+        /* Record size: 1 for the NUL plus the name padded to 4.
+         * REVIEW NOTE: the spelling is inferred from the bytes. Retail keeps the size in its own register
+         * (`addi r0,len,1; add p,p,r0`). The more common `size = length + 1` is ruled out (6-8 lines): expression
+         * propagation only takes plain `x = e` assignments and forwards it into `p += size` (add, addi), and a
+         * constant `size += 1` is an increment that is folded the same way. */
         length = strlen((char *)p);
         length += 3 - (length & 3);
-        next = 1;
-        next += length;
-        p += next;
+        size = 1;
+        size += length;
+        p += size;
         offset += 0x18C;
         i++;
     }
