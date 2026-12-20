@@ -810,7 +810,7 @@ void fn_1_95C(void) {
          * at any declaration position 20-48 rows; a separate parts-name pointer as well, every pair of positions
          * 16-50 rows; reusing `machine` 20; `data + 0x1F04` inline 70. Round 13: own parts pointer with its own
          * counter for the parts loop, every pair of positions, best 14 (base and name pointers swap, and the shared
-         * index's zero copy is lost). */
+         * index's zero copy is lost). Round 14: without a `size` local (the call inline in the arena expression) 104: retail calls fn_1_15C35C before OSGetArenaHi, so `size` is real; every other local is live in the parts loop. */
         size = (u32)data + 0x1F04;
         for (j = 0; j < 3; j++) {
             group = (u8 *)size + j * fn_1_15C35C(6, 2, j + 7, j + 20) * 0xB4;

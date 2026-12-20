@@ -5800,7 +5800,7 @@ void fn_10_AE14(RaceSelect *cursor) {
        numbered below the loop's two strength-reduced pad pointers, so it takes r24 under them as in retail. A plain
        `s16 i` is a named local and takes r26 (34 lines; belog 2026-12-20). Measured without effect: declaration
        order, block scope, s8/u16/s32, sharing the counter with the second pad loop (56), pointer walks over
-       lbl_1_bss_9C8/9F8 (190-206), the loop or its body in an inline helper (34-46). */
+       lbl_1_bss_9C8/9F8 (190-206), the loop or its body in an inline helper (34-46). Round 14: u8 196, `i = i + 1` 195, do-while 35, while 36, `s16 i = 0` 36, per-port `PADStatus *`/`GamePad *` locals 42; the residue is only the rotation i/walkers r24/r25/r26. */
     struct { s16 value; } i;
     s32 dir;
     dir = 0;
