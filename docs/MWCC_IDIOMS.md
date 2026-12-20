@@ -1611,3 +1611,27 @@ uses it, so it stays a marked device.
 
 A plain, union-punned or pointer-punned `s32` slot keeps a dead store and forwards the load; no compiler build from 1.1 to
 2.7 and no `-opt` switch changes that. The SDK's own MSL `sqrtf` uses `volatile float y` for the same kind of round trip.
+
+### When a stack-passed parameter counts as escaped (ADX decoders, GC/1.3.2)
+
+The ADX decoders' devices (adx_dcd5.c, adx_bwav.c, adx_bsps.c) all make the stack slots of the stack-passed
+parameters "escaped", so the final scheduler orders their loads after the prologue's `stmw` (or a store through a
+pointer) as retail does. Read from the CC0 compiler source (`Alias.c`, the GC < 2.5 paths) and confirmed on real
+GC/1.3.2: a local or parameter joins the worst-case alias set only through its address in back-end PCode, when the
+address
+
+- is moved into a physical register before colouring (a call argument; an asm `mr r6, x`);
+- is the register operand of a non-memory instruction whose first operand is a low register number (a compare: the
+  CR field number passes the GPR test);
+- feeds arithmetic other than `add`/`addi`/`addis` (a shift, subtract, and, multiply).
+
+Measured on ADX_DecodeMono4 (copy of the parameter and `opt_dead_assignments off` kept, only the dead statement
+changed; 0 = retail's load order, 2 = the stock order): `&p == n` 0, `&p >> 1` 0, `&p - n` 0, `&p & n` 0,
+`&p * n` 0; `&p` alone 2, `&p + 4` 2, `&p + n` 2, `&p == 0` 2 (folded by the source optimizer). The membership lasts
+for the whole function, so an instruction deleted at colouring still counts. A live use stays in the output, and a
+dead one reaches PCode only when the source optimizer keeps it (the pragma, or a function with no source-level
+optimization, whose instructions retail lacks); an empty `if` on the address is dropped. irolog of the device body
+and the plain body (both reproduce GC/1.3.2's bytes) differ only in the copy and the plain body's loop-invariant
+hoist of the parameter: the decision is the back end's, not the source optimizer's. So no plain source compiled by a
+shipped compiler (all of 1.0 to 3.0a5.2 and 2.0p2 measured) gives retail's order; MK Deception's identical
+ADX_DecodeMono4 text gives that game's retail with stock GC/2.7. The devices stay marked.
