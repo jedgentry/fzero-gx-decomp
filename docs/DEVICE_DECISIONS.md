@@ -36,3 +36,14 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   access gives. `lbl_1_bss_3B2C` (load order only) stays a device. Not decided, still devices: the MK Deception
   `dont_inline` pragmas for the SFD/SFX outliers, FLAG_CLEAR as a macro, winning.c's flag, cftyp422, the OSReset
   pad and gxcache's GC/2.5.
+- **C81 (2026-12-20).** Four answers after the round-14 critic. (1) dol/av is one GC/2.5 library: all 17 units link
+  retail-exact under GC/2.5 in E, J and P, and the two that discriminate (gxcache.c, PAL gxutil.c) both need it;
+  gxcache.c's GC/2.5 is the library's build configuration, and mathutil's slerp takes plain input pointers (SMB1's
+  shape). (2) camera_c.c `-inline on,noauto` is the file's original build setting: the CC0 compiler source shows no
+  C form keeps its 1-10 statement helpers out of auto inlining, and F-Zero AX's camera editor also calls all eight.
+  (3) A one-caller inline whose existence compiled code in two games shows (GX and AX build the same post-call 0/1
+  value at the same site) is direct evidence, not a device: camera_b.c `special_course90` is a REVIEW NOTE. Other
+  one-caller inlines qualify only with the same two-game proof; sasnd_ctrl.c `SndSlotKeyOn` has none and stays a
+  device. (4) OSReset's 16-byte frame pad stands for an unrecovered construct of that SDK revision (ac/sms 16 bytes,
+  tww/mkdd/pikmin2/bfbb/mp4 12, sa2b/pikmin gated on the OS build version): it is a stand-in counted with the LOST
+  CODE stand-ins, not a device.
