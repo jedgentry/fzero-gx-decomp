@@ -608,7 +608,11 @@ return (*(u32 *)&x & 0x7F800000) == 0x7F800000;
 }
 #define CLAMPV90(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 static inline f32 scale_clamp90(f32 v, f32 k, f32 lo, f32 hi) { return CLAMPV90(v * k, lo, hi); }
-/* REVIEW NOTE: inferred helper (one caller): courses 0x21 and 0x57 take the special side offsets. */
+/* WARNING: compiler-diff device, not original code: one-caller inline predicate (courses 0x21 and 0x57 take the
+ * special side offsets) with no second caller or other evidence. Retail computes the course flag as a 0/1 value after
+ * the v3 test; measured without it: if/else flag, `||` with an assignment (360 rows) and the earlier label-and-jump form.
+ * Round 13: F-Zero AX has the same materialized 0/1 flag at the same site but no helper or second caller to show it was
+ * one; flag-variable forms 16-370 rows. */
 static inline s32 special_course90(void) {
 s16 c = fn_1_7B054();
 return c == 0x21 || c == 0x57;
@@ -1515,15 +1519,11 @@ void fn_1_B4D4(LiveCamera_fn_1_B4D4 *camera) {
                 camera->offset.values[i] =
                     (*((camera->offset.values) + i)) + (*((camera->velocity.values) + i));
             }
-            {
-    u32 fzgx_loop_i_7616;
-for (fzgx_loop_i_7616 = 0; fzgx_loop_i_7616 < 3; fzgx_loop_i_7616++) {
-                product_2 = scale2 * (*((camera->offset2.values) + fzgx_loop_i_7616));
-                camera->velocity2.values[fzgx_loop_i_7616] =
-                    ((*((camera->velocity2.values) + fzgx_loop_i_7616)) - product_2);
+            for (i = 0; i < 3; i++) {
+                product_2 = scale2 * (*((camera->offset2.values) + i));
+                camera->velocity2.values[i] =
+                    ((*((camera->velocity2.values) + i)) - product_2);
             }
-    i = fzgx_loop_i_7616;
-}
             for (i = 0; i < 3; i++) {
                 camera->velocity2.values[i] =
                     ((*((camera->velocity2.values) + i)) * damping);

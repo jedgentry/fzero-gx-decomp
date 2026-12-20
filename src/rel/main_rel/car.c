@@ -2339,7 +2339,7 @@ void* fn_1_7F518(s16 car_type, void* car, s32 initialize);
 void *fn_1_7F58C(s16 car_type, void *car, u8 suffix, s32 initialize);
 void fn_1_7F658(Car *arg0);
 void fn_1_7F934(void *arg0);
-void fn_1_7F954(Car *arg0, u32 arg1);
+void fn_1_7F954(Car *cars, s8 count);
 void fn_1_7FA04(Car *arg0);
 s32 fn_1_7FAA8(CarListEntry *list, s32 count);
 void fn_1_7FD7C(Fn7FD7CArg *arg0);
@@ -3045,7 +3045,6 @@ static f32 depth_fade_far(f32 z, f64 absZ) {
     return 1.0f - result;
 }
 
-/* VIEWS */
  
 /* car_test.c: the machine test scene (main.rel, one translation unit) */
 
@@ -3553,6 +3552,7 @@ void fn_1_7F658(Car *arg0) {
                 fn_1_46B4(__OSCurrHeap, (void *)v0, (const char *)lbl_1_data_1FFF0, 0x292);
                 arg0->parts = 0;
             }
+            /* always true: unk_394 is an array, so this tests its address (retail addic.), not unk_394[0] */
             if (arg0->unk_394 != 0) {
                 fn_1_A7728(arg0);
             }
@@ -3579,28 +3579,16 @@ void fn_1_7F934(void *arg0) {
 /* fzgx:end fn_1_7F934 */
 
 /* fzgx:begin fn_1_7F954 */
-void fn_1_7F954(Car *arg0, u32 arg1) {
-    s8 v0;
-    Car *v2;
-    void *v3;
-    void *v4;
-    v0 = arg1;
-{
-    s32 v1;
-    v1 = 0;
-    v2 = arg0;
-    while ((s8)v1 < v0) {
-    fn_1_7F658(v2);
-    v2++;
-    v1++;
-}
+void fn_1_7F954(Car *cars, s8 count) {
+    s8 i;
+
+    for (i = 0; i < count; i++) {
+        fn_1_7F658(&cars[i]);
     }
-    fn_1_46B4(__OSCurrHeap, arg0, (const char *)&lbl_1_data_1FFF0, 691);
-    v3 = lbl_1_bss_6D82C;
-    v4 = v3;
-    if (v3 != 0) {
-    fn_80071718(v4);
-    lbl_1_bss_6D82C = 0;
+    fn_1_46B4(__OSCurrHeap, cars, (const char *)&lbl_1_data_1FFF0, 691);
+    if (lbl_1_bss_6D82C != 0) {
+        fn_80071718(lbl_1_bss_6D82C);
+        lbl_1_bss_6D82C = 0;
     }
 }
 /* fzgx:end fn_1_7F954 */
@@ -3629,7 +3617,6 @@ void fn_1_7FA04(Car *arg0) {
 /* fzgx:end fn_1_7FA04 */
 
 /* fzgx:begin fn_1_7FAA8 */
-/* VIEWS2 */
 static inline s32 fn_1_7FAA8_impl(CarListEntry *list, s32 count, s32 initial) {
     u8 *base = (u8 *)lbl_1_data_1F1D8;
     s32 total;
@@ -4849,7 +4836,6 @@ void fn_1_818BC(Entry818BC *entries, u32 count, s32 mode) {
 /* fzgx:end fn_1_818BC */
 
 /* fzgx:begin fn_1_82724 */
-/* VIEWS */
 
 // functions or living in its .data block), layouts recovered from every access in the module.
 
@@ -4968,8 +4954,6 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
 /* fzgx:end fn_1_82724 */
 
 /* fzgx:begin fn_1_82C70 */
-/* VIEWS2 */
-/* VIEWS */
 /* the racer block (0x620 bytes); +0x474 is the controller port, -1 when none */
 
 /* the car object (0x440 bytes a machine) */
@@ -5203,7 +5187,7 @@ static u32 lbl_1_bss_6D97C = 0;
 // Registers the car callbacks and publishes the supplied car context.
 
 void fn_1_835E0(void *car_context, void *initial_state, void *callback_context) {
-    ((u32)fn_1_435C( (void *)((u32)(initial_state))));
+    fn_1_435C( (void *)((u32)(initial_state)));
     lbl_1_bss_6D970 = (u32)callback_context;
     fn_1_43E8(1);
     fn_1_3F8C(lbl_1_data_20714, fn_1_850C4, car_context, 9);
@@ -6232,46 +6216,21 @@ void fn_1_854D4(void) {
 
 /* fzgx:begin fn_1_85688 */
 void fn_1_85688(void) {
-    s8 j;
     s16 i;
-    u8 *cars;
     u32 t_2;
-    s32 cnt;
     u32 t;
 
     fn_1_56858((void *)lbl_1_bss_6D844, lbl_1_bss_6D84A);
     fn_1_46B4(__OSCurrHeap, lbl_1_bss_6D844, lbl_1_data_1FFF0, 0xdfa);
 
-    i = 0;
-    /* WARNING: compiler-diff device, not original code: the goto-built first loop. The second loop, the free at
-     * line 0x2b3 and the lbl_1_bss_6D82C release are fn_1_7F954 (same code and line), and the bound the goto loop
-     * reloads at its test is the count that fn_1_7F954 takes, so the original is probably
-     * `for (i = 0; i < lbl_1_bss_6D84A; i++) {...} fn_1_7F954(lbl_1_bss_6D83C, lbl_1_bss_6D84A);` with fn_1_7F954
-     * inlined: 10 rows (the &lbl_1_bss_6D85C address temp takes r27, retail r28); with a `cars` local, 8 rows
-     * (cars and the inlined walker swap r27/r28). 24 declaration orders and the helper/direct forms of the
-     * lbl_1_bss_6D85C release do not move it; `for`/`while` with `cnt =` in the condition: 12 rows. */
-    goto loop1_test; /* fzgx-allow: S1 marked device above */
-loop1_body:
-    if (lbl_1_bss_6D83C[i].unk_324 != -1) {
-        fn_1_12A734(lbl_1_bss_6D83C[i].unk_324);
-        lbl_1_bss_6D83C[i].unk_324 = -1;
+    for (i = 0; i < lbl_1_bss_6D84A; i++) {
+        if (lbl_1_bss_6D83C[i].unk_324 != -1) {
+            fn_1_12A734(lbl_1_bss_6D83C[i].unk_324);
+            lbl_1_bss_6D83C[i].unk_324 = -1;
+        }
     }
-    i++;
-loop1_test:
-    cnt = (s8)lbl_1_bss_6D84A;
-    if (i < cnt) goto loop1_body; /* fzgx-allow: S1 marked device above */
+    fn_1_7F954(lbl_1_bss_6D83C, lbl_1_bss_6D84A);
 
-    cars = (u8 *)lbl_1_bss_6D83C;
-    for (j = 0; j < cnt; j++) {
-        fn_1_7F658((void *)(cars + j * 0x440));
-    }
-    fn_1_46B4(__OSCurrHeap, cars, lbl_1_data_1FFF0, 0x2b3);
-
-    t = (u32)lbl_1_bss_6D82C;
-    if (t) {
-        fn_80071718((void *)t);
-        lbl_1_bss_6D82C = 0;
-    }
     t = (u32)lbl_1_bss_6D840;
     if (t) {
         fn_1_46B4(__OSCurrHeap, (void *)t, lbl_1_data_1FFF0, 0xdff);

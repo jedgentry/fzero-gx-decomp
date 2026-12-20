@@ -358,7 +358,7 @@
   "type": "BgForCamera"
  },
  "lbl_1_bss_8B5F4": {
-  "type": "u32 [8]"
+  "type": "volatile u32 [8]"
  },
  "lbl_1_bss_6D620": {
   "type": "FogChannel [4]"

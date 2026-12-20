@@ -7817,7 +7817,7 @@ void fn_1_216C0(void *arg0, void *arg1, void *arg2) {
     int local;
 
     local = 0;
-    ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)((int *)(&local)), 0));
+    fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)((int *)(&local)), 0);
 }
 /* fzgx:end fn_1_216C0 */
 

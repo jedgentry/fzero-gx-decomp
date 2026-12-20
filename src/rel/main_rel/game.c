@@ -1689,7 +1689,7 @@ extern s32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
 extern void fn_1_46A60(void);
 extern u32 fn_1_46A8C(u32);
-extern u32 fn_1_46B44(void *, void *);
+extern u32 fn_1_46B44(void *, volatile void *); /* fzgx-allow: S2 the handle slots, see lbl_1_bss_8B5F4 */
 extern u32 fn_1_46C60(void);
 extern void fn_1_46EA8(u32);
 extern void fn_1_46EE8(void);
@@ -1944,7 +1944,11 @@ extern u8 lbl_1_bss_6F317;
 extern u8 lbl_1_bss_6F31A;
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
-extern u32 lbl_1_bss_8B5F4[8];
+/* REVIEW NOTE: the volatile qualifier is inferred (pending an owner ruling). The handle slots are written later by
+   loader callbacks queued through fn_1_46B44, and retail rebuilds the array's address after each call, which the
+   qualifier gives: with it game.c matches without the former fn_1_30054_prepare helper (all 158 functions), and
+   sel.c needs the same qualifier (lane D6 measurements, 2026-12-20). */
+extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see the REVIEW NOTE above */
 extern u8 lbl_1_bss_8E51D;
 #include "game/mode.h"
 
@@ -4428,14 +4432,6 @@ static inline void *fn_1_30054_name(u8 id)
     return lbl_1_data_2A8D8[lbl_1_data_2B0D4[id]];
 }
 
-/* The work block arrives as a void pointer. With a typed `&lbl_1_bss_8B5F4` argument, MWCC keeps the address in r27
-   across the call; retail builds it again. */
-static inline void fn_1_30054_prepare(void *arg)
-{
-    u32 *work = arg;
-    fn_1_46A8C(work[1]);
-}
-
 void fn_1_30054(void)
 {
     s16 a;
@@ -4459,7 +4455,7 @@ void fn_1_30054(void)
     lbl_1_bss_25CC4 = fn_1_3F8C("BackGroundDisp", BackGroundDisp, NULL, 0xa);
 
     if (lbl_1_bss_960 != 10 && lbl_1_bss_960 != 12) {
-        fn_1_30054_prepare(lbl_1_bss_8B5F4);
+        fn_1_46A8C(lbl_1_bss_8B5F4[1]);
         lbl_1_bss_8B5F4[4] = lbl_1_bss_8B5F4[1];
         fn_1_3F75C();
         if (lbl_1_bss_25CC8 != 0 && lbl_1_data_5B7C != 2) {

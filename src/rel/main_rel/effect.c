@@ -2633,8 +2633,6 @@ void fn_1_59CC4(void) {
 /* fzgx:begin fn_1_59CC8 */
 /* +0x0 = 60.0f */
 
-/* placeholder, replaced below */
-
 void fn_1_59CC8(EffectObject *arg0) {
     if (arg0->timer == 0) {
         u32 seed = (0x41C64E6D * lbl_1_data_1D628) + 0x3039;
@@ -5962,7 +5960,12 @@ void fn_1_62E9C(EffectObject *e) {
         /* WARNING: compiler-diff device, not original code: the self-assignment `dist = dist;`. Retail evaluates the
          * distance twice (compare, then the else arm) and keeps an empty then arm (`bge else; b join`); the
          * self-assignment gives that arm. Measured without it: MIN ternary, empty then arm, `if (!(dist < d))`
-         * and `;` arm 21 rows each; `if (dist >= d) dist = d;` 4 rows (cror/bne for bge/b). */
+         * and `;` arm 21 rows each; `if (dist >= d) dist = d;` 4 rows (cror/bne for bge/b). irolog: an empty then
+         * arm is folded by IroJump (its branch-around-jump removal); `(void)0;`, `(void)dist;`, `dist;`, `{}`,
+         * `dist *= 1.0f;`, `dist += 0.0f;` and a jump to the loop end are folded too (21). belog: a MIN ternary's temporary cannot
+         * coalesce with the named dist ("both virtual, not both temporaries"), leaving an `fmr` (21 under GC/1.3.2,
+         * 2.0-2.7; worse under 1.x). Only a self-assignment keeps the arm. Round 13: a `register` ternary 21, the
+         * ternary with double arms 23, the negated ternary 25. */
         if (dist < eff_dist_to(e, &cam)) {
             dist = dist;
         } else {

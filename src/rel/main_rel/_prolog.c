@@ -805,7 +805,13 @@ void fn_1_95C(void) {
 
         /* the custom parts from 0x1F04: 25 bodies, 25 cockpits, 25 boosters, all named 0x238053C0 */
         name = (char *)(fn_1_15C35C(458, 0x140000, 0x645892, 0x1C5892) + 0x53C0);
-        size = (u32)data + 0x1F04; /* size is free again: it holds the parts base (retail register order) */
+        /* WARNING: compiler-diff device, not original code: the u32 `size` is reused to hold the parts base
+         * pointer only for retail's callee-saved order. Measured (GC/1.3.2 and GC/2.5): an own `u8 *parts` local
+         * at any declaration position 20-48 rows; a separate parts-name pointer as well, every pair of positions
+         * 16-50 rows; reusing `machine` 20; `data + 0x1F04` inline 70. Round 13: own parts pointer with its own
+         * counter for the parts loop, every pair of positions, best 14 (base and name pointers swap, and the shared
+         * index's zero copy is lost). */
+        size = (u32)data + 0x1F04;
         for (j = 0; j < 3; j++) {
             group = (u8 *)size + j * fn_1_15C35C(6, 2, j + 7, j + 20) * 0xB4;
             for (i = 0; i < fn_1_15C35C(2, 6, 7, 20); i++) {
