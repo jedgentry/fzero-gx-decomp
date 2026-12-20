@@ -441,7 +441,12 @@ static inline f32 mot_vec_sq_len(const MotVec3 *v) {
  *   (`add adv,len,pad; addi next,adv,1`, next in r0). `len = len + 1` and `len = 1 + len` become increments and are
  *   propagated; embedded `(next = ...)` forms are forwarded in the second optimizer pass after the dead inner store goes;
  *   one-return inline helpers, const block locals and a for-loop increment change nothing. F-Zero AX (evidence only) has
- *   the same tail and cursor steps in its copy of this function. */
+ *   the same tail and cursor steps in its copy of this function.
+ * - Round 10 (compiler source read): the forward is blocked only by a second read of `next` in the block, a read in
+ *   another block reached by the definition, a branch target between definition and use, or a redefinition of
+ *   `adv`/`length` in between; retail has none of these. The end label of an inlined helper is not a block boundary
+ *   (unreferenced labels are removed before propagation runs): an out-parameter helper `size(p, &next)` gives 8 lines.
+ *   A local struct member or one-element array for `next`, casts on the use and `&p[next]` are forwarded too. */
 #pragma opt_propagation off
 static inline void fn_1_4247C_set(MotVec3 *v) {
     v->x = 1.0f;
