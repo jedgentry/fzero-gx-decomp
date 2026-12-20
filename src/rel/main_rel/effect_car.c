@@ -1436,17 +1436,15 @@ void fn_1_6AF70(EffectCarObj *arg0, Vec3 *arg1) {
     u16 t13;
     u16 t14;
     u16 t15;
-    /* 3 instruction(s) not lifted: see the ??? markers */
     total = (0.0f);
     lbl_8006DD14( (void *)arg0->unk_B8, &loc_2C);
     v0 = arg0->unk_38;
     *(u16 *)((u8 *)&loc_5C + 26) = 0;
     v1 = &v0->unk_244[0];
     if (fn_1_58C4() >= 2 || (s8)v0->unk_475 == -1) {
-        if ((*((struct fn_1_6AF70_lbl_801A66A0 *)&lbl_801A66A0)).unk_0 % 5 != 0) goto done; /* Keep the verified branch to done. */
+        if ((*((struct fn_1_6AF70_lbl_801A66A0 *)&lbl_801A66A0)).unk_0 % 5 != 0) return;
     }
-    v75 = 4;
-outer_loop:
+    for (v75 = 4; v75 > 0; v75--, v1++) {
     v5 = v1->unk_0;
     v7 = 0;
     if ((v5 & 0x2) == 0 && (v5 & 0x4) != 0) {
@@ -1463,15 +1461,15 @@ outer_loop:
     MATHUTIL_DOT_3(v32, dx, dy, dz, nx, ny, nz);
     v6 = v32;
     if (v32 > (0.0f)) {
-        if (v75 == 3 || v75 == 1) goto next_side; /* Keep the verified branch to next_side. */
+        if (v75 == 3 || v75 == 1) continue;
     } else {
-        if (v75 == 4 || v75 == 2) goto next_side; /* Keep the verified branch to next_side. */
+        if (v75 == 4 || v75 == 2) continue;
         v7 = 1;
         v6 *= (-1.0f);
     }
     v4 = (1.0f);
     v6 = v6 - v4;
-    if (v6 < (0.0f)) goto next_side; /* Keep the verified branch to next_side. */
+    if (v6 < (0.0f)) continue;
     {
     {
     {
@@ -1532,9 +1530,7 @@ outer_loop:
     v8 = fn_1_6AF70_trail_length((const fn_1_6AF70_Vec *)&loc_14, (const fn_1_6AF70_Vec *)&loc_8);
     v9 = v8;
     fn_1_6AF70_trail_count(v8, &v10);
-    v11 = 0;
-    goto inner_test; /* Bottom-tested particle-count loop. */
-inner_loop:
+    for (v11 = 0; v11 < v10; v11++) {
     v64 = v9 / v8;
     v65 = ((1.0f)) - v64;
     *(u32 *)((u8 *)&loc_5C + 16) = fn_1_6AF70_life(v6);
@@ -1582,22 +1578,15 @@ inner_loop:
     loc_5C[7] = ((0.800000012f)) * v74;
     loc_5C[9] = v4;
     fn_1_58F50(&loc_5C);
-    v11++;
     v9 = v9 - ((2.0f));
-inner_test:
-    if (v11 < v10) goto inner_loop; /* Particle-count loop back edge. */
     }
     }
     }
     }
-next_side:
-    v75--;
-    v1++;
-    if (v75 > 0) goto outer_loop; /* Iterate four car sides. */
+    }
+    }
     v4 = (0.5f);
     lbl_1_bss_6F3A4.unk_0[v0->index] = v4 * total;
-done:
-    return;
 }
 #undef loc_20
 #undef loc_24
@@ -3205,6 +3194,10 @@ void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     } else {
         n = 3;
     }
+    /* WARNING: compiler-diff device, not original code: the goto pair to `setup` and back. Retail places the
+     * `velocity = &work.pos` block after the loop and both arms of the if/else branch to it; every natural
+     * spelling puts it in the loop preheader (19 rows: assignment before the loop, in the for-init, `&work.pos`
+     * at the call, while form; ternary 67, if-then default 54). */
     goto setup; /* fzgx-allow: S1 shared loop-entry setup is laid out after the loop in retail */
 loop:
     for (; n != 0; n--) {
