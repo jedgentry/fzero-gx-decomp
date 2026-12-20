@@ -325,7 +325,7 @@ MPVContext *fn_12_CCC4(MPVContext *handle) {
     return handle;
 }
 
-void fn_12_CCB0(const MPVContext *movie, s32 *decoded, s32 *skipped) {
+void fn_12_CCB0(MPVContext *movie, s32 *decoded, s32 *skipped) {
     *decoded = movie->dct_state.decoded;
     *skipped = movie->dct_state.skipped;
 }

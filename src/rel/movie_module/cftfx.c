@@ -191,7 +191,7 @@ void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height) {
 /* fn_12_3DF08, from the CC0 MK Deception decomp (cftfx.c) */
 
 
-void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destination) {
+void fn_12_3DF08(CFTYcc420Planar *source, CFTArgb8888Output *destination) {
     s32 block_y;
     s32 block_x;
     s32 width_in_blocks = destination->width / 4;
@@ -244,7 +244,7 @@ void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destina
 
 typedef float CFTArgbTable[3][256][4];
 
-u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table) { s32 rewind;
+u32 fn_12_3DCF0(CFTYcc420Planar *source, CFTArgb8888Output *destination, u8 *table) { s32 rewind;
     s32 output_skip;
     const u8 *y = source->y;
     const u8 *row4;
@@ -323,7 +323,7 @@ typedef struct MovieDst {
 
 /* Packs the luma of every 4x4 pixel block through a table of 32-bit entries: the high halves go to the first 32 bytes
  * of the GX RGBA8 tile (alpha, red) and the low halves to the second 32 bytes (green, blue). */
-void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, const u32 *table) {
+void fn_12_3DBE0(CFTYcc420Planar *source, MovieDst *destination, u32 *table) {
     s32 width;
     u32 offset3;
     u32 a;

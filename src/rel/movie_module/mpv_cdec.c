@@ -125,7 +125,7 @@ void fn_12_77F4(MPVContext *context, s32 index, MPVBlockOffsets *offsets, MPVPla
 
 /* MWCC lays out .bss objects defined after the code in reverse definition order. */
 
-extern void fn_12_7E58(const f64 *blocks, MPVBlockOffsets *offsets, MPVPlaneSet *planes);
+extern void fn_12_7E58(f64 *blocks, MPVBlockOffsets *offsets, MPVPlaneSet *planes);
 extern void fn_12_847C(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets, MPVPlaneSet *planes,
                        const MPVMotionInfo *motion);
 extern void fn_12_80BC(f64 *output, MPVMacroblockSources *sources, s32 mask);
@@ -269,7 +269,7 @@ void fn_12_7940(MPVContext *m, s32 n) {
 
 /* Copies a decoded macroblock (six 8x8 blocks of 8-byte rows, read in order) to the frame: the two
  * 8-row chroma blocks, then the 16x16 luma area as left/right halves. */
-void fn_12_7E58(const f64 *blocks, MPVBlockOffsets *offsets, MPVPlaneSet *planes) {
+void fn_12_7E58(f64 *blocks, MPVBlockOffsets *offsets, MPVPlaneSet *planes) {
     u32 stride;
     u8 *dst;
     u8 *dst_right;
@@ -525,7 +525,7 @@ void fn_12_87FC(MPVContext *context) {
         context->frame_buffers.output_rfb = output + 48;
         fn_12_8344(output, sources, context->cbp_mask);
     }
-    fn_12_7E58((const f64 *)sources->prediction0, &block, forward + 1);
+    fn_12_7E58((f64 *)sources->prediction0, &block, forward + 1);
 }
 
 /* Clips the six IDCT blocks into their output blocks and copies each to `output`. The eight clipped
