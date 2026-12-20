@@ -3026,7 +3026,7 @@ void* fn_1_7F518(s16 car_type, void* car, s32 initialize);
 void *fn_1_7F58C(s16 car_type, void *car, u8 suffix, s32 initialize);
 void fn_1_7F658(Sig_fn_1_7F658_Car *arg0);
 void fn_1_7F934(void *arg0);
-void fn_1_7F954(u32 arg0, u32 arg1);
+void fn_1_7F954(Car *cars, s8 count);
 void fn_1_7FA04(u32 arg0);
 s32 fn_1_7FAA8(CarListEntry *list, s32 count);
 void fn_1_7FD7C(Fn7FD7CArg *arg0);
