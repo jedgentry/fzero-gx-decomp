@@ -19,7 +19,6 @@
 #include "sofdec/sj.h"
 #include "rel/main_rel/task.h"
 #include "rel/main_rel/task_manager.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags, shared with record.c; sel_b.c and name_entry.c use the base -inline auto and change under noauto). Without it 19568 objdump lines differ (most in fn_10_6518, fn_10_B2C8 and fn_10_9788). Round 13: still needed under GC/2.5, now the game compiler (19568 objdump lines without it); retail calls helpers that auto inlining folds in. */
 /* ---- sel.c: character, course and machine select (fze.sel.rel, first translation unit) ---- */
 
 /* __LINE__ of an allocation call after fn_10_B2C8: the Japanese file is 19 lines shorter there. */
@@ -2635,6 +2634,10 @@ s16 fn_10_3D64(void) {
 /* fzgx:end fn_10_3D64 */
 
 /* fzgx:begin fn_10_3DE0 */
+/* REVIEW NOTE: the three guard returns are inferred from the inliner. sel.rel is built with automatic inlining
+ * (sel_b.c and name_entry.c expand their small helpers), and MWCC expands a function of at most 30 statements
+ * by itself; retail still calls this one from fn_10_5230, so the original had more than 30. One combined `if`
+ * around the body has 28 and is expanded; separate guards are 33 and give the same code. */
 void fn_10_3DE0(u8 index, MachineRecord *entries, s16 slot) {
     u32 i = index & 0xff;
     MachineRecord *entry = &entries[i];
@@ -2643,35 +2646,41 @@ void fn_10_3DE0(u8 index, MachineRecord *entries, s16 slot) {
     u8 old_value;
     u8 value;
 
-    if ((entry->flags & ((u32)1 << 31)) != 0 && entry->entrant.emblem_count <= 4 &&
-        entry->entrant.emblem_count != 0) {
-        fn_1_13F848(index);
-        fn_1_13F974(index);
-        result = fn_1_13F8B0(index);
-        object = fn_1_13F9DC(index);
-        old_value = entry->entrant.car;
-        value = entry->car;
-
-        if (entry->flags & 0x40000000) {
-            object->flags390 |= 0x04000000;
-            object->data3a0 = &lbl_10_bss_493A0[i * 0xa20];
-        } else {
-            entry->entrant.car = value;
-            *(CopyData *)object =
-                *(CopyData *)((u8 *)((u32)lbl_10_bss_49380) + value * 0x440);
-        }
-
-        object->slot3ba = slot;
-        object->result3a4 = fn_1_7F254(entry, (1 << object->slot3ba));
-        result->object = object;
-        result->kind4 = 4;
-        result->cb10424 = fn_1_FD324;
-        result->cb10428 = fn_1_FDC00;
-        result->cb1042c = fn_1_FD27C;
-        result->zero10420 = 0;
-        fn_1_FD844(entry, result);
-        entry->entrant.car = old_value;
+    if ((entry->flags & ((u32)1 << 31)) == 0) {
+        return;
     }
+    if (entry->entrant.emblem_count > 4) {
+        return;
+    }
+    if (entry->entrant.emblem_count == 0) {
+        return;
+    }
+    fn_1_13F848(index);
+    fn_1_13F974(index);
+    result = fn_1_13F8B0(index);
+    object = fn_1_13F9DC(index);
+    old_value = entry->entrant.car;
+    value = entry->car;
+
+    if (entry->flags & 0x40000000) {
+        object->flags390 |= 0x04000000;
+        object->data3a0 = &lbl_10_bss_493A0[i * 0xa20];
+    } else {
+        entry->entrant.car = value;
+        *(CopyData *)object =
+            *(CopyData *)((u8 *)((u32)lbl_10_bss_49380) + value * 0x440);
+    }
+
+    object->slot3ba = slot;
+    object->result3a4 = fn_1_7F254(entry, (1 << object->slot3ba));
+    result->object = object;
+    result->kind4 = 4;
+    result->cb10424 = fn_1_FD324;
+    result->cb10428 = fn_1_FDC00;
+    result->cb1042c = fn_1_FD27C;
+    result->zero10420 = 0;
+    fn_1_FD844(entry, result);
+    entry->entrant.car = old_value;
 }
 /* fzgx:end fn_10_3DE0 */
 

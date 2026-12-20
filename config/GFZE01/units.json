@@ -15982,9 +15982,7 @@
     "mw_version": null,
     "extra_cflags": [
       "-fp_contract",
-      "off",
-      "-inline",
-      "on,noauto"
+      "off"
     ],
     "split_resize_for": {
       "GFZP01": {
