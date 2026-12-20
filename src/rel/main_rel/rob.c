@@ -5686,7 +5686,10 @@ static inline void fn_1_92554_items(AvModel *node, Car92554 *car) {
  * with the helper, base's address is taken when copy propagation runs, so base = constant is not propagated; its
  * loop webs become split temporaries created after p's, coloured after p (p r20, base r21). Every constant spelling
  * is propagated and hoisted as an earlier `lis` temporary that is coloured first and takes r20. F-Zero AX main.dol
- * 8009dea8 (the same function) keeps the same order (base r24 above p r23) and does not show the source form. */
+ * 8009dea8 (the same function) keeps the same order (base r24 above p r23) and does not show the source form.
+ * Round 14: `base` as the model data (as in the GUSTER/GOROH blocks) and p as the matrix: 28; the two wheel loops as
+ * one inline helper called twice: p lands in r20, but the helper's counter and the hoisted `lis` swap (48-94 over 30
+ * local orders); indexed `ra[w]`/`prev[w]` loops: 56, with this helper as well. */
 static inline void fn_1_92554_mtxA(u8 **mtx) {
     *mtx = (u8 *)mathutilData;
 }

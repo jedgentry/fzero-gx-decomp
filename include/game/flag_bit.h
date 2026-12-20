@@ -48,7 +48,10 @@
  *   (IRO_GetExprKills, IroCSE.c), and the IR log shows __rlwinm as a Funccall node. Of these only a call-like node
  *   emits no code of its own. The back end's local load reuse cannot merge the two loads, which sit in different blocks.
  * F-Zero AX's optimized modules (fz.title.rel 9000e7c4, fz.sel.rel 9002867c) reload the pointer the same way, which
- * fits an intrinsic but does not prove it; SMB1 (same studio, older compiler) clears with plain `&= ~` throughout. */
+ * fits an intrinsic but does not prove it; SMB1 (same studio, older compiler) clears with plain `&= ~` throughout.
+ * Against one shared clear macro (measured 2026-12-20, every single-bit clear of 18 files rewritten with it): 12
+ * functions in 8 files need the plain form, among them sel.c fn_10_3A98 (bit 30 of a flag word in the same sel module,
+ * 10 lines with the macro), winning.c fn_15_1F4 (15), coli_b.c fn_1_287E8 (15), game.c, interview.c, emblem.c, memcard.c. */
 #define FLAG_CLEAR(word, n) ((word) = PPC_RLWINM((word), 0, (32 - (n)) & 31, (30 - (n)) & 31))
 
 #endif
