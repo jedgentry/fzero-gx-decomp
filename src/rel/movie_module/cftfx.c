@@ -357,7 +357,8 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
      * do not rotate it; the mweppc IR log does not reproduce this function under any 2.x build.
      * Measured 2026-12-19 (whole file): only GC/1.3.2 builds this file (1.3, 1.3.2r, 2.0-2.7, 1.2.5n each change other
      * functions); with the carriers and the load-order view below removed no -O level and no -opt switch closes this function
-     * (74 lines at best) without breaking a sibling. */
+     * (74 lines at best) without breaking a sibling. Measured 2026-12-19 (r10): unchanged after the view was replaced by the
+     * packed-word-through-b form (plain s32 locals 74 with or without zeros); m24a's carrier-free bodies stay at 4. */
     struct { s32 value; } output_skip;
     struct { s32 value; } y_step;
     struct { s32 value; } rewind;
@@ -368,7 +369,7 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
     /* REVIEW NOTE (inferred): the first pair (output0[1]) goes through two named temporaries; the second pair (output1[1])
      * reuses a and b. Measured 2026-12-19: the same statements through a static inline helper, a macro or a block with
      * these two locals give identical code; reusing a and b at both sites is 54 diff lines, named temporaries at both
-     * sites 96. Only the first pair's temporaries are needed, so they are plain locals here (no helper). */
+     * sites 96 (with the packed words built in b: 62). Only the first pair's temporaries are needed, so they are plain locals here (no helper). */
     u32 low_entry;
     u32 high_entry;
 
@@ -396,26 +397,26 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
                 offset2 = (pixels >> 6) & 0x3FC;
                 b = *(const u32 *)((const u8 *)table + offset0);
                 a = *(const u32 *)((const u8 *)table + offset1);
-                output0[0] = (b & 0xFFFF0000) | (a >> 16);
+                /* REVIEW NOTE (inferred): each packed word is built in b and then stored. Measured 2026-12-19 (GC/1.3.2 allocator
+                 * capture): at the last pair this keeps `b = table[offset3]` in b's own live range instead of forwarding the
+                 * load into the store expression, so the load from offset2 is scheduled first and offset3 keeps r11 as in
+                 * retail. Storing the expression directly is 8 diff lines (loads swapped), building the word in a instead of
+                 * b 16 to 26; the other three sites compile the same either way and use the same form. */
+                b = (b & 0xFFFF0000) | (a >> 16);
+                output0[0] = b;
                 low_entry = *(const u32 *)((const u8 *)table + offset3);
                 high_entry = *(const u32 *)((const u8 *)table + offset2);
-                output0[1] = (high_entry & 0xFFFF0000) | (low_entry >> 16);
+                b = (high_entry & 0xFFFF0000) | (low_entry >> 16);
+                output0[1] = b;
                 output0 += 2;
                 a = *(const u32 *)((const u8 *)table + offset0);
                 b = *(const u32 *)((const u8 *)table + offset1);
-                output1[0] = (a << 16) | (b & 0xFFFF);
+                b = (a << 16) | (b & 0xFFFF);
+                output1[0] = b;
                 a = *(const u32 *)((const u8 *)table + offset2);
-                /* WARNING: compiler-diff device, not original code: volatile view keeps the order of the two table
-                 * loads; plain load 8 diff lines. Measured 2026-12-19: the two loads come out in the other order (offset3
-                 * first); the order of the offset definitions (all 24), b-before-a source order, fresh locals, a block
-                 * scope, one expression and word-indexed loads leave 8 to 110 diff lines. No -opt switch or -O level
-                 * keeps the order either (2026-12-19). Measured 2026-12-19 (r9): without the view, writing the pack as
-                 * `((a & 0xFFFF) << 16) | (b & 0xFFFF)` gives the same rlwimi and retail's load order (offset2 first), but
-                 * offset3 then lands in r12 instead of r11 and the pair temporaries in r10/r11 (24 diff lines); no
-                 * declaration order (all single moves and swaps, 1500 random orders), variable choice or HI/LO spelling at
-                 * the other three sites closes it, so the view stays. */
-                b = *(const volatile u32 *)((const u8 *)table + offset3); /* fzgx-allow: S2 volatile view keeps the verified load order */
-                output1[1] = (a << 16) | (b & 0xFFFF);
+                b = *(const u32 *)((const u8 *)table + offset3);
+                b = (a << 16) | (b & 0xFFFF);
+                output1[1] = b;
                 output1 += 2;
             }
             output0 += 8;
