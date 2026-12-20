@@ -12,7 +12,14 @@
  * every use and keeps their loads in order with the volatile stream state below. Measured without the qualifier:
  * lbl_1_data_5184 plain gives 123 rows in fn_1_1304C and 63 in fn_1_1361C; lbl_1_data_5180 plain gives 12 rows in
  * fn_1_1350C (its load moves ahead of the lbl_1_bss_3B28 load, which has the same qualifier). The qualifier may be
- * the original's (the rest of this file's streaming state has it in retail too), but nothing in the bytes shows it. */
+ * the original's (the rest of this file's streaming state has it in retail too), but nothing in the bytes shows it.
+ * Nothing writes either word, here or in F-Zero AX (read as evidence only: its copy of the 0x8000 size, the word
+ * before its "som.c" string, is read 116 times and stored nowhere in main.dol or any REL). AX cannot show the
+ * qualifier: its code keeps source order (under -schedule off the plain and the qualified word give the same
+ * code, in AX's order).
+ * The decoder thread (lbl_1_bss_1810) is never started in either game, so there is no asynchronous reader either.
+ * Also measured in fn_1_1350C with plain 5180 (2026-12-20): the compare written 5180 <= 3B28 12 rows, `++` in the
+ * compare or in the index 20, the sum operands swapped 20. */
 volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 see the WARNING above */
 volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 see the WARNING above */
 char lbl_1_data_5188[] = "som.c";
@@ -47,11 +54,16 @@ extern u8 lbl_1_bss_1800[];
  * forwards the stored value (15 rows in fn_1_1350C without it, measured 2026-12-20). The bytes prove the qualifier
  * (owner decision C80, after the C79 check EXP-vol). */
 extern volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own store (C80) */
-/* The stream reader's file position (fn_1_1350C).
+/* The stream reader's file position (fn_1_1350C). fn_1_1361C uses the same word as the stream's file offset
+ * (SomRing.w232c: lbl_1_bss_1800 + 0x232C).
  * WARNING: compiler-diff device, not original code: it is qualified, but nothing writes it outside synchronous
- * code (reset in fn_1_12B88, updated only in fn_1_1350C, which is called directly; the file's only callback,
- * fn_1_1383C, writes lbl_1_bss_3BBC), so no reason for the qualifier is known and C79/C80 do not cover it.
- * Measured without it (2026-12-20): plain gives 4 rows in fn_1_1350C (load order only). */
+ * code (reset in fn_1_12B88, updated only in fn_1_1350C and fn_1_1361C, which are called directly; the file's only
+ * callback, fn_1_1383C, writes lbl_1_bss_3BBC), so no reason for the qualifier is proven and C79/C80 do not cover it.
+ * Measured without it (2026-12-20): plain gives 4 rows in fn_1_1350C (load order only: retail loads it before
+ * lbl_1_data_5180; with 5180 plain as well the pair stays misordered, 12 rows; the sum's operands swapped, 20).
+ * The qualifier is neutral in fn_1_1361C, where the other words of the same stream state need it (cursor 3B28,
+ * buffer toggle, ready flag: 19, 108 and 60 rows plain), so it fits a qualified stream state; that is consistency,
+ * not proof (owner question, EXP-h3 notes). */
 extern volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the WARNING above */
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
