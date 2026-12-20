@@ -358,7 +358,15 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
      * Measured 2026-12-19 (whole file): only GC/1.3.2 builds this file (1.3, 1.3.2r, 2.0-2.7, 1.2.5n each change other
      * functions); with the carriers and the load-order view below removed no -O level and no -opt switch closes this function
      * (74 lines at best) without breaking a sibling. Measured 2026-12-19 (r10): unchanged after the view was replaced by the
-     * packed-word-through-b form (plain s32 locals 74 with or without zeros); m24a's carrier-free bodies stay at 4. */
+     * packed-word-through-b form (plain s32 locals 74 with or without zeros); m24a's carrier-free bodies stay at 4.
+     * Mechanism (GC/1.3.2 allocator capture, tools/capture/capture_native.py, 2026-12-19): the carriers become IR
+     * temporaries created before every other one, so the three values are numbered above all named locals and below the
+     * code-generator temporaries, skip > y_step > rewind. Colouring then visits them late enough that their degree stays
+     * at 27 (K = 29) despite the row-end temporary `y - y_step` (r3), and gives r28/r27/r26. As plain locals the degree
+     * reaches 29-31 with that temporary and they take r0/r3 (two-statement row end: 4 lines; locals defined after
+     * output_skip, k3 form: right registers but the skip shift scheduled first, 4 lines). As loop-motion temporaries of the
+     * "likely original" sketch they are created innermost loop first, so skip comes last: the r26..r28 rotation
+     * (18 lines). Steps as parameters of an inlined helper: 120. Searches over these families (94,000 bodies) 20 at best. */
     struct { s32 value; } output_skip;
     struct { s32 value; } y_step;
     struct { s32 value; } rewind;
