@@ -5128,7 +5128,7 @@ void fn_1_13D02C(void) {
             v13 = (v0 / 10) & 0xFF;
             v14 = (v0 % 10) & 0xFF;
         }
-        switch (*(s16 *)&(*((u16 *)&lbl_1_bss_962))) {
+        switch (lbl_1_bss_962) {
         case 16: case 24:
             if (v0 < 10) v20 = 1;
             break;
