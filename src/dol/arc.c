@@ -67,17 +67,17 @@ s32 ARCOpen(ARCHandle *arg0, const char *arg1, ARCFileInfo *arg2) {
 #define parentDir(i) (FSTEntries[i].parentOrPosition)
 #define nextDir(i) (FSTEntries[i].nextEntryOrLength)
 
-/* REVIEW NOTE: the SDK's path walk, the same shape as DVDConvertPathToEntrynum: an inline
- * isSame() comparison, the FST macros above, and a single goto out of the search loop. The
- * unread origPathPtr is in the SDK source too (CC0 zeldaret/tp, Revolution arc.c); without it
- * the frame is 8 bytes short (10 rows). */
+/* REVIEW NOTE: derived from our own dvdfs.c DVDConvertPathToEntrynum, the same SDK path walk over
+ * the archive's FST (inline isSame, one goto out of the search loop). The walk there keeps
+ * origPathPtr for the OSPanic of its 8.3 name check; this walk has no such check, so origPathPtr is
+ * left unread here. Without it the frame is 8 bytes short (10 rows). */
 static inline BOOL isSame(u8 *path, u8 *string) {
-    while (*string != 0) {
+    while (*string != '\0') {
         if (tolower(*path++) != tolower(*string++)) {
             return FALSE;
         }
     }
-    if (*path == '/' || *path == 0) {
+    if ((*path == '/') || (*path == '\0')) {
         return TRUE;
     }
     return FALSE;
@@ -87,7 +87,7 @@ s32 ARCConvertPathToEntrynum(ARCHandle *handle, u8 *pathPtr) {
     u8 *ptr;
     u8 *stringPtr;
     BOOL isDir;
-    s32 length;
+    u32 length;
     u32 dirLookAt;
     u32 i;
     u8 *origPathPtr = pathPtr;
@@ -95,48 +95,47 @@ s32 ARCConvertPathToEntrynum(ARCHandle *handle, u8 *pathPtr) {
 
     dirLookAt = handle->currDir;
     FSTEntries = (ARCEntry *)handle->FSTStart;
-
-    for (;;) {
-        if (*pathPtr == 0) {
-            return dirLookAt;
+    while (1) {
+        if (*pathPtr == '\0') {
+            return (s32)dirLookAt;
         } else if (*pathPtr == '/') {
             dirLookAt = 0;
             pathPtr++;
             continue;
         } else if (*pathPtr == '.') {
-            if (pathPtr[1] == '.') {
-                if (pathPtr[2] == '/') {
+            if (*(pathPtr + 1) == '.') {
+                if (*(pathPtr + 2) == '/') {
                     dirLookAt = parentDir(dirLookAt);
                     pathPtr += 3;
                     continue;
-                } else if (pathPtr[2] == 0) {
-                    return parentDir(dirLookAt);
+                } else if (*(pathPtr + 2) == '\0') {
+                    return (s32)parentDir(dirLookAt);
                 }
-            } else if (pathPtr[1] == '/') {
+            } else if (*(pathPtr + 1) == '/') {
                 pathPtr += 2;
                 continue;
-            } else if (pathPtr[1] == 0) {
-                return dirLookAt;
+            } else if (*(pathPtr + 1) == '\0') {
+                return (s32)dirLookAt;
             }
         }
-        for (ptr = pathPtr; *ptr != 0 && *ptr != '/'; ptr++) {
-        }
-        isDir = (*ptr == 0) ? FALSE : TRUE;
-        length = ptr - pathPtr;
+        for (ptr = pathPtr; (*ptr != '\0') && (*ptr != '/'); ptr++)
+            ;
+        isDir = (*ptr == '\0') ? FALSE : TRUE;
+        length = (u32)(ptr - pathPtr);
         ptr = pathPtr;
         for (i = dirLookAt + 1; i < nextDir(dirLookAt); i = entryIsDir(i) ? nextDir(i) : (i + 1)) {
-            if (entryIsDir(i) == FALSE && isDir == TRUE) {
+            if ((entryIsDir(i) == FALSE) && (isDir == TRUE)) {
                 continue;
             }
             stringPtr = (u8 *)(handle->FSTStringStart + stringOff(i));
             if (isSame(ptr, stringPtr) == TRUE) {
-                goto next_hier; // fzgx-allow: S1 the SDK path walk leaves the search loop this way
+                goto next_hier; // fzgx-allow: S1 the SDK path walk leaves the search loop this way (as dvdfs.c)
             }
         }
         return -1;
     next_hier:
         if (!isDir) {
-            return i;
+            return (s32)i;
         }
         dirLookAt = i;
         pathPtr += length + 1;
