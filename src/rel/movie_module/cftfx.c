@@ -1,5 +1,5 @@
 #include "types.h"
-
+/* WARNING: compiler-diff device, not original code: built with -inline auto,deferred (units.json extra_cflags); cftcoladj.c and cftyp422_ppc.c use the base -inline auto (with deferred they differ by 1080 and 4256 objdump lines). Without it 1690 objdump lines differ here (the functions also come out in the reverse order, see below). */
 typedef unsigned char CFTConvTable[256];
 
 typedef float CFTMtx3D[3][3];
@@ -418,8 +418,8 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
 
 
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
-/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other C unit of movie_module
- * (79 units). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
+/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other CRI unit of movie_module
+ * (78 units; _prolog.c is the REL's own code and is built without it). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
  * stmw/lmw and none saves them with individual stw or _savegpr; functions saving 1-4 GPRs use stw (MWCC's threshold
  * under this flag). In this file: 4 stmw functions (6-11 registers: fn_12_3D968, fn_12_3DBE0, fn_12_3DCF0,
  * fn_12_3E09C) and 2 functions saving 1-2 registers with stw (fn_12_3D740, fn_12_3DF08).
