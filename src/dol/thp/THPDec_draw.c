@@ -202,11 +202,13 @@ static inline void JpegDecInit(JpegDec *dec) {
 }
 
 /* Big-endian length word at the start of a marker segment (APPn and COM).
- * REVIEW NOTE: both helpers are inferred from codegen; the names are ours. Read as open code, the
- * APPn skip loop allocates and schedules differently and the frame is 8 bytes short of retail's 64
- * (22-100 rows, GC/1.2.5n); with the APPn skip as an inline function and both length reads through
- * SegLen (an inline result assigned to a local gets a frame home under 1.2.5n) the function is exact
- * in GFZE01, GFZJ01 and GFZP01. Measured: SegLen returning u16 89-111 rows, u32 20; open-coded APPn
+ * WARNING: compiler-diff device, not original code: SegLen and SkipSegment exist for their codegen only
+ * (SkipSegment has one caller and covers one of the two segment skips; SegLen is used for its frame-home side
+ * effect while the restart read and THPDec_hdr.c open-code the same expression; no evidence). The names are
+ * ours. Read as open code, the APPn skip loop allocates and schedules differently and the frame is 8 bytes
+ * short of retail's 64 (22-100 rows, GC/1.2.5n); with the APPn skip as an inline function and both length reads
+ * through SegLen (an inline result assigned to a local gets a frame home under 1.2.5n) the function is exact in
+ * GFZE01, GFZJ01 and GFZP01. Measured: SegLen returning u16 89-111 rows, u32 20; open-coded APPn
  * skip with SegLen 78; a shared SkipBytes(dec, n) for both skips 10 (one block-layout jump missing). */
 static inline int SegLen(JpegDec *dec) {
     return (dec->ptr[0] << 8) | dec->ptr[1];
