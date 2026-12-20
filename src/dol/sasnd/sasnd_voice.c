@@ -1000,7 +1000,7 @@ static inline SndWave *GetBankWave(u16 sample) {
 #endif
 
 /* Articulator state of voice i.
- * WARNING: compiler-diff device, not original code: only fn_8005DCEC uses it, and only 1.30 (PAL) needs it: with plain
+ * Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details: only fn_8005DCEC uses it, and only 1.30 (PAL) needs it: with plain
  * member access MWCC spills the envelope there, retail the pitch. The rest of the file does not match through it.
  * Measured, round 6 (rows against retail at PAL, base 90): a `SndVoice *v = &lbl_801A6C80->voice[voice]` local for every
  * voice site 1702..1790, with a second local for voice2 1866..2056, one only for the envelope 1252, a local copy of
