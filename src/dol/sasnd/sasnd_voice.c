@@ -150,40 +150,13 @@ extern void fn_80062654(u8);
 #endif
 extern void fn_80064E84(u8, u8);
 
-/* The note's pitch and volume envelope depths from the sample header, scaled by the slot's depth.
- * REVIEW NOTE: the two inline helpers and their names are inferred. Written inline in
- * fn_8005C298, the header pointer and the reloaded state pointer swap r7/r8 (24 rows, in every
- * declaration position); passed to an inline helper, as here, the function is exact. */
-static inline void SetPitchEnvDepth(s32 id, SndHeader *hdr, SndNote *note, SndSlot *slot) {
-    s8 v;
-    s32 t;
-
-    v = hdr->unk_D;
-    if (v > 0) {
-        t = (v + 1) * 1200;
-        t >>= 7;
-        t *= slot->unk_13;
-        t >>= 7;
-        t += note->unk_28;
-        if (t > 1200) {
-            t = 1200;
-        }
-    } else if (v < 0) {
-        t = PPC_FABS(v);
-        t *= 1200;
-        t >>= 7;
-        t *= slot->unk_13;
-        t >>= 7;
-        t = note->unk_28 - t;
-        if (t < 0) {
-            t = 0;
-        }
-    } else {
-        t = note->unk_28;
-    }
-    lbl_801A6C80->voice[id].unk_E8 = t << 16;
-}
-
+/* The note's volume envelope depth from the sample header, scaled by the slot's depth.
+ * WARNING: compiler-diff device, not original code: SetVolEnvDepth is a one-caller inline helper that exists for
+ * its register allocation only (no evidence; the pitch step beside it, and the same depths elsewhere in this file,
+ * are open code). Written inline in fn_8005C298, the header pointer and the reloaded state pointer swap r7/r8
+ * (24 rows, in every declaration position); with the volume step passed to an inline helper the function is exact
+ * (a matching pitch helper made no difference). Also measured: fn_scale (the file's own helper) in the volume
+ * step 24. */
 static inline void SetVolEnvDepth(s32 id, SndHeader *hdr, SndNote *note) {
     SndState *state;
     u8 s;
@@ -224,6 +197,8 @@ void fn_8005C298(s32 id, u8 mode) {
     SndSlot *slot;
     SndState *state;
     SndHeader *hdr;
+    s8 v;
+    s32 t;
 
     state = lbl_801A6C80;
     slot = &((SndSlot *)state->slot)[(u8)state->voice[id].slot];
@@ -235,7 +210,30 @@ void fn_8005C298(s32 id, u8 mode) {
     if (mode != 1) {
         return;
     }
-    SetPitchEnvDepth(id, hdr, note, slot);
+    v = hdr->unk_D;
+    if (v > 0) {
+        t = (v + 1) * 1200;
+        t >>= 7;
+        t *= slot->unk_13;
+        t >>= 7;
+        t += note->unk_28;
+        if (t > 1200) {
+            t = 1200;
+        }
+    } else if (v < 0) {
+        t = PPC_FABS(v);
+        t *= 1200;
+        t >>= 7;
+        t *= slot->unk_13;
+        t >>= 7;
+        t = note->unk_28 - t;
+        if (t < 0) {
+            t = 0;
+        }
+    } else {
+        t = note->unk_28;
+    }
+    lbl_801A6C80->voice[id].unk_E8 = t << 16;
     SetVolEnvDepth(id, hdr, note);
 }
 
