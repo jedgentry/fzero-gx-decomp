@@ -60,15 +60,11 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
     return sum;
 }
 
-/* Per-event slot updates for fn_80063F38.
- * WARNING: compiler-diff device, not original code: SndSlotKeyOn and SndSlotPitch are one-caller helpers chosen to
- * put fn_80063F38 over MWCC's 30-statement auto-inline limit; nothing else shows this split (the earlier single
- * SndSlotEvent helper satisfied the allocator capture as well). Measured: one helper for the whole switch gives 26
- * statements and fn_80063F38 is inlined at its three call sites. Details: retail colours `split` as an inline-function local
- * (allocator capture: its web is numbered among the inline temporaries, not the named locals), and under the
- * library's -inline auto fn_80063F38 must have more than 30 statements (retail calls it; with one helper for the
- * whole switch it has 26 and is inlined at its three call sites). The switch written in fn_80063F38 with a helper per
- * event gives both. */
+/* Key-on reset of one slot for fn_80063F38: restart its envelope state and reload the split's settings.
+ * REVIEW NOTE: inferred inline function (name ours). The allocator capture of retail (lane G2, EXP-g2 cap_base.txt)
+ * numbers `split` and the slot index among the inline temporaries, not the named locals: written in place they
+ * are locals and take r27 instead of r28 (8 rows). The other two events stay in the switch; fn_80063F38 is called,
+ * not inlined, in either spelling of the pitch case. */
 static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
@@ -84,13 +80,6 @@ static inline void SndSlotKeyOn(u8 k) {
     lbl_801A6C80->slot[k].unk_8 = split->unk_B;
     lbl_801A6C80->slot[k].unk_E = split->unk_D;
     lbl_801A6C80->slot[k].unk_F = split->unk_E;
-}
-
-static inline void SndSlotPitch(u8 k, s8 delta) {
-    if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
-        return;
-    }
-    lbl_801A6C80->slot[k].unk_E = lbl_801A6C80->slot[k].unk_D + delta;
 }
 
 void fn_80063F38(u16 event, u8 channel) {
@@ -114,7 +103,10 @@ void fn_80063F38(u16 event, u8 channel) {
                     SndMixVolume(lbl_801A6C80->voiceMap[channel][i][j], channel);
                 break;
             case 0xA007:
-                SndSlotPitch(lbl_801A6C80->voiceMap[channel][i][j], delta);
+                if (!((s8)lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_1 & 1)) {
+                    lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_E =
+                        lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_D + delta;
+                }
                 break;
             }
         }
