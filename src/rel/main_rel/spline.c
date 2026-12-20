@@ -141,7 +141,8 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
      * Measured 2026-12-15: f64 `ratio` 25 rows, f64 `lower`/`upper`/`value` 27-29 rows (they change the arithmetic to
      * double); `ratio = (f64)(...)` into the f32 local closes it like the carrier does (another redundant widening,
      * not more natural); a typed 16-byte table (`table[index + 1]`, `p[1]`) changes the register allocation (82-91
-     * rows). */
+     * rows). Round 7, all 2 rows or worse: for-loop, ,  cast on ratio, ,
+     * , a  copy (2); , ,  (6). */
     f64 lab_t3;
 
     index = 0;
