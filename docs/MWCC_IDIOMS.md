@@ -1704,3 +1704,18 @@ names of the variables. Spelt `((a & 0xFFFF) << 16) | (b & 0xFFFF)`, it emits th
 whole allocation). In a sequence of packs the earlier ones load the shifted operand first in both spellings. So a retail
 pack that loads the shifted word first and is the last of its block is evidence for the explicit `& 0xFFFF` on the
 shifted operand. Measured with small probe functions compiled in the unit (EXP-z5 p1-p3) and in fn_12_3DBE0 itself.
+
+### When a constant 0 stays a fresh `li` in each branch (memcard.c fn_1_B4AC0, GC/1.3.2)
+
+Read with the back-end log (belog, GC_2_6 model). After `g = 0;` a later read of the byte in a branch is forwarded by the
+first value numbering as `rlwinm t, rZero, 0,24,31`, and constant propagation turns that into `li t,0`. The second value
+numbering pass (the "more aggressive" one) then treats `li` as a common subexpression when its destination is a codegen
+temporary and an `li` with the same operand count is available in the same extended basic block, and rewrites it
+`mr t, rZero`; colouring then shares the stored zero's register. A fresh `li 0` per branch survives only if that
+match fails: (a) the `li` came from constant propagation of a codegen `mr` (constprop keeps the `mr`'s three operands, so
+the operand counts differ); the `__rlwimi` intrinsic emits such an `mr` before its insert, bit-field stores and the
+`or`-to-`rlwimi` peephole do not; or (b) the `li` writes a declared local (not a temporary), e.g. the destination of an
+`or` that the peephole turns into an insert; or (c) the stored zero is not an `li` into a temporary. A plain global
+read after `g = 0` is replaced by the literal in the IR (so `(g & ~0xF) | x` folds to `ori`), which rules out (b) unless
+the read goes through a struct or union member. Diagnostic: retail `li rA,0; stb rA,g` before a branch and another
+`li rB,0` as an insert base inside each arm.
