@@ -354,7 +354,10 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
      * are then compiler temporaries and no carrier or zero is needed: 9 words, only a rotation of r26..r28 (ours y4 r28,
      * y16 r27, skip r26; retail skip r28, y4 r27, y16 r26). Declaration order, initialisation order, tail statement
      * order, step types, loop form, a dead `low` temporary, an inlined body helper and named byte steps (25-30 words)
-     * do not rotate it; the mweppc IR log does not reproduce this function under any 2.x build. */
+     * do not rotate it; the mweppc IR log does not reproduce this function under any 2.x build.
+     * Measured 2026-12-19 (whole file): only GC/1.3.2 builds this file (1.3, 1.3.2r, 2.0-2.7, 1.2.5n each change other
+     * functions); with the carriers and the load-order view below removed no -O level and no -opt switch closes this function
+     * (74 lines at best) without breaking a sibling. */
     struct { s32 value; } output_skip;
     struct { s32 value; } y_step;
     struct { s32 value; } rewind;
@@ -405,7 +408,8 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
                 /* WARNING: compiler-diff device, not original code: volatile view keeps the order of the two table
                  * loads; plain load 8 diff lines. Measured 2026-12-19: the two loads come out in the other order (offset3
                  * first); the order of the offset definitions (all 24), b-before-a source order, fresh locals, a block
-                 * scope, one expression and word-indexed loads leave 8 to 110 diff lines */
+                 * scope, one expression and word-indexed loads leave 8 to 110 diff lines. No -opt switch or -O level
+                 * keeps the order either (2026-12-19). */
                 b = *(const volatile u32 *)((const u8 *)table + offset3); /* fzgx-allow: S2 volatile view keeps the verified load order */
                 output1[1] = (a << 16) | (b & 0xFFFF);
                 output1 += 2;
