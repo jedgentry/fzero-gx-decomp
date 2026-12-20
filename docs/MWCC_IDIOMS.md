@@ -1440,6 +1440,14 @@ of a value made by a single-precision instruction**; `addi x, y, 0`; `add/or/sub
 - spline.c `fn_1_F5458`: with the `f64` carrier, the argument's `frsp` follows an `fmuls`, becomes a copy, and the
   extra pass forwards `count`. Any other statement of the function that causes one of the changes above would do the
   same; none was found among 20 forms.
+- What the count copy costs, read from the PCode listings and the scheduler (2026-12-19): the counted-loop rewrite
+  (`rewriteunknownloopwithBDNZ`) emits `mr ctr, count` because the loop analysis sees the index start as `li 0`
+  (mode 0). With the copy still in the entry block, pass-0 scheduling issues the two parameter copies of height 4
+  first, then `mr` of `arg0` in cycle 1, and the strength-reduced pointer copy cannot issue beside it (it depends on
+  the samples copy completed in cycle 0), so `li` goes first. The source shapes that keep the index start a plain
+  `li` (`index = 0`, `index = count - count`, `index = 0 * count`, `offset = index = 0`, `for`, `!=`) all leave the
+  IR to fold the constant, so the loop rewrite never emits the `subf ctr, index, count` that constant propagation
+  would have turned into a copy (another way to get the extra pass). No C form found that reaches it.
 
 ### The same conversion twice is removed in the source-level optimizer, two different ones are not
 
