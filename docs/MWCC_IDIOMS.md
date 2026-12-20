@@ -1454,6 +1454,32 @@ of a value made by a single-precision instruction**; `addi x, y, 0`; `add/or/sub
   `li` (`index = 0`, `index = count - count`, `index = 0 * count`, `offset = index = 0`, `for`, `!=`) all leave the
   IR to fold the constant, so the loop rewrite never emits the `subf ctr, index, count` that constant propagation
   would have turned into a copy (another way to get the extra pass). No C form found that reaches it.
+- The complete list of passes that can still forward `count` (`optimizelevel4`, read 2026-12-19): an aggressive copy
+  pass right after PCode strength reduction (it runs before the loop rewrite adds `mr ctr, count`), the one after
+  constant propagation changed something, and the ones after value numbering 2/3 removed something. PCode strength
+  reduction never fires here: the source-level optimizer has already turned the loop's load into the samples pointer,
+  also for byte-offset loops (`*(f32 *)((u8 *)samples + offset)` with `offset += 4`: same pointer, 4 rows). Value
+  numbering 2 differs from the first one only in compares and in `li`/`lis` into compiler temporaries, inside one
+  extended block; in this function every such duplicate leaves a branch or a load. So constant propagation is the
+  only way, and its only invisible change here is the `frsp` of the weight: the weight passing through a double.
+  Double arithmetic in the weight (`1.0 - ratio`, `2.0 * ratio`) changes the code (13-17 rows); an inline `f32`
+  helper does nothing (2 rows).
+- F-Zero AX has this function (GFZJ8P main.dol, file offset 0xf6b18, the quaternion helpers inlined). Its entry has
+  `li` before `mr r3, r5`, but every block is in PCode order (no scheduling), so it does not show whether the
+  original had the double.
+- The complete list of passes that can still forward `count` (`optimizelevel4`, read 2026-12-19): an aggressive copy
+  pass right after PCode strength reduction (it runs before the loop rewrite adds `mr ctr, count`), the one after
+  constant propagation changed something, and the ones after value numbering 2/3 removed something. PCode strength
+  reduction never fires here: the source-level optimizer has already turned the loop's load into the samples pointer,
+  also for byte-offset loops (`*(f32 *)((u8 *)samples + offset)` with `offset += 4`: same pointer, 4 rows). Value
+  numbering 2 differs from the first one only in compares and in `li`/`lis` into compiler temporaries, inside one
+  extended block; in this function every such duplicate leaves a branch or a load. So constant propagation is the
+  only way, and its only invisible change here is the `frsp` of the weight: the weight passing through a double.
+  Double arithmetic in the weight (`1.0 - ratio`, `2.0 * ratio`) changes the code (13-17 rows); an inline `f32`
+  helper does nothing (2 rows).
+- F-Zero AX has this function (GFZJ8P main.dol, file offset 0xf6b18, the quaternion helpers inlined). Its entry has
+  `li` before `mr r3, r5`, but every block is in PCode order (no scheduling), so it does not show whether the
+  original had the double.
 
 ### The same conversion twice is removed in the source-level optimizer, two different ones are not
 

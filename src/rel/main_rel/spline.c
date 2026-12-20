@@ -143,7 +143,10 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
      * not more natural); a typed 16-byte table (`table[index + 1]`, `p[1]`) changes the register allocation (82-91
      * rows). Round 7, no extra pass: for-loop, `index = index - 1`, `(f32)` cast on ratio, `count - 1 - 1`,
      * `2.0f * ratio * (1.0f - ratio)`, a `u32 zero` copy (2 rows); `index > count - 3`, `index + 1 >= count`,
-     * `index <= 0` (6 rows). */
+     * `index <= 0` (6 rows). Round 10: the other passes that could forward `count` (back-end strength reduction, value
+     * numbering 2) cannot fire here without visible code; byte-offset loops 4 rows, double arithmetic in the weight
+     * 13-17 rows. F-Zero AX has this function (main.dol, helpers inlined) but is unscheduled there, so it cannot
+     * decide. */
     f64 lab_t3;
 
     index = 0;
