@@ -7722,8 +7722,8 @@ void fn_1_B171C(void *arg0) {
  if (flags & 0x8000) p->unk_3 = 27;
  else {
  input = &lbl_1_bss_9F8[0];
- if ((input->pressed.buttons >> 8) & 1) p->unk_3 = 27;
- else if (((input->pressed.buttons >> 11) & 1) && !(flags & 2)) {
+ if (PAD_BIT(input->pressed.buttons, 8)) p->unk_3 = 27;
+ else if (PAD_BIT(input->pressed.buttons, 11) && !(flags & 2)) {
  if (p->unk_5 == 3 && p->unk_C != 0) {
  do {} while (CARDUnmount(p->unk_0) == -1);
  fn_1_46B4(__OSCurrHeap, p->unk_C, "memcard.c", MC_LINE(0x152E));
@@ -7733,10 +7733,8 @@ void fn_1_B171C(void *arg0) {
  if (p->unk_6 != 255) { p->unk_3 = p->unk_6; p->unk_6 = 255; }
  else p->unk_3 = p->unk_5;
  p->unk_8 = -1; p->unk_A = -1; p->unk_2A &= ~4;
- /* The alternate action resamples the live input rather than using the earlier snapshot. */
- } else if ((((GamePad *)input)->pressed.buttons >> 10) & 1) {
- /* Fetch the current card-state pointer when processing the newly sampled action. */
- if (((CardContext *)p)->unk_24->unk_8 & 0x400) {
+ } else if (PAD_BIT(input->pressed.buttons, 10)) {
+ if (p->unk_24->unk_8 & 0x400) {
  p->unk_3 = 5; p->unk_24->unk_8 &= ~0x400; p->unk_24->unk_8 |= 0x200;
  p->unk_2A &= ~4; p->unk_2A |= 0x10;
  }
