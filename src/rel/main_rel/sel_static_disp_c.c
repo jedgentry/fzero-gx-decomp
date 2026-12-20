@@ -1478,7 +1478,7 @@ void fn_1_14CAC8(void) {
     u16 bits10;  /* lbl_1_bss_9F8[0].repeat.buttons */
     u32 buttons;
 
-    if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 12)) {  /* fzgx-allow: S2 retail reloads the buttons after this test */
+    if (PAD_BIT(lbl_1_bss_9F8[0].pressed.buttons, 12)) {  /* retail reloads the buttons after this test */
         lbl_1_bss_8E574 = lbl_1_bss_8E56C - 1;
     }
     buttons = lbl_1_bss_9F8[0].pressed.buttons;

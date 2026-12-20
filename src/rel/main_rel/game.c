@@ -1973,7 +1973,6 @@ extern u32 lbl_801A63C0;
 /* The current heap handle of the DOL's allocator (a locked copy of the SDK's OSAlloc.c: OSInitAlloc = OSInitAlloc sets it
    to -1, OSSetCurrentHeap = OSSetCurrentHeap). The SDK declares its __OSCurrHeap with the same qualifier. Every real use is
    the load `lis; addi; lwz 0(rX)`. */
-/* fzgx-allow: S2 the SDK's OSAlloc.c declares the current heap handle volatile */
 /* REVIEW NOTE: retail loads the current heap handle at 21 places in this file, each after a loading step, and never uses
    the value. The handle is volatile, so each load stands for a real expression in the source: most likely a heap report
    that the release build compiled out. The reads are retail's; only this function and its name are inferred. */
@@ -2490,7 +2489,7 @@ u8 lbl_1_bss_38218[0x238];
 /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
 /* LOST CODE (docs/LOST_CODE.md): a debug print function is gone. Only its four strings and its place at the top of
  * the file are left.
- * STRIPPED-FUNCTION STAND-IN, not original code (NEW, not on main, owner accepted 2026-11-23).
+ * STRIPPED-FUNCTION STAND-IN, not original code (owner accepted 2026-11-23).
  * A function that no retail code calls. It holds four debug strings and it must be the first function of the file.
  * Retail evidence: (1) .data 0x5F0C..0x5F5B holds these four strings before the first string of fn_1_2C97C, and no
  * retail code reads them. (2) MWCC numbers the pool base registers of a function by the order in which the file first
@@ -2786,7 +2785,7 @@ static inline void fn_1_2CBAC_unlock(void) {
 #endif
 }
 
-/* Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details (carried from main): opt_dead_assignments off keeps the two
+/* Note (owner decision C75, 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details (carried from main): opt_dead_assignments off keeps the two
    dead stores marked below until allocation (174 words without it). Measured: without the pragma and both dead
    stores only two real differences remain (the order and registers of the loop set-up, and retail's second compare of
    found); an empty `if (found)` or one with a second operand (`found && rank == 0`, a nested test) is removed by the
@@ -2850,7 +2849,8 @@ void fn_1_2CBAC(void) {
     p = &lbl_1_bss_5138;
     for (count = n; count > 0; count--) {
         id = row[diff][count - 1];
-        /* Note (owner decision 2026-12-19: kept as a stripped debug statement, not a device): dead store. i is overwritten before any read. It keeps an unused n * 2
+        /* Note (owner decision C74, 2026-12-19: a plain note, not a device): this statement is a stand-in that reproduces
+         * retail; the original form is unknown. Dead store: i is overwritten before any read. It keeps an unused n * 2
          * alive until register allocation (opt_dead_assignments off), whose deletion of it
          * makes MWCC reschedule the loop setup into retail's order (n * 2 before diff * 4). */
         i = (s16)((u32)n * 2);
@@ -2868,7 +2868,8 @@ void fn_1_2CBAC(void) {
             }
         }
     }
-    /* Note (owner decision 2026-12-19: kept as a stripped debug statement, not a device): dead store. i = 0 is never read; it survives until register allocation and
+    /* Note (owner decision C74, 2026-12-19: a plain note, not a device): this statement is a stand-in that reproduces
+     * retail; the original form is unknown. Dead store: i = 0 is never read; it survives until register allocation and
      * its deletion there leaves retail's second compare of found in place. */
     if (found) {
         i = 0;
@@ -7834,8 +7835,6 @@ void fn_1_39420(void)
 /* fn_1_395CC: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
 /* Obj3C30: see Obj3C30 */
-
-/* fzgx-allow: S2 retail reads this word before fn_1_435C and discards it */
 
 void fn_1_395CC(void)
 {
