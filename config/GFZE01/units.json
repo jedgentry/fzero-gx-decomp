@@ -11595,10 +11595,7 @@
     ],
     "status": "matching",
     "mw_version": null,
-    "extra_cflags": [
-      "-pool",
-      "off"
-    ]
+    "extra_cflags": []
   },
   {
     "module": "main_rel",

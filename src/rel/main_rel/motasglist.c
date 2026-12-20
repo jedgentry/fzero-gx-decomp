@@ -1,7 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/heap.h"
 #include "rel/main_rel/motasglist.h"
-/* WARNING: compiler-diff device, not original code: built with -pool off (units.json extra_cflags; no other main_rel TU uses it). Retail keeps this file's .rodata constants (1.0f, 10000.0f and the two int-to-double words) as separate 8-byte objects; without the flag GC/2.5 (the game compiler; GC/1.3.2 alike) pools them (836 objdump lines in fn_1_42044, fn_1_42254, fn_1_41E34, fn_1_41F58 and fn_1_42458). Tried: including msl/math.h (the unpooled-.rodata law) gives the same code but adds math.h's 0.5 and 3.0 constants, which retail lacks; GC/1.3.2r without the flag is identical (1.3.2r never pools .rodata) but is only another per-unit override (66 of 106 game TUs differ under 1.3.2r). Round 13: math.h under GC/2.5, 2.6 and 2.7 still adds the 0.5/3.0 objects. */
+#include "msl/math.h"
 typedef MotaSignal SigData;
 
 struct fn_1_41BDC_MotasglistData;
@@ -67,16 +67,11 @@ struct Pool {
     u32 unk_0;
 };
 
-struct SigPtr { /* WARNING: compiler-diff device, not original code: a one-field carrier for the zero signal address used by fn_1_41518; a plain `SigData *sig` local differs by 1963 objdump lines (register and loop shape, measured GC/2.5, round 13). Found unmarked in round 13; not otherwise investigated. */
-    SigData *value;
-};
-
 u8 lbl_1_data_6710[0x10] = {0};
 
 Out *fn_1_41518(In *p) {
     Out *out = (Out *)fn_1_45D0(__OSCurrHeap, 0x60, "motasglist.c", 0x63);
     In *arg0 = p;
-    struct SigPtr sig;
     s32 i;
 
     out->unk_00 = arg0->unk_20;
@@ -109,10 +104,9 @@ Out *fn_1_41518(In *p) {
     }
     out->unk_2C = (SigData *)fn_1_45D0(__OSCurrHeap, ((arg0->unk_21 << 4) + 31) & ~31, "motasglist.c", 0x82);
     out->unk_30 = (SigData *)fn_1_45D0(__OSCurrHeap, ((arg0->unk_21 << 4) + 31) & ~31, "motasglist.c", 0x83);
-    sig.value = (SigData *)lbl_1_data_6710;
     for (i = 0; i < arg0->unk_21; i++) {
-        fn_1_42458((SigData *)((u8 *)out->unk_2C + i * 16), sig.value);
-        fn_1_42458((SigData *)((u8 *)out->unk_30 + i * 16), sig.value);
+        fn_1_42458((SigData *)((u8 *)out->unk_2C + i * 16), (SigData *)lbl_1_data_6710);
+        fn_1_42458((SigData *)((u8 *)out->unk_30 + i * 16), (SigData *)lbl_1_data_6710);
     }
     {
         s32 k;
