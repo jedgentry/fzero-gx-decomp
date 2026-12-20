@@ -9019,7 +9019,11 @@ static inline void fn_1_8A1B4_add(CarTime *dst, CarTime *a, CarTime *b) {
  * the deleted instruction): `r`, `i` or `best` as s16/u8; `bestDist` or the compare operand as f64 (no `frsp` appears);
  * the C helper fn_1_8A1B4_dist2 instead of the asm kernel (same 2 rows); a jump-to-join form of the if/else, the
  * other arm order (22 rows), a `while` for the `for`, nested ifs for the `||` (467); a local copy of `r` or of pt;
- * the stores and the distance in another statement order (10 to 30 rows; the current order is the closest). */
+ * the stores and the distance in another statement order (10 to 30 rows; the current order is the closest).
+ * Round 7 (tools/capture/irolog.py, GC_2_6 build giving this function's bytes): without the pragma the optimizer removes 67 dead
+ * assignments in this function, with it one is logged; the pragma therefore keeps every unread store of the function to the
+ * back end, not only `d = 0.0f`. The IR log shows nothing else that differs in the first loop's else block, so the instruction
+ * deleted after the first schedule is made by the scheduler/peephole, not by an IR decision. */
 #pragma opt_dead_assignments off
 
 void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
