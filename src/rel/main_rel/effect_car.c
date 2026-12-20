@@ -1419,6 +1419,10 @@ void fn_1_6AF70(EffectCarObj *arg0, Vec3 *arg1) {
 #define loc_20 delta.x
 #define loc_24 delta.y
 #define loc_28 delta.z
+    /* WARNING: compiler-diff device, not original code: the trail end points are float vectors copied through
+     * u32 views (`end`, `start`, read back as `*(f32 *)&loc_14`), and loc_5C is the 232-byte particle seen as
+     * f32[58] with byte-offset stores. Measured: `Vec3 end, start` with struct copies 469 rows; the audit's float
+     * member form 521 rows. The function is lifter output; the fix is a rewrite with the particle's real type. */
     struct { u32 x, y, z; } end, start;
 #define loc_14 end.x
 #define loc_18 end.y
