@@ -122,9 +122,9 @@ static const char *sEraseNo[6] = {
     "\x82\xa2\x82\xa2\x82\xa6",
 };
 
-u8 lbl_10_bss_55CE0 __attribute__((aligned(32)));
+u8 lbl_10_bss_55CE0;
 u8 lbl_10_bss_55CE1;
-u8 lbl_10_bss_55CE2 __attribute__((aligned(2)));
+u8 lbl_10_bss_55CE2;
 
 void fn_10_25E1C(void) {
     RaceSelect *state = &lbl_1_bss_8B3A0;
@@ -134,20 +134,9 @@ void fn_10_25E1C(void) {
     for (i = 0; i < 6; i++) {
         result = fn_1_12EF24(state->group, i);
         if (state->group == 5) {
-            if (i == 5) {
-                if (fn_1_F89E4(0) == 0) {
-                    goto set_neg; // shared tail: retail merges both -1 arms
-                }
+            if ((i == 5 && fn_1_F89E4(0) == 0) || (i != 5 && fn_1_F89E4(i + 1) == 0)) {
+                result = -1;
             }
-            if (i != 5) {
-                if (fn_1_F89E4(i + 1) == 0) {
-                    goto set_neg; // shared tail: retail merges both -1 arms
-                }
-            }
-            goto after_neg; // skip the merged -1 arm
-        set_neg:
-            result = -1;
-        after_neg:;
         }
         if (result != -1) {
             break;
