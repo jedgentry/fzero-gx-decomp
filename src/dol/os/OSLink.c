@@ -13,9 +13,10 @@ void ICInvalidateRange(void *addr, u32 nBytes);
 
 /* SDK source setting, not a compiler-diff device: the Dolphin SDK's OSLink.c keeps the two weak notification
  * hooks out of line with a dont_inline on/reset pair. The pair and the two __declspec(weak) are in the mkdd, tww,
- * ac, mp4 and tp copies of OSLink.c. REVIEW NOTE: only their pragma lines were compared, not their code; the
- * placement around these two functions is ours (the only calls retail keeps that -inline auto would inline).
- * It replaces the unit flag -inline on,noauto (646 differing lines without either). */
+ * ac, mp4 and tp copies of OSLink.c, around these same two functions; tp and ac keep it although they carry the
+ * SDK's assertions elsewhere (empty hooks for the debugger: an assertion cannot keep them out of line). REVIEW
+ * NOTE: only their pragma lines and placement were compared, not their code. It replaces the unit flag
+ * -inline on,noauto (646 differing lines without either). */
 #pragma dont_inline on
 __declspec(weak) void OSNotifyLink(OSModuleInfo *module) {
     (void)module;
