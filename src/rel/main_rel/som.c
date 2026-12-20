@@ -48,7 +48,7 @@ extern u8 lbl_1_bss_1800[];
  * fn_1_1383C, writes lbl_1_bss_3BBC), so no reason for the qualifier is known and it is not covered by owner
  * decision C79. Measured without it (2026-12-20): lbl_1_bss_3B28 plain gives 15 rows in fn_1_1350C (retail reads,
  * reads, stores and reloads it with no call in between, `lwz r0,0(r6); lwz r5,0(r6); addi; stw r0,0(r6); lwz
- * r5,0(r6)`, which only a volatile access gives; plain C forwards the stored value); lbl_1_bss_3B2C plain gives 4
+ * r5,0(r6)`, which only a qualified access gives; plain C forwards the stored value); lbl_1_bss_3B2C plain gives 4
  * rows (load order only). */
 extern volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 see the WARNING above */
 extern volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the WARNING above */
