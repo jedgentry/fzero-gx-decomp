@@ -585,7 +585,10 @@ int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
  * sftim_IsGetFrmTime, before it), and one object's pool follows its tables. The CC0 MK Deception sfd_tim.c has no
  * pragma here, but its structure differs (a static inline helper with three parameters shared by this entry and by
  * a full second copy in the record entry), so it does not show what this build did. CRI's own ADX source there
- * (lsc.c) does carry `#pragma auto_inline off`, so CRI code did use inline pragmas. */
+ * (lsc.c) does carry `#pragma auto_inline off`, so CRI code did use inline pragmas.
+ * Measured 2026-12-19: the callee written with a switch, a for or while loop or a one-element `ready` array is still
+ * expanded (18 lines); the unit's flags are `-inline auto,deferred`, and `-inline auto` alone still expands it; `-inline
+ * noauto` breaks 13 functions, static helpers included, so automatic inlining stays. */
 #pragma dont_inline on
 int SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, int value, int scale) {
     int ready;
@@ -630,7 +633,11 @@ static inline SfdTimeSourceFn sftim_ReadTimeFn(SfdTimeSourceFn *sources, int ind
  * `SfdTimeSourceFn callback;` instead of the one-field carrier is 158 lines (with and without the pragma); carrier
  * without the pragma 90; an explicit local for current_time_value 90; the three locals of sftim_CallTimeFn in any
  * of the six orders, with the plain call, 90; the library assignment after the time read, a `timer` local, or a local
- * for `library->source`, 90 to 176. Only pragma, carrier and hand expansion together give 0. */
+ * for `library->source`, 90 to 176. Only pragma, carrier and hand expansion together give 0.
+ * IR log (tools/capture/irolog.py, 2026-12-19): the plain form's CSE pass replaces the reload of current_time_value
+ * in the else arm and two reads of the address-taken local clock_scale by cached temps; retail reloads each. The pragma
+ * alone does not change the plain form (still 90 lines). The clock pair as an SfdFrameTime local is 148 lines (58 in
+ * the device form), as `int clock[2]` 104. */
 #pragma opt_common_subs off
 void sftim_IsGetFrmTime(SfdHandle *handle, int value, int scale, int *ready, int adjustment) {
     SfdTimerLibraryWork *library;
