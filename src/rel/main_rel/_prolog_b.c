@@ -12,6 +12,11 @@
 #include "rel/main_rel/task.h"
 #include "rel/main_rel/heap.h"
 
+/* MWCC intrinsic __rlwnm: no C form emits retail's rlwnm (measured; owner 2026-12-04).
+ * BIT_TEST_MSB(word, n) tests bit 0x80000000 >> n of word; BIT_TEST(word, n) tests bit 1 << n. */
+#define BIT_TEST_MSB(word, n) PPC_RLWNM((word), ((n) + 1) & 31, 31, 31)
+#define BIT_TEST(word, n) PPC_RLWNM((word), (32 - (n)) & 31, 31, 31)
+
 
 
 
@@ -554,8 +559,8 @@ s8 fn_1_1FE8(u16 *arg0, struct fn_1_1FE8_Arg1 *arg1, u32 arg2, s8 arg3) {
         v3 = PPC_CNTLZW(v6);
         while (v6 != 0) {
             v7 = (u8 *)&lbl_1_rodata_C4[(31-v3)*2];
-            if (PPC_RLWNM(v2, (v7[0]+1)&31, 31, 31)) v5 -= 25;
-            if (PPC_RLWNM(v2, (v7[1]+1)&31, 31, 31)) v5 += 25;
+            if (BIT_TEST_MSB(v2, v7[0])) v5 -= 25;
+            if (BIT_TEST_MSB(v2, v7[1])) v5 += 25;
             v6 &= ~(0x80000000U >> v3);
             v3 = PPC_CNTLZW(v6);
         }
@@ -749,10 +754,10 @@ static inline s32 button_direction(u16 *state, u16 flags) {
         } else {
             v = state[0];
         }
-        if (PPC_RLWNM(v, (e[1] + 1) & 31, 31, 31)) {
+        if (BIT_TEST_MSB(v, e[1])) {
             dir--;
         }
-        if (PPC_RLWNM(v, (e[2] + 1) & 31, 31, 31)) {
+        if (BIT_TEST_MSB(v, e[2])) {
             dir++;
         }
         bits &= ~(0x80000000 >> n);
@@ -786,7 +791,7 @@ static inline BOOL button_combo(u16 *state, PadAxes *axes, u16 flags) {
         n = PPC_CNTLZW(bits);
         while (bits != 0) {
             e = &lbl_1_rodata_C4[(31 - n) * 2];
-            if (PPC_RLWNM(v, (e[0] + 1) & 31, 31, 31) && PPC_RLWNM(v, (e[1] + 1) & 31, 31, 31)) {
+            if (BIT_TEST_MSB(v, e[0]) && BIT_TEST_MSB(v, e[1])) {
                 return TRUE;
             }
             bits &= ~(0x80000000 >> n);
@@ -989,7 +994,7 @@ sh = 31 - j;
 if (sh == 24) {
 continue;
 }
-if (PPC_RLWNM(bits->held0, (32 - j) & 31, 31, 31) ) {
+if (BIT_TEST(bits->held0, j) ) {
 *t = 0;
 held = 1;
 } else {
@@ -998,7 +1003,7 @@ if (*t != 0) {
 (*t)--;
 }
 }
-if (*t != 0 || !PPC_RLWNM(bits->enable0, (32 - j) & 31, 31, 31) ) {
+if (*t != 0 || !BIT_TEST(bits->enable0, j) ) {
 bits->out0 &= ~(0x80000000 >> sh);
 } else {
 if (held) {
@@ -1012,7 +1017,7 @@ bits->out0 |= 0x80000000 >> sh;
 t2 = lbl_1_bss_CF8[i];
 lv = lbl_1_bss_D28[i];
 for (k = 0; k < 12; t2++, lv++, k++) {
-if (PPC_RLWNM(bits->held1, (32 - k) & 31, 31, 31) ) {
+if (BIT_TEST(bits->held1, k) ) {
 *t2 = 0;
 held2 = 1;
 } else {
@@ -1025,7 +1030,7 @@ sh2 = 31 - k;
 mask = 0x80000000 >> sh2;
 bits->out1 &= ~mask;
 cur = *t2;
-if (cur == 0 && PPC_RLWNM(bits->enable1, (32 - k) & 31, 31, 31) ) {
+if (cur == 0 && BIT_TEST(bits->enable1, k) ) {
 old = *lv;
 switch (sh2) {
 case 31:

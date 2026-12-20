@@ -28,6 +28,10 @@
 #include "version.h"
 #include "game/rand.h"
 
+/* MWCC intrinsic __rlwnm: no C form emits retail's rlwnm (measured; owner 2026-12-04).
+ * BIT_TEST(word, n) tests bit 1 << n of word. */
+#define BIT_TEST(word, n) PPC_RLWNM((word), (32 - (n)) & 31, 31, 31)
+
 /* the background module's per-background name-match rule: type 0 prefix, 1 exact, 2 suffix; a NULL name ends a list */
 typedef struct {
     s32 type;
@@ -2082,7 +2086,7 @@ void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         light_active = 0;
         if ((OBJ->flags & 0xE000000) != 0) {
             for (v18 = 0, light = light_table; v18 < 3; v18++, light++) {
-                if (*light != 0 && ((PPC_RLWNM(OBJ->flags, (32 - (v18 + 25)) & 31, 31, 31))) != 0) {
+                if (*light != 0 && BIT_TEST(OBJ->flags, v18 + 25) != 0) {
                     fn_1_5638C(*light);
                     light_active = 1;
                 }
