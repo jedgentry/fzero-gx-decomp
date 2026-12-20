@@ -1341,7 +1341,7 @@ static inline f32 fn_1_6AF70_distance(const fn_1_6AF70_Vec *a, const fn_1_6AF70_
 }
 
 /* keeps most of the side's movement and removes the part along its contact normal */
-static void fn_1_6AF70_slide(fn_1_6AF70_Vec *dst, const fn_1_6AF70_Vec *move, const fn_1_6AF70_Vec *normal) {
+static void fn_1_6AF70_slide(fn_1_6AF70_Vec *dst, fn_1_6AF70_Vec *move, fn_1_6AF70_Vec *normal) {
     f32 dot;
 
     fn_1_6AF70_scale(dst, move, 0.93f);
@@ -1350,7 +1350,7 @@ static void fn_1_6AF70_slide(fn_1_6AF70_Vec *dst, const fn_1_6AF70_Vec *move, co
 }
 
 /* distance of two points, at most 5 */
-static f32 fn_1_6AF70_trail_length(const fn_1_6AF70_Vec *a, const fn_1_6AF70_Vec *b) {
+static f32 fn_1_6AF70_trail_length(fn_1_6AF70_Vec *a, fn_1_6AF70_Vec *b) {
     return fn_1_6AF70_distance(a, b) < 0.0f ? 0.0f : fn_1_6AF70_distance(a, b) > 5.0f ? 5.0f : fn_1_6AF70_distance(a, b);
 }
 
@@ -1487,7 +1487,7 @@ outer_loop:
         *(u16 *)((u8 *)&loc_5C + 26) = 3;
         *(u32 *)((u8 *)&loc_5C + 52) = (u32)lbl_1_bss_38458->entries[EFFECT_MODEL_29].model;
     }
-    fn_1_6AF70_slide((fn_1_6AF70_Vec *)&loc_5C[18], (const fn_1_6AF70_Vec *)&delta, (const fn_1_6AF70_Vec *)&v1->unk_38);
+    fn_1_6AF70_slide((fn_1_6AF70_Vec *)&loc_5C[18], (fn_1_6AF70_Vec *)&delta, (fn_1_6AF70_Vec *)&v1->unk_38);
     t3 = fn_1_584AC();
     v43 = t3;
     v44 = v43;
@@ -1529,7 +1529,7 @@ outer_loop:
     loc_C = *(u32 *)&v1->unk_14.y;
     loc_1C = v56;
     loc_10 = *(u32 *)&v1->unk_14.z;
-    v8 = fn_1_6AF70_trail_length((const fn_1_6AF70_Vec *)&loc_14, (const fn_1_6AF70_Vec *)&loc_8);
+    v8 = fn_1_6AF70_trail_length((fn_1_6AF70_Vec *)&loc_14, (fn_1_6AF70_Vec *)&loc_8);
     v9 = v8;
     fn_1_6AF70_trail_count(v8, &v10);
     v11 = 0;
