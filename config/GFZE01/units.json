@@ -3948,8 +3948,6 @@
     "mw_version": "GC/1.2.5n",
     "collapsed": true,
     "extra_cflags": [
-      "-inline",
-      "on,noauto",
       "-fp_contract",
       "off"
     ]
@@ -4180,8 +4178,6 @@
     "mw_version": "GC/1.2.5n",
     "collapsed": true,
     "extra_cflags": [
-      "-inline",
-      "on,noauto",
       "-fp_contract",
       "off"
     ],
@@ -4552,8 +4548,6 @@
     "mw_version": "GC/1.2.5n",
     "collapsed": true,
     "extra_cflags": [
-      "-inline",
-      "on,noauto",
       "-fp_contract",
       "off"
     ],
@@ -5102,8 +5096,6 @@
     "status": "matching",
     "mw_version": "GC/1.2.5n",
     "extra_cflags": [
-      "-inline",
-      "on,noauto",
       "-fp_contract",
       "off"
     ]
@@ -5280,8 +5272,6 @@
     "mw_version": "GC/1.2.5n",
     "collapsed": true,
     "extra_cflags": [
-      "-inline",
-      "on,noauto",
       "-fp_contract",
       "off"
     ]

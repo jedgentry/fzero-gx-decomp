@@ -5,6 +5,12 @@
 #include "types.h"
 #include "dolphin/hw_regs.h"
 
+/* SDK source setting, not a compiler-diff device: the mp4 copy of the SDK's GXBump.c has dont_inline pragmas;
+ * sms, tp, ac and pikmin carry 7 to 22 assertion statements instead (one assertion in this function also keeps it
+ * above the -inline auto size limit). REVIEW NOTE: weaker evidence than the other SDK files (one copy); only the
+ * pragma lines were compared; the placement around GXSetTevIndirect, which retail calls from GXSetTevDirect and
+ * -inline auto would inline, is ours. It replaces the unit flag -inline on,noauto (170 differing lines). */
+#pragma dont_inline on
 void GXSetTevIndirect(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXIndTexFormat format, GXIndTexBiasSel bias_sel, GXIndTexMtxID matrix_sel, GXIndTexWrap wrap_s, GXIndTexWrap wrap_t, GXBool add_prev, GXBool utc_lod, GXIndTexAlphaSel alpha_sel) {
     u32 reg;
 
@@ -22,6 +28,7 @@ void GXSetTevIndirect(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXIndTe
     GX_WRITE_RAS_REG(reg);
     gx->bpSentNot = 0;
 }
+#pragma dont_inline reset
 
 
 void GXSetIndTexMtx(GXIndTexMtxID mtx_id, const f32 offset[2][3], s8 scale_exp) {

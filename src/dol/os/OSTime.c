@@ -84,6 +84,9 @@ void GetDates(s32 days, OSCalendarTime *cal) {
     cal->mday = days - p_days[month] + 1;
 }
 
+/* SDK source setting, not a compiler-diff device: the same dont_inline on/reset pair is in the mkdd, pikmin2,
+ * tww, mp4 and pikmin copies of the SDK's OSTime.c (pragma lines compared, not code). It keeps GetDates out of
+ * OSTicksToCalendarTime as retail has it (193 differing lines without it). */
 #pragma dont_inline on
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
 
