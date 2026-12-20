@@ -15,7 +15,6 @@
 #include "rel/sel/globals.h"
 #include "rel/sel/name_entry.h"
 #include "font.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto in GFZE01 and GFZP01 (units.json extra_cflags; GFZJ01 builds it with the base -inline auto through extra_cflags_for). Without it GFZE01's fn_10_266AC differs (611 objdump lines). Round 13: still needed under GC/2.5, now the game compiler (611 objdump lines without it); retail calls helpers that auto inlining folds in. */
 extern u8 fn_1_B7C00(void);
 extern void fn_1_14BD94(void *);
 #include "game/pad.h"
@@ -256,13 +255,17 @@ static void record_draw_dialog_box(const char *str, s32 y) {
     fn_1_4AEB4(0.0f);
 }
 
-/* GFZJ01 draws the dialog without the centring calls, which makes this helper small enough for the
- * compiler to inline into fn_10_266AC; its out-of-line copy is then stripped by the link (strip_allow.txt). */
+/* GFZJ01 draws the dialog without the two centring calls, which brings this helper down to 30 statements,
+ * MWCC's automatic-inlining limit: J inlines it into fn_10_266AC and the link strips the out-of-line copy
+ * (strip_allow.txt), while USA/PAL (32 statements) keep the call. The blend endpoints are named locals, as
+ * in customize.c's copy of this dialog (fn_3_E64). */
 #if VERSION == VERSION_JPN
 static
 #endif
 void fn_10_261E4(s32 arg0, u8 arg1) {
-    Color col = fn_800081C8((Color){0xA0, 0x50, 0x50, 0x00}, (Color){0xA0, 0xA0, 0xA0, 0x00}, 1.0f);
+    Color from = {0xA0, 0x50, 0x50, 0x00};
+    Color to = {0xA0, 0xA0, 0xA0, 0x00};
+    Color col = fn_800081C8(from, to, 1.0f);
 
     fn_1_49410();
     fn_1_4955C(0.75f, 0.75f);
