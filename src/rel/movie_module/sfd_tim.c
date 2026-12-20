@@ -603,7 +603,18 @@ int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
  * Measured 2026-12-19: the driver's whole inline state is five fields (dontinline, autoinline, alwaysinline, inline
  * level, defer_codegen: the GC/1.3.2 `-inline` help text and OptsFrontEndC.opt of the CC0 MWCC source). Without this
  * pragma `-inline always`, `all`, `on`, `smart` and `level=0` still expand it (18 lines), `level=1` and `noauto` change
- * other functions, so no build setting replaces the pragma. */
+ * other functions, so no build setting replaces the pragma.
+ * Checked 2026-12-19, routes that would make the call natural: (1) a file boundary between this function and its caller
+ * is also ruled out because the sftim_tc2time table (E34, read only by SFTIM_Tc2Time after the boundary; static, as are
+ * the functions it points to, in MK Deception) lies before sftim_IsGetFrmTime's float pool, and MK Deception's sfd_tim.o
+ * is one object from SFTIM_GetSpeed to SFTIM_Init; (2) retail calls both functions with a direct `bl` and no table holds
+ * either address, so no call went through a pointer; (3) MK Deception (later revision, `-inline auto` without deferred)
+ * does expand this function in SFTIM_IsGetFrmTime (0x248 bytes against 0x238), so nothing refused it in that build;
+ * (4) `inline` on sftim_IsGetFrmTime puts it after this function, never before it (GC/1.3.2, measured): a refused
+ * explicit-inline function is queued when its caller is generated and emitted next. Only a reference to its address
+ * before its definition (`(void)&sftim_IsGetFrmTime;`, measured) keeps retail's order; `(*sftim_IsGetFrmTime)(...)`
+ * does not. The automatic route needs sftim_IsGetFrmTime at 30 statements or fewer, which MK Deception's single-function
+ * form (over 40) is not. */
 #pragma dont_inline on
 int SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, int value, int scale) {
     int ready;
