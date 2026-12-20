@@ -299,6 +299,11 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 # screen_effect, interview and others carry shapes GC/1.3.2 never emits (owner decision C78,
 # 2026-12-20). movie_module is CRI's Sofdec library, built with GC/1.3.2.
 # tools/fzgx/project.py default_compiler() mirrors this rule for the fzgx tools.
+# movie_module's CRI units also take the library's flags (-use_lmw_stmw on, -str reuse,readonly) and their
+# -inline set per CRI sub-library (C78), in units.json extra_cflags: SFD (sfd_*, mwsfd*, mwstm) is built with
+# -inline auto,deferred, MPV/MPS/SFX/CFT/DCT with the base -inline auto. A unit with another value is either a
+# per-file flag CRI's own build also has (the CC0 MK Deception decomp: mpv_lib, mpv_vlc, cftfx) or a marked
+# outlier. dct_fsri.c is a marked GC/2.5 outlier.
 REL_COMPILERS = {"movie_module": "GC/1.3.2"}
 GAME_REL_COMPILER = "GC/2.5"
 

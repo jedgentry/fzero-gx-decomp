@@ -1,6 +1,6 @@
 #include "sofdec/sfx.h"
 #include "types.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags); the other SFX units use the base -inline auto. Without it 5136 objdump lines differ (most in fn_12_21C8 and fn_12_1578). */
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto (units.json extra_cflags); the other SFX units use the base -inline auto. Without it 5136 objdump lines differ (most in fn_12_21C8 and fn_12_1578). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its sfx_cnv.c with -inline auto (base), so CRI did set -inline per file, but not this value; no evidence for this one. */
 typedef struct Sig_fn_12_748_MovieModule {
     u8 pad_00[0x4];
     s32 mode;           /* 0x04 */

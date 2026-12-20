@@ -2,7 +2,7 @@
 #include "msl/string.h"
 #include "sofdec/sfd_tim.h"
 #include "sofdec/sfd_mpv_tables.h"
-/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 8769 objdump lines differ here (most in fn_12_28CC4 and fn_12_284F8). */
+/* WARNING: compiler-diff device, not original code: built with -inline on,noauto,deferred (units.json extra_cflags); most SFD units use -inline auto,deferred, under which 8769 objdump lines differ here (most in fn_12_28CC4 and fn_12_284F8). Round 13: the CC0 MK Deception decomp (a later CRI Sofdec) builds its sfd_mpv.c with -inline auto,deferred, so CRI did set -inline per file, but not this value; no evidence for this one. */
 typedef struct SfdMpvTimeCodeSnapshot {
     int valid;
     SfdTimeCode timecode;
