@@ -2633,8 +2633,6 @@ void fn_1_59CC4(void) {
 /* fzgx:begin fn_1_59CC8 */
 /* +0x0 = 60.0f */
 
-/* placeholder, replaced below */
-
 void fn_1_59CC8(EffectObject *arg0) {
     if (arg0->timer == 0) {
         u32 seed = (0x41C64E6D * lbl_1_data_1D628) + 0x3039;
