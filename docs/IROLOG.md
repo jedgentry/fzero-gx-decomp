@@ -42,3 +42,49 @@ seconds.
 - Copy/constant propagation also forwards a literal stored to a global into a later plain read of it (memcard.c
   fn_1_B4AC0: `g = 0;` then `__rlwimi(g, ...)` gets the literal). A bit-field store's container is not an IR read, so
   there the backend's value numbering forwards the stored register instead. Constant folding leaves `x | 0` as `ori`.
+
+## Back-end log (`tools/capture/belog.py`, 2026-12-19)
+
+irolog stops at the IR. Register colouring, coalescing, spills, the instruction scheduler and the peephole passes run
+later, in `src/compiler/backend`. `belog.py` patches the same mweppc tree with small hooks that do nothing unless
+`MWCC_BELOG=PATH` is set (`MWCC_BELOG_FUNC=NAME` keeps one function), builds it, and compiles a unit with its
+`build.ninja` flags. It runs the same two checks as irolog (native build with the log on equals the shipped compiler of
+that version; FUNC's bytes equal the unit's own compiler) and exits 1 when either fails.
+
+    uv run python tools/capture/belog.py src/rel/main_rel/spline.c fn_1_F5458 [--body VARIANT.c] [--version GC_2_6]
+    cd ~/other-worktree && uv run python /path/to/belog.py SRC FUNC --mweppc /path/to/built/.fzgx/mweppc
+
+`--root` defaults to the current directory when it is a worktree, so the script can be run from another worktree; the
+mweppc tree is rebuilt only when a patched source is newer than its compiler, so several worktrees can share one built
+tree. Originals are kept beside the patched files as `*.belog-orig`. Output in `.fzgx/belog/FUNC/`:
+
+- `FUNC.regalloc`, per register class and colouring pass: the coalescing decisions (`merged`, `kept apart: they
+  interfere`, `kept apart: both virtual, not both temporaries`), the interference graph (each vreg with its variable name
+  or `temp`/`@N`, initial degree, first defining instruction, neighbours), the simplify push order with the sweep in
+  which each node fell below K, and every colour choice in colouring order with its reason (`lowest free volatile`,
+  `lowest free callee-saved already claimed`, `claims the next callee-saved register`, `SPILLED`) and the registers
+  its neighbours already hold. `vN` here is `rN`/`fN` in the listings.
+- `FUNC.sched`, per scheduled block and pass (before colouring when `-schedule` runs twice, and final): the dependence
+  graph (each instruction's latency, height, deadline `latest`, predecessor count and successors with the edge's
+  reason: `value`, `anti`, `output` register, `memory (may alias)`, `block-ending branch`, `call / side effect`), then
+  every issue slot: the chosen node and all ready nodes with height, deadline, uncover count, opcode rank, and `NO-UNIT`
+  when the 750 model refuses it this cycle.
+- `FUNC.listing`: the PCode after every back-end stage that ran (operands in PCode order, `@N` are IR temporaries).
+- `FUNC.deletes`: every deleted instruction, labelled with the stage listing that follows it.
+
+The scheduler's choice (`selectinstruction`, Scheduler.c): take the first ready node in block order; a later one
+replaces it if it is overdue (`latest <= cycle`) while the current one is not, else if it uncovers more successors,
+else if its height is greater, else (before colouring only, while `coloring` is set) if its opcode rank is lower
+(`mr`/`addi` rank 0, `li` 4). After colouring the rank tie-break is off, so equal nodes keep the order the first
+schedule gave them.
+
+Validated 2026-12-19:
+- motasglist_b.c fn_1_4247C (GC/1.3.2, GC_2_6 log valid): `object`, `i`, `p`, `offset` (v32, v39, v40, v41) are the four
+  webs still above K=29 after the first sweep; they are pushed in the second sweep in ascending vreg order and
+  coloured in reverse, so `offset` claims r31, `p` r30, `i` r29, `object` r28. `data` (v34) does not interfere with `i`
+  and takes the already claimed r29.
+- spline.c fn_1_F5458 (device and natural body both valid): the natural body keeps `count` in a copy (`mr r33,r4`) in
+  the first schedule. Cycle 0 issues `mr r34,r5` and `mr r33,r4` (height 4), cycle 1 `mr r32,r3`, and in the second slot
+  `mr r41,r34` is `NO-UNIT` (it reads the `mr` issued one cycle earlier), so `li r36,0` goes first. The f64 carrier's
+  extra constant-propagation pass forwards `count`, so cycle 0 is `mr r34,r5`, `mr r32,r3`, and in cycle 1 `mr r41,r34`
+  is issuable and beats `li` on rank. The final schedule keeps that order: `mr r3,r5` before `li r8,0` as in retail.
