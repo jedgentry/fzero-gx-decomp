@@ -54,7 +54,10 @@ typedef struct {
 /* WARNING: compiler-diff device, not original code: fn_1_1014B4, fn_1_1018BC, fn_1_101AE8 and fn_1_102C08 take the
  * state's address through a same-type cast, `(Obj_1_bss_85250 *)&lbl_1_bss_85250`. The cast only keeps the pointer in
  * a callee-saved register as retail has it; a plain `&lbl_1_bss_85250` is rematerialized at each use (16, 76, 28 and
- * 58 rows) and direct `lbl_1_bss_85250.` member access is worse (16-724 rows). */
+ * 58 rows) and direct `lbl_1_bss_85250.` member access is worse (16-724 rows). Round 13: the state as a one-element
+ * array or `&lbl_1_bss_85250[0]` gives the same 16/76/28/58. F-Zero AX addresses these twelve words as separate small
+ * globals; twelve separate `= 0` variables in field order give retail's code in all four (relocation names only), but
+ * fn_1_10161C then keeps one pad load across the `^= 1` store that retail reloads (57 rows under GC/1.3.2 and 2.x). */
 
 typedef struct Point1024C4 { u8 pad[0x10]; Vec3 pos; } Point1024C4;
 struct fn_1_101BC4_Copy12 { u32 a[3]; };
