@@ -2390,7 +2390,7 @@
       "fn_800794F0"
     ],
     "status": "matching",
-    "mw_version": "GC/2.5",
+    "mw_version": "GC/1.3.2",
     "extra_cflags": [],
     "collapsed": true
   },
@@ -2433,7 +2433,7 @@
       "fn_80078F0C"
     ],
     "status": "matching",
-    "mw_version": "GC/2.5",
+    "mw_version": "GC/1.3.2",
     "extra_cflags": [],
     "collapsed": true,
     "split_resize_for": {
@@ -2565,7 +2565,7 @@
       "fn_80077714"
     ],
     "status": "matching",
-    "mw_version": "GC/2.5",
+    "mw_version": "GC/1.3.2",
     "extra_cflags": [
       "-inline",
       "on,noauto"
@@ -2587,7 +2587,7 @@
       "fn_80071D2C"
     ],
     "status": "matching",
-    "mw_version": "GC/2.5",
+    "mw_version": "GC/1.3.2",
     "extra_cflags": [],
     "collapsed": true
   },
