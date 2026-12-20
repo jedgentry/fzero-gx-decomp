@@ -1461,7 +1461,9 @@ typedef struct StarterState {
  * inline gives; measured without it: a ternary in the condition 232 rows, the jump-entered do/while it replaced.
  * Round 13: F-Zero AX compares against a constant there (no helper); every ternary form 232-245 rows.
  * Round 14: the `li 2; beq; li 1` value occurs nowhere else in GX's DOL or RELs; ternaries over every integer type of
- * v3 and of the arms stay branch-free (232-248); only a float ternary keeps the branch (18, a conversion). */
+ * v3 and of the arms stay branch-free (232-248); only a float ternary keeps the branch (18, a conversion).
+ * Round 16: `li 2; b<cc> +8; li 1` in any context (not only before a compare) occurs in no other GX or AX function, so
+ * no shared helper or out-of-line copy exists; F-Zero AX's StarterDisp compares with a constant (no four-player case). */
 static inline s32 bg_pass_limit(s32 four_players) {
     s32 n = 2;
     if (four_players != 0) n = 1;
