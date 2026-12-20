@@ -9297,7 +9297,7 @@ typedef void (*MemcardChannelFunc)(fn_1_B4AC0_Channel *);
 #define MC_ALL_PADS lbl_1_bss_D58 /* every port's buttons ORed */
 
 /* Puts `val`, rotated left by `rot`, into bits mb..me of `reg`.
- * WARNING: compiler-diff device, not original code. Super Monkey Ball's game code uses no such intrinsic. Retail inserts each field into a
+ * Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details. Super Monkey Ball's game code uses no such intrinsic. Retail inserts each field into a
  * fresh zero that plain masks fold away and that bit-field stores share between the two arms; GXTev.c's register
  * field macro is built on the same intrinsic. No retail name proves it.
  * F-Zero AX (disc GFZJ8P Rev C, main.dol, 8007b5c4) also inserts each field into a fresh zero and narrows the result.
