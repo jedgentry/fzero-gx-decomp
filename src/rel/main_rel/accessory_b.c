@@ -134,7 +134,10 @@ void Check(void) {
     /* WARNING: compiler-diff device, not original code: one-field struct carrier. A plain `s16 item` at any
      * scope or declaration position is allocated after the loop index instead of before the two counts' shadows
      * (32-48 rows; all 5040 declaration orders of the function-scope form and the block-scope forms measured).
-     * The block that scopes the two counts belongs to the same steering: counts at function scope give 40 rows. */
+     * The block that scopes the two counts belongs to the same steering: counts at function scope give 40 rows.
+     * Round 13: `s32 item` assigned through `(s16)` 12 rows (its extsh temporary colours before outer_count; all 120
+     * function-scope orders and the block orders 12-50); the per-player body or the search as an inline helper 62;
+     * fn_1_6B48 returning s16 32-67; the same under GC/2.5. */
     struct { s16 value; } item;
     u32 i;
     u32 j;

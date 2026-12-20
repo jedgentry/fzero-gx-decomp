@@ -5960,7 +5960,11 @@ void fn_1_62E9C(EffectObject *e) {
         /* WARNING: compiler-diff device, not original code: the self-assignment `dist = dist;`. Retail evaluates the
          * distance twice (compare, then the else arm) and keeps an empty then arm (`bge else; b join`); the
          * self-assignment gives that arm. Measured without it: MIN ternary, empty then arm, `if (!(dist < d))`
-         * and `;` arm 21 rows each; `if (dist >= d) dist = d;` 4 rows (cror/bne for bge/b). */
+         * and `;` arm 21 rows each; `if (dist >= d) dist = d;` 4 rows (cror/bne for bge/b). irolog: an empty then
+         * arm is folded by IroJump ("Removing branch around goto"); `(void)0;`, `(void)dist;`, `dist;`, `{}`,
+         * `dist *= 1.0f;`, `dist += 0.0f;` and a goto arm are folded too (21). belog: a MIN ternary's temporary cannot
+         * coalesce with the named dist ("both virtual, not both temporaries"), leaving an `fmr` (21 under GC/1.3.2,
+         * 2.0-2.7; worse under 1.x). Only a self-assignment keeps the arm. */
         if (dist < eff_dist_to(e, &cam)) {
             dist = dist;
         } else {
