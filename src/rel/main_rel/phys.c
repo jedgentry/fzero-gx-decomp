@@ -43,7 +43,14 @@
  * inline_max_total_size instead (8000-100000: no effect, the limit is not being halved), inline_bottom_up off
  * (12 functions change), and flattening the helpers into their callers (203/100/298 rows, earlier round). The
  * original helpers were presumably smaller by MWCC's estimate (statement and expression node counts); their form is
- * unknown. */
+ * unknown. Exact estimates (mweppc GC_2_5 CInline.c instrumented, 2026-12-20): push_out 711 (push_apart 686 of it),
+ * phys_move 645, fn_1_DF6AC 824 (must stay above the limit); every inline call counts its callee's whole tree, each
+ * asm kernel instruction one statement. Splitting phys_move into sibling helpers (forces, slide, advance; each below
+ * 512) gives retail's fn_1_E3C38 and fn_1_E5CC4 without the pragma (0 rows), so the pragma is needed only for
+ * fn_1_DFBBC. Splitting push_apart into one helper per branch with the 0x400 test and chain in fn_1_DFBBC: 128 rows
+ * (each helper gets its own -1.0f web; mass's degree reaches K and it colours first), 28 with one shared `neg` local in
+ * fn_1_DFBBC (it numbers below split()'s -1.0f temporary: f25/f26 swap). Retail needs the three separate sites in one
+ * inline function (one web, created at the second inline level). */
 #pragma inline_max_size(800)
 
 
