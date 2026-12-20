@@ -1616,6 +1616,20 @@ MPVABDEC_NintraBlock and MPVABDEC_IntraBlockDc11 as the earlier pair of 100000 l
 the end of the file (a reset before Dc11 gives 7870 lines). It explains the mechanism only: no reference decompilation
 uses it, so it stays a marked device.
 
+Read from the CC0 compiler source (CInline.c) and checked with irolog (GC_2_6 reproduces the file), 2026-12-19:
+
+- Bottom-up inlining is the default (`inline_bottom_up`, no driver flag). Per caller, `inline_max_size` is halved while
+  the caller's expanded size estimate is over `inline_max_total_size`; the estimate does not change inside that loop, so
+  a caller over 7000 gets a limit of 1 and no helper with a body expands in it. `-inline level=N` does not help: a callee
+  over 512 is refused at every level. The driver has no option for either limit (only the pragmas).
+- The inliner creates a callee's locals in reverse declaration order, then copies of trivial arguments and of modified
+  parameters, a temporary for the return value and a label for each `return`. Locals are numbered by creation order,
+  so a hand-merged body numbers every former helper local the other way round.
+- A one-line helper `return x << 1;` used as `u32 b = helper(peek);` leaves, after copy and expression propagation,
+  `b = peek << 1` for the later uses of `b` and `(peek << 1)` recomputed in the first use (here `>> 11`, folded into one
+  `rlwinm` of `peek`). Plain C written that way gives the same code; a plain `u32 b = peek << 1;` used everywhere does
+  not (mpvabdec.c Dc11: 22 lines).
+
 ### A volatile local is the only forced reload of a converted value (sound.c fn_1_A2A70)
 
 A plain, union-punned or pointer-punned `s32` slot keeps a dead store and forwards the load; no compiler build from 1.1 to
