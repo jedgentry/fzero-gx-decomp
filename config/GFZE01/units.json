@@ -2764,10 +2764,7 @@
     ],
     "status": "matching",
     "mw_version": "GC/2.5",
-    "extra_cflags": [
-      "-inline",
-      "on,noauto"
-    ],
+    "extra_cflags": [],
     "collapsed": true
   },
   {

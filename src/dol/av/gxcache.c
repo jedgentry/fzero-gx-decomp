@@ -1,9 +1,10 @@
-/* WARNING: compiler-diff device, not original code: this unit is built with GC/2.5 -inline on,noauto
- * (config/GFZE01/units.json); dol/av is GC/1.3.2 -inline auto. Under GC/1.3.2 -inline on,noauto 26 lines differ
- * (GC/2.6 and GC/2.7 also give retail, GC/2.0 does not); under -inline auto fn_800747D0 is inlined at both of its call
- * sites (288 lines). Measured 2026-12-20.
- * Round 13 (lane E2): link-tested GC/1.3.2 noauto (DOL differs), GC/1.3.2 auto and GC/2.5 auto (fail); the auto-
- * inliner inlines the self-recursive channel setter; SMB1's gxcache.c has no such function. */
+/* Built with GC/2.5 (config/GFZE01/units.json), like gxutil.c, the GX wrapper file linked right before it (rest of
+ * dol/av: GC/1.3.2). Under GC/1.3.2 two functions schedule differently (26 lines); GC/2.6/2.7 also give retail.
+ * REVIEW NOTE: the compiler is inferred from the code and the gxutil.c neighbour; no build of this file is known.
+ * fn_800747D0 (the channel setter) tests its cached state with the early return the other multi-field setters of
+ * this file use. That form is one statement longer than `if (changed) { ... }`, which puts the function over MWCC's
+ * 30-statement auto-inline limit (CInline_IsSmallFunction), so the file builds with the default -inline auto; with
+ * the `if (changed)` form the auto-inliner inlines the function into its own two recursive calls (288 lines). */
 /* GX state cache: setters that skip GX calls which would not change the state. */
 #include "types.h"
 #include "msl/string.h"
@@ -622,16 +623,17 @@ void fn_800747D0(u32 id, u8 enable, s32 ambient, s32 material, u32 lights, s32 d
         channel = &lbl_801A6D38->channel[3];
         break;
     }
-    if (channel->enable != enable || channel->ambient != ambient || channel->material != material ||
-        channel->lights != lights || channel->diffuse != diffuse || channel->attenuation != attenuation) {
-        GXSetChanCtrl(id, enable, ambient, material, lights, diffuse, attenuation);
-        channel->enable = enable;
-        channel->ambient = ambient;
-        channel->material = material;
-        channel->lights = lights;
-        channel->diffuse = diffuse;
-        channel->attenuation = attenuation;
+    if (channel->enable == enable && channel->ambient == ambient && channel->material == material &&
+        channel->lights == lights && channel->diffuse == diffuse && channel->attenuation == attenuation) {
+        return;
     }
+    GXSetChanCtrl(id, enable, ambient, material, lights, diffuse, attenuation);
+    channel->enable = enable;
+    channel->ambient = ambient;
+    channel->material = material;
+    channel->lights = lights;
+    channel->diffuse = diffuse;
+    channel->attenuation = attenuation;
 }
 
 void fn_80074918(u8 enable, s32 func, u8 update) {
