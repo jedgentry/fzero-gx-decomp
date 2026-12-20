@@ -156,7 +156,9 @@ extern void fn_80064E84(u8, u8);
  * are open code). Written inline in fn_8005C298, the header pointer and the reloaded state pointer swap r7/r8
  * (24 rows, in every declaration position); with the volume step passed to an inline helper the function is exact
  * (a matching pitch helper made no difference). Also measured: fn_scale (the file's own helper) in the volume
- * step 24. */
+ * step 24. Round 15 (capture_native): the slot index must be numbered above the reloaded-global CSE temporary
+ * (it then takes r7 first, the reload r8, hdr r7); a named local never is, an inline local or parameter copy is.
+ * Open-coded forms: 20-46 (a separate named reload pointer is copy-propagated away). */
 static inline void SetVolEnvDepth(s32 id, SndHeader *hdr, SndNote *note) {
     SndState *state;
     u8 s;
