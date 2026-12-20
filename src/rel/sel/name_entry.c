@@ -870,7 +870,7 @@ void fn_10_2406C(void) {
     }
     if (lbl_10_bss_55CDD != 0) {
         sound_se_play(0xA9010200);
-        FLAG_CLEAR(lbl_10_bss_55CD8->unk_0, 31);
+        lbl_10_bss_55CD8->unk_0 &= ~0x80000000;
     }
     lbl_10_bss_55CDD = 0;
 }
@@ -1286,15 +1286,15 @@ s32 fn_10_25888(void) {
                 i++;
             }
         }
-        FLAG_CLEAR(lbl_10_bss_55CD8->unk_0, 30);
+        FLAG_CLEAR(lbl_10_bss_55CD8->unk_0, 30); /* WARNING: compiler-diff device, not original code: see FLAG_CLEAR in game/flag_bit.h */
     }
     if (FLAG_BIT(lbl_10_bss_55CD8->unk_0, 31)) {
         return 1;
     }
     if (FLAG_BIT(lbl_10_bss_55CD8->unk_0, 29) || FLAG_BIT(lbl_10_bss_55CD8->unk_0, 28)) {
         sound_se_play(0xA9010100);
-        FLAG_CLEAR(lbl_10_bss_55CD8->unk_0, 29);
-        FLAG_CLEAR(lbl_10_bss_55CD8->unk_0, 28);
+        lbl_10_bss_55CD8->unk_0 &= ~0x20000000;
+        lbl_10_bss_55CD8->unk_0 &= ~0x10000000;
         lbl_10_bss_55CD8->unk_0 |= 0x80000000;
         if (fn_1_14CEB8((u32)lbl_10_bss_55CD8->name) != 0) {
             bit = 0;
