@@ -1157,23 +1157,30 @@ case 257:
     }
 }
 
-// 0x00001F84..0x000023CC
-
-
-
-
-
-
-void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output)
+static inline s32 sfxcnv_IsCnvUpHalf(SFXHandle *handle)
 {
-    s32 guard;
-    CFTYcc420Planar second_source;
-    CFTArgb8888Output second_destination;
-    CFTArgb8888Output destination;
+    switch (handle->composition_mode) {
+    case 0x11:
+    case 0x31:
+    case 0x41:
+    case 0xF1:
+    case 0x1001:
+        return 0;
+    case 0x21:
+    case 0x101:
+        return 1;
+    default:
+        fn_12_309C( 0, 0, ("E201312: sfxcnv_IsCnvUpHalf : compo is invalid."));
+        return 0;
+    }
+}
+
+static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFrameInfo *frame, void *output, s32 use_table)
+{
     CFTYcc420Planar source;
-    s32 flag;
-    s32 half;
-    s32 quarter;
+    CFTArgb8888Output destination;
+    const CFTArgbTable *table;
+    s32 err;
 
     source.y = frame->y.pixels;
     source.cb = frame->cb.pixels;
@@ -1184,51 +1191,65 @@ void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output)
 
     destination.plane.pixels = output;
     destination.plane.width = frame->field_44;
-
-    switch (handle->composition_mode) {
-    case 0x11:
-    case 0x31:
-    case 0x41:
-    case 0xF1:
-    case 0x1001:
-        flag = 0;
-        break;
-    case 0x21:
-    case 0x101:
-        flag = 1;
-        break;
-    default:
-        fn_12_309C(0, 0, "E201312: sfxcnv_IsCnvUpHalf : compo is invalid.");
-        flag = 0;
-        break;
-    }
-
-    if (flag == 1) {
+    if (sfxcnv_IsCnvUpHalf(handle) == 1) {
         destination.plane.height = frame->field_48 / 2;
-    }
-    else {
+    } else {
         destination.plane.height = frame->field_48;
     }
 
     if (handle->output_pitch == 0) {
         destination.plane.pitch = frame->y.width * 4;
-    }
-    else {
+    } else {
         destination.plane.pitch = handle->output_pitch;
     }
 
-    guard = 0;
-    (void) guard;  /* fzgx: keeps the web at its definition */
+    /* REVIEW NOTE: retail loads 0 into a register and compares it with 1 before each converter call
+     * (`li r3,0; cmpwi r3,1; beq`) in this helper's two callers, so the original tested a value that is
+     * always 0 here; MWCC 1.3.2 does not fold the test. An error code is inferred from the shape; the
+     * name and meaning are not known. Without the test fn_12_21C8 is 540 diff lines off. */
+    err = 0;
+    if (use_table == 1) {
+        table = (const CFTArgbTable *)handle->work_buffers[0];
+    } else {
+        table = 0;
+    }
+
     if (frame->field_74 == 1) {
-        if (guard != 1) {
-            fn_12_3D144(&source, &destination);
+        if (table != 0) {
+            if (err != 1) {
+                fn_12_3CB74(&source, &destination, table);
+            }
+        } else {
+            if (err != 1) {
+                fn_12_3D144(&source, &destination);
+            }
+        }
+    } else {
+        if (table != 0) {
+            if (err != 1) {
+                fn_12_3CB74(&source, &destination, table);
+            }
+        } else {
+            if (err != 1) {
+                fn_12_3D144(&source, &destination);
+            }
         }
     }
-    else {
-        if (guard != 1) {
-            fn_12_3D144(&source, &destination);
-        }
-    }
+}
+
+// 0x00001F84..0x000023CC
+
+/* The first half is the normal conversion without a table, the second half converts the alpha plane.
+ * REVIEW NOTE: the call of the inline is inferred: retail's first half is that inline's code with use_table 0,
+ * instruction for instruction (the CC0 MK Deception decomp's alpha converter repeats the same set-up). */
+void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output)
+{
+    CFTYcc420Planar second_source;
+    CFTArgb8888Output second_destination;
+    s32 half;
+    s32 quarter;
+
+    sfxcnv_CnvNormalYcc420plnToArgb8888(handle, frame, output, 0);
 
     half = (frame->y.width * frame->y.height) / 2;
     quarter = half;
@@ -1265,24 +1286,6 @@ void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output)
 
 
 
-
-static inline s32 sfxcnv_IsCnvUpHalf(SFXHandle *handle)
-{
-    switch (handle->composition_mode) {
-    case 0x11:
-    case 0x31:
-    case 0x41:
-    case 0xF1:
-    case 0x1001:
-        return 0;
-    case 0x21:
-    case 0x101:
-        return 1;
-    default:
-        fn_12_309C( 0, 0, ("E201312: sfxcnv_IsCnvUpHalf : compo is invalid."));
-        return 0;
-    }
-}
 
 static inline void SFX_MakeTable(SFXHandle *handle, SFXFrameInfo *frame, s32 compo)
 {
@@ -1333,64 +1336,6 @@ static inline void SFX_MakeTable(SFXHandle *handle, SFXFrameInfo *frame, s32 com
             table[i] = 255;
         }
         break;
-    }
-}
-
-static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFrameInfo *frame, void *output, s32 use_table)
-{
-    CFTYcc420Planar source;
-    CFTArgb8888Output destination;
-    const CFTArgbTable *table;
-    s32 err;
-
-    source.y = frame->y.pixels;
-    source.cb = frame->cb.pixels;
-    source.cr = frame->cr.pixels;
-    source.y_stride = frame->y.width;
-    source.cb_stride = frame->cb.width;
-    source.cr_stride = frame->cr.width;
-
-    destination.plane.pixels = output;
-    destination.plane.width = frame->field_44;
-    if (sfxcnv_IsCnvUpHalf(handle) == 1) {
-        destination.plane.height = frame->field_48 / 2;
-    } else {
-        destination.plane.height = frame->field_48;
-    }
-
-    if (handle->output_pitch == 0) {
-        destination.plane.pitch = frame->y.width * 4;
-    } else {
-        destination.plane.pitch = handle->output_pitch;
-    }
-
-    err = 0;
-    if (use_table == 1) {
-        table = (const CFTArgbTable *)handle->work_buffers[0];
-    } else {
-        table = 0;
-    }
-
-    if (frame->field_74 == 1) {
-        if (table != 0) {
-            if (err != 1) {
-                fn_12_3CB74(&source, &destination, table);
-            }
-        } else {
-            if (err != 1) {
-                fn_12_3D144(&source, &destination);
-            }
-        }
-    } else {
-        if (table != 0) {
-            if (err != 1) {
-                fn_12_3CB74(&source, &destination, table);
-            }
-        } else {
-            if (err != 1) {
-                fn_12_3D144(&source, &destination);
-            }
-        }
     }
 }
 
