@@ -5674,9 +5674,13 @@ static inline void fn_1_92554_items(AvModel *node, Car92554 *car) {
 }
 
 /* Points *mtx at the locked-cache current matrix.
- * Accepted shortcut (owner 2026-11-24): setting base through this helper keeps it a declared
- * local in its own register (retail r21) instead of a folded constant; no natural form found
- * (cardev/r3_92554: ~40 variants at 12 words). Replaces #pragma opt_dead_assignments off. */
+ * WARNING: compiler-diff device, not original code: setting base through this helper (its address taken) keeps the
+ * constant address a variable, in retail's r21 above p (r20). Assigned plainly, a constant pointer is a
+ * rematerialisable temporary and takes the lowest register, swapping r20/r21 (28 lines). Measured 2026-12-20 without
+ * a match: `base = (u8 *)mathutilData` in the for header or before the loop, base declared before p, a block-scope
+ * `MathutilData *mu` (declared first or last, initialised or assigned), and `mathutilData->mtxA[i][3]` read directly
+ * (all 28 lines); `lbl_801A6D00->mtxA` (86). Earlier: ~40 variants (cardev/r3_92554). It replaced
+ * `#pragma opt_dead_assignments off`; the 2026-11-24 acceptance was not recorded as an owner decision (C77). */
 static inline void fn_1_92554_mtxA(u8 **mtx) {
     *mtx = (u8 *)mathutilData;
 }
