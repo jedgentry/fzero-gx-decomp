@@ -104,7 +104,7 @@ typedef struct {
 extern Obj_1_bss_850C6 lbl_1_bss_850C6;
 
 // lbl_1_bss_85250: .bss size 0x4, 0 refs from bg_cas.c
-extern u32 lbl_1_bss_85250;
+extern s32 lbl_1_bss_85250;
 
 // lbl_1_data_3EFA8: .data size 0x8, 3 refs from bg_cas.c (own data block)
 extern u32 lbl_1_data_3EFA8;

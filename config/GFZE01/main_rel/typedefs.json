@@ -377,5 +377,8 @@
  },
  "lbl_1_bss_6C84C": {
   "type": "EffectObject *"
+ },
+ "lbl_1_bss_85250": {
+  "type": "s32"
  }
 }

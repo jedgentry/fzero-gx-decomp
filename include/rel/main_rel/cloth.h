@@ -8,7 +8,7 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_bss_85250: .bss size 0x4, 5 refs from cloth.c
-extern u32 lbl_1_bss_85250;
+extern s32 lbl_1_bss_85250;
 
 // lbl_1_data_3F17C: .data size 0x8, 3 refs from cloth.c (own data block)
 extern u8 lbl_1_data_3F17C[0x8];
