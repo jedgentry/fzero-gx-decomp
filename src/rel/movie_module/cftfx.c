@@ -321,17 +321,6 @@ typedef struct MovieDst {
     s32 width;
 } MovieDst;
 
-/* WARNING: compiler-diff device, not original code: helper used at one of two equal sites, so that its locals get
- * their own registers; written out here 54 diff lines, 34 in the best body without it; at both sites 72 */
-static inline void cftPackHighPair(const u32 *table, u32 high, u32 low, u32 *output) {
-    u32 low_entry;
-    u32 high_entry;
-
-    low_entry = *(const u32 *)((const u8 *)table + low);
-    high_entry = *(const u32 *)((const u8 *)table + high);
-    output[1] = (high_entry & 0xFFFF0000) | (low_entry >> 16);
-}
-
 /* Packs the luma of every 4x4 pixel block through a table of 32-bit entries: the high halves go to the first 32 bytes
  * of the GX RGBA8 tile (alpha, red) and the low halves to the second 32 bytes (green, blue). */
 void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, const u32 *table) {
@@ -356,7 +345,8 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
      * a/b/pixels/the four indexes/row/x as the temporary, zeros on plain locals, a parameter copy. One local struct
      * with the three fields behaves exactly like the three one-field carriers (right allocation; 14 to 18 lines without
      * the zeros, 2 with them), so what the carriers supply is struct-field numbering, and the zeros fix the claim order
-     * of r26..r28. Nothing here says the original had a struct.
+     * of r26..r28. Nothing here says the original had a struct. With the helper gone (2026-12-19) the same holds: plain
+     * s32 locals 74 lines with or without zeros; one 3-field struct with the zeros 0, without them 18.
      * Likely original (2026-12-16): r27 and r26 are `(stride >> 2) << 2` and `<< 4` (clrrwi, extlwi), the byte steps of
      * a `const u32 *` luma pointer stepped by `y_step = source->y_stride / sizeof(u32)` (`luma += y_step;`, `luma =
      * luma - y_step * 4 + 1;`, `luma = luma - y_step + y_step * 4;`), with `output0 += output_skip * 4` for
@@ -372,6 +362,12 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
     u32 offset1;
     u32 offset0;
     u32 offset2;
+    /* REVIEW NOTE (inferred): the first pair (output0[1]) goes through two named temporaries; the second pair (output1[1])
+     * reuses a and b. Measured 2026-12-19: the same statements through a static inline helper, a macro or a block with
+     * these two locals give identical code; reusing a and b at both sites is 54 diff lines, named temporaries at both
+     * sites 96. Only the first pair's temporaries are needed, so they are plain locals here (no helper). */
+    u32 low_entry;
+    u32 high_entry;
 
     output_skip.value = 0;
     y_step.value = 0;
@@ -398,14 +394,18 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
                 b = *(const u32 *)((const u8 *)table + offset0);
                 a = *(const u32 *)((const u8 *)table + offset1);
                 output0[0] = (b & 0xFFFF0000) | (a >> 16);
-                cftPackHighPair(table, offset2, offset3, output0);
+                low_entry = *(const u32 *)((const u8 *)table + offset3);
+                high_entry = *(const u32 *)((const u8 *)table + offset2);
+                output0[1] = (high_entry & 0xFFFF0000) | (low_entry >> 16);
                 output0 += 2;
                 a = *(const u32 *)((const u8 *)table + offset0);
                 b = *(const u32 *)((const u8 *)table + offset1);
                 output1[0] = (a << 16) | (b & 0xFFFF);
                 a = *(const u32 *)((const u8 *)table + offset2);
                 /* WARNING: compiler-diff device, not original code: volatile view keeps the order of the two table
-                 * loads; plain load 8 diff lines */
+                 * loads; plain load 8 diff lines. Measured 2026-12-19: the two loads come out in the other order (offset3
+                 * first); the order of the offset definitions (all 24), b-before-a source order, fresh locals, a block
+                 * scope, one expression and word-indexed loads leave 8 to 110 diff lines */
                 b = *(const volatile u32 *)((const u8 *)table + offset3); /* fzgx-allow: S2 volatile view keeps the verified load order */
                 output1[1] = (a << 16) | (b & 0xFFFF);
                 output1 += 2;
