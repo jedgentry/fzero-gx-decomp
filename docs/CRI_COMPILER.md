@@ -22,7 +22,7 @@ docs/MWCC_IDIOMS.md, "When a stack-passed parameter counts as escaped".
 MK Deception, with an unmodified GC/2.7. F-Zero GX's copy of the same function needs the steering. So the source is
 the same, and the compiler behaved differently.
 
-**How it is counted.** By the owner's decision of 2026-12-19 these markers are **not** compiler-diff devices. They are
+**How it is counted.** By the owner's decision of 2026-12-19 (DECISIONS.md C76) these markers are **not** compiler-diff devices. They are
 counted on their own (`cri_behaviour` in `tools/scope_metrics.py`), as lost code is (docs/LOST_CODE.md). A modelled
 compiler with the missing behaviour added was measured and declined: it would be a guessed compiler, not a known
 release. The steering is replaced by plain C if a CRI build of the compiler, or other evidence of the original form,
@@ -39,3 +39,9 @@ turns up.
 
 ADX_DecodeSte4AsSte and ADX_DecodeSte4AsMono also need more than the escape. Even the declined model compiler leaves
 each of them one instruction short, so their remaining steering is not explained yet.
+
+adx_bsps.c's marker is not the escape described above. Its `#pragma scheduling 7450` makes the final scheduler load
+the third stack argument of ADX_DecodeInfoSpsd *before* the `slwi` and the store through data_offset, as retail does;
+an escaped slot would force the load *after* such a store. The pragma changes the scheduler's machine model, not alias
+sets. It is listed here because it is a CRI decoder with the same kind of unexplained back-end difference, not
+because the escape explains it; its cause is unknown (see the note in adx_bsps.c).

@@ -276,7 +276,7 @@ void __TRK_copy_vectors(void) {
 
     if (lbl_801A5638[0].unk_0 <= 0x44 && lbl_801A5638[0].unk_0 + 0x4000 > 0x44 &&
         (gTRKCPUState.Extended1.DBAT3U & 3) != 0) {
-        mask_address = 0x44; /* fzgx-allow: A1 low physical word */
+        mask_address = 0x44; /* low physical word */
     } else {
         mask_address = 0x80000044; /* fzgx-allow: A1 cached alias of the low physical word */
     }

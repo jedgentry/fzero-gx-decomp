@@ -1973,7 +1973,6 @@ extern u32 lbl_801A63C0;
 /* The current heap handle of the DOL's allocator (a locked copy of the SDK's OSAlloc.c: OSInitAlloc = OSInitAlloc sets it
    to -1, OSSetCurrentHeap = OSSetCurrentHeap). The SDK declares its __OSCurrHeap with the same qualifier. Every real use is
    the load `lis; addi; lwz 0(rX)`. */
-/* fzgx-allow: S2 the SDK's OSAlloc.c declares the current heap handle volatile */
 /* REVIEW NOTE: retail loads the current heap handle at 21 places in this file, each after a loading step, and never uses
    the value. The handle is volatile, so each load stands for a real expression in the source: most likely a heap report
    that the release build compiled out. The reads are retail's; only this function and its name are inferred. */
@@ -2850,7 +2849,8 @@ void fn_1_2CBAC(void) {
     p = &lbl_1_bss_5138;
     for (count = n; count > 0; count--) {
         id = row[diff][count - 1];
-        /* Note (owner decision 2026-12-19: kept as a stripped debug statement, not a device): dead store. i is overwritten before any read. It keeps an unused n * 2
+        /* Note (owner decision 2026-12-19, DECISIONS.md C74: a plain note, not a device): a stand-in that reproduces retail;
+         * the original form is unknown. Dead store. i is overwritten before any read. It keeps an unused n * 2
          * alive until register allocation (opt_dead_assignments off), whose deletion of it
          * makes MWCC reschedule the loop setup into retail's order (n * 2 before diff * 4). */
         i = (s16)((u32)n * 2);
@@ -2868,7 +2868,8 @@ void fn_1_2CBAC(void) {
             }
         }
     }
-    /* Note (owner decision 2026-12-19: kept as a stripped debug statement, not a device): dead store. i = 0 is never read; it survives until register allocation and
+    /* Note (owner decision 2026-12-19, DECISIONS.md C74: a plain note, not a device): a stand-in that reproduces retail;
+     * the original form is unknown. Dead store. i = 0 is never read; it survives until register allocation and
      * its deletion there leaves retail's second compare of found in place. */
     if (found) {
         i = 0;
@@ -7834,8 +7835,6 @@ void fn_1_39420(void)
 /* fn_1_395CC: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
 /* Obj3C30: see Obj3C30 */
-
-/* fzgx-allow: S2 retail reads this word before fn_1_435C and discards it */
 
 void fn_1_395CC(void)
 {

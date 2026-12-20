@@ -8474,8 +8474,14 @@ void fn_10_22998(u32 * arg0) {
      * panel stays in place. */
     f32 dx = 0.0f;
     /* Row of the machine data: gauge, needle, machine icon, time and emblem.
-     * Accepted for now (owner decision pending): the bytes need a float
-     * variable here, but do not show which one the original had. */
+     * WARNING: compiler-diff device, not original code: `y` holds 344.0f in a
+     * float variable that is never changed. The bytes need a float variable
+     * here (retail converts it at run time: fctiwz, stfd, lwz r4), but do not
+     * show which one the original had. Measured 2026-12-20 (GFZE01): the
+     * literal written at the five uses instead folds the conversion to
+     * `li r4, 344`, 25 lines off. Nothing else was tried.
+     * No owner decision covers it (DECISIONS.md C77; the note said "owner
+     * decision pending" since 2026-11-25). */
     f32 y = 344.0f;
     
     

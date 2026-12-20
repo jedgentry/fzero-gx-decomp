@@ -3291,13 +3291,13 @@ void fn_1_7ECB8(Car *car, u32 part, u32 flags, f32 arg3) {
 
 /* fzgx:begin fn_1_7F1E8 */
 void fn_1_7F1E8(void *arg0, u32 arg1, f32 arg2) {
-    fn_1_7ECB8((void *)arg0, arg1, 0x80000000, arg2); // fzgx-allow: A1 retail sentinel
+    fn_1_7ECB8((void *)arg0, arg1, 0x80000000, arg2); // retail sentinel
 }
 /* fzgx:end fn_1_7F1E8 */
 
 /* fzgx:begin fn_1_7F20C */
 void fn_1_7F20C(void *arg0, u32 arg1, f32 arg2) {
-    fn_1_7ECB8((void *)arg0, arg1, 0x40000000, arg2); // fzgx-allow: A1 retail sentinel
+    fn_1_7ECB8((void *)arg0, arg1, 0x40000000, arg2); // retail sentinel
 }
 /* fzgx:end fn_1_7F20C */
 
@@ -5365,7 +5365,6 @@ void fn_1_83694(CarBody *car)
 #include "game/pad.h"
 extern GamePad lbl_1_bss_9F8[4];
 /* VIEWS2 */
-/* fzgx-allow: S2 pool primer sink */
 
 
 #define lbl_1_bss_9F8 (*(struct fn_1_83858_lbl_1_bss_9F8 *)&lbl_1_bss_9F8)

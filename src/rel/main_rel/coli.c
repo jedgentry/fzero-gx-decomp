@@ -5322,8 +5322,6 @@ lbl_801A66CC->coli.flags |= entity->flags & 0x1E0000;
 
 #define LC ((f32 *)LC_BASE)
 
-/* fzgx-allow: S2 pool primer sink */
-
 static inline int fn_1_1B2A4_finite(f32 x)
 {
     union { f32 f; u32 u; } bits;
@@ -6740,8 +6738,6 @@ void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg
 
 #define LC ((f32 *)LC_BASE)
 
-/* fzgx-allow: S2 pool primer sink */
-
 static inline int fn_1_1EBD4_finite(f32 x)
 {
     union { f32 f; u32 u; } bits;
@@ -7919,7 +7915,7 @@ void fn_1_2192C(void *self, void *arg, f32 t) {
 /* fzgx:end fn_1_2192C */
 
 /* fzgx:begin fn_1_21950 */
-#define GX_FIFO (*(volatile f32 *)((u8 *)0xCC010000 - 0x8000))  /* fzgx-allow: A1,A2 GX write-gather FIFO pipe */
+#define GX_FIFO (*(volatile f32 *)((u8 *)0xCC010000 - 0x8000))  /* fzgx-allow: A2 GX write-gather FIFO pipe */
 
 static inline void gx_pos3(f32 x, f32 y, f32 z) {
     GX_FIFO = x;

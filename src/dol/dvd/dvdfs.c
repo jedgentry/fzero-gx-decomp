@@ -50,7 +50,7 @@ FSTEntry *FstStart;
 OSBootInfo *BootInfo_801A68A0;
 
 void __DVDFSInit(void) {
-    BootInfo_801A68A0 = (OSBootInfo *)0x80000000; /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    BootInfo_801A68A0 = (OSBootInfo *)0x80000000; /* fzgx-allow: A2 unnamed OS/hardware memory */
     FstStart = (FSTEntry *)BootInfo_801A68A0->FSTLocation;
     if (FstStart) {
         MaxEntryNum = FstStart[0].nextEntryOrLength;

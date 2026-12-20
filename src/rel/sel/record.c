@@ -205,7 +205,6 @@ u8 fn_10_26000(void) {
 
     flags = lbl_1_bss_9F8[0].pressed.buttons;
     if (((flags >> 11) & 1) != 0) {
-        // fzgx-allow: A1 target hardware address
         sound_se_play(0xA9011100);
         fn_10_26424();
         lbl_10_bss_55CE1 = 1;

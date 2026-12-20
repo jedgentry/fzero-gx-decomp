@@ -422,7 +422,7 @@ void fn_1_155120(void) {
     case '[':
         fn_1_A8EB0(20, 20);
         while ((ch = *state->unk_10) != ']') {
-            /* NOTE (owner decision 2026-12-19: a plain note, not a device; evidence below). The character is read through the object's name here and through
+            /* NOTE (owner decision 2026-12-19, DECISIONS.md C76: a plain note, not a device; evidence below). The character is read through the object's name here and through
              * `state` everywhere else. Retail loads the cursor and the character again at the top of the loop
              * body, right after the loop test loaded them, and then still uses the test's copy of the cursor for
              * the second byte. MWCC merges two reads of one expression when nothing is stored between them, so

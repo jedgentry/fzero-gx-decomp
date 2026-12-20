@@ -1,4 +1,6 @@
-/* dol/adx is one library built with one flag set: -sdata 0 -sdata2 0 -str reuse,readonly -use_lmw_stmw on (config/GFZE01/units.json extra_cflags, identical on every adx unit), with the base -inline auto. */
+/* Built with -sdata 0 -sdata2 0 -str reuse,readonly -use_lmw_stmw on (config/GFZE01/units.json extra_cflags) and the base
+ * -inline auto. That is the set of 29 of the 49 dol/adx units; the other 20 use 13 other sets (2026-12-20 census,
+ * `tools/scope_metrics.py --list`), so dol/adx is not built with one flag set. */
 #include "types.h"
 #include "msl/string.h"
 
