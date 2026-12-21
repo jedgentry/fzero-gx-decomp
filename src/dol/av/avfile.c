@@ -1,3 +1,7 @@
+/* Built with the dol/av set (GC/2.5; GC/1.3.2 gives the same object). fn_8000700C compares the path's characters unsigned (retail cmplwi) through
+ * a u8 pointer, as fn_80006E10 walks the same path. REVIEW NOTE: the pointer is inferred from the code; with
+ * plain (signed) char reads GC/1.3.2 gives cmpwi and a different register assignment (56 lines), GC/1.3 gives retail,
+ * and GC/1.3.2 with -char unsigned also gives retail (every other dol/av unit is indifferent to -char unsigned). */
 #include "types.h"
 #include "msl/string.h"
 #include "dolphin/os/OSError.h"
@@ -205,6 +209,7 @@ s32 fn_8000700C(const char *path) {
     char buf[0x88];
     s32 result;
     s32 i;
+    const u8 *p = (const u8 *)path;
 
     if (lbl_801A66F8 == 0) {
         result = DVDConvertPathToEntrynum(path);
@@ -212,9 +217,9 @@ s32 fn_8000700C(const char *path) {
         if (lbl_801A6704 == 0) {
             OSPanic(lbl_80122118, 749, "no initialize entrynum_buffer");
         }
-        if (path[0] == '/') {
+        if (p[0] == '/') {
             for (i = 1; i < strlen(path) + 1; i++) {
-                if (path[i] != '/') {
+                if (p[i] != '/') {
                     strcpy(buf, &path[i - 1]);
                     break;
                 }

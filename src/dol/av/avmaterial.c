@@ -1,3 +1,9 @@
+/* Built with the dol/av set (GC/2.5, -inline auto). The normal-matrix load (mtxA translation cleared, texture matrix 30)
+ * and the sphere-map rows (mtxA[0][3] = 0.5, row 1 negated, row 2 = 0 0 0 1, scaled by 0.5, loaded as matrix 64) are
+ * written out at each use, as SMB1's avdisp.c (the same AV material code) writes them in its specular-layer builders
+ * and u_compute_texmtx0/u_compute_texmtx1and2. Each user also has its own `static Vec3 origin`, which a shared inline
+ * function could not give. Written as calls to static inline helpers instead, fn_80076238 and fn_80076790 drop to
+ * MWCC's 30-statement auto-inline limit and -inline auto inlines them into their callers (2439 lines); retail calls them. */
 /* Materials: turns model materials and texture layers into TEV, texture-matrix and lighting state. */
 #include "types.h"
 #include "dolphin/gx/GXFunc.h"
@@ -649,36 +655,6 @@ void fn_80075D48(AvTevState *tev, AvTevInput *input) {
     tev->coord++;
 }
 
-static inline void LoadNormalMatrix(void) {
-    lbl_8006DAEC();
-    lbl_801A6D00->mtxA[0][3] = 0.0f;
-    lbl_801A6D00->mtxA[1][3] = 0.0f;
-    lbl_801A6D00->mtxA[2][3] = 0.0f;
-    GXLoadTexMtxImm(lbl_801A6D00->mtxA, 30, 0);
-    lbl_8006DB30();
-    lbl_801A3220.normalMatrixLoaded = 1;
-}
-
-/* Maps a view direction in matrix A to sphere-map coordinates. */
-static inline void SetSphereRows(void) {
-    lbl_801A6D00->mtxA[0][3] = 0.5f;
-    lbl_801A6D00->mtxA[1][0] *= -1.0f;
-    lbl_801A6D00->mtxA[1][1] *= -1.0f;
-    lbl_801A6D00->mtxA[1][2] *= -1.0f;
-    lbl_801A6D00->mtxA[1][3] = 0.5f;
-    lbl_801A6D00->mtxA[2][0] = 0.0f;
-    lbl_801A6D00->mtxA[2][1] = 0.0f;
-    lbl_801A6D00->mtxA[2][2] = 0.0f;
-    lbl_801A6D00->mtxA[2][3] = 1.0f;
-    lbl_8006E14C(0.5f);
-}
-
-static inline void SetSphereMatrix(void) {
-    SetSphereRows();
-    GXLoadTexMtxImm(lbl_801A6D00->mtxA, 64, 0);
-    lbl_8006DB30();
-}
-
 static inline void AlphaLayer(AvTevState *tev, AvTevInput *input, u32 flags, s32 source) {
     fn_80073C6C(tev->stage);
     switch (flags & 0xC0000) {
@@ -741,10 +717,27 @@ static inline void BumpLayer(AvTevState *tev, AvTevInput *input, s32 source) {
 void fn_80076134(void) {
     static Vec3 origin = {0.0f, 0.0f, 0.0f};
 
-    LoadNormalMatrix();
+    lbl_8006DAEC();
+    lbl_801A6D00->mtxA[0][3] = 0.0f;
+    lbl_801A6D00->mtxA[1][3] = 0.0f;
+    lbl_801A6D00->mtxA[2][3] = 0.0f;
+    GXLoadTexMtxImm(lbl_801A6D00->mtxA, 30, 0);
+    lbl_8006DB30();
+    lbl_801A3220.normalMatrixLoaded = 1;
     lbl_8006DAEC();
     fn_8006F120(&origin, &lbl_801A3220.eye);
-    SetSphereMatrix();
+    lbl_801A6D00->mtxA[0][3] = 0.5f;
+    lbl_801A6D00->mtxA[1][0] *= -1.0f;
+    lbl_801A6D00->mtxA[1][1] *= -1.0f;
+    lbl_801A6D00->mtxA[1][2] *= -1.0f;
+    lbl_801A6D00->mtxA[1][3] = 0.5f;
+    lbl_801A6D00->mtxA[2][0] = 0.0f;
+    lbl_801A6D00->mtxA[2][1] = 0.0f;
+    lbl_801A6D00->mtxA[2][2] = 0.0f;
+    lbl_801A6D00->mtxA[2][3] = 1.0f;
+    lbl_8006E14C(0.5f);
+    GXLoadTexMtxImm(lbl_801A6D00->mtxA, 64, 0);
+    lbl_8006DB30();
 }
 
 void fn_80076238(AvTevState *tev, AvTevInput *input, u8 strength, s32 multiply) {
@@ -754,12 +747,29 @@ void fn_80076238(AvTevState *tev, AvTevInput *input, u8 strength, s32 multiply) 
     fn_80073C6C(tev->stage);
     fn_80072AB0(tev->stage, 0, 0);
     if (lbl_801A3220.normalMatrixLoaded == 0) {
-        LoadNormalMatrix();
+        lbl_8006DAEC();
+        lbl_801A6D00->mtxA[0][3] = 0.0f;
+        lbl_801A6D00->mtxA[1][3] = 0.0f;
+        lbl_801A6D00->mtxA[2][3] = 0.0f;
+        GXLoadTexMtxImm(lbl_801A6D00->mtxA, 30, 0);
+        lbl_8006DB30();
+        lbl_801A3220.normalMatrixLoaded = 1;
     }
     if (lbl_801A3220.sphereMatrixLoaded == 0) {
         lbl_8006DAEC();
         fn_8006F120(&origin, &lbl_801A3220.eye);
-        SetSphereMatrix();
+        lbl_801A6D00->mtxA[0][3] = 0.5f;
+        lbl_801A6D00->mtxA[1][0] *= -1.0f;
+        lbl_801A6D00->mtxA[1][1] *= -1.0f;
+        lbl_801A6D00->mtxA[1][2] *= -1.0f;
+        lbl_801A6D00->mtxA[1][3] = 0.5f;
+        lbl_801A6D00->mtxA[2][0] = 0.0f;
+        lbl_801A6D00->mtxA[2][1] = 0.0f;
+        lbl_801A6D00->mtxA[2][2] = 0.0f;
+        lbl_801A6D00->mtxA[2][3] = 1.0f;
+        lbl_8006E14C(0.5f);
+        GXLoadTexMtxImm(lbl_801A6D00->mtxA, 64, 0);
+        lbl_8006DB30();
         lbl_801A3220.sphereMatrixLoaded = 1;
     }
     color.r = strength;
@@ -789,12 +799,29 @@ void fn_800764A0(AvTevState *tev, AvTevInput *input, u8 strength) {
     fn_80073C6C(tev->stage);
     fn_80072AB0(tev->stage, 0, 0);
     if (lbl_801A3220.normalMatrixLoaded == 0) {
-        LoadNormalMatrix();
+        lbl_8006DAEC();
+        lbl_801A6D00->mtxA[0][3] = 0.0f;
+        lbl_801A6D00->mtxA[1][3] = 0.0f;
+        lbl_801A6D00->mtxA[2][3] = 0.0f;
+        GXLoadTexMtxImm(lbl_801A6D00->mtxA, 30, 0);
+        lbl_8006DB30();
+        lbl_801A3220.normalMatrixLoaded = 1;
     }
     if (lbl_801A3220.sphereMatrixLoaded == 0) {
         lbl_8006DAEC();
         fn_8006F120(&origin, &lbl_801A3220.eye);
-        SetSphereMatrix();
+        lbl_801A6D00->mtxA[0][3] = 0.5f;
+        lbl_801A6D00->mtxA[1][0] *= -1.0f;
+        lbl_801A6D00->mtxA[1][1] *= -1.0f;
+        lbl_801A6D00->mtxA[1][2] *= -1.0f;
+        lbl_801A6D00->mtxA[1][3] = 0.5f;
+        lbl_801A6D00->mtxA[2][0] = 0.0f;
+        lbl_801A6D00->mtxA[2][1] = 0.0f;
+        lbl_801A6D00->mtxA[2][2] = 0.0f;
+        lbl_801A6D00->mtxA[2][3] = 1.0f;
+        lbl_8006E14C(0.5f);
+        GXLoadTexMtxImm(lbl_801A6D00->mtxA, 64, 0);
+        lbl_8006DB30();
         lbl_801A3220.sphereMatrixLoaded = 1;
     }
     color.r = strength;
@@ -842,7 +869,16 @@ void fn_80076790(void) {
     up.z = half.z - eye.z;
     fn_8006F1F0(&origin, &up, &half);
     lbl_8006DB74(inverse);
-    SetSphereRows();
+    lbl_801A6D00->mtxA[0][3] = 0.5f;
+    lbl_801A6D00->mtxA[1][0] *= -1.0f;
+    lbl_801A6D00->mtxA[1][1] *= -1.0f;
+    lbl_801A6D00->mtxA[1][2] *= -1.0f;
+    lbl_801A6D00->mtxA[1][3] = 0.5f;
+    lbl_801A6D00->mtxA[2][0] = 0.0f;
+    lbl_801A6D00->mtxA[2][1] = 0.0f;
+    lbl_801A6D00->mtxA[2][2] = 0.0f;
+    lbl_801A6D00->mtxA[2][3] = 1.0f;
+    lbl_8006E14C(0.5f);
     GXLoadTexMtxImm(lbl_801A6D00->mtxA, 67, 0);
     lbl_8006D758();
     lbl_801A6D00->mtxA[0][0] = 0.0f;
@@ -875,7 +911,13 @@ void fn_8007698C(AvTevState *tev, AvTevInput *input) {
         lbl_801A3220.specularLoaded = 1;
     }
     if (lbl_801A3220.normalMatrixLoaded == 0) {
-        LoadNormalMatrix();
+        lbl_8006DAEC();
+        lbl_801A6D00->mtxA[0][3] = 0.0f;
+        lbl_801A6D00->mtxA[1][3] = 0.0f;
+        lbl_801A6D00->mtxA[2][3] = 0.0f;
+        GXLoadTexMtxImm(lbl_801A6D00->mtxA, 30, 0);
+        lbl_8006DB30();
+        lbl_801A3220.normalMatrixLoaded = 1;
     }
     if (lbl_801A3220.highlightLoaded == 0) {
         fn_80073778(&lbl_8019F200, 0);

@@ -1,4 +1,4 @@
-/* dol/perf is built with the default flags: no per-unit extra_cflags. */
+/* dol/perf is built with the Dolphin SDK library flags (GC/1.2.5n, -fp_contract off in units.json), nothing of its own. */
 #include "types.h"
 #include "dolphin/os/OSTime.h"
 #include "dolphin/os/OSInterrupt.h"

@@ -208,26 +208,33 @@ static inline void WriteBPReg(u32 value) {
     WAIT_GATHER_PIPE();
 }
 
-/* WARNING: compiler-diff device, not original code: without opt_lifetimes off fn_80072014 differs by 24 instructions.
+/* This file is built with `-opt nolifetimes` (units.json, owner decision 2026-12-19, DECISIONS.md C76): fn_80072014 keeps `reg` in one
+ * register through every field insert (two `mr r10, r0`), as MWCC does for a variable it does not split into
+ * separate lifetimes, and with the flag all 21 functions of the file match plain C in USA, PAL and Japan.
+ * REVIEW NOTE: the file flag is inferred from the code alone; no other build of this file is known.
+ * History of the measurements: without the flag fn_80072014 differs by 24 instructions.
  * Retail keeps `reg` in one register through every field insert (two `mr r10, r0`), as MWCC does for a variable it
  * does not split into separate lifetimes. GXSetChanAmbColor has the same chain from plain C because a switch joins
  * its `reg`; nothing joins here. Tried: about 1,150 spellings (best 17 rows), every compiler from 1.0 to 3.0a5.2, and
- * the pragma over the whole file (fn_800720B0 then breaks). F-Zero AX (GFZJ8P Rev C, main.dol, 801fd02c) has the same
+ * an `opt_lifetimes off` pragma over the whole file (fn_800720B0 then breaks). F-Zero AX (GFZJ8P Rev C, main.dol, 801fd02c) has the same
  * chain and the same order of stores as the source below; it does not show the cause.
  * Measured later: PAL (GFZP01) and Japan (GFZJ01) retail have the same chain (PAL keeps reg in r31 across its two
- * PPCMfwpar calls), so no region's SDK macro differs and the pragma is needed in all three. The cause is the
+ * PPCMfwpar calls), so no region's SDK macro differs and the setting is needed in all three. The cause is the
  * optimizer's lifetime splitting: `register u32 reg;` plus an asm statement that names reg (`asm { mr reg, reg }`)
  * exempts reg and gives 0 rows in all three regions without the pragma. Any asm statement that emits an instruction
  * also stops the splitting of the whole function, but moves the allocation (47 rows); an empty `asm { }` has no
  * effect. An asm FIFO store or asm rlwimi inserts give 42-47 rows. No asm that retail could have contained leaves no
- * instruction, so the pragma stays.
+ * instruction, so a function-scoped `opt_lifetimes off` pragma was kept until round 8 replaced it with the file flag.
  * From the CC0 MWCC source (IROUseDef.c, IRO_SplitLifetimes): a variable is never split if is_volatile_object()
  * holds for it, or it is not a register candidate, a bit-field replacement, defined or used by asm, or (C++ only)
  * live at a call with exception actions. Compound assignments (`reg &= ~m; reg |= v << s;`) tie each definition
  * to the previous one and keep one range, but the inserts become `or` instead of rlwimi (4 bytes shorter).
  * `-opt nolifetimes` for every file of av/ changes 13 functions in 6 files, so it is not the library's build flag
- * (measured 2026-12-16). */
-#pragma opt_lifetimes off
+ * (measured 2026-12-16). Round 8: `-opt nolifetimes` for this file alone, without the pragma, gives retail in all 21
+ * functions of USA, PAL and Japan once fn_800720B0 declares its locals inside each arm (the unsplit `v` otherwise
+ * shares one register across both arms); it passed the full gate. The owner accepted the file flag on 2026-12-19
+ * (DECISIONS.md C76) and the pragma was removed. The function cannot be a
+ * translation unit of its own: the pooled 0.0f is shared by functions before and after it. */
 void fn_80072014(GXStateColor color) {
     u32 reg;
 
@@ -244,14 +251,13 @@ void fn_80072014(GXStateColor color) {
     lbl_8019E250.colorReg = reg;
     WriteBPReg(reg);
 }
-#pragma opt_lifetimes reset
 
 void fn_800720B0(s32 arg0) {
-    u32 flags;
-    u32 mode;
-    u32 v;
     AvDispState *p;
     if (arg0 != 0) {
+        u32 flags;
+        u32 mode;
+        u32 v;
         p = &lbl_8019E250;
         flags = p->unk_2C;
         if (flags & 1) {
@@ -265,6 +271,7 @@ void fn_800720B0(s32 arg0) {
         }
         WriteBPReg(p->unk_24 = (v & 0xFF1FFFFF) | (mode << 21));
     } else {
+        u32 v;
         p = &lbl_8019E250;
         if (!(p->unk_2C & 1)) {
             return;

@@ -1,3 +1,13 @@
+/* Build configuration (owner ruling C81, docs/DEVICE_DECISIONS.md: dol/av is one GC/2.5 library).
+ * Built with the dol/av set (GC/2.5). This unit and gxutil.c (PAL) decide the set: GC/2.5-2.7 give retail; GC/1.3-2.0
+ * schedule the colour parameter's load in fn_800736C0 and fn_800744F8 later (8 lines, the early-return spelling too),
+ * 2.0p1/2.0p2 16/38, GC/1.0-1.2.5n about 1800. Every other dol/av unit gives the same object under GC/1.3.2 and
+ * GC/2.5 in E, J and P (mathutil_quat once its slerp inputs are plain pointers, as in SMB1). GC/2.5 is also the
+ * compiler of the game RELs and of dol/render.
+ * fn_800747D0 (the channel setter) tests its cached state with the early return the other multi-field setters of
+ * this file use. That form is one statement longer than `if (changed) { ... }`, which puts the function over MWCC's
+ * 30-statement auto-inline limit (CInline_IsSmallFunction), so the file builds with the default -inline auto; with
+ * the `if (changed)` form the auto-inliner inlines the function into its own two recursive calls (288 lines). */
 /* GX state cache: setters that skip GX calls which would not change the state. */
 #include "types.h"
 #include "msl/string.h"
@@ -616,16 +626,17 @@ void fn_800747D0(u32 id, u8 enable, s32 ambient, s32 material, u32 lights, s32 d
         channel = &lbl_801A6D38->channel[3];
         break;
     }
-    if (channel->enable != enable || channel->ambient != ambient || channel->material != material ||
-        channel->lights != lights || channel->diffuse != diffuse || channel->attenuation != attenuation) {
-        GXSetChanCtrl(id, enable, ambient, material, lights, diffuse, attenuation);
-        channel->enable = enable;
-        channel->ambient = ambient;
-        channel->material = material;
-        channel->lights = lights;
-        channel->diffuse = diffuse;
-        channel->attenuation = attenuation;
+    if (channel->enable == enable && channel->ambient == ambient && channel->material == material &&
+        channel->lights == lights && channel->diffuse == diffuse && channel->attenuation == attenuation) {
+        return;
     }
+    GXSetChanCtrl(id, enable, ambient, material, lights, diffuse, attenuation);
+    channel->enable = enable;
+    channel->ambient = ambient;
+    channel->material = material;
+    channel->lights = lights;
+    channel->diffuse = diffuse;
+    channel->attenuation = attenuation;
 }
 
 void fn_80074918(u8 enable, s32 func, u8 update) {

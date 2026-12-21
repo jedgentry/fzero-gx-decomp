@@ -25,22 +25,32 @@ u8 ErrorCode2Num(u32 errorCode) {
     return 29;
 }
 
+/* The SDK's Convert step: the tww, ac and mp4 copies of dvderror.c have this function boundary (only the
+ * boundary is taken from them; the body is our earlier one). -inline auto inlines Convert into
+ * __DVDStoreErrorCode but not the ErrorCode2Num call nested in it, which is retail's code; with the two steps
+ * written as one function ErrorCode2Num was inlined (122 differing lines). */
+static u8 Convert(u32 error) {
+    u32 status;
+    u8 code;
+
+    if (error == 0x01234567) {
+        return 255;
+    } else if (error == 0x01234568) {
+        return 254;
+    }
+    status = error >> 24;
+    code = ErrorCode2Num(error & 0x00FFFFFF);
+    if (status >= 6) {
+        status = 6;
+    }
+    return (u8)(code + status * 30);
+}
+
 void __DVDStoreErrorCode(u32 error) {
     OSSramEx *sram;
     u8 num;
 
-    if (error == 0x01234567) {
-        num = 255;
-    } else if (error == 0x01234568) {
-        num = 254;
-    } else {
-        u32 status = error >> 24;
-        u8 code = ErrorCode2Num(error & 0x00FFFFFF);
-        if (status >= 6) {
-            status = 6;
-        }
-        num = (u8)(code + status * 30);
-    }
+    num = Convert(error);
     sram = __OSLockSramEx();
     sram->dvdErrorCode = num;
     __OSUnlockSramEx(TRUE);

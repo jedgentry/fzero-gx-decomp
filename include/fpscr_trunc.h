@@ -19,6 +19,10 @@
  *
  * As in fpscr_floor, the stack word pair is an s32 array, not a double: retail homes it
  * at 4-byte alignment. Each inline site gets its own home. */
+/* Sibling asm kernel (owner decision C78, 2026-12-20, under the sibling-kernel rule of 2026-12-12): a sibling of
+ * fpscr_floor (include/fpscr.h); it is the retail instruction sequence at both sites. The C cast (s32)x homes the
+ * conversion in MWCC's temp area instead: measured 2026-12-20, fn_1_144F40 254 rows, fn_1_139440 38. No direct
+ * evidence says the original wrote assembly here; the owner accepts it as a noted kernel. */
 static inline s32 fpscr_trunc(register f32 x) {
     register f64 t;
     s32 w[2];

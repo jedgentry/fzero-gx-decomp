@@ -49,11 +49,11 @@ void GXSetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
     u32 reg = gx->tevc[stage];
 
     SET_REG_FIELD_RLWIMI(reg, 4, 12, a);
-    *(volatile u8 *)GX_FIFO_BASE = 0x61;  /* fzgx-allow: A2,S2 GX write-gather FIFO (hw_regs.h) */
+    *(volatile u8 *)GX_FIFO_BASE = 0x61;  /* fzgx-allow: S2 GX write-gather FIFO (hw_regs.h) */
     SET_REG_FIELD_RLWIMI(reg, 4, 8, b);
     SET_REG_FIELD_RLWIMI(reg, 4, 4, c);
     SET_REG_FIELD_RLWIMI(reg, 4, 0, d);
-    *(volatile u32 *)GX_FIFO_BASE = reg;  /* fzgx-allow: A2,S2 GX write-gather FIFO (hw_regs.h) */
+    *(volatile u32 *)GX_FIFO_BASE = reg;  /* fzgx-allow: S2 GX write-gather FIFO (hw_regs.h) */
     gx->tevc[stage] = reg;
     gx->bpSentNot = 0;
 }

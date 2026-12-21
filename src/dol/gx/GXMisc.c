@@ -77,7 +77,7 @@ void GXResetWriteGatherPipe(void) {
         status = PPCMfwpar();
     } while ((status & 1u) != 0);
 
-    PPCMtwpar(0x0C008000); // fzgx-allow: A1 fixed PPC hardware address
+    PPCMtwpar(0x0C008000); // fixed PPC hardware address
 }
 
 typedef signed long long OSTime;

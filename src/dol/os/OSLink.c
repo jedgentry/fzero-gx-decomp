@@ -11,13 +11,21 @@ void *memset(void *dest, int val, size_t count);
 void DCFlushRange(void *addr, u32 nBytes);
 void ICInvalidateRange(void *addr, u32 nBytes);
 
-void OSNotifyLink(OSModuleInfo *module) {
+/* SDK source setting, not a compiler-diff device: the Dolphin SDK's OSLink.c keeps the two weak notification
+ * hooks out of line with a dont_inline on/reset pair. The pair and the two __declspec(weak) are in the mkdd, tww,
+ * ac, mp4 and tp copies of OSLink.c, around these same two functions; tp and ac keep it although they carry the
+ * SDK's assertions elsewhere (empty hooks for the debugger: an assertion cannot keep them out of line). REVIEW
+ * NOTE: only their pragma lines and placement were compared, not their code. It replaces the unit flag
+ * -inline on,noauto (646 differing lines without either). */
+#pragma dont_inline on
+__declspec(weak) void OSNotifyLink(OSModuleInfo *module) {
     (void)module;
 }
 
-void OSNotifyUnlink(OSModuleInfo *module) {
+__declspec(weak) void OSNotifyUnlink(OSModuleInfo *module) {
     (void)module;
 }
+#pragma dont_inline reset
 
 void OSSetStringTable(u32 arg0) {
     *(u32 *)0x800030D0 = arg0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */

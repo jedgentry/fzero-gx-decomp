@@ -203,10 +203,20 @@ s32 OSEnableScheduler(void) {
     return count;
 }
 
+/* The SDK's assertions (the tp and ac copies of OSThread.c have these three in UnsetRun). They compile to nothing
+ * here, but they put UnsetRun over the -inline auto size limit (a statement count), so it stays out of line as in
+ * retail (2358 differing lines without them). REVIEW NOTE: the count and the conditions follow the tp/ac copies
+ * (constants spelled out); the conditions compile to nothing, only the count reaches the bytes. This SDK revision's
+ * exact assertion text is not known. */
 void UnsetRun(OSThread *thread) {
     OSThreadQueue *queue;
     OSThread *next;
     OSThread *prev;
+
+    ASSERT(thread->state == OS_THREAD_STATE_READY);
+    ASSERT(0 <= thread->priority && thread->priority <= 31);
+    ASSERT(thread->queue == &RunQueue[thread->priority]);
+
     queue = thread->queue;
     next = thread->link.next;
     prev = thread->link.prev;

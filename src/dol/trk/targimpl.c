@@ -1,4 +1,4 @@
-/* Built with -use_lmw_stmw on (MetroTRK's library setting, on every C unit in src/dol/trk). */
+/* Built with MetroTRK's library flags, GC/1.3.2 -sdata 0 -sdata2 0 -str reuse,readonly -use_lmw_stmw on (units.json). */
 #include "types.h"
 #include "dol/trk_state.h"
 #include "msl/string.h"
@@ -593,7 +593,7 @@ s32 TRKTargetSingleStep(u32 arg0, u32 arg1) {
 }
 
 void TRKTargetAddExceptionInfo(u32 arg0) {
-    struct { u32 unk_0; } header;
+    u32 header;
     struct {
         u32 length;
         u8 type;
@@ -613,7 +613,7 @@ void TRKTargetAddExceptionInfo(u32 arg0) {
     status = gTRKExceptionStatus.exceptionInfo.PC;
     data.status = status;
     TRKTargetReadInstruction(&header, status);
-    data.header = header.unk_0;
+    data.header = header;
     data.exception = gTRKExceptionStatus.exceptionInfo.exceptionID;
     TRKAppendBuffer_ui8(saved_arg, &data, 0x40);
 }
