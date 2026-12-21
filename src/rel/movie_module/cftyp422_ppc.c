@@ -1338,7 +1338,13 @@ static_check_row:
  * order. fn_12_3D144's set-up looks compiled (`addi r9,r8,0` off the pool base, srawi/addze, stack-slot locals,
  * the GQR set-up scheduled among the loads), as in the converter Shadow the Hedgehog's CC0 project matches as C
  * with asm statements; generated before the initializer, its hoisted order (y first) would set the pool order
- * (Shadow needs a stand-in for exactly that). Inference: CRI generated both converters late as well. */
+ * (Shadow needs a stand-in for exactly that). Inference: CRI generated both converters late as well.
+ * What is ours (crit16 #96): deferred code generation is likely CRI's setting for this file (its siblings cftfx.c and
+ * mpv_lib.c are deferred, C80), but the mid-file start of the pragma is not. It exists only so that our asm converters
+ * above stay non-deferred and keep `peephole off`; whole-file deferral needs the converters as compiled C with asm
+ * statements (26/21 lines today), which is the route to removing this marker. An early-reference stand-in for the
+ * tables would be judged by the same LOST CODE bar as som.c's som_probe_1810 (crit16 #94); deferral is preferred here
+ * because it is the better-evidenced explanation, not because a stand-in is a device. */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */
