@@ -35,8 +35,9 @@
  * two qualified accesses. A plain load is ordered only after a store that may alias it, a call or a side-effect
  * instruction, and that block has none before the call; without the edge the 5184 address is formed earlier and the
  * other rows follow. The flag comes only from the object's own qualifier (PCodeInfo.c), so no other declaration of a
- * u32 word orders the load. In GX every read of either word follows a call or starts a block after a join, so value
- * numbering never sees a redundant read: the order of loads is the only trace the qualifier leaves in the bytes. */
+ * u32 word orders the load. In GX every read of either word is the first read of it since the function entry, a call
+ * or a join, so value numbering never sees a redundant read: the order of loads is the only trace the qualifier leaves
+ * in the bytes. */
 volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 see the WARNING above */
 volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 see the WARNING above */
 char lbl_1_data_5188[] = "som.c";
