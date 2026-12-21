@@ -5631,6 +5631,7 @@ void RobDispClip(void *arg0) {
 
 /* fzgx:begin fn_1_92554 */
 #include "mathutil_lc.h"
+#include "mathutil_mtxA_get_translate_vec.h"
 f32 lbl_1_data_27AB0[2] = {0};
 f32 lbl_1_data_27AB8[2] = {0};
 
@@ -5672,43 +5673,6 @@ static inline void fn_1_92554_items(AvModel *node, Car92554 *car) {
     }
 }
 
-/* Points *mtx at the locked-cache current matrix.
- * WARNING: compiler-diff device, not original code: setting base through this helper (its address taken) keeps the
- * constant address a variable, in retail's r21 above p (r20). Assigned plainly, a constant pointer is a
- * rematerialisable temporary and takes the lowest register, swapping r20/r21 (28 lines). Measured 2026-12-20 without
- * a match: `base = (u8 *)mathutilData` in the for header or before the loop, base declared before p, a block-scope
- * `MathutilData *mu` (declared first or last, initialised or assigned), and `mathutilData->mtxA[i][3]` read directly
- * (all 28 lines); `lbl_801A6D00->mtxA` (86). Earlier: ~40 variants (cardev/r3_92554). It replaced
- * `#pragma opt_dead_assignments off`; the 2026-11-24 acceptance was not recorded as an owner decision (C77).
- * Round 13: the accepted kernel mathutil_mtxA_get_translate_vec in place of psvec_set: 28 (same swap, else exact);
- * `base = (u8 *)&mathutilData->mtxA[0][0]`, `->mtxA`, `->mtxA[0]`, `LC_BASE`, an inline accessor returning the
- * pointer, a function-scope `f32 *` local: 28-50; p as a block-scope local in all 24 orders: 28-69. Back-end log:
- * with the helper, base's address is taken when copy propagation runs, so base = constant is not propagated; its
- * loop webs become split temporaries created after p's, coloured after p (p r20, base r21). Every constant spelling
- * is propagated and hoisted as an earlier `lis` temporary that is coloured first and takes r20. F-Zero AX main.dol
- * 8009dea8 (the same function) keeps the same order (base r24 above p r23) and does not show the source form.
- * Round 14: `base` as the model data (as in the GUSTER/GOROH blocks) and p as the matrix: 28; the two wheel loops as
- * one inline helper called twice: p lands in r20, but the helper's counter and the hoisted `lis` swap (48-94 over 30
- * local orders); indexed `ra[w]`/`prev[w]` loops: 56, with this helper as well.
- * Round 16 (belog GC_2_6): in the plain form the constant becomes a back-end lowering temporary (v318/v332, numbered
- * above every optimizer web) and colours before p's split webs (v64/v65), so it takes r20. Retail needs base as a
- * web created after p's split, i.e. a variable that copy propagation keeps; IsPropagatable (IroPropagate.c) keeps
- * only assignments to qualified objects or with mismatched types, and a kill needs base's address taken. Reads via
- * mathutilDataV 28, the assignment inside the loop body 92, a block-scope `u8 *const` 28, the translate kernel
- * on a plainly assigned base 28 (on this helper's base: 4, i.e. exact).
- * Round 17: the address held in an existing integer or pointer local instead of base (n, k as s32, o as u32 *): 235.
- * Round 18: `register u8 *base` 28; a `const f32 *` matrix local 28; the whole file under `-opt nopropagation` (the
- * one build setting that keeps a constant assignment) changes 18 of its 57 functions (this one 652), so it is not a
- * file setting. IroPropagate.c forwards a constant wherever its assignment is available on every path; only another
- * assignment to base inside the loop or a call after base's address escaped removes it, and IRO_is_CPtypeequal
- * treats all pointer types as equal, so no declared type stops it. The cause that fixed accessory_b.c Check (an IR
- * loop-invariant temporary numbered before strength reduction) does not carry over: any IR or inline temporary for
- * base is numbered above p's split webs and colours before p, the plain form's side. Retail needs base as a split
- * web of a variable processed after p (belog of this form: p @1756/@1757, base @1761/@1762, r/prev/w @1764-@1766). */
-static inline void fn_1_92554_mtxA(u8 **mtx) {
-    *mtx = (u8 *)mathutilData;
-}
-
 void fn_1_92554(Car92554 *car, s32 arg1) {
     u32 *o;
     s32 i;
@@ -5723,6 +5687,7 @@ void fn_1_92554(Car92554 *car, s32 arg1) {
     Model92554 *b;
     u32 *out;
     u8 *p;
+    f32 *mtx;
     u8 *base;
     s32 slot_part;
     s32 found;
@@ -5958,41 +5923,52 @@ void fn_1_92554(Car92554 *car, s32 arg1) {
         Vec3 ra[2] = {{0.004585f, -0.05806f, -0.072865f}, {0.004585f, -0.05806f, 0.02932f}};
         Vec3 rb[2] = {{-0.004585f, -0.05806f, -0.072865f}, {-0.004585f, -0.05806f, 0.02932f}};
 
+        /* REVIEW NOTE: inferred from retail's registers, not from a source: each wheel loop declares its own
+         * walkers in a block and sets the function-scope matrix pointer in its header, and the translation read is
+         * the accepted kernel mathutil_mtxA_get_translate_vec (its header lists rob as a retail site). Measured
+         * 2026-12-20: walkers shared by both loops 50 lines, mtx set once before the loops 33, set by a statement
+         * before each loop 8, declared in each block 34-90, the kernel on the constant address 28. */
         if (car->unk_8C == 0 || car->unk_8C == 1) {
-            Vec3 *r;
-            f32 *prev;
-            s32 w;
-
             p = car->unk_148[0].unk_8->unk_8;
             nodes2 = car->unk_E4[car->unk_8C];
-            for (r = ra, prev = lbl_1_data_27AB0, w = 0,
-                 fn_1_92554_mtxA(&base);
-                 w < 2; w++, r++, prev++) {
-                lbl_8006D9D8(&car->unk_A8);
-                lbl_8006DFC4(p + 0x2104);
-                psvec_set(&v, *(f32 *)(base + 0x2C), *(f32 *)(base + 0x1C), *(f32 *)(base + 0x0C));
-                lbl_8006E0A4((void *)r);
-                mathutil_mtxA_rotate_x(lbl_1_bss_6E988);
-                fn_80072558();
-                t = v.z - *prev;
-                *prev = v.z;
-                lbl_1_bss_6E988 -= (s16)(65535.0f * t);
-                fn_1_556B8((void *)(((AvModel *)fn_80071268(nodes2, (void *)("SYARIN_R_F")))));
+            {
+                Vec3 *r;
+                f32 *prev;
+                s32 w;
+
+                for (r = ra, prev = lbl_1_data_27AB0, w = 0, mtx = &mathutilData->mtxA[0][0];
+                     w < 2; w++, r++, prev++) {
+                    lbl_8006D9D8(&car->unk_A8);
+                    lbl_8006DFC4(p + 0x2104);
+                    mathutil_mtxA_get_translate_vec(mtx, &v);
+                    lbl_8006E0A4((void *)r);
+                    mathutil_mtxA_rotate_x(lbl_1_bss_6E988);
+                    fn_80072558();
+                    t = v.z - *prev;
+                    *prev = v.z;
+                    lbl_1_bss_6E988 -= (s16)(65535.0f * t);
+                    fn_1_556B8((void *)(((AvModel *)fn_80071268(nodes2, (void *)("SYARIN_R_F")))));
+                }
             }
             p = car->unk_148[0].unk_8->unk_8;
-            for (r = rb, prev = lbl_1_data_27AB8, w = 0,
-                 fn_1_92554_mtxA(&base);
-                 w < 2; w++, r++, prev++) {
-                lbl_8006D9D8(&car->unk_A8);
-                lbl_8006DFC4(p + 0x28C0);
-                psvec_set(&v, *(f32 *)(base + 0x2C), *(f32 *)(base + 0x1C), *(f32 *)(base + 0x0C));
-                lbl_8006E0A4((void *)r);
-                mathutil_mtxA_rotate_x(lbl_1_bss_6E988);
-                fn_80072558();
-                t = v.z - *prev;
-                *prev = v.z;
-                lbl_1_bss_6E988 -= (s16)(65535.0f * t);
-                fn_1_556B8((void *)(((AvModel *)fn_80071268(nodes2, (void *)("SYARIN_R_F")))));
+            {
+                Vec3 *r;
+                f32 *prev;
+                s32 w;
+
+                for (r = rb, prev = lbl_1_data_27AB8, w = 0, mtx = &mathutilData->mtxA[0][0];
+                     w < 2; w++, r++, prev++) {
+                    lbl_8006D9D8(&car->unk_A8);
+                    lbl_8006DFC4(p + 0x28C0);
+                    mathutil_mtxA_get_translate_vec(mtx, &v);
+                    lbl_8006E0A4((void *)r);
+                    mathutil_mtxA_rotate_x(lbl_1_bss_6E988);
+                    fn_80072558();
+                    t = v.z - *prev;
+                    *prev = v.z;
+                    lbl_1_bss_6E988 -= (s16)(65535.0f * t);
+                    fn_1_556B8((void *)(((AvModel *)fn_80071268(nodes2, (void *)("SYARIN_R_F")))));
+                }
             }
         }
     }
