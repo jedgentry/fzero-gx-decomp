@@ -160,7 +160,7 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
     /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter addresses, kept
      * by the `#pragma opt_dead_assignments off` around this function (compares and pragma are one device) and
      * deleted after register allocation, so nothing of them reaches the object code. Owner ruling C89 (crit19
-     * #111): they were MISSING CRI COMPILER BEHAVIOUR under C76, but patched GC/1.3.2 with stack parameters escaped
+     * #111): they carried the CRI-behaviour label under C76, but patched GC/1.3.2 with stack parameters escaped
      * from entry (EXP-d21a) closes none of their rows (227 without them, as under stock GC/1.3.2), so they do more
      * than the escape of docs/CRI_COMPILER.md, as ADX_DecodeSte4AsMono's identical compares do. The honest form has
      * no compares and no pragma. Earlier notes follow. They make MWCC treat the parameter slots as escaped, so the final
