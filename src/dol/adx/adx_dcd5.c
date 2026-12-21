@@ -1,5 +1,4 @@
 #include "types.h"
-#include "adx_compiler_diff.h"
 
 extern int lbl_8017B028;
 const int lbl_800911E0[16] __attribute__((aligned(32))) = {
@@ -28,7 +27,7 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
                 short random_multiplier, short random_increment);
 int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
-                short coefficient0, register short coefficient1, short *random_state,
+                short coefficient0, short coefficient1, short *random_state,
                 short random_multiplier, short random_increment);
 
 /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the end of
@@ -224,20 +223,25 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * cannot go on its own: without it, with those two changes, the function is 6 rows off (the left clamp), because
  * propagation folds the dead `zero` arm. */
 #pragma opt_propagation off
-/* Part of the compiler-diff device marked at the dead address compares in this function's entry block (one device
- * with them, owner ruling C86, crit17 #98): its only job here is to keep those compares alive. Reset after the
- * function; nothing else in the file changes. */
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the end of
+ * ADX_DecodeSte4AsMono alive until register allocation (see there). */
 #pragma opt_dead_assignments off
-/* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
- * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`;
- * without `register` and the four entry-block writes the body is 6 rows off (a28a, t15.py). */
 int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
-                short coefficient0, register short coefficient1, short *random_state,
+                short coefficient0, short coefficient1, short *random_state,
                 short random_multiplier, short random_increment) {
+    /* REVIEW NOTE: inferred. The three pointers the loop advances are local cursors. In ADX_DecodeSte4AsSte and
+     * ADX_DecodeMono4 cursors and the parameters themselves compile to the same code; here only the cursors give
+     * retail's entry block (each cursor copy keeps its parameter's entry move alive into the first scheduling, so
+     * the loads issue one cycle later and the `srawi` of num_samples / 2 lands before older_left's load; their
+     * extra webs also colour the two `lis` as retail does). With the parameters used directly the body is 14 rows
+     * off, all in the entry block. Measured round 19 (EXP-h19a). */
+    const signed char *src = input;
+    short *dst_left = output_left;
+    short *dst_right = output_right;
     int multiplier;
     short *state;
-    register short increment;
+    short increment;
     int c0;
     int c1;
     int older_left;
@@ -250,8 +254,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     short gain_left;
     short gain_right;
     int i;
-    register int num_blocks;
-    register int dead_sum;
+    int num_blocks;
     int escaped;
 
     num_blocks = num_samples / 2;
@@ -264,50 +267,6 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     c0 = coefficient0;
     multiplier = random_multiplier;
     increment = random_increment;
-    /* WARNING: compiler-diff device, not original code: dead address compares in the entry block, kept alive by the
-     * `#pragma opt_dead_assignments off` around this function (pragma and compares are one device, owner ruling C86,
-     * crit17 #98). The escape of the three stack-parameter slots is CRI behaviour (docs/CRI_COMPILER.md), but the
-     * position and the `state` operand steer the first schedule: with stack parameters escaped from entry (patched
-     * GC/1.3.2, EXP-d21a) the body without the compares is still 86 rows off (stock GC/1.3.2: 90), and the siblings'
-     * form (compares at the end of the function against the returned `num_samples`) is 214. They must follow the
-     * parameter copies above (before them: 90 rows) and sit before the entry-block writes below (after them: 90). The
-     * compared value was fitted: `(int)state` and `(int)random_state` are exact, `num_samples`, `num_blocks` and
-     * `delay_left` 4 rows, `multiplier` 2, `0` 6 (round 17 and crit17, real GC/1.3.2, GFZE01). The honest form has no
-     * compares and no pragma. Round 17 replaced three dead asm writes of the parameter addresses
-     * (ADX_COMPILER_DIFF_DEAD_WRITE, asm-only steering with the same effect) with these C compares; earlier rounds
-     * measured compares in that place at 192 to 297 rows, but not together with `opt_dead_assignments off`. That
-     * change (round 17, despite its commit's `removal:` subject) re-spelled this device from asm-only steering to C;
-     * it removed no device. */
-    escaped = (int)&random_state == (int)state;
-    escaped = (int)&random_multiplier == (int)state;
-    escaped = (int)&random_increment == (int)state;
-    /* WARNING: compiler-diff device, not original code: dead_sum and the four dead asm writes are dead readers
-     * of entry-block values; nothing of them reaches the object code. They make the first scheduling issue
-     * the state, multiplier and increment loads before the `srawi` of num_samples / 2 and the four delay
-     * loads after it, which is retail's colouring: the `add` temporary of the division is r12 (it no longer
-     * overlaps older_left), the 0x66666667 high half is r20 and the table's is r21. The coefficient1 write
-     * keeps that parameter's entry copy until register allocation. Without them the function is 14 rows
-     * off, all in the entry block (the `add` temporary of the division takes r18 instead of r12, the
-     * `extsh r9` comes earlier and the two `lis` use swapped registers). Measured and ruled
-     * out: all 720 orders of the six entry statements (the five copies and
-     * `num_blocks`), also without the `num_blocks` local, and 1500 random orders
-     * that also place the four delay loads among them: none is below 14 rows.
-     * Round 16 (K1), scheduler log (belog, GC/2.6: the natural body there has the same 14 entry rows and this
-     * body removes them, so the log covers this block): in the first scheduling of the entry block the two `lis`
-     * win cycles 0 and 1 because each uncovers a successor (its `addi`) and the loads uncover none; the
-     * `rlwinm`/`add` of num_samples / 2 waits a cycle on num_samples' entry copy, so the `add` result lives
-     * across the stack and delay loads and is coloured r18. The dead writes give the escape `addi`s, the
-     * delay_left copy and the `srawi` successors in this block, so those win the early slots, the division
-     * finishes before the loads and its `add` result is coloured r12, as in retail. Patched GC/1.3.2 with stack
-     * parameters escaped from entry (EXP-d21a) does not change this: the natural body is 301 rows off there too.
-     * Round 18 (x18g): the 14 rows above predate the round-17 entry compares. Without dead_sum and the four writes
-     * (with or without `register` on coefficient1, in any of the 24 orders of the four delay loads) the body is now
-     * 246 rows off: the entry compares and these writes only work together. */
-    dead_sum = (int)state + multiplier;
-    ADX_COMPILER_DIFF_DEAD_WRITE(dead_sum);
-    ADX_COMPILER_DIFF_DEAD_WRITE(num_blocks);
-    ADX_COMPILER_DIFF_DEAD_WRITE(increment);
-    ADX_COMPILER_DIFF_DEAD_WRITE(coefficient1);
     previous_left = delay_left[0];
     older_left = delay_left[1];
     previous_right = delay_right[0];
@@ -315,17 +274,17 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     for (block = 0; block < num_blocks; block++) {
         short code;
 
-        code = *(const short *)input;
+        code = *(const short *)src;
         if (code & 0x8000) return block * 2;
         gain_left = ((code ^ *state) & 0x1fff) + 1;
         *state = increment + *state * multiplier;
         *state &= 0x7fff;
-        code = *(const short *)(input + 18);
+        code = *(const short *)(src + 18);
         if (code & 0x8000) return block * 2;
         gain_right = ((code ^ *state) & 0x1fff) + 1;
         *state = increment + *state * multiplier;
         *state &= 0x7fff;
-        input += 2;
+        src += 2;
         for (i = 0; i < 16; i++) {
             int decoded_right;
             int low_left;
@@ -336,9 +295,9 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
             int shifted;
             int zero;
 
-            packed_left = input[0];
-            packed_right = input[18];
-            input++;
+            packed_left = src[0];
+            packed_right = src[18];
+            src++;
             older_left = (packed_left >> 4) * gain_left +
                 ((c0 * previous_left + c1 * older_left) >> 12);
             CLAMP_SAMPLE(older_left);
@@ -348,8 +307,8 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
             older_right = decoded_right;
             mixed = (older_left + decoded_right) * 7 / 10;
             CLAMP_SAMPLE(mixed);
-            output_right[0] = mixed;
-            output_left[0] = mixed;
+            dst_right[0] = mixed;
+            dst_left[0] = mixed;
             low_left = lbl_800911E0[packed_left & 15];
             low_right = lbl_800911E0[packed_right & 15];
             /* WARNING: compiler-diff device, not original code: the left prediction is split into the locals
@@ -409,13 +368,21 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
             CLAMP_SAMPLE(previous_right);
             mixed = (previous_left + previous_right) * 7 / 10;
             CLAMP_SAMPLE(mixed);
-            output_right[1] = mixed;
-            output_left[1] = mixed;
-            output_left += 2;
-            output_right += 2;
+            dst_right[1] = mixed;
+            dst_left[1] = mixed;
+            dst_left += 2;
+            dst_right += 2;
         }
-        input += 18;
+        src += 18;
     }
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead compares of the three stack-parameter
+     * addresses, kept by `#pragma opt_dead_assignments off` and deleted after register allocation; the same form as
+     * ADX_DecodeSte4AsSte (see there). Without them the body is 278 rows off, also with the stack parameters used
+     * directly, under stock GC/1.3.2 and under EXP-d21a's patched compiler alike (round 19, EXP-h19a); EXP-d21a leaves
+     * AsSte and AsMono each one instruction short, so their remaining steering is not explained yet. */
+    escaped = (int)&random_state == num_samples;
+    escaped = (int)&random_multiplier == num_samples;
+    escaped = (int)&random_increment == num_samples;
     delay_left[0] = previous_left;
     delay_left[1] = older_left;
     delay_right[0] = previous_right;
