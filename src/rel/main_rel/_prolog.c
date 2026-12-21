@@ -805,7 +805,16 @@ void fn_1_95C(void) {
 
         /* the custom parts from 0x1F04: 25 bodies, 25 cockpits, 25 boosters, all named 0x238053C0 */
         name = (char *)(fn_1_15C35C(458, 0x140000, 0x645892, 0x1C5892) + 0x53C0);
-        size = (u32)data + 0x1F04; /* size is free again: it holds the parts base (retail register order) */
+        /* REVIEW NOTE (owner ruling C82, docs/DEVICE_DECISIONS.md): the u32 `size` is reused to hold the parts base
+         * pointer. Reusing a variable adds no construct, and this function already reuses `i` and `name` across both
+         * loops; the capture shows the parts base must be a split-lifetime range of a variable that first appears
+         * before `name`, and the arena-size variable is the only one. Its name and type are ours.
+         * Measured (GC/1.3.2 and GC/2.5): an own `u8 *parts` local
+         * at any declaration position 20-48 rows; a separate parts-name pointer as well, every pair of positions
+         * 16-50 rows; reusing `machine` 20; `data + 0x1F04` inline 70. Round 13: own parts pointer with its own
+         * counter for the parts loop, every pair of positions, best 14 (base and name pointers swap, and the shared
+         * index's zero copy is lost). Round 14: without a `size` local (the call inline in the arena expression) 104: retail calls fn_1_15C35C before OSGetArenaHi, so `size` is real; every other local is live in the parts loop. Round 15 (belog): the parts base is a split-lifetime temporary; split ranges are numbered by the variable's first appearance, and retail's order needs a variable that appears before `name`: only the arena-size one (path is an array, data stays live). */
+        size = (u32)data + 0x1F04;
         for (j = 0; j < 3; j++) {
             group = (u8 *)size + j * fn_1_15C35C(6, 2, j + 7, j + 20) * 0xB4;
             for (i = 0; i < fn_1_15C35C(2, 6, 7, 20); i++) {

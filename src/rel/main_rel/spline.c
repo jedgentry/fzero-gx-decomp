@@ -15,7 +15,7 @@ void fn_1_F55C4(f32 *out, f32 *arg1, f32 *in, f32 *arg3);
 void fn_1_F56F8(f32 *out, f32 *in);
 void fn_1_F57A8(f32 *out, f32 *in);
 void fn_1_F588C(f32 *out, f32 *a, f32 *b, f32 t);
-void fn_1_F5A2C(void *dst_p, const void *a_p, const void *b_p, f32 t);
+void fn_1_F5A2C(void *dst_p, void *a_p, void *b_p, f32 t);
 
 f32 fn_1_F4E3C(s32 count, f32 *x, f32 *z, f32 *y, f32 value) {
     s32 lo;
@@ -131,7 +131,8 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
     u8 work2[16];
     u8 work1[16];
     u8 work0[16];
-    /* WARNING: compiler-diff device, not original code: f64 argument carrier; with the expression as the argument the
+    /* Note (owner decision 2026-12-19: the weight is taken to be an original double, not a device).
+     * REVIEW NOTE: inferred from the bytes only; F-Zero AX cannot decide (see below). History: the f64 argument; with the expression as the argument the
      * entry block has `li r8, 0` before `mr r3, r5` (2 lines). Measured cause: narrowing the f64 gives an frsp of a value
      * that is already single; MWCC's constant propagation turns it into a copy, and any such change makes the optimizer
      * run copy propagation once more. Only that extra pass forwards `count` from r4 before the first schedule. A (f64)
@@ -141,8 +142,13 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
      * Measured 2026-12-15: f64 `ratio` 25 rows, f64 `lower`/`upper`/`value` 27-29 rows (they change the arithmetic to
      * double); `ratio = (f64)(...)` into the f32 local closes it like the carrier does (another redundant widening,
      * not more natural); a typed 16-byte table (`table[index + 1]`, `p[1]`) changes the register allocation (82-91
-     * rows). */
-    f64 lab_t3;
+     * rows). Round 7, no extra pass: for-loop, `index = index - 1`, `(f32)` cast on ratio, `count - 1 - 1`,
+     * `2.0f * ratio * (1.0f - ratio)`, a `u32 zero` copy (2 rows); `index > count - 3`, `index + 1 >= count`,
+     * `index <= 0` (6 rows). Round 10: the other passes that could forward `count` (back-end strength reduction, value
+     * numbering 2) cannot fire here without visible code; byte-offset loops 4 rows, double arithmetic in the weight
+     * 13-17 rows. F-Zero AX has this function (main.dol, helpers inlined) but is unscheduled there, so it cannot
+     * decide. */
+    f64 weight;
 
     index = 0;
     while (index < count) {
@@ -172,8 +178,8 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
                    (f32 *)((u8 *)table + (index << 4) + 16));
         fn_1_F588C((f32 *)work1, (f32 *)((u8 *)table + (index << 4)), (f32 *)((u8 *)table + (index << 4) + 16), ratio);
         fn_1_F588C((f32 *)work0, (f32 *)work3, (f32 *)work2, ratio);
-        lab_t3 = (2.0f * ratio) * (1.0f - ratio);
-        fn_1_F588C(arg0, (f32 *)work1, (f32 *)work0, lab_t3);
+        weight = (2.0f * ratio) * (1.0f - ratio);
+        fn_1_F588C(arg0, (f32 *)work1, (f32 *)work0, weight);
     }
 }
 
@@ -269,10 +275,10 @@ typedef struct Vec4 {
     f32 w;
 } Vec4;
 
-void fn_1_F5A2C(void *dst_p, const void *a_p, const void *b_p, f32 t) {
+void fn_1_F5A2C(void *dst_p, void *a_p, void *b_p, f32 t) {
     Vec4 *dst = (Vec4 *)dst_p;
-    const Vec4 *a = (const Vec4 *)a_p;
-    const Vec4 *b = (const Vec4 *)b_p;
+    Vec4 *a = (Vec4 *)a_p;
+    Vec4 *b = (Vec4 *)b_p;
     f32 delta;
     f32 product;
     f32 start;

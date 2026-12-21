@@ -1,4 +1,4 @@
-/* Compile settings (units.json): GC/2.5 with -fp_contract off. The flag is this TU's measured setting, not
+/* Compile settings: GC/2.5 (the game RELs' compiler) with -fp_contract off (units.json). The flag is this TU's measured setting, not
  * per-function steering: with contraction on, fn_1_530C8 and fn_1_539CC fuse multiply-adds that retail does
  * not have (289 and 80 words off), and no function of the TU needs it on. font.c shows the same in five
  * functions (fn_1_492F0, fn_1_4A0D8, fn_1_4B6D4, fn_1_4B788, fn_1_4C16C). */

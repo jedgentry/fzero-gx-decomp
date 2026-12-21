@@ -4576,42 +4576,40 @@ static inline int fn_1_192E8_allowed(struct fn_1_192E8_Context *ctx,
     needed = wall->unk_0 & mask;
     other = ctx->table->ids[index];
     if (needed == (needed & flags)) {
-        if (ctx->table->objects[index] != wall) {
-            if (!fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f)) goto failed; /* Keep the verified branch to failed. */
-        }
-        if (fn_1_7B054() == 0x10) {
-            if (id >= 0x5F && id <= 0x79 && !(other >= 0x5F && other <= 0x79)) {
-                mode = lbl_801A66CC->coli.index;
-                if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
-            }
-            return 1;
-        } else if (fn_1_7B054() == 0x1C) {
-            if (id >= 0x74 && id <= 0x90) {
-                if (other < 0x74) {
-                    mode = lbl_801A66CC->coli.index;
-                    if ((mode == 1 && side == 1) || (mode == 2 && side == 0)) return 0;
-                }
-                if (other > 0x90) {
+        if (ctx->table->objects[index] == wall || fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f)) {
+            if (fn_1_7B054() == 0x10) {
+                if (id >= 0x5F && id <= 0x79 && !(other >= 0x5F && other <= 0x79)) {
                     mode = lbl_801A66CC->coli.index;
                     if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
                 }
                 return 1;
-            } else if (id >= 0xA8 && id <= 0xC6) {
-                if (other < 0xA8) {
-                    mode = lbl_801A66CC->coli.index;
-                    if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
-                }
-                if (other > 0xC6) {
-                    mode = lbl_801A66CC->coli.index;
-                    if ((mode == 1 && side == 1) || (mode == 2 && side == 0)) return 0;
+            } else if (fn_1_7B054() == 0x1C) {
+                if (id >= 0x74 && id <= 0x90) {
+                    if (other < 0x74) {
+                        mode = lbl_801A66CC->coli.index;
+                        if ((mode == 1 && side == 1) || (mode == 2 && side == 0)) return 0;
+                    }
+                    if (other > 0x90) {
+                        mode = lbl_801A66CC->coli.index;
+                        if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
+                    }
+                    return 1;
+                } else if (id >= 0xA8 && id <= 0xC6) {
+                    if (other < 0xA8) {
+                        mode = lbl_801A66CC->coli.index;
+                        if ((mode == 1 && side == 0) || (mode == 2 && side == 1)) return 0;
+                    }
+                    if (other > 0xC6) {
+                        mode = lbl_801A66CC->coli.index;
+                        if ((mode == 1 && side == 1) || (mode == 2 && side == 0)) return 0;
+                    }
+                    return 1;
                 }
                 return 1;
             }
             return 1;
         }
-        return 1;
     }
-failed:
     return 0;
 }
 
@@ -4926,17 +4924,17 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
     if (!(seg->unk_0 & 0x400) && !(seg->unk_0 & 0x800)) {
         w = 0.5f + lbl_801A66CC->coli.unk_1B4 / scale->x;
         if ((-w > p1.x && -w > p0.x) || (w < p1.x && w < p0.x)) rail = 0;
-        if (lbl_801A66CC->coli.count > 1 && p0.y > 5.0f && p1.y > 5.0f) FLAG_CLEAR(rail, 29);
+        if (lbl_801A66CC->coli.count > 1 && p0.y > 5.0f && p1.y > 5.0f) rail &= ~0x20000000;
     }
     if (fn_1_7B054() == 3 && lbl_801A66CC->coli.segment >= 0x7C && lbl_801A66CC->coli.segment <= 0x8B &&
         p0.y > 50.0f && p1.y > 50.0f) {
-        FLAG_CLEAR(rail, 29);
+        rail &= ~0x20000000;
     }
     if (p0.x > 0.0f) right = 0;
     /* retail reloads p0.x here */
     if (!(*(f32 *)&p0 > 0.0f)) left = 0;
     above = 0.0f >= p0.y;
-    if (above) FLAG_CLEAR(rail, 29);
+    if (above) rail &= ~0x20000000;
     in = fn_1_19AE0_match(ctx, seg, id);
     if (!((-w > p1.x && -w > p0.x) || (w < p1.x && w < p0.x))) {
         t = p1.y / (p1.y - p0.y);
@@ -5076,7 +5074,7 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
             p1.x /= scale->x;
             lbl_8006DB30();
         }
-        if (w <= p0.x) FLAG_CLEAR(rail, 30);
+        if (w <= p0.x) rail &= ~0x40000000;
         if (left) {
             if (fn_1_192E8((void *)arg0, (void *)arg1, (void *)&p0, (void *)&p1, (void *)seg, (void *)&scale->x, (void *)ctx, id, (void *)&rail, !FLAG_BIT(hit, 29), -1.0f)) {
                 hit |= 0x40000000;
@@ -5322,8 +5320,6 @@ lbl_801A66CC->coli.flags |= entity->flags & 0x1E0000;
 
 #define LC ((f32 *)LC_BASE)
 
-/* fzgx-allow: S2 pool primer sink */
-
 static inline int fn_1_1B2A4_finite(f32 x)
 {
     union { f32 f; u32 u; } bits;
@@ -5513,7 +5509,7 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
     /* retail reloads p0.x here */
     if (!(*(f32 *)&p0 > 0.0f)) left = 0;
     above = h >= p0.y;
-    if (above) FLAG_CLEAR(rail, 29);
+    if (above) rail &= ~0x20000000;
     in = fn_1_1B2A4_match(ctx, seg, id);
     if (!((-0.5f > p1.x && -0.5f > p0.x) || (0.5f < p1.x && 0.5f < p0.x))) {
         t = (p1.y - h) / (p1.y - p0.y);
@@ -5637,7 +5633,7 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
         mathutil_mtxA_translate_y(lift2);
         p0.y -= lift2;
         p1.y -= lift2;
-        if (0.5f <= p0.x) FLAG_CLEAR(rail, 30);
+        if (0.5f <= p0.x) rail &= ~0x40000000;
         if (left) {
             if (fn_1_192E8((void *)arg0, (void *)arg1, (void *)&p0, (void *)&p1, (void *)seg, (void *)&scale->x, (void *)ctx, id, (void *)&rail, !FLAG_BIT(hit, 29), -1.0f)) {
                 hit |= 0x40000000;
@@ -5917,7 +5913,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
     h *= scale[1];
     below = h >= pa.y;
     if (below) {
-        FLAG_CLEAR(mask, 29);
+        mask &= ~0x20000000;
     }
 
     ok = fn_1_1C0D0_pick(use_own ? lbl_801A66CC->coli.ctx : ctx, wall, id);
@@ -6069,7 +6065,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         mathutil_mtxA_translate_x(dx1);
         fn_1_1C0D0_project(a, b, &pa, &pb, scale);
         if (-0.5f >= pa.x) {
-            FLAG_CLEAR(mask, 31);
+            mask &= ~0x80000000;
         }
         if (fn_1_192E8((void *)a, (void *)b, (void *)&pa, (void *)&pb, (void *)wall, (void *)scale, (void *)ctx, id, (void *)&mask, !FLAG_BIT(hit, 29), 1.0f)) {
             hit |= 0x80000000;
@@ -6098,7 +6094,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         mathutil_mtxA_translate_x(dx1);
         fn_1_1C0D0_project(a, b, &pa, &pb, scale);
         if (0.5f <= pa.x) {
-            FLAG_CLEAR(mask, 30);
+            mask &= ~0x40000000;
         }
         if (fn_1_192E8((void *)a, (void *)b, (void *)&pa, (void *)&pb, (void *)wall, (void *)scale, (void *)ctx, id, (void *)&mask, !FLAG_BIT(hit, 29), -1.0f)) {
             hit |= 0x40000000;
@@ -6270,10 +6266,30 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
     sign = bit0 ? 1.0f : -1.0f;
     psvec_sub_vec3(&v0, &v1, &d);
     inside = !(sign * ((v0.x * v0.x) + (v0.y * v0.y) - 0.25f) >= 0.0f);
-    /* REVIEW NOTE: FLAG_CLEAR is inferred here and at this file's other clears. With `&= ~0x20000000` the
-     * compiler takes the constant from a register (654 words differ in this function). F-Zero AX (disc GFZJ8P
-     * Rev C, main.dol, address 800263bc) clears the same bits with one rlwinm each, but `&= ~MASK` gives that code
-     * there too, so it does not decide between them. */
+    /* WARNING: compiler-diff device, not original code: FLAG_CLEAR (game/flag_bit.h) clears the bit with the
+     * __rlwinm intrinsic. mask still holds the literal 0x20000000 here; copy propagation forwards it into the
+     * intrinsic's argument and nothing folds it, which gives retail's `lis r0,0x2000; rlwinm mask,r0,0,3,1`.
+     * `mask &= ~0x20000000` (also `mask = mask & ~...`, `^=`, `-=`, `0xDFFFFFFF`, reversed operands) is not
+     * propagated, its read being the assignment's own target: 537 differing lines, every register renumbered.
+     * Forms that are propagated (`(u32)mask & ~...`, an inline helper) fold to `li 0`: 275 lines. F-Zero AX
+     * (GFZJ8P Rev C) does not decide (round 19: main.dol 80024674 is this function's counterpart and keeps a 0/1
+     * flag there, `li r21,0`; main.dol 800263bc, cited before, is fn_1_1C0D0's). This file's other clears are plain.
+     * Round 18: they compile the same with FLAG_CLEAR (the `found` clear below: 0 lines), so they do not show how
+     * the original spelled clears. IRO_ConstantFolding (IroEval.c) folds every integer C operator on literals and runs
+     * after every propagation pass, so a literal reaches the back end inside an operation only as an intrinsic
+     * argument. In GX game code this is the only rlwinm that rotates a literal (census, game/flag_bit.h); the
+     * accepted coli_bit in this function keeps its inlined `side` literals the same way as rlwnm shift amounts.
+     * Round 19: the 275 lines of the folded forms are one instruction. `if (inside) mask = 0;` gives retail's code and
+     * registers except `li r14,0` for retail's `lis r0,0x2000; rlwinm r14,r0,0,3,1`: retail computes a value the
+     * compiler knew, which only an operation IRO does not fold leaves in the code (an intrinsic call, or __rol/__ror).
+     * The plain `&=` renumbers every register only through its extra read (back-end log): mask's spill cost rises
+     * from 5 to 7, so when every remaining node has degree K=29 or more the allocator pushes test2 (cost 6, both of
+     * degree 30) instead of mask optimistically, and mask is coloured first (r31) instead of last (r14). The site
+     * repeats fn_1_1C0D0's `if (below) mask &= ~0x20000000` (same variable role and bit), where mask is
+     * address-taken and every spelling compiles alike. Every single-bit constant clear of this file written with
+     * FLAG_CLEAR (11 more sites) gives the same object and passes the three-region gate: the spelling shows only where
+     * the cleared variable is a compile-time constant, and this clear is the only one. A file-wide clear macro (as
+     * C87 for name_entry.c) was declined by owner ruling C88: unlike name_entry.c, AX shows nothing at this site. */
     if (inside) FLAG_CLEAR(mask, 29);
     ok[0] = allowed(arg5, arg3, arg7, 2);
     a = dot2(&d, &d);
@@ -6313,7 +6329,7 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
             t = 0.0f;
         }
     }
-    if (FLAG_BIT(found, 29) && !bit0 && (arg2 & 0x04000000) && !out) FLAG_CLEAR(found, 29);
+    if (FLAG_BIT(found, 29) && !bit0 && (arg2 & 0x04000000) && !out) found &= ~0x20000000;
     if (found != 0) {
         psvec_scale_add(&v1, &d, t, &p);
         if (FLAG_BIT(found, 25)) {
@@ -6739,8 +6755,6 @@ void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg
 #define GAME_VEC3_H
 
 #define LC ((f32 *)LC_BASE)
-
-/* fzgx-allow: S2 pool primer sink */
 
 static inline int fn_1_1EBD4_finite(f32 x)
 {
@@ -7820,7 +7834,7 @@ void fn_1_216C0(void *arg0, void *arg1, void *arg2) {
     int local;
 
     local = 0;
-    ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)((int *)(&local)), 0));
+    fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)((int *)(&local)), 0);
 }
 /* fzgx:end fn_1_216C0 */
 
@@ -7919,7 +7933,7 @@ void fn_1_2192C(void *self, void *arg, f32 t) {
 /* fzgx:end fn_1_2192C */
 
 /* fzgx:begin fn_1_21950 */
-#define GX_FIFO (*(volatile f32 *)((u8 *)0xCC010000 - 0x8000))  /* fzgx-allow: A1,A2 GX write-gather FIFO pipe */
+#define GX_FIFO (*(volatile f32 *)GX_FIFO_BASE)  /* fzgx-allow: A2,S2 GX write-gather FIFO (hw_regs.h) */
 
 static inline void gx_pos3(f32 x, f32 y, f32 z) {
     GX_FIFO = x;

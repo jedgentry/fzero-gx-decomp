@@ -2872,7 +2872,14 @@ void sound_stream_fade(u32 arg0, s32 arg1) {
     s32 v0_2;
     f32 v1;
     s32 v0;
-    /* WARNING: compiler-diff device, not original code: volatile stack slot; a plain s32 changes 90 disassembly lines.
+    /* WARNING: compiler-diff device, not original code: `volatile` on loc_8 keeps the int round trip through memory.
+     * Retail converts with fctiwz, stores to this slot and reloads it immediately with nothing between. MWCC's back-end
+     * value numbering (ValueNumbering.c simpleload) replaces such a reload with the stored register unless the access
+     * is qualified, and no other construct was found to keep it (unions, bit-fields, pointers, arrays, compound
+     * literals, compiler builds 1.1-2.7 and -opt switches all measured). Whether the original qualified this
+     * temporary is not known: no other function in GX or F-Zero AX shows the pattern, so it is not corroborated the
+     * way _prolog_c's qualified index is. No owner decision covers it (DECISIONS.md C77).
+     * Measurement history: a plain s32 changes 90 disassembly lines.
      * Tried: helpers that take the value or the result by pointer, pointer to const included, and structs, unions and
      * arrays; MWCC keeps the value in a register in all of them. No other function in GX has this store and reload.
      * Measured later: a cast pun (`*(s32 *)&t`, or a union written as s32 and read as u32) keeps the store to the slot
@@ -2883,7 +2890,28 @@ void sound_stream_fade(u32 arg0, s32 arg1) {
  * 300+ lines); the cast pun leaves a dead store and forwards the load (3 rows: `lwz r3,28(r1); xoris r0,r3,32768;
  * stw r3,8(r1)` against retail's `lwz r0; stw r0,8(r1); lwz r0,8(r1); xoris`). Only the qualifier blocks the forwarding.
  * Precedent for qualified locals that force a memory round trip in original library code: the SDK's MSL sqrtf
- * (include/msl/math.h) writes its result through such a float local. Not proof for this function. */
+ * (include/msl/math.h) writes its result through such a float local. Not proof for this function.
+ * Round 7 (irolog + variants, 112/29 = rows against retail): `s32 *p = &loc_8` used for both accesses gives 29 rows, with or
+ * without `#pragma opt_pointer_analysis off` (address-taken noregister local: the store stays, the reload is forwarded);
+ * `s32 loc_8[1]`, `loc_8[arg0 & 1]`, a pointer chosen by a condition, and a C99 compound literal give 87 to 167 or 112.
+ * Only the qualifier keeps both the store and the reload of the int.
+ * Round 9 (compiler source + irolog, GC/1.3.2 = mweppc GC_2_6 for both bodies): with an address-taken slot the final IR
+ * still has the store and the reload; the back end's value numbering (ValueNumbering.c simpleload) then replaces a
+ * load that follows a store of the same object, offset and size with the stored register, unless the access has
+ * fIsVolatile (set only by the qualifier). Retail has no instruction between the two, so no call, pointer store or
+ * block join can explain the reload; the frame allocator never overlaps two locals; a 31-bit field stays in memory but is forwarded (46 rows),
+ * a 32-bit field or union { s32; f64 } is kept in a register (112). None of the callees takes a pointer, so no
+ * out-parameter call. The pattern (fctiwz, stw, immediate lwz) occurs nowhere else in the 16 GX targets or in
+ * F-Zero AX (main.dol and all RELs); SMB1 (GC/1.1) has address-taken stack round trips, but its compiler differs.
+ * Round 17 (2026-12-20): the retail sequence is `fctiwz; stfd f1,24(r1); lwz r0,28(r1); stw r0,8(r1); lwz r0,8(r1); xoris`,
+ * i.e. an s32 round trip beside the conversion's own 8-byte slot. A value-returning `static inline` helper for the
+ * truncation (plain `return (s32)f;`, through a local `s32 r`, and combined with an inline int-to-float helper) and
+ * the direct `x = (s32)x` all give 112 rows, the same as a plain local: the inliner's return value is forwarded and
+ * reserves no slot. The 112 rows are the 8-byte shift of every later frame slot plus the missing pair.
+ * Round 18 (2026-12-20, tools/capture/belog.py under the unit's compiler GC/2.5, both validity checks true): with the
+ * local plain and its address taken for the store (`*(s32 *)&loc_8 = ...`), the IR still hands the back end
+ * `STW loc_8; LWZ loc_8` side by side in one block, and the first back-end value-numbering pass deletes the LWZ
+ * (`AFTER VALUE NUMBERING: delete ... LWZ ... loc_8`); with the qualifier no pass touches either instruction. */
     volatile s32 loc_8;  /* fzgx-allow: S2 retail round-trips the float through a stack slot */
     u8 *v11;
     s32 i;
@@ -3085,7 +3113,7 @@ void fn_1_A2FC8(s32 arg0, f32 arg1, u32 unused2, u32 unused3, u32 unused4) {
     }
 
 tail:
-    /* fzgx-allow: S1 shared tail reached from three exits */
+    /* shared tail reached from three exits */
     lbl_1_bss_6F24C[id].a++;
     lbl_1_bss_6F24C[id].b = 0;
     if (lbl_1_bss_6F24C[id].a > 6) {

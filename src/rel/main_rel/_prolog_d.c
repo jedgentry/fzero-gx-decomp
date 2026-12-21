@@ -145,7 +145,7 @@ PrologEventStrings lbl_1_data_2B80 __attribute__((aligned(8))) = {
     },
 };
 
-u32 lbl_1_bss_DA8 = 0;
+void *lbl_1_bss_DA8 = 0;
 void *lbl_1_bss_DAC;
 u32 lbl_1_bss_DB0[2] __attribute__((aligned(8)));
 
@@ -270,15 +270,16 @@ u32 fn_1_4010(u32 arg0, u32 arg1) {
     return (u32)entry;
 }
 
-struct fn_1_4030_lbl_1_bss_DA8 {
-    u32 unk_0;
-};
+typedef struct Fn1_4060Base {
+    u8 pad_00[0x8];
+    u32 *slot_08;
+} Fn1_4060Base;
 
 u32 fn_1_4030(u32 arg0) {
     u32 *v0;
     u32 v1;
     u32 v2;
-    v0 = *(u32 **)((*(struct fn_1_4030_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 + 8);
+    v0 = ((Fn1_4060Base *)lbl_1_bss_DA8)->slot_08;
     v1 = *v0;
     v2 = arg0;
     if (v1 == 0) {
@@ -290,11 +291,6 @@ u32 fn_1_4030(u32 arg0) {
     return v2;
 }
 
-typedef struct Fn1_4060Base {
-    u8 pad_00[0x8];
-    u32 *slot_08;
-} Fn1_4060Base;
-
 u32 fn_1_4060(void) {
     Fn1_4060Base *base;
     u32 *slot;
@@ -305,12 +301,6 @@ u32 fn_1_4060(void) {
     return (u32)slot;
 }
 
-struct fn_1_407C_lbl_1_bss_DAC {
-    s32 unk_0;
-};
-struct fn_1_407C_lbl_1_bss_DA8 {
-    u32 unk_0;
-};
 
 typedef struct Fn1407CTask {
     TaskCallback cb;
@@ -346,7 +336,7 @@ void fn_1_407C(void) {
     TaskCallback temp_r23;
 
     var_r27 = 0;
-    temp_r30 = (Fn1407CMgr *)(*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0;
+    temp_r30 = lbl_1_bss_DAC;
     var_r31 = (u32)temp_r30;
     temp_r29 = temp_r30->skip_mask_10;
     temp_r28 = temp_r30->flag_mask_14;
@@ -356,15 +346,15 @@ void fn_1_407C(void) {
             while (var_r24 != NULL) {
                 temp_r23 = var_r24->cb;
                 temp_r30->cur_08 = var_r24;
-                (*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0 = (s32)temp_r30;
-                (*(struct fn_1_407C_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 = (u32)temp_r30;
+                lbl_1_bss_DAC = temp_r30;
+                lbl_1_bss_DA8 = temp_r30;
                 if (((temp_r28 == 0) || ((u8)(temp_r28 & var_r24->mask_14) != 0)) && (temp_r23 != NULL)) {
                     fn_1_3BDC(5U);
                     temp_r23(var_r24->arg);
                     var_r24->time_1C = var_r24->time_1C + fn_1_3C18(5);
                 }
-                (*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0 = (s32)temp_r30;
-                (*(struct fn_1_407C_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 = (u32)temp_r30;
+                lbl_1_bss_DAC = temp_r30;
+                lbl_1_bss_DA8 = temp_r30;
                 if (temp_r30->cur_08 == var_r24) {
                     var_r24 = var_r24->next;
                     if (temp_r23 == NULL) {
@@ -379,8 +369,8 @@ void fn_1_407C(void) {
         var_r31 += 4;
     } while (var_r27 < 0x20);
     temp_r30->cur_08 = NULL;
-    (*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0 = (s32)temp_r30;
-    (*(struct fn_1_407C_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 = 0;
+    lbl_1_bss_DAC = temp_r30;
+    lbl_1_bss_DA8 = 0;
 }
 
 typedef struct fn_1_41A8_Node fn_1_41A8_Node;
@@ -414,7 +404,7 @@ void fn_1_41A8(void) {
     fn_1_41A8_Manager *entry;
     fn_1_41A8_Manager *manager;
     void **dac;
-    u32 *da8;
+    void **da8;
     int i;
     fn_1_41A8_Node *node;
     void (*callback)(void *, u32);
@@ -431,12 +421,12 @@ void fn_1_41A8(void) {
                 callback = node->callback;
                 manager->head = node;
                 *dac = manager;
-                *da8 = (u32)manager;
+                *da8 = manager;
                 if (callback != 0) {
                     callback(node->field_4, 1);
                 }
                 *dac = manager;
-                *da8 = (u32)manager;
+                *da8 = manager;
                 node = node->next;
                 fn_1_43A4();
             }
@@ -450,7 +440,7 @@ void fn_1_41A8(void) {
 }
 
 void fn_1_426C(u32 arg0) {
-    fn_1_426C_Manager *mgr = (*((fn_1_426C_Manager * *)&lbl_1_bss_DAC));
+    fn_1_426C_Manager *mgr = lbl_1_bss_DAC;
     fn_1_426C_Node *node = &mgr->nodes[arg0];
     void (*callback)(u32, u32);
 
@@ -460,11 +450,11 @@ void fn_1_426C(u32 arg0) {
 
     callback = node->callback;
     if (callback != NULL) {
-        fn_1_426C_Manager *saved = (*((fn_1_426C_Manager * *)&lbl_1_bss_DA8));
-        (*((fn_1_426C_Manager * *)&lbl_1_bss_DA8)) = mgr;
+        fn_1_426C_Manager *saved = lbl_1_bss_DA8;
+        lbl_1_bss_DA8 = mgr;
         callback(node->field_4, 1);
-        (*((fn_1_426C_Manager * *)&lbl_1_bss_DAC)) = mgr;
-        (*((fn_1_426C_Manager * *)&lbl_1_bss_DA8)) = saved;
+        lbl_1_bss_DAC = mgr;
+        lbl_1_bss_DA8 = saved;
     }
     fn_1_4374( (fn_1_4374_Node **)(fn_1_426C_Manager *)(mgr), (fn_1_4374_Node *)(fn_1_426C_Node *)(node));
 }

@@ -1,5 +1,5 @@
 /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
-/* Compile settings (units.json): GC/2.5 with -fp_contract off. With contraction on, fn_1_492F0, fn_1_4A0D8,
+/* Compile settings: GC/2.5 (the game RELs' compiler) with -fp_contract off (units.json). With contraction on, fn_1_492F0, fn_1_4A0D8,
  * fn_1_4B6D4, fn_1_4B788 and fn_1_4C16C fuse multiply-adds that retail does not have (57, 646, 36, 36 and
  * 709 words off), and no function of the TU needs it on. sprite.c shows the same (fn_1_530C8, fn_1_539CC). */
 #include "types.h"
@@ -2122,7 +2122,8 @@ void fn_1_4A0D8(const char *s) {
 #endif
 
         if ((s32)pkt.image < 0) {
-            /* WARNING: compiler-diff device, not original code (owner-approved 2026-11-09, narrowed 2026-12-14).
+            /* Note (owner decision 2026-12-19: a plain note, not a device; owner-approved 2026-11-09, narrowed 2026-12-14): the arm's original content is
+             * unknown; `x = x;` stands for a statement that survives the IR and emits no code (proof below).
              * No glyph drawn: x and y keep the previous glyph's position, which the ruby anchor reads on the next
              * pass. Retail keeps an empty arm here (bge +8; b); with the arm really empty MWCC emits one branch
              * (blt) and the function is 87 lines off, and the only difference is that missing `b`. A copy that
@@ -2131,7 +2132,19 @@ void fn_1_4A0D8(const char *s) {
              * Measured with the arm empty (all 87 lines off, GFZE01): swapped arms (`if (image >= 0) {..} else {}`), a nested
              * empty `if` or an `else if` in the else, `!(image < 0)`, a shared inline predicate used as the test, a predicate
              * call with unused result in the arm, and a jump over the body. `else if (image >= 0)` after the empty arm gives
-             * `blt; blt` (8 lines), not `bge +8; b`. Only a statement that survives the IR and emits nothing keeps the pair. */
+             * `blt; blt` (8 lines), not `bge +8; b`. Only a statement that survives the IR and emits nothing keeps the pair.
+             * GFZJ01 and GFZP01 retail have the same pair here, so the regions give no hint of the arm's content.
+             * Round 9: the IR log (GC/2.5, valid) shows the empty arm is folded by IRO_RemoveRedundantJumps (its "branch around
+             * jump" rewrite) inside the IR fixpoint loop, which also runs label removal, propagation and dead-store removal; so
+             * a label, `(void)x;`, `x;`, an unused local `f32 ax = x;` or a `do { .. break; } while (0)` block all give 87.
+             * The whole draw block as an inline helper that returns the anchor is not inlined at default settings (959).
+             * F-Zero AX's main.dol (evidence only) has the same `bge +8; b` pair at the same test of the same function.
+             * Round 10: between the IF and the GOTO that pass skips only Nop nodes, and it runs at every -O above 0 with no
+             * flag or pragma gate; the back-end log (GC/2.6, valid) carries the pair unchanged through every back-end stage.
+             * So the arm needs an IR node that survives the fixpoint loop and lowers to no code: an assignment to a live
+             * register variable of its own value (directly or through propagation) or a pure &&, || or ?: expression.
+             * An empty inline call, an inline helper with an early return (87), an empty counted loop (95) do not; an
+             * identity inline `x = f(x)` and `y = y` give 0 but are this same device. */
             x = x;
         } else {
             if (pkt.flags & 0x400000) {

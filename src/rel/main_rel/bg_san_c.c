@@ -42,16 +42,11 @@ void fn_1_DAD6C(void) {
 
 extern void fn_1_627C();
 
-struct fn_1_DADA8_lbl_1_data_2A7E0 {
-    u8 pad_0[0x3C];
-    u32 unk_3C;
-};
-
 void fn_1_DADA8(void) {
     u32 v0;
     s32 v1;
     u32 t0;
-    v0 = (*(struct fn_1_DADA8_lbl_1_data_2A7E0 *)&lbl_1_data_2A7E0).unk_3C;
+    v0 = (u32)lbl_1_data_2A7E0.unk_3C;
     t0 = fn_1_58C4();
     v1 = 0;
     while (v1 < (s32)t0) {

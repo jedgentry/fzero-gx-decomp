@@ -422,7 +422,7 @@ void fn_1_155120(void) {
     case '[':
         fn_1_A8EB0(20, 20);
         while ((ch = *state->unk_10) != ']') {
-            /* WARNING: compiler-diff device, not original code (circumstantial evidence below; owner may downgrade). The character is read through the object's name here and through
+            /* NOTE (owner decision 2026-12-19, DECISIONS.md C76: a plain note, not a device; evidence below). The character is read through the object's name here and through
              * `state` everywhere else. Retail loads the cursor and the character again at the top of the loop
              * body, right after the loop test loaded them, and then still uses the test's copy of the cursor for
              * the second byte. MWCC merges two reads of one expression when nothing is stored between them, so
@@ -435,7 +435,11 @@ void fn_1_155120(void) {
              * inline function's second-byte read goes through `state` and merges with the test's load).
              * Measured: `*state->unk_10` or `ch` here 36 and 10 lines; the object named in the test and
              * `state` here 2 (second-byte base register); the object named in the test and `ch` here 10, and in the test and here 10; a macro
-             * pair for the test and the read, or a local holding the character, is the same code as written. */
+             * pair for the test and the read, or a local holding the character, is the same code as written.
+             * Round 8: the IR log (GC_2_6 model, same bytes) shows IRO_CommonSubs replacing the body's read with the
+             * test's when both go through `state`; `state` stays a variable (an address is forwarded only inside one
+             * block), so the named read is a different expression and survives. No compiler changes the natural body:
+             * 36 lines under 1.3, 1.3.2r, 2.0, 2.0p2, 2.5, 2.6 and 2.7, 151 under 1.2.5n. */
             put_rep_text(state, *lbl_1_bss_8EDF0.unk_10);
             state->unk_1C = state->unk_14 + state->unk_18 * 30;
         }

@@ -190,11 +190,6 @@ void fn_1_D74C4(void) {
     lbl_1_data_2A7E0.unk_2C = (u32)fn_1_E87FC;
 }
 
-struct fn_1_D75CC_lbl_1_data_2A7E0 {
-    u8 pad_0[0x3C];
-    u32 unk_3C;
-};
-
 typedef struct Fn1D75CCObj {
     u8 pad_0000[0x1C58];
     u32 unk_1C58;
@@ -207,7 +202,7 @@ void fn_1_D75CC(void) {
     u32 temp_r4;
     u32 temp_r4_2;
 
-    temp_r30 = (Fn1D75CCObj *)(*(struct fn_1_D75CC_lbl_1_data_2A7E0 *)&lbl_1_data_2A7E0).unk_3C;
+    temp_r30 = (Fn1D75CCObj *)lbl_1_data_2A7E0.unk_3C;
     fn_1_4404();
     temp_r4 = temp_r30->unk_1C58;
     if (temp_r4 != 0) {
@@ -242,7 +237,7 @@ void fn_1_D76EC(void) {
 }
 
 // Copies a three-component float vector into the indexed light buffer entry.
-void fn_1_D76F0(const f32 *src, s16 index) {
+void fn_1_D76F0(f32 *src, s16 index) {
     f32 *dst = (f32 *)lbl_1_data_2A7E0.unk_3C;
 
     dst[index * 3] = src[0];

@@ -27,6 +27,7 @@
 #include "mathutil_lc.h"
 #include "version.h"
 #include "game/rand.h"
+#include "game/flag_bit.h"
 
 /* the background module's per-background name-match rule: type 0 prefix, 1 exact, 2 suffix; a NULL name ends a list */
 typedef struct {
@@ -1959,14 +1960,14 @@ void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     v15 = arg1;
     v16 = v12;
 #define OBJ ((fn_1_9AF80_Obj *)v13)
-    while ((s32)v15 <= (s32)arg2) {
+    for (; (s32)v15 <= (s32)arg2; v16 += 0x1000, v15++, v13 = (u8 *)v13 + 0x40) {
         if ((OBJ->flags & 0x40000) != 0 || OBJ->list != 0)
             fn_1_9AF80(OBJ, 1, 0);
         v17 = OBJ->flags;
-        if ((v17 & 0x800000) == 0) goto next; /* Keep the verified branch to next. */
-        if ((OBJ->unk_4 & STATE.unk_50) == 0) goto next; /* Keep the verified branch to next. */
-        if ((v17 & 0xE0) != 0 && (v17 & STATE.unk_48) == 0) goto next; /* Keep the verified branch to next. */
-        if ((v17 & 0x80000000) != 0) goto next; /* Keep the verified branch to next. */
+        if ((v17 & 0x800000) == 0) continue;
+        if ((OBJ->unk_4 & STATE.unk_50) == 0) continue;
+        if ((v17 & 0xE0) != 0 && (v17 & STATE.unk_48) == 0) continue;
+        if ((v17 & 0x80000000) != 0) continue;
         if (arg3 != 0) {
             lbl_8006DFE8(arg3);
             v20 = 1.0f;
@@ -2023,7 +2024,7 @@ void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         v31 = v28;
         if ((OBJ->flags & 0x40000000) != 0)
             v31 = (u32)lbl_1_bss_38460[SCENE_MODELS_RACE]->entries[32].model;
-        if (v31 == 0) goto next; /* Keep the verified branch to next. */
+        if (v31 == 0) continue;
         loc_2C = (f32)(loc_2C * (1.0 - OBJ->alpha));
         if ((OBJ->flags & 0x400) != 0)
             fn_1_9CD6C((void *)(v31 + 8), *(f32 *)(v31 + 0x14) * v20);
@@ -2031,7 +2032,7 @@ void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         v33 = *(u32 *)(v31 + 4) & 0xC;
         if (v33 != 0) {
             v35 = (u32)OBJ->list;
-            if (*(u32 *)(v35 + 4) == 0) goto next; /* Keep the verified branch to next. */
+            if (*(u32 *)(v35 + 4) == 0) continue;
             lbl_8006DAEC();
             v36 = (u32)OBJ->list;
             if (*(s32 *)v36 == 1) {
@@ -2077,12 +2078,12 @@ void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         } else {
             v34 = fn_1_54F5C((void *)(v31 + 8), *(f32 *)(v31 + 0x14), v20);
         }
-        if ((s32)v34 == 0) goto next; /* Keep the verified branch to next. */
+        if ((s32)v34 == 0) continue;
         fn_80072558();
         light_active = 0;
         if ((OBJ->flags & 0xE000000) != 0) {
             for (v18 = 0, light = light_table; v18 < 3; v18++, light++) {
-                if (*light != 0 && ((PPC_RLWNM(OBJ->flags, (32 - (v18 + 25)) & 31, 31, 31))) != 0) {
+                if (*light != 0 && BIT_TEST(OBJ->flags, v18 + 25) != 0) {
                     fn_1_5638C(*light);
                     light_active = 1;
                 }
@@ -2173,10 +2174,6 @@ void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         }
         if ((OBJ->flags & 0x800) != 0) fn_1_56000(1, 3, 1);
         if (light_active != 0) fn_1_5638C(0);
-next:
-        v16 += 0x1000;
-        v15++;
-        v13 = (u8 *)v13 + 0x40;
     }
 #undef OBJ
     if (texture_active != 0) fn_1_56018(0);

@@ -2633,8 +2633,6 @@ void fn_1_59CC4(void) {
 /* fzgx:begin fn_1_59CC8 */
 /* +0x0 = 60.0f */
 
-/* placeholder, replaced below */
-
 void fn_1_59CC8(EffectObject *arg0) {
     if (arg0->timer == 0) {
         u32 seed = (0x41C64E6D * lbl_1_data_1D628) + 0x3039;
@@ -5933,20 +5931,30 @@ void fn_1_62C84(EffectObject *p) {
 /* fzgx:end fn_1_62C84 */
 
 /* fzgx:begin fn_1_62E9C */
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+/* Distance from pos to the nearest camera. REVIEW NOTE: the helper and its name are inferred. The same loop,
+ * with the minimum written as a ternary, is a static inline in bg_lig_b.c, bg_san.c, effect_car.c and mdlload.c
+ * and an out-of-line function in bg_san_c.c (fn_1_DC084); retail inlines it here. */
+static inline f32 nearest_camera(Vec3 *pos) {
+    Vec3 cam;
+    u32 count;
+    u32 i;
+    f32 dist;
 
-static inline f32 eff_dist_to(EffectObject *e, Vec3 *p) {
-    return lbl_8006D0B4(mathutil_vec_distance_sq((Vec3 *)&e->pos, (Vec3 *)p));
+    count = fn_1_58C4();
+    fn_1_681C(0, &cam);
+    dist = lbl_8006D0B4(mathutil_vec_distance_sq(pos, &cam));
+    for (i = 1; i < count; i++) {
+        fn_1_681C(i, &cam);
+        dist = dist < lbl_8006D0B4(mathutil_vec_distance_sq(pos, &cam)) ? dist : lbl_8006D0B4(mathutil_vec_distance_sq(pos, &cam));
+    }
+    return dist;
 }
 
 void fn_1_62E9C(EffectObject *e) {
     struct EffPacket62E9C pkt;
     Vec3 tpos;
-    Vec3 cam;
     f32 alpha;
     f32 dist;
-    u32 count;
-    u32 i;
 
     alpha = 1.0f;
     lbl_8006DCA4();
@@ -5956,18 +5964,7 @@ void fn_1_62E9C(EffectObject *e) {
     mathutil_mtxA_rotate_x(e->rot.x);
     mathutil_mtxA_rotate_z(e->rot.z);
 
-    count = fn_1_58C4();
-    fn_1_681C(0, &cam);
-    dist = eff_dist_to(e, &cam);
-    for (i = 1; i < count; i++) {
-        fn_1_681C(i, &cam);
-        /* the macro evaluates the distance twice, as retail does */
-        if (dist < eff_dist_to(e, &cam)) {
-            dist = dist;
-        } else {
-            dist = eff_dist_to(e, &cam);
-        }
-    }
+    dist = nearest_camera(&e->pos);
 
     if (dist <= 5.0) {
         return;

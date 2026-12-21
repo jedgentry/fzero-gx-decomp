@@ -338,24 +338,12 @@ union Cb424_col {
 
 
 /* fn_1_D0E74 */
-struct fn_1_D0E74_lbl_1_data_3D648 {
-    u8 pad_0[0x4];
-    u16 unk_4;
-    u16 unk_6;
-    u16 unk_8;
-    u8 pad_A[0x16];
-    u8 unk_20;
-    u8 unk_21;
-    u8 unk_22;
-    u8 unk_23;
-};
-
 extern u32 GXPeekZ(u32, u32, struct Sig_GXPeekZ_GXPeekZ_Arg2 *);
 extern void GXPokeAlphaRead(u32 arg0);
 /* The result is an int for its callers: fn_1_CA2A4 and fn_1_CA690 use r3 as it is (no clrlwi), and face.c and
  * accessory.c declare u32 too. Retail's body (lbz, blr) fits both types. game.c still defines it as u8. */
 extern u32 fn_1_3F7E0(void);
-extern void fn_1_53830(u32, f32, u8, GXColor *, GXColor *);  /* fzgx-allow: S2 prototype matches the definition in font.c */
+extern void fn_1_53830(u32, f32, u8, GXColor *, GXColor *);  /* prototype matches the definition in font.c */
 extern u16 fn_1_A5DB0(void);
 extern void fn_1_A9868(void);
 extern void fn_1_A9B70(s16 x, s16 y, s16 w, s16 h, GXColor color);
@@ -497,14 +485,14 @@ u8* fn_1_D0E64(void) {
 }
 
 void fn_1_D0E74(void) {
-    GXPokeAlphaRead((2U));
-    GXPeekARGB(((*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_4), ((*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_6), (u32 *)((struct Sig_fn_8003432C_fn_8003432C_Arg2 *)((struct Sig_fn_8003432C_fn_8003432C_Arg2 *) (((u8 *)(&(*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648)) + 28)))));
-    (*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_20 = ((*(u32 *)((u8 *)(&(*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648)) + 28)) >> 0x18U);
-    (*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_21 = ((*(u32 *)((u8 *)(&(*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648)) + 28)) >> 0x10U);
-    (*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_22 = ((*(u32 *)((u8 *)(&(*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648)) + 28)) >> 8U);
-    (*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_23 = (*(u32 *)((u8 *)(&(*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648)) + 28));
-    GXPeekZ(((*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_4), ((*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_6), (struct Sig_GXPeekZ_GXPeekZ_Arg2 *)((struct Sig_GXPeekZ_GXPeekZ_Arg2 *) (((u8 *)(&(*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648)) + 12))));
-    (*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_8 = ((480.0f * (*(struct fn_1_D0E74_lbl_1_data_3D648 *)&lbl_1_data_3D648).unk_6) / fn_1_A5DB0());
+    GXPokeAlphaRead(2);
+    GXPeekARGB(lbl_1_data_3D648.unk_4, lbl_1_data_3D648.unk_6, &lbl_1_data_3D648.unk_1C);
+    lbl_1_data_3D648.unk_20 = lbl_1_data_3D648.unk_1C >> 24;
+    lbl_1_data_3D648.unk_21 = lbl_1_data_3D648.unk_1C >> 16;
+    lbl_1_data_3D648.unk_22 = lbl_1_data_3D648.unk_1C >> 8;
+    lbl_1_data_3D648.unk_23 = lbl_1_data_3D648.unk_1C;
+    GXPeekZ(lbl_1_data_3D648.unk_4, lbl_1_data_3D648.unk_6, (struct Sig_GXPeekZ_GXPeekZ_Arg2 *)((u8 *)&lbl_1_data_3D648 + 0xC));
+    lbl_1_data_3D648.unk_8 = (480.0f * lbl_1_data_3D648.unk_6) / fn_1_A5DB0();
 }
 
 /* Debug EFB magnifier: reads the (cols+1) x (rows+1) framebuffer pixels around (unk_4, unk_6)

@@ -22,7 +22,7 @@ static inline void mathutil_mtxA_y_axis_scaled(register Vec3 *out, register f32 
     register f32 *mtx;
     register f32 x, y, z;
     asm {
-        lis mtx, 0xE000  /* fzgx-allow: A2 locked-cache matrix A */
+        lis mtx, 0xE000  /* locked-cache matrix A */
         lfs x, 0x04(mtx)
         lfs y, 0x14(mtx)
         lfs z, 0x24(mtx)

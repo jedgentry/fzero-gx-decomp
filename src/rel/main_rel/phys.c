@@ -35,8 +35,46 @@
 #include "mathutil_sum_of_sq_2.h"
 #include "mathutil_dot_3.h"
 #include "mathutil_mtxA_get_translate_vec.h"
-/* TU setting: retail inlines the helpers of fn_1_DFBBC, fn_1_E3C38 and fn_1_E5CC4, which needs an inline size limit
- * above the default 512. Every value from 740 to 820 gives retail's code. At 840 and above fn_1_DF6AC is inlined too. */
+/* WARNING: compiler-diff device, not original code: a fitted inline size limit. Retail inlines push_apart into
+ * fn_1_DFBBC and phys_move into fn_1_E3C38 and fn_1_E5CC4; MWCC's bottom-up inliner estimates push_apart at 711-715
+ * and phys_move above 512 (the default limit), so without the pragma all three call them (667, 547 and 942 rows).
+ * Every limit from 715 to 820 gives retail's code; from 825 fn_1_DFBBC and fn_1_E1408 inline more. Measured
+ * 2026-12-20 and ruled out: a module-wide 800 (coli, sprite, car, accessory and sel_static change), raising
+ * inline_max_total_size instead (8000-100000: no effect, the limit is not being halved), inline_bottom_up off
+ * (12 functions change), and flattening the helpers into their callers (203/100/298 rows, earlier round). The
+ * original helpers were presumably smaller by MWCC's estimate (statement and expression node counts); their form is
+ * unknown. Exact estimates (mweppc GC_2_5 CInline.c instrumented, 2026-12-20): push_out 711 (push_apart 686 of it),
+ * phys_move 645, fn_1_DF6AC 824 (must stay above the limit); every inline call counts its callee's whole tree, each
+ * asm kernel instruction one statement. Splitting phys_move into sibling helpers (forces, slide, advance; each below
+ * 512) gives retail's fn_1_E3C38 and fn_1_E5CC4 without the pragma (0 rows), so the pragma is needed only for
+ * fn_1_DFBBC. Splitting push_apart into one helper per branch with the 0x400 test and chain in fn_1_DFBBC: 128 rows
+ * (each helper gets its own -1.0f web; mass's degree reaches K and it colours first), 28 with one shared `neg` local in
+ * fn_1_DFBBC (it numbers below split()'s -1.0f temporary: f25/f26 swap). Retail needs the three separate sites in one
+ * inline function (one web, created at the second inline level). Round 15 (back-end log, GC/2.5): fn_1_DFBBC's own
+ * locals are numbered below every front-end temporary and IRO temporaries are created after inlining, so only a local
+ * of an inline function expanded directly into fn_1_DFBBC is numbered there. That tree is 686 by MWCC's estimate with
+ * the present helpers (630 with them written out). push_apart's body written in fn_1_DFBBC itself (no size test) is
+ * 169 to 203 rows.
+ * Round 16 (same estimator): CCompiler.c's default is 512. The limit also has a command-line form: mwcceppc's
+ * `-pragma` option sets any pragma, and `-pragma inline_max_size(800)` in the unit's flags instead of this line gives
+ * the same code (fn_1_DFBBC 0, fn_1_E3C38 0, fn_1_E5CC4 4 = relocation names as with the pragma, fn_1_E1408 0).
+ * So this can be a per-file setting like camera_c.c's; that does not by itself make 800 the original
+ * value. Of every spelling measured, only dropping the
+ * decompiler casts in place()/separate() keeps the code and lowers the estimate (push_out 697, push_apart 672);
+ * calling push_apart without the push_out wrapper changes fn_1_DFBBC (84 rows), pointer locals for &obj->unk_54 and
+ * &car->pos change it (628 rows), and Vec3-typed kernel parameters would save only 39 more. The original's tree was
+ * at least 185 nodes smaller than any code-identical form found, or the limit was raised.
+ * F-Zero AX (main.dol, read as evidence only, 2026-12-20) makes the same inline decisions. Its
+ * fn_1_DFBBC (800e9bf4) expands push_out (the 0x400 test at 800ea01c) and all three push_apart branches. Its
+ * fn_1_E3C38 (800e54f8) and fn_1_E5CC4 (800e2eb8) both expand phys_move, and only those two read the gravity constant.
+ * Its fn_1_DF6AC (800ea60c) stays a call. AX's push_apart is an earlier revision (branch A pushes a copy of d), which
+ * the same estimator puts at 716. AX was built with other flags (-sdata2 8, peephole and scheduling off; this file's
+ * fn_1_DE180 gives the shape of AX's 800eb924 under them), and under those flags only the limit decides too (without
+ * the pragma push_out is called). Without it, every compiler from GC/1.3 to 2.7 calls push_out. So whatever let
+ * these helpers inline (a raised limit, or helpers about 200 nodes smaller) was in source the two games share, not in
+ * GX's build settings. AX cannot tell which of the two it was. AX's debug fzD modules contain no phys code.
+ * Owner ruling C85: this stays a device; AX shows the helpers were over 512 in both games, not that a pragma
+ * existed, and 800 is fitted (715 to 820 all match). */
 #pragma inline_max_size(800)
 
 
@@ -2833,18 +2871,52 @@ void fn_1_E2DCC(void) {
 static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 0.5f, 0.5f, 0.5f};
 
 /* fzgx-tu: fn_1_E3324 */
-/* Calls fn_1_E252C(group, index, object) for every object of the six groups. */
-static inline void phys_init_each_object(void) {
+/* Shared by fn_1_E3324 and fn_1_E3778: gives every object of the six groups the course attribute string
+ * (fn_1_E1A00), per-object init (fn_1_E252C) between fn_1_E2DCC and fn_1_E2AE8, then mode 13 puts every group-4
+ * object into state 3.
+ * REVIEW NOTE: the helper boundary is inferred from register allocation, measured with the back-end log
+ * (belog, GC/2.5): retail colours the second loop's counters first and the attribute string right after them,
+ * in r28 with no copy. Locals of an inline function are numbered in reverse declaration order, and only
+ * inline/temporary locals may coalesce the string's address (a plain local of fn_1_E3778 gives an `addi r0; mr`
+ * copy, 53 rows), so the string is a local of this inline function and each loop has its own variables, the first
+ * loop's declared first. With the counters shared by both loops the second loop is split off into new temporaries
+ * and colours last (best 26 rows over 1440 orders). Round 18: this form replaced a one-caller inner inline for the
+ * first loop; the same 5 x 5 declaration orders match with and without it (of 120 per loop), so the
+ * inner inline added nothing. fn_1_E7764 inlines the same first loop with the same string local. */
+static inline void phys_reset_objects(void) {
+    s16 index;
+    s16 group;
+    void *obj;
+    s16 count;
+    u8 *name = lbl_1_data_3DDA8;
+    s16 k;
     s16 j;
     s16 n;
     void *p;
     s16 i;
+
+    for (group = 0; group < 6; group++) {
+        count = fn_1_E5430(group);
+        obj = fn_1_E54A8(group, 0);
+        for (index = 0; index < count; index++, obj = ((u8 *)obj + 0x1a8)) {
+            fn_1_E1A00(obj, name);
+        }
+    }
+    fn_1_E2DCC();
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
         p = fn_1_E54A8(i, 0);
         for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
             fn_1_E252C(i, j, p);
         }
+    }
+    fn_1_E2AE8();
+    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
+    case 13:
+        for (k = 0; k < fn_1_E5430(4); k++) {
+            fn_1_E5930(fn_1_E54A8(4, k), 3);
+        }
+        break;
     }
 }
 
@@ -2889,12 +2961,6 @@ static inline s32 fn_1_E3324_count_story_triggers(void) {
 }
 
 void fn_1_E3324(void) {
-    s16 n;
-    void *p;
-    s16 i;
-    struct { u8 *value; } name;
-    s16 j;
-
     switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
     case 13:
         lbl_1_bss_7AEAC = fn_1_FB0A8()->unk_A;
@@ -2909,24 +2975,7 @@ void fn_1_E3324(void) {
         lbl_1_bss_7AE9C = lbl_1_bss_3BE0->unk_B4;
     }
     fn_1_E1C10();
-    name.value = lbl_1_data_3DDA8;
-    for (i = 0; i < 6; i++) {
-        n = fn_1_E5430(i);
-        p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
-            fn_1_E1A00(p, name.value);
-        }
-    }
-    fn_1_E2DCC();
-    phys_init_each_object();
-    fn_1_E2AE8();
-    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
-    case 13:
-        for (i = 0; i < fn_1_E5430(4); i++) {
-            fn_1_E5930(fn_1_E54A8(4, i), 3);
-        }
-        break;
-    }
+    phys_reset_objects();
     if (fn_1_E5430(2) != 0) {
         fn_1_E87A4(320.0f, 224.0f);
         lbl_1_bss_7AEB8.flags |= 0x80000000;
@@ -2994,30 +3043,7 @@ void fn_1_E35F0(void) {
 
 
 void fn_1_E3778(void) {
-    s16 n;
-    struct { u8 *value; } name;
-    void *p;
-    s16 i;
-    s16 j;
-
-    name.value = lbl_1_data_3DDA8;
-    for (i = 0; i < 6; i++) {
-        n = fn_1_E5430(i);
-        p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
-            fn_1_E1A00(p, name.value);
-        }
-    }
-    fn_1_E2DCC();
-    phys_init_each_object();
-    fn_1_E2AE8();
-    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
-    case 13:
-        for (j = 0; j < fn_1_E5430(4); j++) {
-            fn_1_E5930(fn_1_E54A8(4, j), 3);
-        }
-        break;
-    }
+    phys_reset_objects();
 }
 
 /* fzgx-tu: PhysObjDisp */
@@ -4339,6 +4365,10 @@ typedef struct {
 } E7764Entry;
 
 
+/* WARNING: compiler-diff device, not original code: a one-caller inline helper with a local holding a constant, kept
+ * only because fn_1_E7764's bytes need it; nothing shows the original had this function or the local. Measured
+ * (fn_1_E7764, baseline 4 rows = relocation names): the body open-coded in the loop 20 rows with a `k = 5.0f`
+ * local, 24 with the literal; the helper kept but with the literal 5.0f in place of `k` 12 rows. */
 static inline void E7764Place(E7764Entry *e, f32 scale) {
     f32 k = 5.0f;
 
@@ -4348,6 +4378,11 @@ static inline void E7764Place(E7764Entry *e, f32 scale) {
     fn_80008BA8(e->unk_60, &e->unk_54, 0xC);
 }
 
+/* WARNING: compiler-diff device, not original code: a one-caller inner inline, the per-site copy of the attribute
+ * loop that phys_reset_objects also runs. Nothing shows the original had it; fn_1_E7764's bytes need its locals.
+ * Measured (fn_1_E7764, baseline 4 rows = relocation names): the loop written in place in a block with its own locals
+ * 304 rows, with plain locals in 8 declaration orders 328-374 (round 18); one helper shared with
+ * phys_reset_objects' first loop, best over 120 declaration orders, 16 rows above baseline in total (round 17). */
 static inline void E7764Loop1(void) {
     s16 count;
     s16 j;

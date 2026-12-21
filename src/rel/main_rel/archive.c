@@ -144,6 +144,9 @@ u32 fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
         }
         /* The archive header stores two little-endian 32-bit words. */
         hp = lbl_1_bss_8B2C0;
+        /* REVIEW NOTE: retail loads the first header word with lwbrx and never uses it (without this read 51
+         * rows differ); the load is retail's, the discarded-statement spelling is inferred. Covered by owner
+         * decision C57 (2026-12-13, operation.c's unread conversion: the same class). */
         (void)PPC_LWBRX(hp, 0);
         size = PPC_LWBRX(hp, 4);
         aligned = (size + 0x1F) & ~0x1F;

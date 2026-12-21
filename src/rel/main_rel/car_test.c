@@ -80,7 +80,7 @@ extern void fn_1_8CC04(CarModel *, u8, s16, s16, u32, f32);
 extern u32 fn_80077D40(CarTexList *);
 extern u32 fn_80077BD4(CarModelInfo *);
 
-extern void fn_1_7F954(void *, s32);
+extern void fn_1_7F954(Car *cars, s8 count);
 void fn_1_7ECB8(void *arg0, u32 arg1, u32 arg2, f32 arg3);
 
 /* degrees to the 0x10000-per-turn angle unit; folds to an int constant (315 gives 0xE000) */

@@ -1689,7 +1689,7 @@ extern s32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
 extern void fn_1_46A60(void);
 extern u32 fn_1_46A8C(u32);
-extern u32 fn_1_46B44(void *, void *);
+extern u32 fn_1_46B44(void *, volatile void *); /* fzgx-allow: S2 the handle slots, see lbl_1_bss_8B5F4 */
 extern u32 fn_1_46C60(void);
 extern void fn_1_46EA8(u32);
 extern void fn_1_46EE8(void);
@@ -1944,7 +1944,11 @@ extern u8 lbl_1_bss_6F317;
 extern u8 lbl_1_bss_6F31A;
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
-extern u32 lbl_1_bss_8B5F4[8];
+/* Original type: callback-cleared handle; triple-checked 2026-12-20 (owner decision C79, docs/DEVICE_DECISIONS.md).
+   The handle slots are written by callbacks queued through fn_1_46B44, which fn_1_451E4 runs later on the main
+   thread. Retail rebuilds the array's address after each call, which the qualifier gives: with it game.c matches
+   without the former fn_1_30054_prepare helper (all 158 functions), and sel.c needs the same qualifier. */
+extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see the REVIEW NOTE above */
 extern u8 lbl_1_bss_8E51D;
 #include "game/mode.h"
 
@@ -1973,7 +1977,6 @@ extern u32 lbl_801A63C0;
 /* The current heap handle of the DOL's allocator (a locked copy of the SDK's OSAlloc.c: OSInitAlloc = OSInitAlloc sets it
    to -1, OSSetCurrentHeap = OSSetCurrentHeap). The SDK declares its __OSCurrHeap with the same qualifier. Every real use is
    the load `lis; addi; lwz 0(rX)`. */
-/* fzgx-allow: S2 the SDK's OSAlloc.c declares the current heap handle volatile */
 /* REVIEW NOTE: retail loads the current heap handle at 21 places in this file, each after a loading step, and never uses
    the value. The handle is volatile, so each load stands for a real expression in the source: most likely a heap report
    that the release build compiled out. The reads are retail's; only this function and its name are inferred. */
@@ -2490,7 +2493,7 @@ u8 lbl_1_bss_38218[0x238];
 /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
 /* LOST CODE (docs/LOST_CODE.md): a debug print function is gone. Only its four strings and its place at the top of
  * the file are left.
- * STRIPPED-FUNCTION STAND-IN, not original code (NEW, not on main, owner accepted 2026-11-23).
+ * STRIPPED-FUNCTION STAND-IN, not original code (owner accepted 2026-11-23).
  * A function that no retail code calls. It holds four debug strings and it must be the first function of the file.
  * Retail evidence: (1) .data 0x5F0C..0x5F5B holds these four strings before the first string of fn_1_2C97C, and no
  * retail code reads them. (2) MWCC numbers the pool base registers of a function by the order in which the file first
@@ -2786,12 +2789,35 @@ static inline void fn_1_2CBAC_unlock(void) {
 #endif
 }
 
-/* WARNING: compiler-diff device, not original code (carried from main): opt_dead_assignments off keeps the two
+/* Note (owner decision C75, 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details (carried from main): opt_dead_assignments off keeps the two
    dead stores marked below until allocation (174 words without it). Measured: without the pragma and both dead
    stores only two real differences remain (the order and registers of the loop set-up, and retail's second compare of
    found); an empty `if (found)` or one with a second operand (`found && rank == 0`, a nested test) is removed by the
    optimizer and does not restore the compare; looping with `i` instead of `count`, a pointer walk over the row and a
-   flat index do not change the set-up. */
+   flat index do not change the set-up.
+   Round 7 (tools/capture/irolog.py, GC_2_6 build giving this function's bytes): against the natural body (no pragma, no
+   dead stores) the log of this body adds one loop-invariant hoist in the search loop (the dead `n * 2`), one common
+   subexpression replacement (that `n * 2` shared with the strength-reduced row pointer's start) and splits `i` into three
+   ranges; the natural body removes the two dead stores in the IR instead. So the dead store is what makes `n * 2` exist
+   before the loop, which is retail's order of the set-up; a real user of `n * 2` in the loop is the only source-level way
+   to the same hoist and was measured worse (46 rows).
+   Round 9 (back-end log, tools/capture/belog.py, GC_2_6 build giving this function's bytes): in the loop set-up block the
+   dead `(s16)(n * 2)` is an extsh whose only input is n * 2, so in the first schedule n * 2 uncovers it and is issued at
+   cycle 1, ahead of diff * 4; the extsh is deleted at colouring and the final schedule keeps that order. Without it
+   diff * 4 goes first. A source form must therefore give an instruction fed only by n * 2 that is gone from the final
+   code; no live statement does. A TU of its own with -opt nodeadstore is excluded: the static GXColor lbl_1_rodata_BD8
+   is read by the functions on both sides of this one (fn_1_2C97C, disp_fail_record, fn_1_2E3B4).
+   Round 10: without the dead store diff * 4 and n * 2 tie in that first schedule (same height, nothing uncovered) and
+   block order decides. That order comes from strength reduction, which builds the row pointer's start as the invariant
+   part (row + diff * 4) plus the counter's start (n * 2), always in that order: ten spellings of the read (s16 indexes,
+   a start pointer, an accessor) give the same tree. An unused s16 inline parameter fed n * 2 is removed by the IR like
+   any dead store; an s16 n or a car-search helper with an s16 count leaves an extsh in the final code.
+   Round 11: the GC/1.3.2 allocator capture (tools/capture/capture_native.py) shows the same set-up block on the real
+   compiler: with the dead store, n * 2 is scheduled before diff * 4 and its extsh is gone after colouring; without it,
+   diff * 4 comes first. No other function in the 16 executables (nor in F-Zero AX, which has no copy of this function)
+   has two identical compares in a row. The Super Monkey Ball decompilation has no optimizer pragma at all, so it neither
+   shows nor rules out that Amusement Vision wrote one. Whole-unit -O3, -O4,s, -O3,s and -O2 without the pragma do not
+   match. */
 #pragma opt_dead_assignments off
 
 void fn_1_2CBAC(void) {
@@ -2827,7 +2853,8 @@ void fn_1_2CBAC(void) {
     p = &lbl_1_bss_5138;
     for (count = n; count > 0; count--) {
         id = row[diff][count - 1];
-        /* WARNING: compiler-diff device, not original code: dead store. i is overwritten before any read. It keeps an unused n * 2
+        /* Note (owner decision C74, 2026-12-19: a plain note, not a device): this statement is a stand-in that reproduces
+         * retail; the original form is unknown. Dead store: i is overwritten before any read. It keeps an unused n * 2
          * alive until register allocation (opt_dead_assignments off), whose deletion of it
          * makes MWCC reschedule the loop setup into retail's order (n * 2 before diff * 4). */
         i = (s16)((u32)n * 2);
@@ -2845,7 +2872,8 @@ void fn_1_2CBAC(void) {
             }
         }
     }
-    /* WARNING: compiler-diff device, not original code: dead store. i = 0 is never read; it survives until register allocation and
+    /* Note (owner decision C74, 2026-12-19: a plain note, not a device): this statement is a stand-in that reproduces
+     * retail; the original form is unknown. Dead store: i = 0 is never read; it survives until register allocation and
      * its deletion there leaves retail's second compare of found in place. */
     if (found) {
         i = 0;
@@ -4404,14 +4432,6 @@ static inline void *fn_1_30054_name(u8 id)
     return lbl_1_data_2A8D8[lbl_1_data_2B0D4[id]];
 }
 
-/* The work block arrives as a void pointer. With a typed `&lbl_1_bss_8B5F4` argument, MWCC keeps the address in r27
-   across the call; retail builds it again. */
-static inline void fn_1_30054_prepare(void *arg)
-{
-    u32 *work = arg;
-    fn_1_46A8C(work[1]);
-}
-
 void fn_1_30054(void)
 {
     s16 a;
@@ -4435,7 +4455,7 @@ void fn_1_30054(void)
     lbl_1_bss_25CC4 = fn_1_3F8C("BackGroundDisp", BackGroundDisp, NULL, 0xa);
 
     if (lbl_1_bss_960 != 10 && lbl_1_bss_960 != 12) {
-        fn_1_30054_prepare(lbl_1_bss_8B5F4);
+        fn_1_46A8C(lbl_1_bss_8B5F4[1]);
         lbl_1_bss_8B5F4[4] = lbl_1_bss_8B5F4[1];
         fn_1_3F75C();
         if (lbl_1_bss_25CC8 != 0 && lbl_1_data_5B7C != 2) {
@@ -7811,8 +7831,6 @@ void fn_1_39420(void)
 /* fn_1_395CC: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
 /* Obj3C30: see Obj3C30 */
-
-/* fzgx-allow: S2 retail reads this word before fn_1_435C and discards it */
 
 void fn_1_395CC(void)
 {

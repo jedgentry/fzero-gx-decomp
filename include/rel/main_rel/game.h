@@ -84,8 +84,8 @@ extern GamePad lbl_1_bss_D58;
 // lbl_1_bss_26C64: .bss size 0x4, 2 refs from game.c
 extern u32 lbl_1_bss_26C64;
 
-// lbl_1_bss_8B5F4: .bss size 0x20, 2 refs from game.c
-extern u32 lbl_1_bss_8B5F4[8];
+// lbl_1_bss_8B5F4: .bss size 0x20, 3 refs from game.c
+extern volatile u32 lbl_1_bss_8B5F4[8];
 
 // lbl_1_bss_5104: .bss size 0x34, 2 refs from game.c
 typedef struct {

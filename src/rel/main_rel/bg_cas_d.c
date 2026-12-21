@@ -894,7 +894,6 @@ void fn_1_FFE7C(void *arg0) {
     /* frame */
     f32 t4;
     u32 t6;
-    /* 13 instruction(s) not lifted: see the ??? markers */
 
     lbl_8006DBAC((Vec3 *)lbl_801A66CC->unk_0);
     fn_8006E294((fn_1_9CCE8_Vec3 *)&loc_14);
@@ -929,9 +928,7 @@ void fn_1_FFE7C(void *arg0) {
     particle = field->particles;
     v13 = 20;
     do {
-        /* Skip spawning when the active-particle quota is exhausted. */
-        if (fn_1_FFE7C_less_equal(v8, v13)) goto active;
-        if (particle->life == 0) {
+        if (!fn_1_FFE7C_less_equal(v8, v13) && particle->life == 0) {
             particle->pos.x = 6.0f * ((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
             particle->pos.y = 6.0f * ((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
             particle->pos.z = 6.0f * ((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
@@ -946,7 +943,6 @@ void fn_1_FFE7C(void *arg0) {
             particle->size = particle->base_size;
             particle->life = (s32)(30.0f + 180.0f * ((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f));
         }
-    active:
         if (particle->life > 0) {
             v43 = lbl_8006D0B4(cas_vec_sq_len(&particle->vel));
             particle->size = particle->base_size * (1.0f - (1.0f / (1.0f + 2.5f * v43)) * ((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f));
@@ -1160,28 +1156,25 @@ void fn_1_10069C(void *obj_raw) {
                 lbl_8006E0A4(offset);
                 lbl_8006DB74(&mtxD);
 
-                node = arg0->nodes;
-                n = 20;
-                do {
+                for (node = arg0->nodes, n = 20; n > 0; n--, node++) {
                     alpha = node->alpha * scale;
-                    /* goto: shared loop-step exit for every rejected node */
                     if (alpha <= 0.0f) {
-                        goto next; /* Keep the verified branch to next. */
+                        continue;
                     }
                     size = 2.0f * node->size;
                     ratio = 3.8f * arg0->unk_8 + 1.0f;
                     grow = ratio < 1.0f ? 1.0f : ratio > 20.0f ? 20.0f : ratio;
                     lbl_8006DBAC((Vec3 *)&mtxC);
                     if (fn_1_54E34(node, size * grow) == 0) {
-                        goto next; /* goto: loop step */
+                        continue;
                     }
                     lbl_8006E1B0((Fn183D28Vec3 *)node, (Fn183D28Vec3 *)&pos);
                     if (pos.z >= -0.1) {
-                        goto next; /* goto: loop step */
+                        continue;
                     }
                     dist = lbl_8006D0B4(mathutil_sum_of_sq_3(pos.x, pos.y, pos.z));
                     if (dist > 10.0f) {
-                        goto next; /* goto: loop step */
+                        continue;
                     }
                     if (dist > 9.0f) {
                         alpha *= 10.0f - dist;
@@ -1194,10 +1187,10 @@ void fn_1_10069C(void *obj_raw) {
                     dir.z = node->pos.z - node->prev.z;
                     lbl_8006E1B0((Fn183D28Vec3 *)&dir, (Fn183D28Vec3 *)&dir);
                     if (dir.z >= -0.1) {
-                        goto next; /* goto: loop step */
+                        continue;
                     }
                     if (dir.z >= -0.1) {
-                        goto next; /* goto: loop step */
+                        continue;
                     }
                     {
                         f32 left = pos.x - size;
@@ -1260,9 +1253,7 @@ void fn_1_10069C(void *obj_raw) {
                     GXTexCoord2f32(1.0f, 1.0f);
                     GXPosition3f32(quad[3].x, quad[3].y, quad[3].z);
                     GXTexCoord2f32(0.0f, 1.0f);
-                next:
-                    node++;
-                } while (--n > 0);
+                }
             }
         }
     }
@@ -1394,9 +1385,8 @@ int fn_1_101454(int arg0, u32 *arg1) {
         *arg1 |= 1u << 31;
         break;
     default:
-        goto done; /* The default case skips the zero-argument body. */
+        break;
     }
-done:
     return 1;
 }
 

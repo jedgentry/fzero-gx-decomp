@@ -13,7 +13,7 @@
 #include "rel/main_rel/heap.h"
 
 u8 lbl_1_bss_D78 __attribute__((aligned(8))) = 0;
-u8 lbl_1_bss_D7C[40] __attribute__((aligned(4)));
+u32 lbl_1_bss_D7C[10];
 u8 lbl_1_bss_DA4 __attribute__((aligned(4)));
 u8 lbl_1_bss_DA5 __attribute__((aligned(1)));
 u8 lbl_1_bss_DA6 __attribute__((aligned(2)));
@@ -21,12 +21,12 @@ u8 lbl_1_bss_DA6 __attribute__((aligned(2)));
 void fn_1_3BDC(u32 arg0) {
     u32 t0;
     t0 = OSGetTick();
-    *(u32 *)((u8 *)&lbl_1_bss_D7C + (arg0 << 2)) = t0;
+    lbl_1_bss_D7C[arg0] = t0;
 }
 
 /* Microseconds elapsed since the tick stored in slot arg0 (the expression is the SDK's OSTicksToMicroseconds). */
-/* WARNING: compiler-diff device, not original code: the volatile parameter. Without it 7 rows
- * differ: the slot index stays in a register. Retail stores it to the frame before the call and loads it back
+/* NOTE (owner decision 2026-12-19, DECISIONS.md C76: a plain note, not a device): the volatile parameter. Without it 11 rows
+ * differ (re-measured 2026-12-20; this note said 7 before): the slot index stays in a register. Retail stores it to the frame before the call and loads it back
  * afterwards. Measured with GC/1.3.2: taking the parameter's address with its own type, a struct, union or
  * `register` parameter, a K&R definition, optimization levels 0 to 4 and every compiler build from 1.0 to 3.0a5.2
  * all keep it in a register. Three forms give retail: this qualifier, a read of the parameter as another type of
@@ -39,7 +39,7 @@ void fn_1_3BDC(u32 arg0) {
  * a local for the tick, passing arg0 to the unprototyped OSGetTick, and 26 file flag combinations. */
 u32 fn_1_3C18(volatile s32 arg0) /* volatile: retail spills the slot index to the frame across OSGetTick */
 {
-    return ((OSGetTick() - ((u32 *)(((u8 *)&lbl_1_bss_D7C)))[arg0]) * 8) / (OS_TIMER_CLOCK / 125000);
+    return ((OSGetTick() - lbl_1_bss_D7C[arg0]) * 8) / (OS_TIMER_CLOCK / 125000);
 }
 
 void fn_1_3C78(void) {

@@ -17,6 +17,12 @@
  * the x difference the way mathutil_sum_of_sq_3 does. Validated 2026-11-08 (GC/1.3.2
  * -O4,p) on main_rel fn_1_1177C4 (two vertex-coincidence tests against 1e-07). Plain C
  * gives 22 differing rows there; C differences plus mathutil_sum_of_sq_3 give 11. */
+#ifdef __MWERKS__
+
+/* Sibling asm kernel (owner decision C78, 2026-12-20, under the sibling-kernel rule of 2026-12-12): SMB1's
+ * mathutil_vec_distance kernel without the final sqrt; no exact SMB1 counterpart exists. A C body (sum, or
+ * accumulated in x) is 111 rows off on fn_1_1177C4 (measured 2026-12-20): the asm fixes the load order and the
+ * accumulation register. */
 static inline f32 mathutil_vec_sq_distance(register Vec3 *a, register Vec3 *b) {
     register f32 x1, y1, z1, x2, y2, z2;
     asm {
@@ -35,5 +41,17 @@ static inline f32 mathutil_vec_sq_distance(register Vec3 *a, register Vec3 *b) {
     }
     return x1;
 }
+
+#else
+
+/* Other compilers (ports): the same operation in plain C. */
+static inline f32 mathutil_vec_sq_distance(Vec3 *a, Vec3 *b) {
+    f32 x = a->x - b->x;
+    f32 y = a->y - b->y;
+    f32 z = a->z - b->z;
+    return x * x + y * y + z * z;
+}
+
+#endif
 
 #endif  // MATHUTIL_VEC_SQ_DISTANCE_H
