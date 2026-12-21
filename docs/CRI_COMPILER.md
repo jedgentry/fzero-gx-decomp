@@ -60,11 +60,13 @@ off`, and the parameter copies it needs). These are ordinary steering and carry 
 - ADX_DecodeSte4AsSte: the three dead address compares at the end of the function with the `opt_dead_assignments
   off` around it (one device, owner ruling C89; accepted as this behaviour under C76 until then): 227 rows off
   without them under EXP-d21a as under stock GC/1.3.2.
-- Removed in round 19 (EXP-h19a): AsMono's `register short coefficient1`, `dead_sum` with the four dead asm writes,
-  the entry-block dead address compares (owner ruling C86, crit17 #98) and `include/adx_compiler_diff.h` (the
-  `ADX_COMPILER_DIFF_DEAD_WRITE` macro). With local cursors for the three pointers its loop advances (inferred,
-  REVIEW NOTE), the siblings' escape form (parameter copies, compares at the end against `num_samples`) gives
-  retail's entry block.
+- Round 19 (EXP-h19a, commit f387c157a; crit19 #111): three AsMono devices removed, one re-spelled. Removed:
+  `register short coefficient1`, `dead_sum` with the four dead asm writes, and `include/adx_compiler_diff.h` (the
+  `ADX_COMPILER_DIFF_DEAD_WRITE` macro). Re-spelled, not removed: the entry-block dead address compares (owner
+  ruling C86, crit17 #98) became the siblings' end-of-function compares against `num_samples`, which stay a WARNING
+  device (above). With local cursors for the three pointers its loop advances (inferred, REVIEW NOTE) the entry
+  block needs no other steering. That commit's subject ("4 devices") and its CRI label for the end compares were
+  corrected afterwards.
 
 ## Sofdec: dct_fsri.c (owner ruling C83, 2026-12-20)
 
