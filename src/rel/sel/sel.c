@@ -5661,84 +5661,12 @@ void fn_10_A90C(RaceSelect *state) {
 /* fzgx:end fn_10_A90C */
 
 /* fzgx:begin fn_10_AB98 */
-static inline s16 sel_sign(s16 x) {
-return x < 0 ? -1 : (x > 0);
-}
-
-static inline void sel_move_cursor(RaceSelect *cursor, s32 step) {
-s8 i;
-s32 blocked;
-s32 pos;
-s32 next;
-s16 count;
-s16 dir;
-s32 tmp_ra6;
-if (cursor->group == 0) {
-pos = cursor->unk_90;
-pos = pos < 0 ? step : (pos > 110 ? 110 : pos);
-if ((cursor->flags & 2) != 0 && (s8)(*(u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[pos] == 0) {
-step = 1;
-}
-count = PPC_ABS((s16)step);
-dir = sel_sign(step);
-while (count-- > 0) {
-next = pos + dir;
-pos = next > 110 ? 0 : (next < 0 ? 110 : next);
-if ((cursor->flags & 2) != 0) {
-while ((s8)(*(u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[pos] == 0) {
-next = pos + dir;
-pos = next > 110 ? 0 : (next < 0 ? 110 : next);
-}
-}
-}
-cursor->column = pos;
-cursor->unk_90 = cursor->column;
-} else {
-i = step;
-do {
-blocked = 0;
-next = cursor->column + step;
-cursor->column = next > 5 ? blocked : (next < 0 ? 5 : next);
-cursor->unk_90 = ((s16)fn_1_12EF24( (s16)(cursor->group), (s16)(cursor->column)));
-if (cursor->unk_90 == -1 && step == 0) {
-step = 1;
-}
-if (cursor->group == 5) {
-tmp_ra6 = cursor->column;
-if ((tmp_ra6 == 5 && ((s32)fn_1_F89E4(0)) == 0) ||
-(cursor->column != 5 && ((s32)fn_1_F89E4(cursor->column + 1)) == 0)) {
-blocked = 1;
-if (step == 0) {
-step = blocked;
-}
-}
-}
-i++;
-if (cursor->unk_90 != -1 && (s8)(*(u8 (*)[0x1A0])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[cursor->unk_90] != 0 && blocked == 0) {
-break;
-}
-} while (i < 6);
-}
-if (lbl_1_bss_8B3A0.mode != 1) {
-fn_10_C594();
-}
-if (lbl_1_bss_8B3A0.mode != 1 && (cursor->flags & 0x80000000) == 0) {
-fn_1_7B2E8(cursor->unk_90);
-}
-}
-
-void fn_10_AB98(RaceSelect *cursor) {
-sel_move_cursor(cursor, 0);
-}
-/* fzgx:end fn_10_AB98 */
-
-/* fzgx:begin fn_10_AE14 */
-#include "game/pad.h"
-
 #define WRAP(v, max) ((v) > (max) ? 0 : (v) < 0 ? (max) : (v))
 
-
-static inline void fn_10_AE14_tail(RaceSelect *cursor, s32 dir, s16 old) {
+/* One cursor step along the current row (group 0: the flat list 0..0x6E; else the grid columns 0..5), skipping
+ * locked or empty entries. Retail carries this code twice, expanded in fn_10_AB98 (step 0) and fn_10_AE14: the
+ * same opcode sequence (registers differ; 120 opcodes in order, 34 of them operand-identical). */
+static inline void sel_cursor_step(RaceSelect *cursor, s32 dir) {
     s32 move_;
     s16 fmove;
     s8 tries;
@@ -5750,7 +5678,7 @@ static inline void fn_10_AE14_tail(RaceSelect *cursor, s32 dir, s16 old) {
     if (cursor->group == 0) {
         /* flat list 0..0x6E, skipping locked entries */
         fmove = dir;
-        next = old;
+        next = cursor->unk_90;
         next = next < 0 ? 0 : next > 0x6E ? 0x6E : next;
         if ((cursor->flags & 2) && fmove == 0 && (*(s8 (*)[])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[next] == 0) {
             fmove = 1;
@@ -5788,35 +5716,46 @@ static inline void fn_10_AE14_tail(RaceSelect *cursor, s32 dir, s16 old) {
             tries++;
         } while ((cursor->unk_90 == -1 || (*(s8 (*)[])&(*(u8 (*)[0x1A0])&lbl_10_data_2B4))[cursor->unk_90] == 0 || skip) && tries < 6);
     }
-    if (old != cursor->unk_90) {
-        sound_se_play(0xA9010000);
-    }
-    fn_1_12F358(cursor->unk_90);
 
 }
 
+void fn_10_AB98(RaceSelect *cursor) {
+    sel_cursor_step(cursor, 0);
+    if (lbl_1_bss_8B3A0.mode != 1) {
+        fn_10_C594();
+    }
+    if (lbl_1_bss_8B3A0.mode != 1 && (cursor->flags & 0x80000000) == 0) {
+        fn_1_7B2E8(cursor->unk_90);
+    }
+}
+/* fzgx:end fn_10_AB98 */
+
+/* fzgx:begin fn_10_AE14 */
+#include "game/pad.h"
+
 void fn_10_AE14(RaceSelect *cursor) {
-    /* WARNING: compiler-diff device, not original code: the one-field struct makes the port counter an IR temporary
-       numbered below the loop's two strength-reduced pad pointers, so it takes r24 under them as in retail. A plain
-       `s16 i` is a named local and takes r26 (34 lines; belog 2026-12-20). Measured without effect: declaration
-       order, block scope, s8/u16/s32, sharing the counter with the second pad loop (56), pointer walks over
-       lbl_1_bss_9C8/9F8 (190-206), the loop or its body in an inline helper (34-46). Round 14: u8 196, `i = i + 1` 195, do-while 35, while 36, `s16 i = 0` 36, per-port `PADStatus *`/`GamePad *` locals 42; the residue is only the rotation i/walkers r24/r25/r26. Round 15 (belog): retail needs the counter numbered between the inlined tail's objects and the walkers; only IRO_ScalarizeClassDataMembers (a struct/array local) creates an object there. The loop with dir in an inline returning dir: 52-81. */
-    struct { s16 value; } i;
+    s16 i;
     s32 dir;
+    s16 old;
     dir = 0;
-    for (i.value = 0; i.value < 4; i.value++) {
-        if (lbl_1_bss_9C8[i.value].err != -1 && PPC_RLWNM(lbl_1_bss_8B3A0.player_bits, (i.value + 1) & 31, 31, 31)) {
-            if (PAD_BIT(lbl_1_bss_9F8[i.value].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[i.value].repeat.analog, 0)) dir--;
-            if (PAD_BIT(lbl_1_bss_9F8[i.value].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[i.value].repeat.analog, 1)) dir++;
-            if (PAD_BIT(lbl_1_bss_9F8[i.value].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[i.value].repeat.analog, 1)) fn_1_12F128(i.value);
-            else if (PAD_BIT(lbl_1_bss_9F8[i.value].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[i.value].repeat.analog, 0)) fn_1_12F128(i.value);
+    for (i = 0; i < 4; i++) {
+        if (lbl_1_bss_9C8[i].err != -1 && PPC_RLWNM(lbl_1_bss_8B3A0.player_bits, (i + 1) & 31, 31, 31)) {
+            if (PAD_BIT(lbl_1_bss_9F8[i].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[i].repeat.analog, 0)) dir--;
+            if (PAD_BIT(lbl_1_bss_9F8[i].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[i].repeat.analog, 1)) dir++;
+            if (PAD_BIT(lbl_1_bss_9F8[i].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[i].repeat.analog, 1)) fn_1_12F128(i);
+            else if (PAD_BIT(lbl_1_bss_9F8[i].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[i].repeat.analog, 0)) fn_1_12F128(i);
         }
     }
     if (lbl_1_bss_8B3A0.mode == 1) {
         dir = 0;
     }
 
-    fn_10_AE14_tail(cursor, dir, cursor->unk_90);
+    old = cursor->unk_90;
+    sel_cursor_step(cursor, dir);
+    if (old != cursor->unk_90) {
+        sound_se_play(0xA9010000);
+    }
+    fn_1_12F358(cursor->unk_90);
     if (lbl_1_bss_8B3A0.mode == 10) {
         s16 vdir = 0;
         s16 j;
