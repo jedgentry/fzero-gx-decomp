@@ -150,35 +150,53 @@ extern void fn_80062654(u8);
 #endif
 extern void fn_80064E84(u8, u8);
 
-/* The note's volume envelope depth from the sample header, scaled by the slot's depth.
- * WARNING: compiler-diff device, not original code: SetVolEnvDepth is a one-caller inline helper that exists for
- * its register allocation only (no evidence; the pitch step beside it, and the same depths elsewhere in this file,
- * are open code). Written inline in fn_8005C298, the header pointer and the reloaded state pointer swap r7/r8
- * (24 rows, in every declaration position); with the volume step passed to an inline helper the function is exact
- * (a matching pitch helper made no difference). Also measured: fn_scale (the file's own helper) in the volume
- * step 24. Round 15 (capture_native): the slot index must be numbered above the reloaded-global CSE temporary
- * (it then takes r7 first, the reload r8, hdr r7); a named local never is, an inline local or parameter copy is.
- * Open-coded forms: 20-46 (a separate named reload pointer is copy-propagated away).
- * Second game (evidence only, nothing copied): F-Zero AX's main.dol holds fn_8005C298 word for word
- * (relocations masked, hdr r7 / reloaded state r8 included) inside its own build of sasnd_voice (which differs from
- * GX's elsewhere), so AX's compiled code shows the same inline-scope allocation. No second site of this volume step
- * exists in either game (the note-on functions compute it from a slot parameter and a `vol` local, another shape).
- * Owner ruling C84 (after crit16 #93): an allocation pattern that a second game reproduces, with no
- * construct-specific instruction shape, is not C81's two-game evidence (identical bytes show the same source text,
- * not where the helper's boundary lies). The AX evidence is insufficient and this stays a device. */
-static inline void SetVolEnvDepth(s32 id, SndHeader *hdr, SndNote *note) {
-    SndState *state;
-    u8 s;
+/* Modulation depths of a note: the pitch depth in cents (at most 1200) and the volume depth (at most 120). The
+ * header's signed sensitivity is scaled by the slot's modulation wheel (unk_13, written for controller 1, event
+ * 0xB001) and added to the note's own depth. Used at note-on (fn_8005DCEC) and when the wheel moves (fn_8005C298).
+ * REVIEW NOTE: inferred. The two helpers (names ours) stand for the computation both functions repeat with the same
+ * instructions, constants and operand order (the pitch adds the note's depth after the scaled value, the volume
+ * before it). Each has those two callers. The slot index is a parameter: fn_8005C298 passes a fresh load of it,
+ * which the inliner keeps in a parameter object, as retail's registers need (written in place there, as a named
+ * local, the header pointer and the reloaded state pointer swap r7/r8, 20 rows; captures in lanes c2 and h7). */
+static inline s32 PitchModDepth(SndHeader *hdr, SndNote *note, u8 slot) {
     s8 v;
     s32 t;
 
-    state = lbl_801A6C80;
-    s = state->voice[id].slot;
+    v = hdr->unk_D;
+    if (v > 0) {
+        t = (v + 1) * 1200;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t += note->unk_28;
+        if (t > 1200) {
+            t = 1200;
+        }
+    } else if (v < 0) {
+        t = PPC_FABS(v);
+        t *= 1200;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t = note->unk_28 - t;
+        if (t < 0) {
+            t = 0;
+        }
+    } else {
+        t = note->unk_28;
+    }
+    return t;
+}
+
+static inline s32 VolModDepth(SndHeader *hdr, SndNote *note, u8 slot) {
+    s8 v;
+    s32 t;
+
     v = hdr->unk_F;
     if (v > 0) {
         t = (v + 1) * 120;
         t >>= 7;
-        t *= ((SndSlot *)state->slot)[s].unk_13;
+        t *= lbl_801A6C80->slot[slot].unk_13;
         t >>= 7;
         t = note->unk_2A + t;
         if (t > 120) {
@@ -188,7 +206,7 @@ static inline void SetVolEnvDepth(s32 id, SndHeader *hdr, SndNote *note) {
         t = PPC_FABS(v);
         t *= 120;
         t >>= 7;
-        t *= ((SndSlot *)state->slot)[s].unk_13;
+        t *= lbl_801A6C80->slot[slot].unk_13;
         t >>= 7;
         t = note->unk_2A - t;
         if (t < 0) {
@@ -197,8 +215,7 @@ static inline void SetVolEnvDepth(s32 id, SndHeader *hdr, SndNote *note) {
     } else {
         t = note->unk_2A;
     }
-    lbl_801A6C80->voice[id].volEnv = t << 16;
-    lbl_801A6C80->voice[id].volDelta = (lbl_801A6C80->voice[id].vol - t) << 16;
+    return t;
 }
 
 void fn_8005C298(s32 id, u8 mode) {
@@ -206,7 +223,6 @@ void fn_8005C298(s32 id, u8 mode) {
     SndSlot *slot;
     SndState *state;
     SndHeader *hdr;
-    s8 v;
     s32 t;
 
     state = lbl_801A6C80;
@@ -219,31 +235,10 @@ void fn_8005C298(s32 id, u8 mode) {
     if (mode != 1) {
         return;
     }
-    v = hdr->unk_D;
-    if (v > 0) {
-        t = (v + 1) * 1200;
-        t >>= 7;
-        t *= slot->unk_13;
-        t >>= 7;
-        t += note->unk_28;
-        if (t > 1200) {
-            t = 1200;
-        }
-    } else if (v < 0) {
-        t = PPC_FABS(v);
-        t *= 1200;
-        t >>= 7;
-        t *= slot->unk_13;
-        t >>= 7;
-        t = note->unk_28 - t;
-        if (t < 0) {
-            t = 0;
-        }
-    } else {
-        t = note->unk_28;
-    }
-    lbl_801A6C80->voice[id].unk_E8 = t << 16;
-    SetVolEnvDepth(id, hdr, note);
+    lbl_801A6C80->voice[id].unk_E8 = PitchModDepth(hdr, note, lbl_801A6C80->voice[id].slot) << 16;
+    t = VolModDepth(hdr, note, lbl_801A6C80->voice[id].slot);
+    lbl_801A6C80->voice[id].volEnv = t << 16;
+    lbl_801A6C80->voice[id].volDelta = (lbl_801A6C80->voice[id].vol - t) << 16;
 }
 
 static inline s16 Pitch(u8 slot, u8 *seq, u8 key, SndHeader *hdr, s16 *rnd, SndNote *note) {
@@ -998,13 +993,6 @@ static inline void KillVoice(u32 arg0) {
     }
 }
 
-static inline s32 fn_scale(s32 x, s32 range, u8 slot) {
-    s32 v = x * range;
-    v >>= 7;
-    v *= lbl_801A6C80->slot[slot].unk_13;
-    return v >> 7;
-}
-
 static inline SndWave *GetBankWave(u16 sample) {
     SndBank *bank = lbl_801A6C80->chan[lbl_801A6C80->curChan].bank;
     SndWave *w = (SndWave *)(bank->waveOffset + (u32)bank + 4);
@@ -1105,7 +1093,6 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     u32 cur;
     s16 rnd;
     s32 env;
-    s8 t;
     s32 voice2;
     u32 key;
     SndHeader *hdr;
@@ -1451,41 +1438,10 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     } else if (note->unk_1F == 5) {
         AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTNoise, 0x40, note->unk_24);
     }
-    t = hdr->unk_D;
-    if (t > 0) {
-        env = t + 1;
-        env *= 1200;
-        env >>= 7;
-        env *= lbl_801A6C80->slot[arg1].unk_13;
-        env >>= 7;
-        env += note->unk_28;
-        if (env > 1200) {
-            env = 1200;
-        }
-    } else if (t < 0) {
-        env = note->unk_28 - fn_scale(PPC_FABS(t), 1200, arg1);
-        if (env < 0) {
-            env = 0;
-        }
-    } else {
-        env = note->unk_28;
-    }
+    env = PitchModDepth(hdr, note, arg1);
     env <<= 16;
     lbl_801A6C80->voice[voice].unk_E8 = env;
-    t = hdr->unk_F;
-    if (t > 0) {
-        env2 = note->unk_2A + fn_scale(t + 1, 120, arg1);
-        if (env2 > 120) {
-            env2 = 120;
-        }
-    } else if (t < 0) {
-        env2 = note->unk_2A - fn_scale(PPC_FABS(t), 120, arg1);
-        if (env2 < 0) {
-            env2 = 0;
-        }
-    } else {
-        env2 = note->unk_2A;
-    }
+    env2 = VolModDepth(hdr, note, arg1);
     lbl_801A6C80->voice[voice].volEnv = env2 << 16;
     lbl_801A6C80->voice[voice].vol = vol;
     lbl_801A6C80->voice[voice].volDelta = (vol - env2) << 16;
