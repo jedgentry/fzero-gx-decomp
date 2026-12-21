@@ -77,7 +77,16 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
  * construct-specific instruction shape, is not C81's two-game evidence (identical bytes show the same source text,
  * not where the helper's boundary lies). The AX evidence is insufficient and this stays a device.
  * Round 17: the three split loads written with no `split` local (`slot[k].split->unk_B` each) 136 rows, with a
- * slot pointer local 128 (both inside fn_80063F38; the helper form is 0). */
+ * slot pointer local 128 (both inside fn_80063F38; the helper form is 0).
+ * Round 18: the colouring order explains the 8 rows. `split` and the k*32 web do not interfere. Retail colours `split`
+ * before k*32, so `split` takes r28, the lowest callee-saved register already claimed, and k*32 then claims r27.
+ * A named local is coloured last and takes r27 (EXP-g2 captures). Only front-end inline objects (inline locals, or
+ * parameter objects for an argument that loads memory) and IroLinearForm value temporaries (comma, ?:, && as a value)
+ * are numbered above the CSE temporary of k*32. A scan of every instruction with offset 0x5A0 in USA's main.dol
+ * finds one load of slot.split, this one. The other accesses store (fn_80064D4C, fn_80064FDC and the two slot clears).
+ * F-Zero AX's main.dol has the same single load. So no helper that holds `split` can have a second caller in either
+ * game. (sasnd_voice.c's SetVolEnvDepth device fell to a shared helper with a real second caller, the note-on
+ * function; nothing comparable exists here.) */
 static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
