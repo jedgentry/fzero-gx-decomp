@@ -74,8 +74,8 @@ int ADX_DecodeSte4(const signed char *input, int num_samples, short *output_l, s
 }
 #pragma opt_dead_assignments reset
 
-/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the end of
- * ADX_DecodeSte4AsSte alive until register allocation (see there). */
+/* Part of the device marked at the end compares of ADX_DecodeSte4AsSte (owner ruling C89): keeps those dead
+ * compares alive until register allocation. */
 #pragma opt_dead_assignments off
 int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
@@ -157,9 +157,13 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
         }
         input += 18;
     }
-    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead compares of the three stack-parameter
-     * addresses, kept by `#pragma opt_dead_assignments off` and deleted after register allocation, so nothing
-     * of them reaches the object code. They make MWCC treat the parameter slots as escaped, so the final
+    /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter addresses, kept
+     * by the `#pragma opt_dead_assignments off` around this function (compares and pragma are one device) and
+     * deleted after register allocation, so nothing of them reaches the object code. Owner ruling C89 (crit19
+     * #111): they were MISSING CRI COMPILER BEHAVIOUR under C76, but patched GC/1.3.2 with stack parameters escaped
+     * from entry (EXP-d21a) closes none of their rows (227 without them, as under stock GC/1.3.2), so they do more
+     * than the escape of docs/CRI_COMPILER.md, as ADX_DecodeSte4AsMono's identical compares do. The honest form has
+     * no compares and no pragma. Earlier notes follow. They make MWCC treat the parameter slots as escaped, so the final
      * scheduler orders the three parameter loads after the prologue's stmw, as retail does. Without the
      * device the function is 227 lines off, because the colouring of the whole function changes: retail
      * leaves every parameter in a caller-saved register (r3-r10 in place, `extsh r10,r10`, and the three stack
