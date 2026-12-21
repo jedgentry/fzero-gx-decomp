@@ -11,8 +11,8 @@
  * and it has an effect that survives it: `value` has a reader in the entry block, so the first instruction
  * scheduling issues the instruction that defines `value` earlier (it is no longer a leaf of the dependency graph).
  *
- * (Until round 17 the macro also made the addresses of the three stack-passed parameters escape; that is now
- * done with the documented dead address compares, see ADX_DecodeSte4AsMono.)
+ * (Until round 17 the macro also made the addresses of the three stack-passed parameters escape; those three
+ * writes were replaced by dead address compares, still a device (marked in ADX_DecodeSte4AsMono).)
  *
  * `value` must be a `register` variable or parameter. This is a macro, not an inline function, because an
  * inline function's parameter would be a register object of its own. The technique (not code) is the dead

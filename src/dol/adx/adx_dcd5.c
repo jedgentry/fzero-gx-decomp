@@ -212,6 +212,9 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * SA2B's (CC0) CRI flags `-opt peep -opt schedule -fp_contract on`. MK Deception builds all four decoders as one
  * archive member (adx_dcd5.o), so there is no separate TU; no second retail copy of this function is available. */
 #pragma opt_propagation off
+/* Part of the compiler-diff device marked at the dead address compares in this function's entry block (one device
+ * with them, owner ruling C86, crit17 #98): its only job here is to keep those compares alive. Reset after the
+ * function; nothing else in the file changes. */
 #pragma opt_dead_assignments off
 /* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
  * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`;
@@ -241,7 +244,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
 
     num_blocks = num_samples / 2;
     /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied into
-     * locals because the dead writes below make the parameters themselves address-taken; the copies keep
+     * locals because the dead address compares below make the parameters themselves address-taken; the copies keep
      * the three loads in the entry block. The honest form uses random_state, random_multiplier and
      * random_increment directly. */
     state = random_state;
@@ -249,14 +252,18 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     c0 = coefficient0;
     multiplier = random_multiplier;
     increment = random_increment;
-    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the documented escape of the three stack-parameter
-     * slots, made with dead address compares kept by `opt_dead_assignments off`, as in the other three decoders of this
-     * file. They must follow the parameter copies above (before them the function is 90 rows off) and sit before the
-     * entry-block writes below. The compared value was fitted: `(int)state` and `(int)random_state` are exact,
-     * `num_blocks` and `delay_left` 4 rows, `multiplier` 2, `0` 6, `num_samples` 153 (round 17, real GC/1.3.2).
-     * REVIEW NOTE: this replaces three dead asm writes of the parameter addresses (ADX_COMPILER_DIFF_DEAD_WRITE), which
-     * were asm-only steering with the same effect; earlier rounds measured compares in that place at 192 to 297 rows,
-     * but not together with `opt_dead_assignments off` around the whole function. */
+    /* WARNING: compiler-diff device, not original code: dead address compares in the entry block, kept alive by the
+     * `#pragma opt_dead_assignments off` around this function (pragma and compares are one device, owner ruling C86,
+     * crit17 #98). The escape of the three stack-parameter slots is CRI behaviour (docs/CRI_COMPILER.md), but the
+     * position and the `state` operand steer the first schedule: with stack parameters escaped from entry (patched
+     * GC/1.3.2, EXP-d21a) the body without the compares is still 86 rows off (stock GC/1.3.2: 90), and the siblings'
+     * form (compares at the end of the function against the returned `num_samples`) is 214. They must follow the
+     * parameter copies above (before them: 90 rows) and sit before the entry-block writes below (after them: 90). The
+     * compared value was fitted: `(int)state` and `(int)random_state` are exact, `num_samples`, `num_blocks` and
+     * `delay_left` 4 rows, `multiplier` 2, `0` 6 (round 17 and crit17, real GC/1.3.2, GFZE01). The honest form has no
+     * compares and no pragma. Round 17 replaced three dead asm writes of the parameter addresses
+     * (ADX_COMPILER_DIFF_DEAD_WRITE, asm-only steering with the same effect) with these C compares; earlier rounds
+     * measured compares in that place at 192 to 297 rows, but not together with `opt_dead_assignments off`. */
     escaped = (int)&random_state == (int)state;
     escaped = (int)&random_multiplier == (int)state;
     escaped = (int)&random_increment == (int)state;
