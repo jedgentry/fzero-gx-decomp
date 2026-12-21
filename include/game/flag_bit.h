@@ -59,8 +59,9 @@
  * is not inside an inline function); a u32 bit-field view (byte access, 56).
  * Round 17 (2026-12-20): the whole redraw (colour, letter loop and the clear) as one inline helper (295), the same
  * helper with the plain clear left at the site (295), and a helper that takes a pointer to the flags (174): none keeps
- * the store's pointer load apart from the read's. The retail loop body is the inlined name_entry_add_letter, so the
- * letter loop is open-coded there and the clear is no part of an inline.
+ * the store's pointer load apart from the read's. These results suggest (an inference, not verified) that the retail
+ * loop body is the inlined name_entry_add_letter, so that the letter loop is open-coded there and the clear is no part
+ * of an inline.
  * coli.c: an inline helper clearing through a pointer, shared with the later `found &= ~0x20000000` clear (537), a
  * value helper at both clears (275), `*(&mask) &=`, a local pointer to mask (537). Round 17: s32 and u8 mask (537, 284), the
  * initial value as a declaration initializer (537), `mask &= ~mask` (275), a conditional expression (342). With mask
