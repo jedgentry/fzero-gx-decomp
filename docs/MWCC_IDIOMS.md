@@ -1904,9 +1904,11 @@ test, C81; applied to six Sofdec files in C82).
   `(T *)x = ...` (a CodeWarrior extension) and a struct or union member at offset 0. All three are devices. An
   absolute object `T obj : addr;` keeps x through the optimizer, but back-end code motion folds `addi x, lis, 0` into
   the `lis` temporary (28 rows in rob.c). Do not look for a declaration that does it.
-- A constant base that retail keeps loop-wide in a register coloured AFTER a split variable (rob.c fn_1_92554: p r20,
-  locked-cache base r21, walkers r22-r24) is the operand of an asm kernel on a named local. The asm use stops both
-  propagation and lifetime splitting, as in mathutil_mtxA_set_translate_at.h. The rest is the order among named
+- Observed in one function, not a general law: in rob.c fn_1_92554 the constant base that retail keeps loop-wide in a
+  register coloured AFTER a split variable (p r20, locked-cache base r21, walkers r22-r24) was the operand of an asm
+  kernel on a named local. The same need is documented at one other kernel site (coli.c fn_1_18784, in the kernel's
+  header), and motasglist_b fn_1_433E0 takes its base the same way through a local `mtxA = MTXA`. The asm use stops
+  both propagation and lifetime splitting, as in mathutil_mtxA_set_translate_at.h. The rest is the order among named
   locals. A walker that two loops share has two ranges and is split into temporaries numbered above every named
   local. Declared in each loop's own block, it keeps one range and stays a named local, numbered below
   function-scope locals. fn_1_92554: the kernel mathutil_mtxA_get_translate_vec on a function-scope `f32 *mtx`
