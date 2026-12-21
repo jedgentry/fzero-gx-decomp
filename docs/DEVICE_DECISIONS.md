@@ -76,3 +76,16 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   noauto,deferred matches in E, P and J. (4) movie_module is built with GC/2.0, MW 2.4.7 build 92: CRI's
   "MW2407 GC05Sep2002Patch3" string points to that line, GC/2.0p1/p2 change scheduling in 11/12 units, and GC/1.3.2
   builds the same units, so the string decides between 1.3.2 and 2.0.
+- **C84 (2026-12-20).** Answers after the round-16 critic. (1) Scope of C81: a register-allocation pattern that a
+  second game's compiled code reproduces (the value is a compiler temporary, lives in an inline scope, or is kept
+  unpropagated), with no construct-specific instruction shape, is not two-game evidence; identical or similar bytes
+  show the same source text, not which construct or helper boundary made the allocation. accessory_b.c Check's item
+  getter is rejected again, and sasnd_ctrl.c `SndSlotKeyOn`, sasnd_voice.c `SetVolEnvDepth` and rob.c
+  `fn_1_92554_mtxA` stay devices. (2) FLAG_CLEAR stays marked at the name_entry bit-30 clears and in coli.c. (3)
+  cftyp422_ppc.c's `defer_codegen` stays a device while a lane tries the converters as compiled C with asm statements
+  under whole-file deferral. (4) phys.c's `inline_max_size(800)` waits on a check whether F-Zero AX's fn_1_DFBBC also
+  expands push_out/push_apart. (5) Critic verdicts taken without a new ruling: adx_dcd5.c's pragma as a file flag
+  `-opt nopropagation` is rejected (the pragma and its marker stay); sel.c's shared cursor-step inline is accepted
+  (a real second caller); som.c's stream state as separate objects is accepted, with som_probe_1810 as a LOST CODE
+  stand-in and the toggle/ready qualifiers under C80/C79; phys.c's marker is corrected, since the limit can also be
+  set from the command line (`-pragma inline_max_size(800)` gives the same code).
