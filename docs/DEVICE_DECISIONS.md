@@ -89,3 +89,16 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   (a real second caller); som.c's stream state as separate objects is accepted, with som_probe_1810 as a LOST CODE
   stand-in and the toggle/ready qualifiers under C80/C79; phys.c's marker is corrected, since the limit can also be
   set from the command line (`-pragma inline_max_size(800)` gives the same code).
+- **C86 (2026-12-20).** Answers after the round-17 critic. (1) cftyp422_ppc.c: CRI built the file with deferred
+  code generation, as cftfx.c and mpv_lib.c (C80): .bss is the exact reverse of declaration order, and retail's
+  converters are compiled C with asm statements that address the tables by a pool base laid out before they were
+  generated (round 16, p1). That part of the old marker becomes a build-configuration note. The pragma's mid-file
+  start is ours: it exists only because fn_12_3CB74 and fn_12_3D144 are whole-function asm with peephole off, while
+  retail compiled them as C with asm statements under the same deferral. It is a stand-in counted with the
+  STRIPPED-FUNCTION STAND-IN markers although nothing was stripped (worded like OSReset's under C81/C82), and it
+  goes when the converters match as C+asm. docs/ASM_POLICY.md records the two converters as an exception. Devices
+  24 -> 23. (2) adx_dcd5.c ADX_DecodeSte4AsMono: the round-17 dead address compares under `opt_dead_assignments
+  off`, which replaced three dead asm writes of the parameter addresses, are kept as code but are one WARNING
+  device, not MISSING CRI COMPILER BEHAVIOUR: with the escape given from entry (EXP-d21a) the body without them is
+  still 86 rows off, and the siblings' end-of-function form is 214, so their position and operand steer the first
+  schedule. The change re-spelled a device (asm-only steering to C) and removed none; the count is unchanged.
