@@ -1854,3 +1854,23 @@ absent under `-inline auto`. To decide a no-copy unit, look for retained calls i
 same-file plain function that automatic inlining would expand (checked both in the present order with deferred code
 generation and with the source in retail order without it), auto inlining was off for that file (the camera_c.c
 test, C81; applied to six Sofdec files in C82).
+
+## Round 16 laws (lane k6, 2026-12-20)
+- A helper's parameter that only carries caller state is itself an inline object. sel.c fn_10_AE14's tail helper took
+  the old cursor value as a parameter (`tail(cursor, dir, cursor->unk_90)`); its copy was a front-end inline object
+  numbered above every IRO temporary and claimed r24 first, so the port counter of the loop BEFORE the call lost its
+  place (34 rows; a one-field struct carrier was needed). Retail carries the helper body twice (fn_10_AB98 is the same
+  step with a zero move: the same 120-opcode sequence, registers differ): with one shared helper `step(cursor, dir)` and `old`
+  kept in the caller's own local, both functions match with a plain counter under every declaration order. Before
+  steering numbering around a helper, look for its other expansions in retail (same instruction run in another
+  function) and give the helper the signature that fits all of them.
+- Reading an allocation in another binary (F-Zero AX): a pointer walker that starts with `lis; addi rW,...` directly
+  into its own register is a strength-reduction shadow (a compiler temporary of `array[i]` indexing). A named pointer
+  local initialised with a constant address never coalesces with the address temporary (`addi rT; mr rW,rT`;
+  belog: "kept apart: both virtual, not both temporaries"). With the shadows identified, a value coloured BEFORE them
+  was a temporary too. That says only that the value was some compiler temporary, not which construct made it
+  (an inline return value, a cast temporary, a struct carrier): owner ruling C84 does not count such an allocation
+  fact as two-game evidence for a helper (accessory_b.c Check's item stays a marked carrier).
+- The round-15 sentence above that a loop counter "can only sit between an earlier inline's objects and the loop's
+  walkers as a scalarized struct/array member (sel.c fn_10_AE14)" holds for the helper as it was then written; the
+  first law of this section removes the need for it in fn_10_AE14.
