@@ -36,6 +36,11 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   access gives. `lbl_1_bss_3B2C` (load order only) stays a device. Not decided, still devices: the MK Deception
   `dont_inline` pragmas for the SFD/SFX outliers, FLAG_CLEAR as a macro, winning.c's flag, cftyp422, the OSReset
   pad and gxcache's GC/2.5.
+  - Applied in round 16 (crit16 #94; an application of C79/C80, not a new ruling): when som.c's stream state became
+    separate objects, two qualifiers moved from view members onto real objects. `lbl_1_bss_3BB8` (the buffer toggle)
+    is `volatile` under the C80 class: fn_1_1361C stores it and reloads it with no call between (plain: 112 rows).
+    `lbl_1_bss_3BBC` (the ready flag) is `volatile` under the C79 class: the DMA completion callback fn_1_1383C
+    writes it. Neither is a new device; `lbl_1_bss_3B2C` and `lbl_1_data_5180/5184` stay devices.
 - **C81 (2026-12-20).** Four answers after the round-14 critic. (1) dol/av is one GC/2.5 library: all 17 units link
   retail-exact under GC/2.5 in E, J and P, and the two that discriminate (gxcache.c, PAL gxutil.c) both need it;
   gxcache.c's GC/2.5 is the library's build configuration, and mathutil's slerp takes plain input pointers (SMB1's
