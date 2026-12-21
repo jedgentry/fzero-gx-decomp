@@ -163,7 +163,9 @@ extern void fn_80064E84(u8, u8);
  * (relocations masked, hdr r7 / reloaded state r8 included) inside its own build of sasnd_voice (which differs from
  * GX's elsewhere), so AX's compiled code shows the same inline-scope allocation. No second site of this volume step
  * exists in either game (the note-on functions compute it from a slot parameter and a `vol` local, another shape).
- * Whether that meets C81's two-game proof is an owner question (EXP-k5). */
+ * Owner ruling C84 (after crit16 #93): an allocation pattern that a second game reproduces, with no
+ * construct-specific instruction shape, is not C81's two-game evidence (identical bytes show the same source text,
+ * not where the helper's boundary lies). The AX evidence is insufficient and this stays a device. */
 static inline void SetVolEnvDepth(s32 id, SndHeader *hdr, SndNote *note) {
     SndState *state;
     u8 s;

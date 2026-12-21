@@ -73,7 +73,9 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
  * voice offset in three functions and 0x4A8 bytes of extra code), so AX's compiled code shows the same inline-scope
  * allocation. Neither game has a second site of this key-on sequence (the envelope reset alone recurs in
  * SndSlotClear/SndSlotReset; the split reload only inside fn_80064FDC's full copy, interleaved with other stores).
- * Whether that meets C81's two-game proof is an owner question (EXP-k5). */
+ * Owner ruling C84 (after crit16 #93): an allocation pattern that a second game reproduces, with no
+ * construct-specific instruction shape, is not C81's two-game evidence (identical bytes show the same source text,
+ * not where the helper's boundary lies). The AX evidence is insufficient and this stays a device. */
 static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 

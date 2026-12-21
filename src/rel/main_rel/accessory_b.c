@@ -141,7 +141,11 @@ void Check(void) {
      * (r29/r28 stepped by 4), all 240 orders of a plain `s16 item` with them: 44 at best. Round 14: a one-caller
      * inline getter `static inline s16 player_item(u32 i) { return fn_1_6B48(i); }` gives 0 rows (the s16 return
      * makes the narrowed value a compiler temporary, the same steering as this carrier); used for CheckDisp's
-     * `id` too it costs CheckDisp 16 rows, an s32 getter 32, `register s16 item` 32, `item == -1` 57. */
+     * `id` too it costs CheckDisp 16 rows, an s32 getter 32, `register s16 item` 32, `item == -1` 57.
+     * Round 16 (k6): F-Zero AX's Check (main.dol 80141ec4, evidence only) also colours the item before its two
+     * strength-reduced walkers, so it was a compiler temporary in AX too; that does not show which construct made
+     * it (an inline return value, a cast temporary, this carrier). Owner ruling C84: such an allocation fact is not
+     * two-game evidence for the getter, which was rejected again (crit16 #92). Stays a device. */
     struct { s16 value; } item;
     u32 i;
     u32 j;
