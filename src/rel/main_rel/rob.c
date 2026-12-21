@@ -5696,7 +5696,15 @@ static inline void fn_1_92554_items(AvModel *node, Car92554 *car) {
  * only assignments to qualified objects or with mismatched types, and a kill needs base's address taken. Reads via
  * mathutilDataV 28, the assignment inside the loop body 92, a block-scope `u8 *const` 28, the translate kernel
  * on a plainly assigned base 28 (on this helper's base: 4, i.e. exact).
- * Round 17: the address held in an existing integer or pointer local instead of base (n, k as s32, o as u32 *): 235. */
+ * Round 17: the address held in an existing integer or pointer local instead of base (n, k as s32, o as u32 *): 235.
+ * Round 18: `register u8 *base` 28; a `const f32 *` matrix local 28; the whole file under `-opt nopropagation` (the
+ * one build setting that keeps a constant assignment) changes 18 of its 57 functions (this one 652), so it is not a
+ * file setting. IroPropagate.c forwards a constant wherever its assignment is available on every path; only another
+ * assignment to base inside the loop or a call after base's address escaped removes it, and IRO_is_CPtypeequal
+ * treats all pointer types as equal, so no declared type stops it. The cause that fixed accessory_b.c Check (an IR
+ * loop-invariant temporary numbered before strength reduction) does not carry over: any IR or inline temporary for
+ * base is numbered above p's split webs and colours before p, the plain form's side. Retail needs base as a split
+ * web of a variable processed after p (belog of this form: p @1756/@1757, base @1761/@1762, r/prev/w @1764-@1766). */
 static inline void fn_1_92554_mtxA(u8 **mtx) {
     *mtx = (u8 *)mathutilData;
 }
