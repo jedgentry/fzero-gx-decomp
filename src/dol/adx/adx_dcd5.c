@@ -358,7 +358,21 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
      * else; from product alone: r1, block, previous_right or older_right. No natural form found on that body:
      * store and pointer-step orders, older_right computed directly, table reads inlined (32 forms: 6 to 107 rows),
      * the low sample scaled at its load (44, 280), operands swapped (6), a split with a temporary (51, 53), low_left
-     * as the accumulator (83, 110), a `predicted` local (6), older_right = decoded_right moved later (66 to 303). */
+     * as the accumulator (83, 110), a `predicted` local (6), older_right = decoded_right moved later (66 to 303).
+     * Round 19 (EXP-h19b, a port of the simplify/select/spill code of the CC0 mweppc Coloring.c that reproduces that
+     * capture's push order and every colour): no source form can give retail's order. Retail's colours force the
+     * order sum, product, shifted, add before allocation (product shares r27 with c0 * older_left, which dies at the
+     * sum; shifted shares r20 with low_left, which dies at the product), so shifted's range lies inside product's
+     * and every web that interferes with shifted also interferes with product. Shifted cannot gain a neighbour of
+     * its own; the order changes only if both lose one, and no numbering of the window's webs helps (5,040 orders
+     * simulated, none). Retail's code has the same 21 long-lived webs live there as this body (the other
+     * allocatable registers hold window temporaries; r14-r17 are unused), so the missing neighbour can only be one
+     * of the six bookkeeping entries: r1, the argument pointer kept live by the end compares, or the second count of
+     * a parameter web coalesced into its register (src, num_samples, dst_left, dst_right). Each of those spans the
+     * whole loop, and one more or one fewer over the whole loop moves about 70 other colours (simulated: argument
+     * pointer 70, num_samples' copy 70, a delay-pointer copy 72). Under EXP-d21a's patched compiler the natural body
+     * is the same 6 rows (309 without the end compares). On this body, operand orders of the product, the sum and
+     * either prediction, and table reads inlined or swapped: 6 to 50 rows. */
             product = low_left * gain_left;
             sum = c0 * older_left + c1 * previous_left;
             shifted = sum >> 12;
