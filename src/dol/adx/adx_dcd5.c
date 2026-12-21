@@ -343,7 +343,15 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
              * `sum`/`shifted` temporary used by every prediction closes those rows. Round 5: neither does the order
      * of the statements of the whole inner loop (every single move and swap of the honest body, and every
      * second move from the nine best of those: none below 6; 4,500 random topological orders: best 72), nor
-     * computing the right channel before the left (62 rows for the decode step, 331 for both channels). */
+     * computing the right channel before the left (62 rows for the decode step, 331 for both channels).
+     * Round 17 (belog, GC/2.6, which reproduces these 6 rows): they are the colour order of two webs. In the honest
+     * body `shifted` (the srawi) has interference degree 27, below the 28 allocatable registers, and is pushed in
+     * the first simplify sweep; `product` has degree 28 and is pushed in the second, so product is coloured first
+     * (r20) and shifted second (r26). Retail has shifted r20, product r27, so shifted needs one more interfering web
+     * at the srawi. The dead arm gives it several (sum, zero, ...: degree 31). Swapping the operands of the
+     * addition, of the sum or of the product: 6, 44, 44, 6 rows. Dead copies of sum/shifted in place of the arm
+     * (kept by opt_dead_assignments off): 6 rows, because a dead store into an unread variable is gone before
+     * colouring; only stores into older_left/older_right keep the webs alive. */
             product = low_left * gain_left;
             sum = c0 * older_left + c1 * previous_left;
             shifted = sum >> 12;
