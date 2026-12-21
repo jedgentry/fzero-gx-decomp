@@ -209,7 +209,13 @@ static inline void JpegDecInit(JpegDec *dec) {
  * to handlers that can fail; the DD segment as the handler matches equally, so the bytes do not choose this one
  * (crit15 #86). It replaces the larger SegLen/SkipSegment pair. The handler and its name are ours. What the bytes
  * need is an inlined call whose result is assigned: it gives the frame home retail has (64 bytes, GC/1.2.5n), while
- * the COM and restart segments stay open code (as handlers too: 78 and 20 rows; the previous SegLen/SkipSegment pair is no longer needed). */
+ * the COM and restart segments stay open code (as handlers too: 78 and 20 rows; the previous SegLen/SkipSegment pair is no longer needed).
+ * Round 17: the frame is exactly 8 bytes short without it (APPn as a void handler, 22 rows, all frame offsets). The
+ * marker read as an inline `u8 NextMarker(JpegDec *)` plus a void APPn skip is also exact (0 rows) but is two
+ * one-caller helpers. A second caller exists: fn_8003BE1C reads its markers with the same three statements. Sharing
+ * `NextMarker(u8 **pp)` between both (`&dec->ptr`, `&data`) leaves fn_8003C1A4 exact but grows fn_8003BE1C's frame
+ * by 8 (64 -> 72, 52 rows), because an assigned inline result reserves a home there too, so it cannot be shared.
+ * Open-coded APPn with the marker helper: 78 rows (retail's len/j sit one register higher, as inline locals). */
 static inline u8 SkipAppSegment(JpegDec *dec) {
     u32 j;
     u16 len;

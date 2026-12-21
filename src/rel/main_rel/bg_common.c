@@ -1463,7 +1463,12 @@ typedef struct StarterState {
  * Round 14: the `li 2; beq; li 1` value occurs nowhere else in GX's DOL or RELs; ternaries over every integer type of
  * v3 and of the arms stay branch-free (232-248); only a float ternary keeps the branch (18, a conversion).
  * Round 16: `li 2; b<cc> +8; li 1` in any context (not only before a compare) occurs in no other GX or AX function, so
- * no shared helper or out-of-line copy exists; F-Zero AX's StarterDisp compares with a constant (no four-player case). */
+ * no shared helper or out-of-line copy exists; F-Zero AX's StarterDisp compares with a constant (no four-player case).
+ * Round 17: a ternary with 8-byte arms, `v19 <= (s32)(v3 ? 1LL : 2LL)`, is the only ternary that keeps the branch (5
+ * rows: it emits `beq; li 1; b; li 2`, retail `li 2; beq; li 1`); `||`/`&&` over the pass index 10, `v19 + (v3 != 0)
+ * <= 2` 32. Statement-expression `(n = 2, v3 && (n = 1), v19 <= n)` with a local n is exact (0 rows) without the
+ * inline, but it is the same store-and-conditional-store steering in a less natural spelling (no SMB1/AX evidence of
+ * such conditions), so the inline stays. */
 static inline s32 bg_pass_limit(s32 four_players) {
     s32 n = 2;
     if (four_players != 0) n = 1;
