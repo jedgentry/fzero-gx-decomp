@@ -111,7 +111,8 @@ extern u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 m
 int fn_8003BE1C(u8 *data, JpegInfo *info) {
     u8 hsamp[4];
     u8 vsamp[4];
-    u8 quant[8];
+    u8 id[4];
+    u8 tq[4];
     u8 count;
     u8 i;
     u8 c;
@@ -143,12 +144,16 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
             if (count != 3) {
                 return 0;
             }
+            /* REVIEW NOTE: inferred. Each component's identifier and quantization table selector are read into
+             * arrays that nothing reads, in the field order of the same loop in THPDec.c fn_80039C40 (id, sampling,
+             * tq). GC/1.2.5n drops the dead stores but keeps the arrays' 8 frame bytes: retail's 64-byte frame. An
+             * unread `u8 quant[8]` stood here before only to pad it; with neither the frame is 56 (40 rows). */
             for (i = 0; i < count; i++) {
-                data++;
+                id[i] = *data++;
                 c = *data++;
-                data++;
                 hsamp[i] = c >> 4;
                 vsamp[i] = c & 0xF;
+                tq[i] = *data++;
             }
             if (hsamp[0] / hsamp[1] == 2 && hsamp[0] / hsamp[2] == 2) {
                 if (vsamp[0] / vsamp[1] == 2 && vsamp[0] / vsamp[2] == 2) {
