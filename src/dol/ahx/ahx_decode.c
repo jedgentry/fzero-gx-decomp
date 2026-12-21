@@ -345,60 +345,63 @@ u32 fn_800510C4(AhxDecoder *decoder) {
     return (u32)PPC_CNTLZW(12 - decoder->unk_348) >> 5;
 }
 
-/* the column pointers step through obj itself: unk_3B8[j][i] is read as col->unk_3B8[j][0] */
-#define COL_STEP(p, bytes) ((AhxDecoder *)((u8 *)(p) + (bytes)))
+/* Frame header and bit allocation of an MPEG-1 Layer II frame, in the shape of the ISO reference decoder's
+ * decode_info() and II_decode_bitalloc(): two inline functions of fn_800510D8. The helper names
+ * are ours. Inlining matters for the register allocation: an inlined function's parameters and locals are numbered
+ * as compiler temporaries, above the caller's locals, which gives retail's registers (the same body written
+ * directly in fn_800510D8 is the same instructions with 108 lines of other registers). */
+static inline void ahx_decode_info(AhxBits *bs, AhxDecoder *obj) {
+    obj->unk_354 = fn_800501F4(bs, 1);
+    obj->unk_358 = 4 - fn_800501F4(bs, 2);
+    obj->unk_35C = fn_800501F4(bs, 1) == 0;
+    obj->unk_360 = fn_800501F4(bs, 4);
+    obj->unk_364 = fn_800501F4(bs, 2);
+    obj->unk_368 = fn_800501F4(bs, 1);
+    obj->unk_36C = fn_800501F4(bs, 1);
+    obj->unk_370 = fn_800501F4(bs, 2);
+    obj->unk_374 = fn_800501F4(bs, 2);
+    obj->unk_378 = fn_800501F4(bs, 1);
+    obj->unk_37C = fn_800501F4(bs, 1);
+    obj->unk_380 = fn_800501F4(bs, 2);
+}
+
+/* unk_3B8[0..1] is the bit allocation per channel and subband; subbands from jsbound to sblimit are shared by
+ * both channels (joint stereo), the rest are unused. */
+static inline void ahx_decode_bitalloc(AhxBits *bs, AhxDecoder *obj) {
+    s32 i;
+    s32 j;
+    s32 stereo;
+    s32 sblimit;
+    s32 jsbound;
+    AhxEntry *alloc;
+
+    sblimit = obj->unk_394;
+    stereo = obj->unk_388;
+    jsbound = obj->unk_398;
+    alloc = obj->unk_39C;
+    for (i = 0; i < jsbound; i++) {
+        for (j = 0; j < stereo; j++) {
+            obj->unk_3B8[j][i] = fn_800501F4(bs, alloc[i].unk_4);
+        }
+    }
+    for (i = jsbound; i < sblimit; i++) {
+        obj->unk_3B8[0][i] = obj->unk_3B8[1][i] = fn_800501F4(bs, alloc[i].unk_4);
+    }
+    for (i = sblimit; i < 32; i++) {
+        for (j = 0; j < stereo; j++) {
+            obj->unk_3B8[j][i] = 0;
+        }
+    }
+}
 
 s32 fn_800510D8(AhxDecoder *obj) {
-    s32 count;
-    s32 total;
-    struct { AhxBits *value; } dec;
-    struct {
-        AhxEntry *entries;
-        s32 j;
-        s32 i;
-        AhxBits *src;
-        AhxDecoder *row;
-        AhxDecoder *col;
-        AhxEntry *ent;
-        s32 n;
-    } loops;
-    AhxEntry *ent2;
-    AhxDecoder *col2;
-    s32 tmp_fn_800501F4;
-    AhxDecoder *col3;
-    s32 v;
-
     if (obj->unk_34C == 0) {
         return 0;
     }
     if (fn_8004FF68(obj->unk_34C) != 1) {
         return 1;
     }
-    dec.value = obj->unk_34C;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 1);
-    obj->unk_354 = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 2);
-    obj->unk_358 = 4 - tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 1);
-    obj->unk_35C = tmp_fn_800501F4 == 0;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 4);
-    obj->unk_360 = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 2);
-    obj->unk_364 = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 1);
-    obj->unk_368 = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 1);
-    obj->unk_36C = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 2);
-    obj->unk_370 = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 2);
-    obj->unk_374 = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 1);
-    obj->unk_378 = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 1);
-    obj->unk_37C = tmp_fn_800501F4;
-    tmp_fn_800501F4 = fn_800501F4(dec.value, 2);
-    obj->unk_380 = tmp_fn_800501F4;
+    ahx_decode_info(obj->unk_34C, obj);
 
     if (obj->unk_384 == 0) {
         if (obj->unk_370 == 3) {
@@ -421,45 +424,7 @@ s32 fn_800510D8(AhxDecoder *obj) {
         obj->unk_38C = lbl_80130B48[obj->unk_354][obj->unk_364];
     }
 
-    loops.entries = obj->unk_39C;
-    loops.j = 0;
-    loops.i = 0;
-    loops.src = obj->unk_34C;
-    loops.row = obj;
-    loops.col = obj;
-    loops.ent = loops.entries;
-    total = obj->unk_394;
-    count = obj->unk_388;
-    loops.n = obj->unk_398;
-    for (; loops.i < loops.n; loops.i++) {
-        loops.row = loops.col;
-        for (loops.j = 0; loops.j < count; loops.j++) {
-            tmp_fn_800501F4 = fn_800501F4(loops.src, loops.ent->unk_4);
-            loops.row->unk_3B8[0][0] = tmp_fn_800501F4;
-            loops.row = COL_STEP(loops.row, 0x80);
-        }
-        loops.col = COL_STEP(loops.col, 4);
-        loops.ent++;
-    }
-    ent2 = loops.entries + loops.n;
-    col2 = COL_STEP(obj, loops.n * 4);
-    while (loops.n < total) {
-        tmp_fn_800501F4 = fn_800501F4(loops.src, ent2->unk_4);
-        v = tmp_fn_800501F4;
-        col2->unk_3B8[1][0] = v;
-        col2->unk_3B8[0][0] = v;
-        col2 = COL_STEP(col2, 4);
-        ent2++;
-        loops.n++;
-    }
-    col3 = COL_STEP(obj, total * 4);
-    while (total < 32) {
-        for (loops.n = 0; loops.n < count; loops.n++) {
-            col3->unk_3B8[loops.n][0] = 0;
-        }
-        col3 = COL_STEP(col3, 4);
-        total++;
-    }
+    ahx_decode_bitalloc(obj->unk_34C, obj);
     fn_80050BD4(obj->unk_34C, (AhxStreamInfo *)&obj->unk_384, (u32 (*)[32])obj->unk_3B8[0], (s32 (*)[32])obj->unk_3B8[2], (s32 (*)[3][32])obj->unk_3B8[4]);
     obj->unk_345 = 1;
     obj->unk_348 = 0;

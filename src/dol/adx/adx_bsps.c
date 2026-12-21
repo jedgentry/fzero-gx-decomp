@@ -171,18 +171,43 @@ int ADXB_DecodeHeaderSpsd(AdxBasicDecoder *decoder, SpsdHeader *input, u32 input
     return data_length;
 }
 
-/* WARNING: compiler-diff device, not original code: the 7450 scheduling model orders the stack
- * argument loads before the data offset store as retail does. Without the pragma the function is 4 lines
- * off (`slwi` and the store through data_offset come before the load of the third stack argument).
- * No shipped compiler or flag set changes it (GC/1.0 to 2.7 and 1.3.2r, and the settings the CC0/MIT decomps use
- * for their CRI ADX files: Shadow, Heroes, SA2B, MK Deception; measured 2026-12-14).
- * No source order reproduces it either. Cause unknown. */
-#pragma scheduling 7450
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the start of
+ * ADX_DecodeInfoSpsd alive until register allocation (see there). This is the class of owner decision C76
+ * (docs/DEVICE_DECISIONS.md), on this proof: a GC/1.3.2 copy patched to treat stack-passed parameters as escaped
+ * from entry makes the plain body exact (4 lines -> 0), the cause of ADX_DecodeMono4/Ste4/InfoWav. The audit's
+ * objection to the earlier `#pragma scheduling 7450` form (the opposite of the escape) is resolved by that proof. */
+#pragma opt_dead_assignments off
 int ADX_DecodeInfoSpsd(SpsdHeader *header, int size, short *data_offset, signed char *encoding, signed char *bits,
                 signed char *block_align, signed char *channels, int *sample_rate, int *sample_count,
                 int *samples_per_block, short *codec) {
     unsigned char bit_size;
+    int escaped;
+    short *cd;
+    int *per;
+    int *count;
 
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied
+     * into locals because the compares below make the parameters themselves address-taken; the copies keep the
+     * three loads in the entry block. The honest form uses sample_count, samples_per_block and codec directly
+     * (MK Deception's ADX_DecodeInfoSpsd, CC0, is that form and matches its own retail under stock GC/2.7).
+     * Dead compares of the three stack-parameter addresses, kept by `#pragma opt_dead_assignments off` and deleted
+     * after register allocation, so nothing of them reaches the object code. They make MWCC count the stack slots
+     * as escaped, so the final scheduler keeps the three parameter loads ahead of the store through data_offset,
+     * as retail does. Without them (plain body, no pragma) the function is 4 lines off: `slwi` and the store
+     * through data_offset come before the load of the third stack argument. The same plain body is exact under
+     * a GC/1.3.2 copy patched to treat stack-passed parameters as escaped from entry (declined as a
+     * compiler, C71), the same cause as ADX_DecodeMono4, ADX_DecodeSte4 and ADX_DecodeInfoWav. This function
+     * used `#pragma scheduling 7450` before (round 13): 7450 scheduling is not a library setting (`-proc 7450`
+     * or a file-top `#pragma scheduling 7450` on every dol/adx and dol/ahx unit: 183 of 517 functions in 44 of 57
+     * units differ, ADXB_DecodeHeaderSpsd in this file among them). The copies are
+     * declared in the reverse of their assignment order: declared in assignment order, the sample_count and codec
+     * copies swap registers (34 lines); assigned in declaration order, the loads swap (4 lines). */
+    count = sample_count;
+    per = samples_per_block;
+    cd = codec;
+    escaped = (int)&sample_count == size;
+    escaped = (int)&samples_per_block == size;
+    escaped = (int)&codec == size;
     *data_offset = header->data_offset * 16;
     *channels = (header->channel_flags & 3) + 1;
     *sample_rate = header->sample_rate;
@@ -191,31 +216,31 @@ int ADX_DecodeInfoSpsd(SpsdHeader *header, int size, short *data_offset, signed 
     case 0:
         *bits = 16;
         *block_align = *channels * 2;
-        *samples_per_block = 1;
-        *sample_count = header->data_size / 2;
-        *codec = 0;
+        *per = 1;
+        *count = header->data_size / 2;
+        *cd = 0;
         break;
     case 1:
         *bits = 8;
         *block_align = *channels;
-        *samples_per_block = 1;
-        *sample_count = header->data_size;
-        *codec = 1;
+        *per = 1;
+        *count = header->data_size;
+        *cd = 1;
         break;
     case 2:
     case 3:
         *bits = 4;
         *block_align = *channels;
-        *samples_per_block = 2;
-        *sample_count = header->data_size * 2;
-        *codec = 2;
+        *per = 2;
+        *count = header->data_size * 2;
+        *cd = 2;
         break;
     }
     *block_align = 2;
-    *samples_per_block = 1;
-    *sample_count = header->data_size / 2;
+    *per = 1;
+    *count = header->data_size / 2;
     *bits = 16;
     *encoding = -1;
     return 0;
 }
-#pragma scheduling reset
+#pragma opt_dead_assignments reset

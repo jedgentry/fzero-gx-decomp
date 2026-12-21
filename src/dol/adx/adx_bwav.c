@@ -288,13 +288,14 @@ s16 ADXB_DecodeHeaderWav(AdxBasicDecoder *arg0, u8 *arg1, s32 arg2) {
 
 #define WAV_SWAP16(x) ((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8))
 
-/* WARNING: compiler-diff device, not original code: WAV_SWAP32 is a macro rather than a static inline
- * function only because `#pragma opt_dead_assignments off` (below) keeps the inline function's parameter
- * assignment, which changes the scratch registers of the header decode; the macro compiles exactly as the
- * inline function does without the pragma. */
+/* REVIEW NOTE (owner decision C78, 2026-12-20): WAV_SWAP32 is a macro, as CRI's own byte swap is: adx_bau.c in the
+ * same library (AU_GetInfo) matches retail only with its SWAP32 macro (an inline function is 1-2 instructions off
+ * there). Here a static inline function would also differ, because `#pragma opt_dead_assignments off` (below)
+ * keeps the inline function's parameter assignment; without the pragma the macro and the inline function compile
+ * the same. */
 #define WAV_SWAP32(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 
-/* WARNING: compiler-diff device, not original code: keeps the dead address compares at the start of
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the start of
  * ADX_DecodeInfoWav alive until register allocation (see there). The body is exact with the pragma on; whether it
  * has other dead assignments that the pragma also keeps was not checked. */
 #pragma opt_dead_assignments off
@@ -309,14 +310,14 @@ s32 ADX_DecodeInfoWav(u8 *buf, s32 size, s16 *dataOffset, s8 *encoding, s8 *bits
     s32 *count;
     int escaped;
 
-    /* WARNING: compiler-diff device, not original code: the three stack-passed parameters are copied into
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied into
      * locals (declared in reverse order) because the address compares below make the parameters
      * themselves address-taken; the copies keep the three loads in the entry block with retail's
      * registers (r28-r30). The honest form uses sampleCount, samplesPerBlock and codec directly. */
     count = sampleCount;
     perBlock = samplesPerBlock;
     cd = codec;
-    /* WARNING: compiler-diff device, not original code: dead compares of the stack-parameter addresses,
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead compares of the stack-parameter addresses,
      * kept by `#pragma opt_dead_assignments off` and deleted after register allocation, so nothing of
      * them reaches the object code. A compare of a parameter's address makes MWCC count that stack slot
      * as escaped (worst-case alias), so the final scheduler orders the three parameter loads after the

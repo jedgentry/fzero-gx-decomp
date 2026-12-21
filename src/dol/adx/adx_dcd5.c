@@ -1,5 +1,4 @@
 #include "types.h"
-#include "adx_compiler_diff.h"
 
 extern int lbl_8017B028;
 const int lbl_800911E0[16] __attribute__((aligned(32))) = {
@@ -28,10 +27,10 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
                 short random_multiplier, short random_increment);
 int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
-                short coefficient0, register short coefficient1, short *random_state,
+                short coefficient0, short coefficient1, short *random_state,
                 short random_multiplier, short random_increment);
 
-/* WARNING: compiler-diff device, not original code: keeps the dead address compares at the end of
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the end of
  * ADX_DecodeSte4 alive until register allocation (see there). The body is exact with the pragma on; whether it has
  * other dead assignments that the pragma also keeps was not checked. */
 #pragma opt_dead_assignments off
@@ -44,7 +43,7 @@ int ADX_DecodeSte4(const signed char *input, int num_samples, short *output_l, s
     short multiplier;
     short *state;
 
-    /* WARNING: compiler-diff device, not original code: the three stack-passed parameters are copied
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied
      * into locals (declared in this order) because the address compares below make the parameters
      * themselves address-taken; the copies keep the three loads in the entry block with retail's
      * registers. The honest form passes random_state, random_multiplier and random_increment directly. */
@@ -58,7 +57,7 @@ int ADX_DecodeSte4(const signed char *input, int num_samples, short *output_l, s
         result = ADX_DecodeSte4AsMono(input, num_samples, output_l, delay_l, output_r, delay_r,
                              coefficient0, coefficient1, state, multiplier, increment);
     }
-    /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead compares of the three stack-parameter
      * addresses, kept by `#pragma opt_dead_assignments off` and deleted after register allocation, so
      * nothing of them reaches the object code. A compare of a parameter's address makes MWCC count that
      * stack slot as escaped (worst-case alias), so the final scheduler orders the parameter loads after
@@ -75,8 +74,8 @@ int ADX_DecodeSte4(const signed char *input, int num_samples, short *output_l, s
 }
 #pragma opt_dead_assignments reset
 
-/* WARNING: compiler-diff device, not original code: keeps the dead address compares at the end of
- * ADX_DecodeSte4AsSte alive until register allocation (see there). */
+/* Part of the device marked at the end compares of ADX_DecodeSte4AsSte (owner ruling C89): keeps those dead
+ * compares alive until register allocation. */
 #pragma opt_dead_assignments off
 int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
@@ -99,7 +98,7 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
     int i;
     int escaped;
 
-    /* WARNING: compiler-diff device, not original code: the three stack-passed parameters are copied into
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied into
      * locals because the address compares below make the parameters themselves address-taken; the copies
      * keep the three loads in the entry block. The honest form uses random_state, random_multiplier and
      * random_increment directly. */
@@ -158,9 +157,12 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
         }
         input += 18;
     }
-    /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter
-     * addresses, kept by `#pragma opt_dead_assignments off` and deleted after register allocation, so nothing
-     * of them reaches the object code. They make MWCC treat the parameter slots as escaped, so the final
+    /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter addresses, kept
+     * by the `#pragma opt_dead_assignments off` around this function (compares and pragma are one device) and
+     * deleted after register allocation, so nothing of them reaches the object code. Owner ruling C89: they carried the CRI-behaviour label under C76, but patched GC/1.3.2 with stack parameters escaped
+     * from entry closes none of their rows (227 without them, as under stock GC/1.3.2), so they do more
+     * than the escape of docs/CRI_COMPILER.md, as ADX_DecodeSte4AsMono's identical compares do. The honest form has
+     * no compares and no pragma. Earlier notes follow. They make MWCC treat the parameter slots as escaped, so the final
      * scheduler orders the three parameter loads after the prologue's stmw, as retail does. Without the
      * device the function is 227 lines off, because the colouring of the whole function changes: retail
      * leaves every parameter in a caller-saved register (r3-r10 in place, `extsh r10,r10`, and the three stack
@@ -190,22 +192,67 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
 }
 #pragma opt_dead_assignments reset
 
-/* WARNING: compiler-diff device, not original code: keeps the dead arm in ADX_DecodeSte4AsMono's inner loop and the
+/* WARNING: compiler-diff device, not original code: (ordinary steering, outside the escape law of docs/CRI_COMPILER.md) keeps the dead arm in ADX_DecodeSte4AsMono's inner loop and the
  * copies of its stack-passed parameters alive until register allocation (see there). Measured (round 4, one device
  * removed from this body at a time): without this pragma the function is 313 rows off, whatever else is natural;
  * with it, and with the dead arm replaced by the plain prediction, 6 rows. The pragma is what keeps the coefficient
  * copies c0 and c1 in the argument registers r9 and r10; using coefficient0 and coefficient1 directly under it is
- * 116 rows off. */
+ * 116 rows off. Tried: rounds 3-12: every source order, the escape family of the other
+ * decoders alone (9 rows at best), C dead copies in place of the asm writes under this pragma (192-297 rows).
+ * Round 13: the escape family alone (copies, compares, opt_dead_assignments off) with the gain update and the
+ * sample decode/mix as inline helpers (their locals then number as temporaries): 129 to 319 rows.
+ * Round 13: MK Deception (CC0) has no C for this function to compare: it builds ADX_DecodeSte4AsMono and
+ * ADX_DecodeSte4AsSte from retail assembly sequences (only Ste4 and Mono4 are C there). With every other device
+ * kept, the dead arm replaced by one inline sample step (nibble * gain plus the prediction, clamped; with or
+ * without product/sum/shifted locals) is 45 rows off for the low left sample, 62 for both low samples or all
+ * four; through PredictSample 143 to 168. MK Deception's ADX_DecodeMono4 history update (the high sample kept in
+ * its own local and copied to the history at the end of the iteration) for the left channel: 101 to 233. The
+ * plain statement form stays the closest (6 rows).
+ * Round 14: the whole file built with `-opt nopropagation` in place of this pragma keeps AsMono, Ste4 and
+ * Mono4 exact but puts ADX_DecodeSte4AsSte 30 rows off, so it is not a file setting. The natural body with the
+ * escape family is 303 rows under GC/1.3, 1.3.2 and 1.3.2r, 313 under 2.0-2.7, 353 under 1.2.5/1.2.5n, also with
+ * SA2B's (CC0) CRI flags `-opt peep -opt schedule -fp_contract on`. MK Deception builds all four decoders as one
+ * archive member (adx_dcd5.o), so there is no separate TU; no second retail copy of this function is available.
+ * Round 18 (real GC/1.3.2, GFZE01): on the natural body the pragma's effect has a natural cause. Its capture
+ * with and without the pragma differs only in `increment` and `low_left`, and the IR optimizer log shows three
+ * propagations: `(int)increment` hoisted out of the outer loop with the copy from random_increment propagated into
+ * it, low_left forward-substituted, and the copy `older_right = decoded_right` propagated into the low right
+ * prediction. `int increment` and the first mix written back into decoded_right (dead after that copy) give, with
+ * propagation on, the same object as the pragma: the body with the escape family (the C76 construct: parameter
+ * copies, end compares, opt_dead_assignments off; natural apart from that) 20 rows (also on the patched
+ * compiler); with the delay loads in the order previous_left, previous_right, older_left, older_right, 16
+ * (the two `lis` registers swapped, older_left's load one place late, and the left-clamp rows described at the dead
+ * arm below). All 720 orders of the six entry statements on that body: 16 at best. In the current body the pragma
+ * cannot go on its own: without it, with those two changes, the function is 6 rows off (the left clamp), because
+ * propagation folds the dead `zero` arm.
+ * Round 19: with local cursors for the three advanced pointers (REVIEW NOTE in the function) the entry
+ * block needs no steering and the escape is the siblings' form, so this pragma's only job left is the dead arm of
+ * the left prediction: without it this body is 303 rows off. The natural body (no pragma, the honest prediction,
+ * cursors, the siblings' escape form, the first mix written back into decoded_right) is 6 rows off in all three
+ * regions, exactly the left clamp described there (303 with that mix in `mixed`). */
 #pragma opt_propagation off
-/* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
- * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`. */
+/* Part of the device marked at the end compares of ADX_DecodeSte4AsMono (owner ruling C89): keeps
+ * those dead compares alive until register allocation. */
+#pragma opt_dead_assignments off
 int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
-                short coefficient0, register short coefficient1, short *random_state,
+                short coefficient0, short coefficient1, short *random_state,
                 short random_multiplier, short random_increment) {
+    /* REVIEW NOTE: inferred. The three pointers the loop advances are local cursors. The only evidence is the
+     * entry block's schedule and colours: retail keeps input, output_left and output_right in r3, r5 and r7, walks
+     * them in place and shows no copy instruction. With the cursors the entry block is retail's (each cursor copy
+     * keeps its parameter's entry move alive into the first scheduling, so the loads issue one cycle later and the
+     * `srawi` of num_samples / 2 lands before older_left's load; their extra webs also colour the two `lis` as
+     * retail does). They work all or nothing: the parameters used directly, or any two of the three cursors, give
+     * 14 rows off, all in the entry block. In ADX_DecodeSte4AsSte and ADX_DecodeMono4 cursors and the parameters
+     * compile to the same code. MK Deception's (CC0) ADX_DecodeMono4 advances its parameters; SA2B's (CC0)
+     * reconstruction uses a local input cursor only, in its two stereo decoders. Measured round 19. */
+    const signed char *src = input;
+    short *dst_left = output_left;
+    short *dst_right = output_right;
     int multiplier;
     short *state;
-    register short increment;
+    short increment;
     int c0;
     int c1;
     int older_left;
@@ -218,13 +265,12 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     short gain_left;
     short gain_right;
     int i;
-    register int num_blocks;
-    register int dead_sum;
-    register void *escaped_address;
+    int num_blocks;
+    int escaped;
 
     num_blocks = num_samples / 2;
-    /* WARNING: compiler-diff device, not original code: the three stack-passed parameters are copied into
-     * locals because the dead writes below make the parameters themselves address-taken; the copies keep
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied into
+     * locals because the dead address compares below make the parameters themselves address-taken; the copies keep
      * the three loads in the entry block. The honest form uses random_state, random_multiplier and
      * random_increment directly. */
     state = random_state;
@@ -232,32 +278,6 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     c0 = coefficient0;
     multiplier = random_multiplier;
     increment = random_increment;
-    /* WARNING: compiler-diff device, not original code: dead writes of the three stack-parameter addresses
-     * (ADX_COMPILER_DIFF_DEAD_WRITE, adx_compiler_diff.h); nothing of them reaches the object code. They make
-     * MWCC treat the parameter slots as escaped, so the final scheduler orders the three parameter loads
-     * after the prologue's stmw, as retail does. */
-    escaped_address = &random_state;
-    ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
-    escaped_address = &random_multiplier;
-    ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
-    escaped_address = &random_increment;
-    ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
-    /* WARNING: compiler-diff device, not original code: dead_sum and the four dead writes are dead readers
-     * of entry-block values; nothing of them reaches the object code. They make the first scheduling issue
-     * the state, multiplier and increment loads before the `srawi` of num_samples / 2 and the four delay
-     * loads after it, which is retail's colouring: the `add` temporary of the division is r12 (it no longer
-     * overlaps older_left), the 0x66666667 high half is r20 and the table's is r21. The coefficient1 write
-     * keeps that parameter's entry copy until register allocation. Without them the function is 14 rows
-     * off, all in the entry block (the `add` temporary of the division takes r18 instead of r12, the
-     * `extsh r9` comes earlier and the two `lis` use swapped registers). Measured and ruled
-     * out: all 720 orders of the six entry statements (the five copies and
-     * `num_blocks`), also without the `num_blocks` local, and 1500 random orders
-     * that also place the four delay loads among them: none is below 14 rows. */
-    dead_sum = (int)state + multiplier;
-    ADX_COMPILER_DIFF_DEAD_WRITE(dead_sum);
-    ADX_COMPILER_DIFF_DEAD_WRITE(num_blocks);
-    ADX_COMPILER_DIFF_DEAD_WRITE(increment);
-    ADX_COMPILER_DIFF_DEAD_WRITE(coefficient1);
     previous_left = delay_left[0];
     older_left = delay_left[1];
     previous_right = delay_right[0];
@@ -265,17 +285,17 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     for (block = 0; block < num_blocks; block++) {
         short code;
 
-        code = *(const short *)input;
+        code = *(const short *)src;
         if (code & 0x8000) return block * 2;
         gain_left = ((code ^ *state) & 0x1fff) + 1;
         *state = increment + *state * multiplier;
         *state &= 0x7fff;
-        code = *(const short *)(input + 18);
+        code = *(const short *)(src + 18);
         if (code & 0x8000) return block * 2;
         gain_right = ((code ^ *state) & 0x1fff) + 1;
         *state = increment + *state * multiplier;
         *state &= 0x7fff;
-        input += 2;
+        src += 2;
         for (i = 0; i < 16; i++) {
             int decoded_right;
             int low_left;
@@ -286,9 +306,9 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
             int shifted;
             int zero;
 
-            packed_left = input[0];
-            packed_right = input[18];
-            input++;
+            packed_left = src[0];
+            packed_right = src[18];
+            src++;
             older_left = (packed_left >> 4) * gain_left +
                 ((c0 * previous_left + c1 * older_left) >> 12);
             CLAMP_SAMPLE(older_left);
@@ -298,8 +318,8 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
             older_right = decoded_right;
             mixed = (older_left + decoded_right) * 7 / 10;
             CLAMP_SAMPLE(mixed);
-            output_right[0] = mixed;
-            output_left[0] = mixed;
+            dst_right[0] = mixed;
+            dst_left[0] = mixed;
             low_left = lbl_800911E0[packed_left & 15];
             low_right = lbl_800911E0[packed_right & 15];
             /* WARNING: compiler-diff device, not original code: the left prediction is split into the locals
@@ -317,7 +337,49 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
              * `sum`/`shifted` temporary used by every prediction closes those rows. Round 5: neither does the order
      * of the statements of the whole inner loop (every single move and swap of the honest body, and every
      * second move from the nine best of those: none below 6; 4,500 random topological orders: best 72), nor
-     * computing the right channel before the left (62 rows for the decode step, 331 for both channels). */
+     * computing the right channel before the left (62 rows for the decode step, 331 for both channels).
+     * Round 17 (belog, GC/2.6, which reproduces these 6 rows): they are the colour order of two webs. In the honest
+     * body `shifted` (the srawi) has interference degree 27, below the 28 allocatable registers, and is pushed in
+     * the first simplify sweep; `product` has degree 28 and is pushed in the second, so product is coloured first
+     * (r20) and shifted second (r26). Retail has shifted r20, product r27, so shifted needs one more interfering web
+     * at the srawi. The dead arm gives it several (sum, zero, ...: degree 31). Swapping the operands of the
+     * addition, of the sum or of the product: 6, 44, 44, 6 rows. Dead copies of sum/shifted in place of the arm
+     * (kept by opt_dead_assignments off): 6 rows, because a dead store into an unread variable is gone before
+     * colouring; only stores into older_left/older_right keep the webs alive.
+     * Round 18 (capture of the 16-row natural body named at the pragma above, and a replay of its colouring
+     * graph that reproduces the capture exactly): `shifted` (degree 28) is pushed in the first simplify sweep and
+     * `product` (29) later, so product is coloured first and takes low_left's r20. Removing one neighbour common to
+     * both gives retail's two colours and changes nothing else; adding one to shifted alone does not. One of those
+     * common neighbours is the argument pointer that the escape family's compares at the end of the function read
+     * after the loop: it is coalesced into r1 and live through the whole loop at colouring time (85 of 132 webs carry
+     * its edges; 9 with the compares in the entry block), and it is deleted with the compares. Moving the escape
+     * into the entry block does not help: compares against num_samples, (int)state, random_state, num_blocks or
+     * multiplier, `(void)&`, a stored address, stock or patched, are 274 to 280 rows off. The left prediction on that
+     * body through AsSte's PredictSample helper (low left, both lows, all four): 194 to 280 rows; three operand orders
+     * of the prediction: 16, 54 and 16 rows.
+     * Round 19 (GC/1.3.2 capture of the natural body with the cursors, replayed exactly with 29 colours):
+     * product (degree 29) is pushed in the second sweep, after shifted (28), so it is coloured first and takes
+     * low_left's r20. Removing one neighbour common to both (the argument pointer the end compares keep live, so r1,
+     * num_samples, block, previous_right, older_right or a cursor) gives retail's two colours and changes nothing
+     * else; from product alone: r1, block, previous_right or older_right. No natural form found on that body:
+     * store and pointer-step orders, older_right computed directly, table reads inlined (32 forms: 6 to 107 rows),
+     * the low sample scaled at its load (44, 280), operands swapped (6), a split with a temporary (51, 53), low_left
+     * as the accumulator (83, 110), a `predicted` local (6), older_right = decoded_right moved later (66 to 303).
+     * Round 19 (a port of the simplify/select/spill code of the CC0 mweppc Coloring.c that reproduces that
+     * capture's push order and every colour): no local change and no single loop-wide change gives retail's order
+     * (no form that keeps this body's long-lived webs, simulated; combinations of loop-wide changes were not
+     * explored). Retail's colours force the order sum, product, shifted, add before allocation (product shares r27 with c0 * older_left, which dies at the
+     * sum; shifted shares r20 with low_left, which dies at the product), so shifted's range lies inside product's
+     * and every web that interferes with shifted also interferes with product. Shifted cannot gain a neighbour of
+     * its own; the order changes only if both lose one, and no numbering of the window's webs helps (5,040 orders
+     * simulated, none). Retail's code has the same 21 long-lived webs live there as this body (the other
+     * allocatable registers hold window temporaries; r14-r17 are unused), so the missing neighbour can only be one
+     * of the six bookkeeping entries: r1, the argument pointer kept live by the end compares, or the second count of
+     * a parameter web coalesced into its register (src, num_samples, dst_left, dst_right). Each of those spans the
+     * whole loop, and one more or one fewer over the whole loop moves about 70 other colours (simulated: argument
+     * pointer 70, num_samples' copy 70, a delay-pointer copy 72). Under the patched compiler the natural body
+     * is the same 6 rows (309 without the end compares). On this body, operand orders of the product, the sum and
+     * either prediction, and table reads inlined or swapped: 6 to 50 rows. */
             product = low_left * gain_left;
             sum = c0 * older_left + c1 * previous_left;
             shifted = sum >> 12;
@@ -340,22 +402,36 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
             CLAMP_SAMPLE(previous_right);
             mixed = (previous_left + previous_right) * 7 / 10;
             CLAMP_SAMPLE(mixed);
-            output_right[1] = mixed;
-            output_left[1] = mixed;
-            output_left += 2;
-            output_right += 2;
+            dst_right[1] = mixed;
+            dst_left[1] = mixed;
+            dst_left += 2;
+            dst_right += 2;
         }
-        input += 18;
+        src += 18;
     }
+    /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter addresses, kept
+     * by the `#pragma opt_dead_assignments off` around this function (compares and pragma are one device) and
+     * deleted after register allocation, so nothing of them reaches the object code. This is the siblings' escape
+     * form (docs/CRI_COMPILER.md), but here it does more than the escape: patched GC/1.3.2 with stack parameters
+     * escaped from entry without the compares is 278 rows off, like stock GC/1.3.2, also with the stack
+     * parameters used directly (round 19). They keep the argument pointer live through the loop
+     * (round 19 capture: a phantom neighbour coalesced into r1), which is loop-wide interference, not the
+     * stack-slot escape. ADX_DecodeSte4AsSte's compares measure the same (227 rows without them, stock and
+     * patched) and are marked the same way (owner ruling C89). The honest form has no compares and no
+     * pragma. */
+    escaped = (int)&random_state == num_samples;
+    escaped = (int)&random_multiplier == num_samples;
+    escaped = (int)&random_increment == num_samples;
     delay_left[0] = previous_left;
     delay_left[1] = older_left;
     delay_right[0] = previous_right;
     delay_right[1] = older_right;
     return num_samples;
 }
+#pragma opt_dead_assignments reset
 #pragma opt_propagation reset
 
-/* WARNING: compiler-diff device, not original code: keeps the dead address compare at the end of
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compare at the end of
  * ADX_DecodeMono4 alive until register allocation (see there). The body is exact with the pragma on; whether it
  * has other dead assignments that the pragma also keeps was not checked. */
 #pragma opt_dead_assignments off
@@ -375,7 +451,7 @@ int ADX_DecodeMono4(const signed char *input, int num_blocks, short *output, sho
     int escaped;
     int increment;
 
-    /* WARNING: compiler-diff device, not original code: random_increment is copied into a local because
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): random_increment is copied into a local because
      * the address compare below makes the parameter itself address-taken; the copy keeps its load in the
      * entry block. The rest of the body is MK Deception's ADX_DecodeMono4 (CC0, adx_dcd5.c) line for line,
      * including its locals (gain no longer has to be declared before the copy). The honest
@@ -410,7 +486,7 @@ int ADX_DecodeMono4(const signed char *input, int num_blocks, short *output, sho
             output += 2;
         }
     }
-    /* WARNING: compiler-diff device, not original code: a dead compare of the stack parameter's address,
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): a dead compare of the stack parameter's address,
      * kept by `#pragma opt_dead_assignments off` and deleted after register allocation, so nothing of it
      * reaches the object code. It makes MWCC count the stack slot as escaped (worst-case alias), so the final
      * scheduler orders the random_increment load after the prologue's stmw, as retail does.
