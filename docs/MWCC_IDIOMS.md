@@ -1874,3 +1874,22 @@ test, C81; applied to six Sofdec files in C82).
 - The round-15 sentence above that a loop counter "can only sit between an earlier inline's objects and the loop's
   walkers as a scalarized struct/array member (sel.c fn_10_AE14)" holds for the helper as it was then written; the
   first law of this section removes the need for it in fn_10_AE14.
+
+## Round 18 laws (lane x18b, 2026-12-20)
+- A callee that returns `s16`/`s8` hands back an unextended register: the caller extends it where each use needs an
+  int, not at the call. With a same-type local (`s16 item = f()`) the extensions are separate operations, so a use
+  inside an inner loop becomes that loop's hoisted invariant (`EXTSH rT,item` in the preheader). FindLoops creates
+  such an invariant as an IR temporary while it processes the inner loop, before it strength-reduces the outer loop,
+  so the temporary is numbered above the outer loop's array walkers and is coloured before them. accessory_b.c
+  Check's item (r29, between outer_count and the walkers) was exactly that: the file declared fn_1_6B48 as returning
+  s32 (the definition returns s16) and fn_1_8CAF4 as `(s16, u32)` (the definition takes `(u32, s32)`), which turned
+  the extension into the assignment's own narrowing of a named local, numbered below the walkers. The k6 sentence
+  above ("stays a marked carrier") is superseded: the AX allocation fact was this invariant, not a helper.
+- Whether the test before the inner loop shares that extension depends on how it reads the value. `item = f();
+  if (item == K)` reads item, so IRO CSE turns `(int)item` into one temporary created after FindLoops and shared with
+  the inner loop (numbered below the walkers again); `if ((item = f()) == K)` tests the assignment's value, which is
+  not a read of item, and the inner loop keeps its own invariant. A 32-bit local of the same call (`s32 id = f()`)
+  is extended once, right after the call (accessory_b.c CheckDisp; an `s16 id` there is extended lazily at its first
+  use, 415 rows).
+- Before steering a narrow value's register, compare the file's prototype of its source with the definition: the
+  return width decides where the extensions are.
