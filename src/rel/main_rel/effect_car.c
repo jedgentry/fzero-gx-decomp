@@ -3033,7 +3033,12 @@ void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32
  * auto-inline one of at most 30 statements; this body has more). The only caller (above) precedes the definition,
  * so the call is not inlined. Plain, the same body puts `&work.pos` before the loop (19 differing lines). Earlier
  * device: a pair of jumps to and from a `setup` block after the loop (rounds 12-14). Dropping statements until the body is an
- * auto-inline candidate flips to the retail layout too; the nearest such body found is 3 statements over. */
+ * auto-inline candidate flips to the retail layout too. Statement counts (CInline_IsSmallFunction instrumented in mweppc
+ * GC_2_5, 2026-12-20): this body 34, 32 with rand15() for the first draw, 30 needed. Weights: the if/else for `n` 4
+ * (`n = 2; if (...) n = 3;` is 3 but changes the code, 56 rows), `if (...) return;` 2, the tmp initializer 1, the
+ * `dir = tmp` copy 1. No code-identical spelling was found that saves the last two: `Vec3 tmp = {...}` takes constant
+ * initializers only (a computed z does not compile), `EffectObject work = {0};` in place of the memset builds a rodata
+ * zero table (rodata 0x4f4 against 0x410), do/while loops change the code (130 rows). */
 inline void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     Vec3 pos;
     Vec3 dir;

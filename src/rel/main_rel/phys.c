@@ -2876,7 +2876,9 @@ static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 
  * phys_reset_objects), kept so that `name` is an inline temporary numbered below loop 2's counters, as retail's
  * registers need. Its existence is inferred only from that numbering (belog, GC/2.5). fn_1_E7764 inlines the same
  * loop, but no single declaration order serves both fn_1_E7764 and fn_1_E3778, so one shared helper cannot be the
- * original's (crit15 #89). */
+ * original's (crit15 #89). Round 17: with fn_1_E7764 calling this one helper (E7764Loop1 removed) all 120 declaration
+ * orders were measured: fn_1_E7764 4 rows needs the `j m ...` orders, which give fn_1_E3778 14-20 rows; the best total
+ * over the three functions is 16 rows above their baseline. */
 static inline void phys_set_object_attrs(void) {
     s16 j;
     s16 i;
