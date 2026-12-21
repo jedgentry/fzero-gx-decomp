@@ -2907,7 +2907,11 @@ void sound_stream_fade(u32 arg0, s32 arg1) {
  * i.e. an s32 round trip beside the conversion's own 8-byte slot. A value-returning `static inline` helper for the
  * truncation (plain `return (s32)f;`, through a local `s32 r`, and combined with an inline int-to-float helper) and
  * the direct `x = (s32)x` all give 112 rows, the same as a plain local: the inliner's return value is forwarded and
- * reserves no slot. The 112 rows are the 8-byte shift of every later frame slot plus the missing pair. */
+ * reserves no slot. The 112 rows are the 8-byte shift of every later frame slot plus the missing pair.
+ * Round 18 (2026-12-20, tools/capture/belog.py under the unit's compiler GC/2.5, both validity checks true): with the
+ * local plain and its address taken for the store (`*(s32 *)&loc_8 = ...`), the IR still hands the back end
+ * `STW loc_8; LWZ loc_8` side by side in one block, and the first back-end value-numbering pass deletes the LWZ
+ * (`AFTER VALUE NUMBERING: delete ... LWZ ... loc_8`); with the qualifier no pass touches either instruction. */
     volatile s32 loc_8;  /* fzgx-allow: S2 retail round-trips the float through a stack slot */
     u8 *v11;
     s32 i;

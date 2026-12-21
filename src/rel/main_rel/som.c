@@ -27,7 +27,16 @@
  * set-up of the first fn_1_45D0 call (retail: all five lis/addi first, then the two loads, __OSCurrHeap then 5184); the
  * rest are branch-displacement shifts. __OSCurrHeap, loaded just before it, is already qualified in the SDK header
  * (OSAlloc.h), so retail's order is that of two chained qualified loads; a plain 5184 load is free to move. Nothing
- * that shapes a plain word's schedule was found that is not a device itself. */
+ * that shapes a plain word's schedule was found that is not a device itself.
+ * Round 18 (2026-12-20, tools/capture/belog.py under the unit's compiler GC/2.5, both validity checks true): with 5184
+ * plain, fn_1_1304C's PCode is identical up to and including the second value-numbering pass; the first instruction
+ * schedule is the first stage that differs. Its dependence graph for the first fn_1_45D0 call lacks one edge, the
+ * __OSCurrHeap load -> 5184 load edge that the scheduler (Scheduler.c findsuccessors, volatile_refs) adds only between
+ * two qualified accesses. A plain load is ordered only after a store that may alias it, a call or a side-effect
+ * instruction, and that block has none before the call; without the edge the 5184 address is formed earlier and the
+ * other rows follow. The flag comes only from the object's own qualifier (PCodeInfo.c), so no other declaration of a
+ * u32 word orders the load. In GX every read of either word follows a call or starts a block after a join, so value
+ * numbering never sees a redundant read: the order of loads is the only trace the qualifier leaves in the bytes. */
 volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 see the WARNING above */
 volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 see the WARNING above */
 char lbl_1_data_5188[] = "som.c";
@@ -77,7 +86,11 @@ volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own s
  * The qualifier is neutral in fn_1_1361C, where the other words of the same stream state need it (cursor 3B28,
  * buffer toggle, ready flag: 23, 112 and 64 rows plain), so it fits a qualified stream state; that is consistency,
  * not proof (owner question, EXP-h3 notes). The stream state is separate objects, not one struct (see
- * lbl_1_bss_1800), so a qualifier on a containing object cannot explain this word either. */
+ * lbl_1_bss_1800), so a qualifier on a containing object cannot explain this word either.
+ * Round 18 (belog.py, GC/2.5): with this word plain only fn_1_1350C's final schedule (after colouring) differs. At both
+ * sums with lbl_1_data_5180 (after the first fn_1_45B2C call, and `+=`) retail's 3B2C-then-5180 order is the
+ * scheduler's edge between two qualified loads; a plain 3B2C load has no edge to the 5180 load, which then issues
+ * first. So this qualifier stands or falls with 5180's. */
 volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the WARNING above */
 /* The streaming reader's buffer toggle. Retail stores it and reloads it with no call in between (fn_1_1361C:
  * `stb r0,0x23B8(r31); lbz r0,0x23B8(r31)`), which only a qualified access gives, as for lbl_1_bss_3B28 (C80);
