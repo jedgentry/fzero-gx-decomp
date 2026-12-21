@@ -111,7 +111,8 @@ extern u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 m
 int fn_8003BE1C(u8 *data, JpegInfo *info) {
     u8 hsamp[4];
     u8 vsamp[4];
-    u8 quant[8];
+    u8 id[4];
+    u8 tq[4];
     u8 count;
     u8 i;
     u8 c;
@@ -143,12 +144,18 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
             if (count != 3) {
                 return 0;
             }
+            /* REVIEW NOTE: inferred. The bytes show only the arrays' 8 frame bytes: retail's frame is 64, and with no
+             * array it is 56 (40 rows); one 4-byte array leaves 48 rows. The same arrays declared and never written
+             * give the same code, so the stores are not needed by the bytes and emit nothing (GC/1.2.5n
+             * drops them). They are inferred from the SOF component layout: each component's identifier and
+             * quantization table selector, in the field order of the same loop in THPDec.c fn_80039C40 (id,
+             * sampling, tq). An unread `u8 quant[8]` stood here before. */
             for (i = 0; i < count; i++) {
-                data++;
+                id[i] = *data++;
                 c = *data++;
-                data++;
                 hsamp[i] = c >> 4;
                 vsamp[i] = c & 0xF;
+                tq[i] = *data++;
             }
             if (hsamp[0] / hsamp[1] == 2 && hsamp[0] / hsamp[2] == 2) {
                 if (vsamp[0] / vsamp[1] == 2 && vsamp[0] / vsamp[2] == 2) {
@@ -177,23 +184,17 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
     return 1;
 }
 
-static inline void JpegDecInit(JpegDec *dec) {
+/* Align the work area and hand out the sixteen 0x80-byte coefficient blocks.
+ * REVIEW NOTE: inferred from the SDK THP decoder this code adapts. Its THPVideoDecode sets the same counter of 33
+ * (0x21 below) and calls a static __THPSetupBuffers (CC0 pikmin2 and mp4 THPDec.c; sms at
+ * libs/dolphin/src/thp/THPDec.c) that rounds the work area up to 32 bytes and points each MCU buffer at the next 64
+ * coefficients with a u8 counter, as here. Retail has no out-of-line copy, so it is an inline; the name is ours.
+ * Written open in fn_8003C1A4 its counter no longer shares the zero register of the field resets (62 rows,
+ * GC/1.2.5n). It replaces a one-caller JpegDecInit that held all of the decoder setup. */
+static inline void JpegSetupBuffers(JpegDec *dec) {
     u8 i;
     u8 *buf;
 
-    memset(dec, 0, sizeof(JpegDec));
-    dec->heap = (u8 *)dec;
-    dec->heap += 0x7E0;
-    dec->ptr = dec->scan;
-    dec->unk_414 = 0x21;
-    dec->unk_7AA = 0;
-    dec->unk_7AC = 0;
-    dec->unk_7A6 = 0;
-    dec->unk_41D = 0;
-    dec->unk_40C = 0;
-    dec->unk_40E = 0;
-    dec->unk_418 = 0;
-    dec->unk_419 = 0;
     buf = (u8 *)(((u32)dec->heap + 0x1F) & ~0x1F);
     dec->heap = buf + 0x800;
     for (i = 0; i < 16; i++) {
@@ -201,8 +202,39 @@ static inline void JpegDecInit(JpegDec *dec) {
     }
 }
 
+/* APPn marker segment: skip it. Every marker of fn_8003C1A4's loop is read by a handler that returns a status
+ * (`r = handler(dec); if (r != 0) goto failed;`), as in the SDK's THP decoder (THPVideoDecode's __THPRead* handlers,
+ * CC0 decomps of the THP library); this one cannot fail. Small enough to be inlined.
+ * WARNING: compiler-diff device, not original code: a one-caller status handler kept for its GC/1.2.5n frame home.
+ * The SDK's THPVideoDecode skips APPn and COM segments inline (CC0 pikmin2/sms THPDec.c) and gives a status only
+ * to handlers that can fail; the DD segment as the handler matches equally, so the bytes do not choose this one.
+ * It replaces the larger SegLen/SkipSegment pair. The handler and its name are ours. What the bytes
+ * need is an inlined call whose result is assigned: it gives the frame home retail has (64 bytes, GC/1.2.5n), while
+ * the COM and restart segments stay open code (as handlers too: 78 and 20 rows; the previous SegLen/SkipSegment pair is no longer needed).
+ * Round 17: the frame is exactly 8 bytes short without it (APPn as a void handler, 22 rows, all frame offsets). The
+ * marker read as an inline `u8 NextMarker(JpegDec *)` plus a void APPn skip is also exact (0 rows) but is two
+ * one-caller helpers. A second caller exists: fn_8003BE1C reads its markers with the same three statements. Sharing
+ * `NextMarker(u8 **pp)` between both (`&dec->ptr`, `&data`) leaves fn_8003C1A4 exact but grows fn_8003BE1C's frame
+ * by 8 (64 -> 72, 52 rows), because an assigned inline result reserves a home there too, so it cannot be shared.
+ * Open-coded APPn with the marker helper: 78 rows (retail's len/j sit one register higher, as inline locals).
+ * Round 18: open-coded APPn (with or without JpegSetupBuffers) is 100 rows with the u16 length at every declaration
+ * position (j/len one register off) and 29 with a u32 length (registers right, but the `clrlwi` and the dead trailing
+ * branch go with the u16; 22 of the 29 are frame rows); j as int/u16/u8 99/115/76, the loop on `bad` or `k` 100,
+ * while and `+`/`*256` spellings 99-101. The SDK's error tail (one errorCode set before a shared exit) 28-43. F-Zero AX
+ * has no JPEG marker parser (masked search of its DOL and RELs for the marker compares and this file's functions:
+ * 0 hits), so no second game can decide it. */
+static inline u8 SkipAppSegment(JpegDec *dec) {
+    u32 j;
+    u16 len;
+
+    len = (dec->ptr[0] << 8) | dec->ptr[1];
+    for (j = 0; j < len; j++) {
+        dec->ptr++;
+    }
+    return 0;
+}
+
 int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *info) {
-    struct { u16 value; } len;
     u8 found;
     u8 marker;
     u8 r;
@@ -211,7 +243,6 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
     u32 seglen;
     u32 k;
     JpegDec *dec = work;
-    struct { u32 value; } j;
 
     bad = 0;
     switch (info->format) {
@@ -236,7 +267,20 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
     if (dec == NULL) {
         goto no_buffer; /* shared error tail */
     }
-    JpegDecInit(dec);
+    memset(dec, 0, sizeof(JpegDec));
+    dec->heap = (u8 *)dec;
+    dec->heap += 0x7E0;
+    dec->ptr = dec->scan;
+    dec->unk_414 = 0x21;
+    dec->unk_7AA = 0;
+    dec->unk_7AC = 0;
+    dec->unk_7A6 = 0;
+    dec->unk_41D = 0;
+    dec->unk_40C = 0;
+    dec->unk_40E = 0;
+    dec->unk_418 = 0;
+    dec->unk_419 = 0;
+    JpegSetupBuffers(dec);
     dec->ptr = ctx->data;
     found = 0;
     do {
@@ -288,9 +332,9 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
             }
         } else if (marker < 0xE0) {
         } else if (marker >= 0xE0 && marker <= 0xEF) {
-            len.value = (dec->ptr[0] << 8) | dec->ptr[1];
-            for (j.value = 0; j.value < len.value; j.value++) {
-                dec->ptr++;
+            r = SkipAppSegment(dec);
+            if (r != 0) {
+                goto failed; /* shared error tail */
             }
         } else if (marker == 0xFE) {
             seglen = (dec->ptr[0] << 8) | dec->ptr[1];
