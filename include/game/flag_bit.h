@@ -33,8 +33,8 @@
 
 /* Clears bit n of a flag word.
  *
- * WARNING: compiler-diff device, not original code: plain `word &= ~MASK` is the original form and matches at every
- * other clear (19 sites in coli.c and the three name_entry.c files were plain-tested and use it). This macro is
+ * WARNING: compiler-diff device, not original code: plain `word &= ~MASK` is the form ruled original (C52, an owner
+ * ruling, not a measurement) and matches at every other clear (19 sites in coli.c and the three name_entry.c files were plain-tested and use it). This macro is
  * kept only at the four sites where the plain form does not match, each marked at the site:
  * - main_rel/coli.c fn_1_1D0CC `if (inside) FLAG_CLEAR(mask, 29)`: the intrinsic's argument receives the propagated
  *   literal and is not folded (retail `lis r0,0x2000; rlwinm`); 537 lines with `&=`, 275 with any folded form.
