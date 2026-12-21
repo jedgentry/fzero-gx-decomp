@@ -55,8 +55,11 @@
  * of an inline function expanded directly into fn_1_DFBBC is numbered there. That tree is 686 by MWCC's estimate with
  * the present helpers (630 with them written out). push_apart's body written in fn_1_DFBBC itself (no size test) is
  * 169 to 203 rows.
- * Round 16 (same estimator): the limit has no
- * command-line form (CCompiler.c sets 512, only the pragma changes it). Of every spelling measured, only dropping the
+ * Round 16 (same estimator): CCompiler.c's default is 512. The limit also has a command-line form: mwcceppc's
+ * `-pragma` option sets any pragma, and `-pragma inline_max_size(800)` in the unit's flags instead of this line gives
+ * the same code (fn_1_DFBBC 0, fn_1_E3C38 0, fn_1_E5CC4 4 = relocation names as with the pragma, fn_1_E1408 0;
+ * crit16 #97). So this can be a per-file setting like camera_c.c's; that does not by itself make 800 the original
+ * value. Of every spelling measured, only dropping the
  * decompiler casts in place()/separate() keeps the code and lowers the estimate (push_out 697, push_apart 672);
  * calling push_apart without the push_out wrapper changes fn_1_DFBBC (84 rows), pointer locals for &obj->unk_54 and
  * &car->pos change it (628 rows), and Vec3-typed kernel parameters would save only 39 more. The original's tree was
