@@ -3670,8 +3670,12 @@ s32 lbl_7_data_12E68 = -1;
 s32 lbl_7_data_12E6C = -1;
 
 u32 lbl_7_data_12E70 = -1;
-/* heap handle: fn_7_4094, queued through fn_1_46B44, frees the heap and writes -1 here */
-volatile u32 lbl_7_data_12E74 = -1;
+/* Heap handle: fn_7_4094, queued through fn_1_46B44, frees the heap and writes -1 here when fn_1_451E4 runs the
+   queued command on the main thread.
+   Original type: callback-cleared handle; triple-checked 2026-12-20 (owner decision C79, docs/DEVICE_DECISIONS.md).
+   Retail stores the handle and reloads it with no call in between, which no unqualified spelling under any
+   compiler 1.3.2-2.7 gives (fn_7_520 51 lines); sel.c's lbl_10_data_578 is the same pattern. */
+volatile u32 lbl_7_data_12E74 = -1; /* fzgx-allow: S2 see above */
 
 s32 lbl_7_data_12E78 = -1;
 

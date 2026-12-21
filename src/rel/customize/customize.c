@@ -131,7 +131,7 @@ int fn_1_FD844(void *, void *); /* rel/main_rel/bg_cas_c.c */
 void * fn_1_7F254(void *, s16); /* rel/main_rel/car.c */
 void fn_1_FD27C(void *, void *); /* rel/main_rel/bg_cas_c.c */
 void fn_1_FDC00(void *, void *, f32); /* rel/main_rel/bg_cas_c.c */
-void fn_1_7F3AC(void *); /* rel/main_rel/car.c: defined with four parameters, called with one */
+void fn_1_7F3AC(void *); /* rel/main_rel/car.c */
 void fn_3_11FB4(u8, u8, void *); /* rel/customize/emb_paste_editor.c (defined with a u32) */
 f32 fn_1_A6FE8(void); /* rel/main_rel/prog_b.c */
 void fn_1_DCE60(void *); /* rel/main_rel/bg_for.c: defined with a second (f32 aspect) parameter; callers pass one */

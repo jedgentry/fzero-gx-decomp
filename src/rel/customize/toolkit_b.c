@@ -2490,14 +2490,10 @@ void fn_3_23A1C(s16 x, s16 y, s16 z, s16 step, s32 no_pilot) {
 }
 
 void fn_3_2406C(const struct FontDrawPacket *packet, struct FontVertex *vertices) {
-    (void)packet;
-    (void)vertices;
     fn_80074188(lbl_3_bss_A2460.unk_0, lbl_3_bss_A2460.unk_2, lbl_3_bss_A2460.unk_4, lbl_3_bss_A2460.unk_6);
 }
 
 void fn_3_240A4(const struct FontDrawPacket *packet, struct FontVertex *vertices) {
-    (void)packet;
-    (void)vertices;
     fn_80074188(lbl_3_bss_A248C.unk_0, lbl_3_bss_A248C.unk_2, lbl_3_bss_A248C.unk_4, lbl_3_bss_A248C.unk_6);
 }
 
@@ -3161,7 +3157,6 @@ void fn_3_268D0(const struct FontDrawPacket *packet, struct FontVertex *vertices
     GXColor right;
     u32 value;
 
-    (void)vertices;
     fn_80008BA8(&value, (void *)&packet->unk_54, 4);
     right.r = fn_1_151E20(value, 0);
     right.g = fn_1_151E20(value, 1);

@@ -20,7 +20,6 @@
 #include "game/pad.h"
 #include "scene_id.h"
 #include "rel/main_rel/grand_prix_cup.h"
-
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 
 
@@ -1387,11 +1386,20 @@ void fn_15_236C(u32 arg0, u32 arg1) {
 /* fzgx:end fn_15_236C */
 
 /* fzgx:begin fn_15_2458 */
+/* REVIEW NOTE: the colour bit number is held in `bit` (inferred). Retail calls this function from fn_15_2AE4,
+ * and MWCC under the game's -inline auto expands every function of at most 30 statements at its later calls
+ * (CInline_GenFunc/IsSmallFunction in the CC0 compiler source), so the original had at least 31; written with the
+ * bit number inline in the switch it has 30. F-Zero AX's smaller rob-setup helper is expanded in its release
+ * fz.winning.rel (0x90000a98) and is a function of its own in fzD.winning.rel (0x90002fe4). The same code builds
+ * either way. The file writes this switch the same way at all three sites (fn_15_2620 and fn_15_3B24 too; critic
+ * #72: identical objects in E, J and P). */
 void fn_15_2458(s16 id, s16 slot, s16 index, u32 kind) {
     u32 color;
     WinRob *rob;
+    s32 bit;
 
-    switch ((31 - PPC_CNTLZW(lbl_15_bss_2C->entries[index].color)) & 3) {
+    bit = 31 - PPC_CNTLZW(lbl_15_bss_2C->entries[index].color);
+    switch (bit & 3) {
     case 0:
         color = 0x80000000;
         break;
@@ -1433,6 +1441,7 @@ void fn_15_2458(s16 id, s16 slot, s16 index, u32 kind) {
 /* fzgx:begin fn_15_2620 */
 void fn_15_2620(WinRob *rob) {
     u32 color;
+    s32 bit;
 
     switch (rob->unk_88) {
     case 33:
@@ -1469,7 +1478,8 @@ void fn_15_2620(WinRob *rob) {
     } else {
         rob->flags |= 0x20000000;
     }
-    switch ((31 - PPC_CNTLZW(lbl_15_bss_2C->entries[rob->unk_4C4].color)) & 3) {
+    bit = 31 - PPC_CNTLZW(lbl_15_bss_2C->entries[rob->unk_4C4].color);
+    switch (bit & 3) {
     case 0:
         color = 0;
         break;
@@ -1914,6 +1924,7 @@ void fn_15_3B24(void) {
     s16 j;
     MachineParameterRecord *preset;
     s16 slot;
+    s32 bit;
     MachineRecord *machine;
     CarEntry entries[3];
     MachineParameterRecord param;
@@ -1945,7 +1956,8 @@ void fn_15_3B24(void) {
         entry->index = i;
         entry->id = racers[slot].car;
         entry->color = racers[slot].color;
-        switch ((31 - PPC_CNTLZW(entry->color)) & 3) {
+        bit = 31 - PPC_CNTLZW(entry->color);
+        switch (bit & 3) {
         case 0:
             entry->color = 0x10;
             break;
