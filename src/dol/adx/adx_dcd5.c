@@ -210,7 +210,18 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * Mono4 exact but puts ADX_DecodeSte4AsSte 30 rows off, so it is not a file setting. The natural body with the
  * escape family is 303 rows under GC/1.3, 1.3.2 and 1.3.2r, 313 under 2.0-2.7, 353 under 1.2.5/1.2.5n, also with
  * SA2B's (CC0) CRI flags `-opt peep -opt schedule -fp_contract on`. MK Deception builds all four decoders as one
- * archive member (adx_dcd5.o), so there is no separate TU; no second retail copy of this function is available. */
+ * archive member (adx_dcd5.o), so there is no separate TU; no second retail copy of this function is available.
+ * Round 18 (x18g, real GC/1.3.2, GFZE01): on the natural body the pragma's effect has a natural cause. Its capture
+ * with and without the pragma differs only in `increment` and `low_left`, and the IR optimizer log shows three
+ * propagations: `(int)increment` hoisted out of the outer loop with the copy from random_increment propagated into
+ * it, low_left forward-substituted, and the copy `older_right = decoded_right` propagated into the low right
+ * prediction. `int increment` and the first mix written back into decoded_right (dead after that copy) give, with
+ * propagation on, the same object as the pragma: natural body with the escape family 20 rows (also on the patched
+ * EXP-d21a compiler); with the delay loads in the order previous_left, previous_right, older_left, older_right, 16
+ * (the two `lis` registers swapped, older_left's load one place late, and the left-clamp rows described at the dead
+ * arm below). All 720 orders of the six entry statements on that body: 16 at best. In the current body the pragma
+ * cannot go on its own: without it, with those two changes, the function is 6 rows off (the left clamp), because
+ * propagation folds the dead `zero` arm. */
 #pragma opt_propagation off
 /* Part of the compiler-diff device marked at the dead address compares in this function's entry block (one device
  * with them, owner ruling C86, crit17 #98): its only job here is to keep those compares alive. Reset after the
@@ -287,7 +298,10 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
      * across the stack and delay loads and is coloured r18. The dead writes give the escape `addi`s, the
      * delay_left copy and the `srawi` successors in this block, so those win the early slots, the division
      * finishes before the loads and its `add` result is coloured r12, as in retail. Patched GC/1.3.2 with stack
-     * parameters escaped from entry (EXP-d21a) does not change this: the natural body is 301 rows off there too. */
+     * parameters escaped from entry (EXP-d21a) does not change this: the natural body is 301 rows off there too.
+     * Round 18 (x18g): the 14 rows above predate the round-17 entry compares. Without dead_sum and the four writes
+     * (with or without `register` on coefficient1, in any of the 24 orders of the four delay loads) the body is now
+     * 246 rows off: the entry compares and these writes only work together. */
     dead_sum = (int)state + multiplier;
     ADX_COMPILER_DIFF_DEAD_WRITE(dead_sum);
     ADX_COMPILER_DIFF_DEAD_WRITE(num_blocks);
@@ -360,7 +374,17 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
      * at the srawi. The dead arm gives it several (sum, zero, ...: degree 31). Swapping the operands of the
      * addition, of the sum or of the product: 6, 44, 44, 6 rows. Dead copies of sum/shifted in place of the arm
      * (kept by opt_dead_assignments off): 6 rows, because a dead store into an unread variable is gone before
-     * colouring; only stores into older_left/older_right keep the webs alive. */
+     * colouring; only stores into older_left/older_right keep the webs alive.
+     * Round 18 (x18g, capture of the 16-row natural body named at the pragma above, and a replay of its colouring
+     * graph that reproduces the capture exactly): `shifted` (degree 28) is pushed in the first simplify sweep and
+     * `product` (29) later, so product is coloured first and takes low_left's r20. Removing one neighbour common to
+     * both gives retail's two colours and changes nothing else; adding one to shifted alone does not. One of those
+     * common neighbours is the argument pointer that the escape family's compares at the end of the function read
+     * after the loop: it is coalesced into r1 and live through the whole loop at colouring time (85 of 132 webs carry
+     * its edges; 9 with the compares in the entry block), and it is deleted with the compares. Moving the escape
+     * into the entry block does not help: compares against num_samples, (int)state, random_state, num_blocks or
+     * multiplier, `(void)&`, a stored address, stock or EXP-d21a, are 274 to 280 rows off. Nine more spellings of the
+     * left prediction on that body (temporaries, `+=`, the product folded into low_left): 16 to 126 rows. */
             product = low_left * gain_left;
             sum = c0 * older_left + c1 * previous_left;
             shifted = sum >> 12;
