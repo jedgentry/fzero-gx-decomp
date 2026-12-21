@@ -49,8 +49,11 @@
  *   emits no code of its own. The back end's local load reuse cannot merge the two loads, which sit in different blocks.
  * F-Zero AX's optimized modules (fz.title.rel 9000e7c4, fz.sel.rel 9002867c) reload the pointer the same way, which
  * fits an intrinsic but does not prove it; SMB1 (same studio, older compiler) clears with plain `&= ~` throughout.
- * In the same function of both games the bit-29 and bit-28 clears after sound_se_play are plain (one pointer load for
- * read and store), so the original spelled the bit-30 clear differently at that one site. AX's debug fzD.title.rel
+ * In the same function of both games the bit-29 and bit-28 clears after sound_se_play load the pointer once for read
+ * and store, but that does not show their spelling: FLAG_CLEAR there gives the same bytes as `&= ~` (round 18, title
+ * fn_8_FC5C, each and both: 0 differing lines beyond the base's relocation names). After the call no earlier load of the
+ * pointer is available, so read and store load it in one block, where the back end merges the loads. Only the bit-30
+ * clear follows a block (the loop condition) whose load of the pointer is still available. AX's debug fzD.title.rel
  * (90015c84) has no call there, while it calls the letter and default-name helpers that the optimized builds inline,
  * so the site is no inline function. The IR leaves three ways to keep the store's pointer load apart from the read's:
  * a kill between them (a call node), a volatile-qualified load of the pointer, or a different pointer object. Only
@@ -70,7 +73,29 @@
  * object (starts at 0xE0000000, three bits cleared, its address passed to 80027e90), so AX shows no GX-like shape.
  * Against one shared clear macro (measured 2026-12-20, every single-bit clear of 18 files rewritten with it): 12
  * functions in 8 files need the plain form, among them sel.c fn_10_3A98 (bit 30 of a flag word in the same sel module,
- * 10 lines with the macro), winning.c fn_15_1F4 (15), coli_b.c fn_1_287E8 (15), game.c, interview.c, emblem.c, memcard.c. */
+ * 10 lines with the macro), winning.c fn_15_1F4 (15), coli_b.c fn_1_287E8 (15), game.c, interview.c, emblem.c, memcard.c.
+ * Round 18 (2026-12-20):
+ * - IR log (irolog, GC_2_5, title fn_8_FC5C): with `x = x & ~0x40000000` the common-subexpression pass replaces both
+ *   the read's and the store's load of lbl_8_bss_550 with the loop condition's load; with the intrinsic it replaces only
+ *   the read's. CheckCommonSub (IroCSE.c) takes the first available match in function order that is not itself
+ *   replaced, and the loop condition's load is available at the loop exit, so every plain spelling of the store gets
+ *   it. GetExprKillsByFunctionCall makes no exception for intrinsics.
+ * - Census of every retail object (GX) and every optimized AX module (fz.*.rel, main.dol): a one-word clear that reads
+ *   through one pointer load and stores through a load of the pointer made after the read occurs only at this
+ *   name_entry bit-30 clear: GX sel, option and title, AX fz.sel.rel 9002867c, fz.title.rel 9000e7c4 and
+ *   fz.test.rel 9000d484 (one source compiled six times). A literal loaded into a scratch register and rotated by an
+ *   rlwinm in the same block occurs in GX game code only at the coli.c clear; the other li/lis + rlwinm pairs found
+ *   are variables assigned just before the instruction: GX coli.c tests, __CARDAllocBlock and GXSetPixelFmt; AX
+ *   main.dol five pairs, three in callee-saved registers and two with the shapes of those two GX SDK pairs. The
+ *   coli.c tests compile the same as a plain `(x >> n) & 1` (each of fn_1_1D0CC's five tests and the first of
+ *   fn_1_19AE0's: 0 lines). In fn_1_1D0CC itself the accepted coli_bit (__rlwnm) keeps the inlined `side` literals
+ *   unfolded as shift amounts (`li r3,3; rlwnm.` and `li r3,30; rlwnm.`): the same propagation into an intrinsic's
+ *   argument, through a macro that is accepted, in the same function.
+ * - Not removed. Neither shape has a second source site in either game. Declarations outside the body cannot split the
+ *   two loads (read from the source, not measured): IRO_ExprsSame compares node kind, result type and object, and
+ *   every access to the global is spelled alike, so another pointer type, an array or struct form of the global or a
+ *   redeclaration changes all its loads together, and an alias would be a second symbol, which retail's relocations
+ *   rule out. Only a kill between the read and the store's address splits them. */
 #define FLAG_CLEAR(word, n) ((word) = PPC_RLWINM((word), 0, (32 - (n)) & 31, (30 - (n)) & 31))
 
 #endif

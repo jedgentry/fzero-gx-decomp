@@ -6272,7 +6272,12 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
      * `mask &= ~0x20000000` (also `mask = mask & ~...`, `^=`, `-=`, `0xDFFFFFFF`, reversed operands) is not
      * propagated, its read being the assignment's own target: 537 differing lines, every register renumbered.
      * Forms that are propagated (`(u32)mask & ~...`, an inline helper) fold to `li 0`: 275 lines. F-Zero AX
-     * (main.dol 800263bc) clears with one rlwinm as well and does not decide. This file's other clears are plain. */
+     * (main.dol 800263bc) clears with one rlwinm as well and does not decide. This file's other clears are plain.
+     * Round 18: they compile the same with FLAG_CLEAR (the `found` clear below: 0 lines), so they do not show how
+     * the original spelled clears. IRO_ConstantFolding (IroEval.c) folds every integer C operator on literals and runs
+     * after every propagation pass, so a literal reaches the back end inside an operation only as an intrinsic
+     * argument. In GX game code this is the only rlwinm that rotates a literal (census, game/flag_bit.h); the
+     * accepted coli_bit in this function keeps its inlined `side` literals the same way as rlwnm shift amounts. */
     if (inside) FLAG_CLEAR(mask, 29);
     ok[0] = allowed(arg5, arg3, arg7, 2);
     a = dot2(&d, &d);
