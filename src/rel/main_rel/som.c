@@ -32,8 +32,9 @@
  * plain, fn_1_1304C's PCode is identical up to and including the second value-numbering pass; the first instruction
  * schedule is the first stage that differs. Its dependence graph for the first fn_1_45D0 call lacks one edge, the
  * __OSCurrHeap load -> 5184 load edge that the scheduler (Scheduler.c findsuccessors, volatile_refs) adds only between
- * two qualified accesses. A plain load is ordered only after a store that may alias it, a call or a side-effect
- * instruction, and that block has none before the call; without the edge the 5184 address is formed earlier and the
+ * two qualified accesses. A plain load is ordered only after a store that may alias it, a call, a side-effect
+ * instruction or the load that produces its base register; the 5184 load does not use __OSCurrHeap's value, and that
+ * block has none of the others before the call; without the edge the 5184 address is formed earlier and the
  * other rows follow. The flag comes only from the object's own qualifier (PCodeInfo.c), so no other declaration of a
  * u32 word orders the load. In GX every read of either word is the first read of it since the function entry, a call
  * or a join, so value numbering never sees a redundant read: the order of loads is the only trace the qualifier leaves

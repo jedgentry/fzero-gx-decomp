@@ -104,10 +104,12 @@ Validated 2026-12-19:
   (sound.c sound_stream_fade, round 9). SMB1 (GC/1.1) has one such reload in sel_ngc_rel; its cause was not checked.
   Confirmed with belog under GC/2.5 (round 18): the address-taken form keeps `STW loc_8; LWZ loc_8` adjacent in one
   block until the first back-end value-numbering pass, which deletes the LWZ.
-- Two loads are never ordered against each other by plain C (2026-12-20, belog under GC/2.5 on som.c fn_1_1304C and
-  fn_1_1350C). Scheduler.c gives a load an edge only from a store that may alias it, a call or side-effect instruction
-  (`serializeall`), or, when the load is `fIsVolatile`, every earlier volatile access (`volatile_refs`). So when retail
-  keeps a plain-looking load behind a qualified one (som.c: the stream size behind `__OSCurrHeap`, the file offset
-  before the size), the PCode is identical up to scheduling and only the qualifier on both objects gives the edge.
-  `fIsVolatile` is set only from the object's qualifier (PCodeInfo.c; for a pointer-typed object, from its target's
-  qualifier) or by inline/function-level assembly, so no other declaration of an integer word reproduces the order.
+- Two loads with no register dependence between them are never ordered against each other by plain C (2026-12-20,
+  belog under GC/2.5 on som.c fn_1_1304C and fn_1_1350C). A load whose base register another load produces is ordered
+  after it through that register (`serializeregister`); otherwise Scheduler.c gives a load an edge only from a store
+  that may alias it, a call or side-effect instruction (`serializeall`), or, when the load is `fIsVolatile`, every
+  earlier volatile access (`volatile_refs`). So when retail keeps a plain-looking load behind a qualified one (som.c:
+  the stream size behind `__OSCurrHeap`, the file offset before the size), the PCode is identical up to scheduling
+  and only the qualifier on both objects gives the edge. `fIsVolatile` is set only from the object's qualifier
+  (PCodeInfo.c; for a pointer-typed object, from its target's qualifier) or by inline/function-level assembly, so no
+  other declaration of an integer word reproduces the order.
