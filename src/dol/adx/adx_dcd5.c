@@ -235,12 +235,16 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
                 short delay_left[2], short *output_right, short delay_right[2],
                 short coefficient0, short coefficient1, short *random_state,
                 short random_multiplier, short random_increment) {
-    /* REVIEW NOTE: inferred. The three pointers the loop advances are local cursors. In ADX_DecodeSte4AsSte and
-     * ADX_DecodeMono4 cursors and the parameters themselves compile to the same code; here only the cursors give
-     * retail's entry block (each cursor copy keeps its parameter's entry move alive into the first scheduling, so
-     * the loads issue one cycle later and the `srawi` of num_samples / 2 lands before older_left's load; their
-     * extra webs also colour the two `lis` as retail does). With the parameters used directly the body is 14 rows
-     * off, all in the entry block. Measured round 19 (EXP-h19a). */
+    /* REVIEW NOTE: inferred. The three pointers the loop advances are local cursors. The only evidence is the
+     * entry block's schedule and colours: retail keeps input, output_left and output_right in r3, r5 and r7, walks
+     * them in place and shows no copy instruction. With the cursors the entry block is retail's (each cursor copy
+     * keeps its parameter's entry move alive into the first scheduling, so the loads issue one cycle later and the
+     * `srawi` of num_samples / 2 lands before older_left's load; their extra webs also colour the two `lis` as
+     * retail does). They work all or nothing: the parameters used directly, or any two of the three cursors, give
+     * 14 rows off, all in the entry block. In ADX_DecodeSte4AsSte and ADX_DecodeMono4 cursors and the parameters
+     * compile to the same code. MK Deception's (CC0) ADX_DecodeMono4 advances its parameters; SA2B's (CC0)
+     * reconstruction uses a local input cursor only, in its two stereo decoders. Measured round 19 (EXP-h19a,
+     * crit19 #111). */
     const signed char *src = input;
     short *dst_left = output_left;
     short *dst_right = output_right;
