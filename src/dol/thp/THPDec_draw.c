@@ -186,11 +186,11 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
 
 /* Align the work area and hand out the sixteen 0x80-byte coefficient blocks.
  * REVIEW NOTE: inferred from the SDK THP decoder this code adapts. Its THPVideoDecode sets the same counter of 33
- * (0x21 below) and calls a static __THPSetupBuffers (CC0 pikmin2/sms/mp4 THPDec.c) that rounds the work area up to
- * 32 bytes and points each MCU buffer at the next 64 coefficients with a u8 counter, as here. Retail has no
- * out-of-line copy, so it is an inline; the name is ours. Written open in fn_8003C1A4 its counter no longer shares
- * the zero register of the field resets (62 rows, GC/1.2.5n). It replaces a one-caller JpegDecInit that held all of
- * the decoder setup. */
+ * (0x21 below) and calls a static __THPSetupBuffers (CC0 pikmin2 and mp4 THPDec.c; sms at
+ * libs/dolphin/src/thp/THPDec.c) that rounds the work area up to 32 bytes and points each MCU buffer at the next 64
+ * coefficients with a u8 counter, as here. Retail has no out-of-line copy, so it is an inline; the name is ours.
+ * Written open in fn_8003C1A4 its counter no longer shares the zero register of the field resets (62 rows,
+ * GC/1.2.5n). It replaces a one-caller JpegDecInit that held all of the decoder setup. */
 static inline void JpegSetupBuffers(JpegDec *dec) {
     u8 i;
     u8 *buf;
