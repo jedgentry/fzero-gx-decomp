@@ -80,6 +80,17 @@ Original-assembly additions, migrations and header kernels are reviewed changes
 made through a PR or an owner-directed manual session. Preserve attribution and
 follow [the source-import policy](SOURCE_IMPORT_POLICY.md).
 
+### Exception: the cftyp422_ppc.c converters (owner ruling C86)
+
+`fn_12_3CB74` and `fn_12_3D144` in `src/rel/movie_module/cftyp422_ppc.c` are whole-function
+CodeWarrior `asm` without the evidence section 1 asks for. Retail compiled them as C with asm
+statements (compiled table set-up off a pool base, spill slots, peephole-on forms; round 16, p1),
+but no natural C+asm form of them matches yet. The owner accepted them as asm units for now
+(DECISIONS C86, docs/DEVICE_DECISIONS.md), together with the stand-in position of the file's
+`#pragma defer_codegen on`, which exists only because of them. This is a recorded exception, not
+evidence that the original was assembly: an audit should count it here, not as unexplained asm.
+Both the exception and the pragma position go when the converters match as C with asm statements.
+
 ## 3. Compiler-diff devices
 
 A device is a construct whose sole purpose is to steer compiler output and that

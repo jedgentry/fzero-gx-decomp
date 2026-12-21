@@ -1370,7 +1370,13 @@ if GX's own bytes ask for it.
   block boundary between the definition and the use keeps `p` in a register, even when the branch that made the boundary is
   deleted later: `if (c) goto next; next:`, `while (1) { ...; break; }` and a one-iteration `for` all do it and leave no
   instruction. `do { } while (0)`, `if (1)`, an empty `if (c) { }` and inline functions do not. That is what retail shows in
-  sel_static_disp.c `fn_1_13EA9C`; the control flow that was there is unknown, so its pragma stays marked.
+  sel_static_disp.c `fn_1_13EA9C`. There the boundary is a switch on a local that holds a constant (the file's
+  format-to-alignment switch, `SET_TEXT_ALIGN(format)` with `format = 9`): a switch on a literal is deleted before
+  IRO_ExpressionPropagation, a switch on a variable only after it, because constant propagation runs first in the
+  same pass and conditionals are evaluated after both (mweppc IrOptimizer.c). The same holds for any branch whose
+  condition becomes constant only through copy propagation; an inline function's constant argument does not count,
+  the inliner substitutes an unmodified parameter directly. An inline function also changes auto-inline decisions
+  of its callers (fn_1_1358BC was then inlined into fn_1_13E080); a macro does not.
 - Look for `extern` declarations inside functions that disagree with the definition. sasnd_voice.c declared `fn_8005D258` as
   `s32 (..., u32, ...)` in two callers and defined it as `s16 (..., u8, ...)`; with the one true prototype the callers also
   need no `(s16)` re-assignment of the result.
@@ -1440,6 +1446,27 @@ of a value made by a single-precision instruction**; `addi x, y, 0`; `add/or/sub
 - spline.c `fn_1_F5458`: with the `f64` carrier, the argument's `frsp` follows an `fmuls`, becomes a copy, and the
   extra pass forwards `count`. Any other statement of the function that causes one of the changes above would do the
   same; none was found among 20 forms.
+- What the count copy costs, read from the PCode listings and the scheduler (2026-12-19): the counted-loop rewrite
+  (`rewriteunknownloopwithBDNZ`) emits `mr ctr, count` because the loop analysis sees the index start as `li 0`
+  (mode 0). With the copy still in the entry block, pass-0 scheduling issues the two parameter copies of height 4
+  first, then `mr` of `arg0` in cycle 1, and the strength-reduced pointer copy cannot issue beside it (it depends on
+  the samples copy completed in cycle 0), so `li` goes first. The source shapes that keep the index start a plain
+  `li` (`index = 0`, `index = count - count`, `index = 0 * count`, `offset = index = 0`, `for`, `!=`) all leave the
+  IR to fold the constant, so the loop rewrite never emits the `subf ctr, index, count` that constant propagation
+  would have turned into a copy (another way to get the extra pass). No C form found that reaches it.
+- The complete list of passes that can still forward `count` (`optimizelevel4`, read 2026-12-19): an aggressive copy
+  pass right after PCode strength reduction (it runs before the loop rewrite adds `mr ctr, count`), the one after
+  constant propagation changed something, and the ones after value numbering 2/3 removed something. PCode strength
+  reduction never fires here: the source-level optimizer has already turned the loop's load into the samples pointer,
+  also for byte-offset loops (`*(f32 *)((u8 *)samples + offset)` with `offset += 4`: same pointer, 4 rows). Value
+  numbering 2 differs from the first one only in compares and in `li`/`lis` into compiler temporaries, inside one
+  extended block; in this function every such duplicate leaves a branch or a load. So constant propagation is the
+  only way, and its only invisible change here is the `frsp` of the weight: the weight passing through a double.
+  Double arithmetic in the weight (`1.0 - ratio`, `2.0 * ratio`) changes the code (13-17 rows); an inline `f32`
+  helper does nothing (2 rows).
+- F-Zero AX has this function (GFZJ8P main.dol, file offset 0xf6b18, the quaternion helpers inlined). Its entry has
+  `li` before `mr r3, r5`, but every block is in PCode order (no scheduling), so it does not show whether the
+  original had the double.
 
 ### The same conversion twice is removed in the source-level optimizer, two different ones are not
 
@@ -1545,6 +1572,28 @@ A file whose public functions are expanded in their callers was built with autom
 that is still called then had a pragma or was over one of the limits in the original
 (sfd_tim.c SFTIM_IsGetFrmTimeTunit, open).
 
+The size limit is transitive (CInline_InlineFunctionCheck, bottom-up mode, which is MWCC's default): a call is
+expanded only if the callee's size estimate is at most `inline_max_size` (512), and the estimate adds, recursively, the
+estimate of every callee of the callee that is itself expandable (declared `inline`, or automatic). So a three-line
+automatic candidate that calls an explicit `inline` function too big to expand is itself not expanded, and both calls
+stay. Measured 2026-12-19 with GC/1.3.2 on sfd_tim.c: sftim_IsGetFrmTime declared `inline` (estimate 439, printed by an
+instrumented build of the CC0 compiler, GC_2_6 model) makes its caller SFTIM_IsGetFrmTimeTunit 466; with the limit
+below 439 the whole file matches with no `dont_inline`, and emission order is unchanged. At the default 512 it does not:
+the reconstructed body is about 60 estimate units smaller than that would need. A body is never padded to pass the limit.
+
+The 30-statement count is taken when the function is generated, before its own calls to `inline` helpers are
+expanded: such a call counts as one statement. A reconstruction that wraps open code in `static inline` helpers can
+therefore make a function small enough for automatic inlining that retail calls, which then looks like a file that
+needs `-inline noauto` (round 13, lane G2). Measured cases: avmaterial.c fn_80076238 / fn_80076790 (SMB1's avdisp.c
+writes the same matrix setup out; written out, the file builds with dol/av's `-inline auto`), sasnd_mix.c
+fn_80069B10 (sasnd_voice.c writes the voice stop out six times), gxcache.c fn_800747D0 (exactly at the limit; the
+file's usual early-return test adds the statement). The reverse also holds: the allocator shows where a value lived.
+An inline function's locals are numbered among the inline temporaries, above the named locals (capture_native
+report), so a value whose web sits there was an inline-function local in the original (sasnd_ctrl.c `split`:
+written out as a local it takes another register; kept in a per-event inline helper with the switch in the caller,
+both the registers and the auto-inline decision match). Find the needed count with `((void)0);` padding first, then
+look for the original's structure; never keep the padding.
+
 ### Two reads that are not merged were two different expressions
 
 MWCC merges two reads of one expression when nothing is stored between them. Retail code that loads the same
@@ -1558,21 +1607,21 @@ expression, 0 with the object named in that one read, 190 with the name everywhe
 MWCC forms the address of a local where it is used (`addi r3,r1,40` at the call). A pointer variable that holds
 such an address is replaced by it, across any number of calls, by the passes behind `opt_propagation`; pointer
 analysis off alone does not stop that (GC/2.5), and passing the pointer through an inline function's parameter
-does not either. Retail code that works the address out once and keeps it in a saved register has no known plain
-source form (sel_static_disp.c fn_1_13EA9C, open).
+does not either. Only a basic-block boundary between definition and use keeps the pointer; see "Two more levers from
+the near-miss pass" for one that leaves no instruction (sel_static_disp.c fn_1_13EA9C, a switch on a local constant).
 
 ### lg.c was built by a compiler we do not have, and a model of it exists
 
 All six devices of src/dol/lg/lg.c reproduce one thing: the compiler treated small-data globals and float literals
 like memory behind a pointer (a literal is reloaded inside a loop, a small-data global is reloaded after a store, and
 the scheduler orders such loads like loads through a pointer). No shipped build does this: 1.3.2, 2.0, 2.5, 2.6 and
-2.7 each leave ten of the file's 37 functions different. GC/2.0p1, which builds the file here, is a binary patch of
+2.7 each leave ten of the file's 37 functions different. GC/2.0p1, which built the file until then, is a binary patch of
 2.0 made for the decompilation of another game whose retail code shows the same behaviour; it has part of it, and the
-devices supply the rest. The CC0 decompilation of MWCC carries a fuller source-level model of that compiler ("2.0p2").
+devices supplied the rest. The CC0 decompilation of MWCC carries a fuller source-level model of that compiler ("2.0p2").
 Built natively for diagnosis, the model gives retail's instructions in all 37 functions and retail's literal pool
 from source without any device (plain member, plain state words, 4096.0f and 1024.0f as literals, the sine in a
-temporary of its own). Whether to build lg.c with that model is the owner's decision; until then the devices stay
-marked. The three other units on GC/2.0p1 (MWTrace.c, e_acos.c, MWCriticalSection_gc.c) match under the plain 2.0
+temporary of its own). The owner accepted the model (DECISIONS.md C71, C72): lg.c now builds with the published
+GC/2.0p2 binary and has no devices. The three other units that were on GC/2.0p1 (MWTrace.c, e_acos.c, MWCriticalSection_gc.c; now GC/2.0) match under the plain 2.0
 model too.
 
 ### An asm function reads struct fields by name, and one pragma pair disappears with it (THPBits.c)
@@ -1595,8 +1644,8 @@ the initialiser places it at its first use, which is why a helper that touched i
 from the source: with `register u32 reg;` and `asm { mr reg, reg }` anywhere in the function the register-word chain
 (`rlwinm r0; mr r10,r0; rlwimi r10`) of fn_80072014 is retail's, 0 rows in USA, Japan and PAL, with no pragma. An asm
 statement that emits an instruction but does not name reg disables splitting for the whole function too, with a
-different allocation; an empty `asm { }` does nothing. This explains the mechanism only: retail has no asm there, so
-the pragma stays marked as a device.
+different allocation; an empty `asm { }` does nothing. This explains the mechanism only: retail has no asm there. The file is now
+built with `-opt nolifetimes` (owner, DECISIONS.md C76) and the pragma is gone (see the note in gxutil.c).
 
 ### `#pragma always_inline on` replaces the two inline limits (mpvabdec.c, GC/1.3.2)
 
@@ -1605,9 +1654,263 @@ MWCC does not expand a function declared `inline` that exceeds `inline_max_size`
 lifts both limits for every `inline` function defined after it: mpvabdec.c's single pragma gives the same 4390-instruction
 MPVABDEC_NintraBlock and MPVABDEC_IntraBlockDc11 as the earlier pair of 100000 limits, 0 differing lines. It must stay on to
 the end of the file (a reset before Dc11 gives 7870 lines). It explains the mechanism only: no reference decompilation
-uses it, so it stays a marked device.
+uses it. It was a marked device; it is now a plain note that calls it a stand-in (owner, DECISIONS.md C74).
+
+Read from the CC0 compiler source (CInline.c) and checked with irolog (GC_2_6 reproduces the file), 2026-12-19:
+
+- Bottom-up inlining is the default (`inline_bottom_up`, no driver flag). Per caller, `inline_max_size` is halved while
+  the caller's expanded size estimate is over `inline_max_total_size`; the estimate does not change inside that loop, so
+  a caller over 7000 gets a limit of 1 and no helper with a body expands in it. `-inline level=N` does not help: a callee
+  over 512 is refused at every level. The driver has no option for either limit (only the pragmas).
+- The inliner creates a callee's locals, copies of trivial arguments and of modified parameters, a temporary for the
+  return value and a label for each `return`. Every one of these objects gets a compiler-temporary name (`@N`,
+  CInline_NewLocalObject). Measured with patched GC_2_6 builds (2026-12-19): their creation order does not matter
+  (creating them in source order instead gives the same bytes), their temporary names do. CodeGen.c
+  `allocate_local_vregs` numbers all named locals first and then, after `open_fe_temp_registers`, the locals whose name
+  starts with `@` or `$`; renaming the expanded objects to ordinary names changes 4322 of mpvabdec's NintraBlock's 4390
+  instructions. C cannot declare such a local (GC/1.3.2 rejects `$x`), so a hand-merged or macro body (block locals in
+  any order, explicit parameter copies and return temporaries: 7862 lines) never gives an expanded helper's registers.
+  An inline helper with locals or modified parameters that retail expands must stay an inline function.
+- With `#pragma inline_bottom_up off` and an explicit depth (`-inline auto,level=N` or `inline_depth(N)`), MWCC
+  expands every inline call up to that depth with no size check (CInline_InlineFunctionCheck). Bottom-up is the default
+  and only the pragma turns it off (the CC0 source sets it on at every compile; no driver option).
+- A one-line helper `return x << 1;` used as `u32 b = helper(peek);` leaves, after copy and expression propagation,
+  `b = peek << 1` for the later uses of `b` and `(peek << 1)` recomputed in the first use (here `>> 11`, folded into one
+  `rlwinm` of `peek`). Plain C written that way gives the same code; a plain `u32 b = peek << 1;` used everywhere does
+  not (mpvabdec.c Dc11: 22 lines).
 
 ### A volatile local is the only forced reload of a converted value (sound.c fn_1_A2A70)
 
 A plain, union-punned or pointer-punned `s32` slot keeps a dead store and forwards the load; no compiler build from 1.1 to
 2.7 and no `-opt` switch changes that. The SDK's own MSL `sqrtf` uses `volatile float y` for the same kind of round trip.
+
+### When a stack-passed parameter counts as escaped (ADX decoders, GC/1.3.2)
+
+The ADX decoders' steering in adx_dcd5.c and adx_bwav.c makes the stack slots of the stack-passed
+parameters "escaped", so the final scheduler orders their loads after the prologue's `stmw` (or a store through a
+pointer) as retail does. Read from the CC0 compiler source (`Alias.c`, the GC < 2.5 paths) and confirmed on real
+GC/1.3.2: a local or parameter joins the worst-case alias set only through its address in back-end PCode, when the
+address
+
+- is moved into a physical register before colouring (a call argument; an asm `mr r6, x`);
+- is the register operand of a non-memory instruction whose first operand is a low register number (a compare: the
+  CR field number passes the GPR test);
+- feeds arithmetic other than `add`/`addi`/`addis` (a shift, subtract, and, multiply).
+
+Measured on ADX_DecodeMono4 (copy of the parameter and `opt_dead_assignments off` kept, only the dead statement
+changed; 0 = retail's load order, 2 = the stock order): `&p == n` 0, `&p >> 1` 0, `&p - n` 0, `&p & n` 0,
+`&p * n` 0; `&p` alone 2, `&p + 4` 2, `&p + n` 2, `&p == 0` 2 (folded by the source optimizer). The membership lasts
+for the whole function, so an instruction deleted at colouring still counts. A live use stays in the output, and a
+dead one reaches PCode only when the source optimizer keeps it (the pragma, or a function with no source-level
+optimization, whose instructions retail lacks); an empty `if` on the address is dropped. irolog of the device body
+and the plain body (both reproduce GC/1.3.2's bytes) differ only in the copy and the plain body's loop-invariant
+hoist of the parameter: the decision is the back end's, not the source optimizer's. So no plain source compiled by a
+shipped compiler (all of 1.0 to 3.0a5.2 and 2.0p2 measured) gives retail's order; MK Deception's identical
+ADX_DecodeMono4 text gives that game's retail with stock GC/2.7. The steering stays, marked `MISSING CRI COMPILER
+BEHAVIOUR` (DECISIONS.md C76; docs/CRI_COMPILER.md). adx_bsps.c's ADX_DecodeInfoSpsd is part of this family
+(round 13): an escaped slot is aliased by every store, so its load keeps its source position, which is after the
+prologue's `stmw` in the decoders and before the body's first store (through data_offset) there. The documented form
+(copies, dead compares at entry, `opt_dead_assignments off`) is exact when the copies are declared in the reverse of
+their assignment order; the `#pragma scheduling 7450` it used before is not a library setting.
+
+### Inline steps of a function number as temporaries (dol/ahx fn_800510D8, round 13)
+
+An inlined function's parameters and locals are numbered as compiler temporaries, above every local of the caller,
+so they colour before the caller's locals. fn_800510D8 (MPEG-1 Layer II header and bit allocation) written as one
+body is retail's instructions with 108 lines of other registers, for every declaration and set-up order tried
+(340); written as the ISO reference decoder's two steps, decode_info() and II_decode_bitalloc(), as `static inline`
+functions, it is exact. The tree had imitated this with a one-field carrier and a struct of eight loop locals,
+whose fields are also numbered as temporaries (belog: @253..@261). When a function's own locals lose every
+callee-saved register to strength-reduced pointers, look for a step of the algorithm that was a function of its
+own. Use `static inline`: plain `static` also emits an unused out-of-line copy.
+
+### Which half of a 16/16 pack is loaded first (GC/1.3.2, cftfx.c fn_12_3DBE0)
+
+For two loaded words packed as `(a << 16) | (b & 0xFFFF)` MWCC emits `rlwimi rb, ra, 16, 0, 15`, and in a pack that is
+not followed by another one it loads `b` (the masked operand) first, whatever the source order of the two loads or the
+names of the variables. Spelt `((a & 0xFFFF) << 16) | (b & 0xFFFF)`, it emits the same rlwimi but loads `a` first;
+`(u16)` casts, `<<= 16`/`&=` statements and swapped `|` operands do not move the order (`(b & 0xFFFF) | ...` changes the
+whole allocation). In a sequence of packs the earlier ones load the shifted operand first in both spellings. So a retail
+pack that loads the shifted word first and is the last of its block is evidence for the explicit `& 0xFFFF` on the
+shifted operand. Measured with small probe functions compiled in the unit (EXP-z5 p1-p3) and in fn_12_3DBE0 itself.
+
+Correction and mechanism (2026-12-19, r10, GC/1.3.2 allocator capture `tools/capture/capture_native.py`): what decides
+the order is whether the masked operand's load is forwarded. `b = table[i]; out = (a << 16) | (b & 0xFFFF);` forwards
+the load into the store expression; it becomes a code-generator temporary created after `a`'s load, so it is numbered
+higher, coloured first and issued first. Building the word in the variable before storing it,
+`b = (a << 16) | (b & 0xFFFF); out = b;`, keeps the load in b's own live range (an IR temporary numbered below every
+code-generator temporary): `a` is loaded first and the registers follow retail. In fn_12_3DBE0 that form at all four
+packs replaced the volatile view (0 diff lines); building the word in `a` instead gives 16 to 26 lines. The
+`((a & 0xFFFF) << 16)` spelling fixes the load order but not the registers (24 lines), so it is not evidence of the
+original spelling on its own.
+
+### When a constant 0 stays a fresh `li` in each branch (memcard.c fn_1_B4AC0, GC/1.3.2)
+
+Read with the back-end log (belog, GC_2_6 model). After `g = 0;` a later read of the byte in a branch is forwarded by the
+first value numbering as `rlwinm t, rZero, 0,24,31`, and constant propagation turns that into `li t,0`. The second value
+numbering pass (the "more aggressive" one) then treats `li` as a common subexpression when its destination is a codegen
+temporary and an `li` with the same operand count is available in the same extended basic block, and rewrites it
+`mr t, rZero`; colouring then shares the stored zero's register. A fresh `li 0` per branch survives only if that
+match fails: (a) the `li` came from constant propagation of a codegen `mr` (constprop keeps the `mr`'s three operands, so
+the operand counts differ); the `__rlwimi` intrinsic emits such an `mr` before its insert, bit-field stores and the
+`or`-to-`rlwimi` peephole do not; or (b) the `li` writes a declared local (not a temporary), e.g. the destination of an
+`or` that the peephole turns into an insert; or (c) the stored zero is not an `li` into a temporary. A plain global
+read after `g = 0` is replaced by the literal in the IR (so `(g & ~0xF) | x` folds to `ori`), which rules out (b) unless
+the read goes through a struct or union member. Diagnostic: retail `li rA,0; stb rA,g` before a branch and another
+`li rB,0` as an insert base inside each arm.
+
+### A local that holds a volatile read and feeds a call argument raises every neighbour's degree (sfd_tim.c, GC/1.3.2)
+
+Measured 2026-12-19 with tools/capture/capture_native.py on sftim_IsGetFrmTime. `frame_clock = handle->...frame_clock;`
+(the field is volatile) followed by `fn_12_332DC(value, scale, frame_clock, ...)`: copy propagation does not forward a
+volatile read, so the named local survives as a web; the coalescer merges it into the argument register r5, so it emits
+no `mr` and is never pushed by simplify, but it still counts in the degree of every web live at that point. Writing the
+read inside the call instead leaves no such web. In sftim_IsGetFrmTime this one web lifts the address temp of the
+library work area from 28 to 29 at its first-sweep visit and gives retail's r31; the CC0 MK Deception decompilation
+reconstructs the same function with exactly this local. A web that must stay in pass 2 can gain degree from a coalesced argument web without
+any change in the code; IR temps numbered below it that simplify pushes first (CSE temps, short-lived parameters) cost
+one each. Check the neighbour list in the capture (`coloring-*-before.json`, `neighbors`, `coalesced`): every member of a
+coalesced class counts separately.
+
+### Which optimizer step makes a loop step value decides its register (fn_12_3DBE0, GC/1.3.2, 2026-12-19)
+
+Measured with the GC/1.3.2 allocator capture (`tools/capture/capture_native.py`) and read against the mweppc optimizer
+source (`IrOptimizer.c`). IR temporaries are numbered above every named local, in reverse order of creation (the first
+one created gets the highest number, is coloured first and claims the highest free callee-saved register). The steps
+that create them run in this order: (1) loop-invariant motion in `IRO_FindLoops`, one loop at a time with the
+innermost loop first (its bottom test comes first in node order), and inside one loop in node order; a value used
+in an inner loop is therefore always created before one used only in an outer loop's tail; (2) common subexpressions
+(`IRO_CommonSubs`), in node order of the first redundant use; a named local whose expression is the redundant one is
+then copy-propagated away and its value lives in the CSE temporary; (3) `IRO_SplitLifetimes` at the very end: the
+second live range of a variable becomes a new temporary. A named local defined once and used in several loops stays a
+named local (lowest numbers, visited first by simplify, so its degree is high and it can fall into pass 2 and a
+caller-saved register). A second definition that is a self-assignment with a constant (`v &= ~3`, `v <<= 2`,
+`v = v * 4` with the same type) is propagated into the uses (`PropagateOtherSelfAssignments`) and the value becomes a
+loop-invariant expression (step 1); `v = (v << 2) & ~15` is not a self-assignment, keeps a second live range and is
+split (step 3). In fn_12_3DBE0 retail needs output_skip > y_step > rewind: `output_skip * 4` in the y tail (motion),
+`y_step = source->y_stride & ~3` repeating rewind's first value `rewind = source->y_stride & ~3` (CSE), and
+`rewind = (rewind << 2) & ~15` (split). That form replaced one-field struct carriers whose dead zero stores fixed the
+numbering through scalarization (first access order). It is not shown to be the original spelling: the critic judged
+the rewrite a device swap, and cftfx.c keeps it as a plain note that calls it a stand-in (owner, DECISIONS.md C75).
+
+
+## Round 13 laws (lane E4, 2026-12-20)
+- GC/1.2.5n frame homes from inline calls: an INLINED call's result assigned to a local owns a frame
+  home (8 bytes), even when the local is never read (OSReset.c `rc = CallResetFunctions(1);`: 48 -> 56)
+  and when it is converted on assignment (THPDec_draw.c `seglen = SegLen(dec);` with `int SegLen`,
+  `u16 len = SegLen(dec)`: 56 -> 64). A non-inline call's dead result (`rc = OSDisableInterrupts();`)
+  owns none. So a frame a word or two short of retail's next to a small read helper is a missing
+  inline helper before it is a missing local.
+- GC/1.3.2 first-definition copy: when a named local is defined from a call result, its FIRST definition
+  lowers as `mr r0,r3 ... mr r4,r0` (the copy into a pass-1 web does not coalesce); later definitions
+  coalesce (`mr r4,r3`). If retail shows that copy at only one of many `x = f(...)` sites, the variable
+  whose first definition sits there is the one used at all of them (sasnd_core.c fn_80065F34: one `n`
+  for every DVDReadPrio length instead of `len` + `n`).
+
+
+## Round 15 laws (lane c2, 2026-12-20)
+- Order of `IRO_SplitLifetimes` temporaries: the pass walks `IRO_FirstVar`, which `IRO_FindAllVars` fills in order
+  of FIRST APPEARANCE of each variable in the linear IR (not declaration order). Each split range gets a new
+  temporary in that order, so among split webs the variable that appears first gets the highest number and claims
+  first. _prolog.c fn_1_95C: retail's parts-loop order (base r29, name r28, i r27) needs the parts base to be the
+  second range of a variable that appears before `name`; only the arena-size variable qualifies (belog, GC/2.5).
+- Which objects number above which (GC 2.x belog, descending numbers colour first): named locals (lowest) <
+  IRO_SplitLifetimes ranges < loop strength-reduction walkers < IRO_ScalarizeClassDataMembers temporaries (struct or
+  array locals, before IRO_FindLoops) < IroLinearForm value temporaries < front-end inline objects (inlined locals,
+  then parameter copies, in expansion = source order). A loop counter can only sit between an earlier inline's
+  objects and the loop's walkers as a scalarized struct/array member (sel.c fn_10_AE14).
+- GC/1.2.5n frame homes, applied (THPDec_draw.c fn_8003C1A4): one inlined status handler whose result is assigned
+  (`r = SkipAppSegment(dec); if (r != 0) goto failed;`) gives the 8 bytes that SegLen + SkipSegment gave. A void
+  inline helper gives none (22 rows), so the home really is the assigned result.
+
+## Round 15 laws (lane c3, 2026-12-20)
+- An inline function's body is branch-optimized before the IR optimizer (mweppc CInline.c CInline_GenFunc ->
+  COpt_SimpleOptimizer). That covers functions declared `inline` and, under `-inline auto`, every function of at most
+  30 statements (CInline_IsSmallFunction; locals at most 1024 bytes), and the out-of-line copy is compiled from the
+  same statements. Other functions get that jump chaining only after IRO (COpt_Optimizer). It shows in loop layout:
+  when an if/else sets up a `for`/`while`, the chained arms jump straight to the loop test, IRO_FindLoops finds no
+  single predecessor to reuse and appends the preheader at the END of the function (CreatePreHeader with no
+  fall-through predecessor), plus a `b` around it after the loop. Without the pre-IRO chaining the if/else join is the
+  reused preheader and the hoisted invariants sit just before the loop. So a loop-invariant block placed after the
+  loop, reached from both arms, means the function was an inline candidate (effect_car.c fn_1_6FFA0: `inline`, 0
+  lines; plain 19; dropping statements until the body has 30 flips it too).
+
+### Reading a unit's inline regime from retail: emitted copies of expanded helpers (movie_module, GC/1.3.2)
+
+Under automatic inlining (`-inline auto[,deferred]`) a function that MWCC expands at every call site is still emitted
+out of line, `static` or not. A function written `inline` (with `-inline noauto` or any other setting) that ends up
+unreferenced is not emitted, `static` or not. So a retail unit whose expanded helpers all keep an out-of-line copy
+was built with automatic inlining, and one whose expanded helpers have no copy used `inline` functions (macros). Measured
+over every Sofdec SFD/MWSFD/SFX unit (round 15, lane c5): under `-inline noauto,deferred` with `inline` written on
+exactly the functions retail expands, every caller's code matches, and the only remaining difference is each helper's
+missing out-of-line copy (sfd_ply 21 helpers, sfd_adxt 18, sfd_buf 12, ... in 20 SFD/MWSFD units; sfx_lib 2, sfx_zmv 2).
+The seven `-inline noauto` units (sfd_hds, sfd_mps, sfd_mpv, mwsfdcre, mwsfdply, mwsfdsvr, sfx_cnv) have no copy of any
+expanded helper. Use this before proposing a library-wide inline setting: a setting that the retail bytes of half the
+library contradict is not the library's setting.
+
+Limit (round-15 critic, crit15 #79): the test only reads units that HAVE copies. The absence of copies decides
+nothing: a matching build of a file with no copies has none by construction, and a `static inline` helper is equally
+absent under `-inline auto`. To decide a no-copy unit, look for retained calls instead: if retail CALLS a small
+same-file plain function that automatic inlining would expand (checked both in the present order with deferred code
+generation and with the source in retail order without it), auto inlining was off for that file (the camera_c.c
+test, C81; applied to six Sofdec files in C82).
+
+## Round 16 laws (lane k6, 2026-12-20)
+- A helper's parameter that only carries caller state is itself an inline object. sel.c fn_10_AE14's tail helper took
+  the old cursor value as a parameter (`tail(cursor, dir, cursor->unk_90)`); its copy was a front-end inline object
+  numbered above every IRO temporary and claimed r24 first, so the port counter of the loop BEFORE the call lost its
+  place (34 rows; a one-field struct carrier was needed). Retail carries the helper body twice (fn_10_AB98 is the same
+  step with a zero move: the same 120-opcode sequence, registers differ): with one shared helper `step(cursor, dir)` and `old`
+  kept in the caller's own local, both functions match with a plain counter under every declaration order. Before
+  steering numbering around a helper, look for its other expansions in retail (same instruction run in another
+  function) and give the helper the signature that fits all of them.
+- Reading an allocation in another binary (F-Zero AX): a pointer walker that starts with `lis; addi rW,...` directly
+  into its own register is a strength-reduction shadow (a compiler temporary of `array[i]` indexing). A named pointer
+  local initialised with a constant address never coalesces with the address temporary (`addi rT; mr rW,rT`;
+  belog: "kept apart: both virtual, not both temporaries"). With the shadows identified, a value coloured BEFORE them
+  was a temporary too. That says only that the value was some compiler temporary, not which construct made it
+  (an inline return value, a cast temporary, a struct carrier): owner ruling C84 does not count such an allocation
+  fact as two-game evidence for a helper (accessory_b.c Check's item stays a marked carrier).
+- The round-15 sentence above that a loop counter "can only sit between an earlier inline's objects and the loop's
+  walkers as a scalarized struct/array member (sel.c fn_10_AE14)" holds for the helper as it was then written; the
+  first law of this section removes the need for it in fn_10_AE14.
+
+## Round 18 laws (lane x18b, 2026-12-20)
+- A callee that returns `s16`/`s8` hands back an unextended register: the caller extends it where each use needs an
+  int, not at the call. With a same-type local (`s16 item = f()`) the extensions are separate operations, so a use
+  inside an inner loop becomes that loop's hoisted invariant (`EXTSH rT,item` in the preheader). FindLoops creates
+  such an invariant as an IR temporary while it processes the inner loop, before it strength-reduces the outer loop,
+  so the temporary is numbered above the outer loop's array walkers and is coloured before them. accessory_b.c
+  Check's item (r29, between outer_count and the walkers) was exactly that: the file declared fn_1_6B48 as returning
+  s32 (the definition returns s16) and fn_1_8CAF4 as `(s16, u32)` (the definition takes `(u32, s32)`), which turned
+  the extension into the assignment's own narrowing of a named local, numbered below the walkers. The k6 sentence
+  above ("stays a marked carrier") is superseded: the AX allocation fact was this invariant, not a helper.
+- Whether the test before the inner loop shares that extension depends on how it reads the value. `item = f();
+  if (item == K)` reads item, so IRO CSE turns `(int)item` into one temporary created after FindLoops and shared with
+  the inner loop (numbered below the walkers again); `if ((item = f()) == K)` tests the assignment's value, which is
+  not a read of item, and the inner loop keeps its own invariant. A 32-bit local of the same call (`s32 id = f()`)
+  is extended once, right after the call (accessory_b.c CheckDisp; an `s16 id` there is extended lazily at its first
+  use, 415 rows).
+- Before steering a narrow value's register, compare the file's prototype of its source with the definition: the
+  return width decides where the extensions are.
+
+## Round 19 laws (lane h19d, 2026-12-20)
+- What keeps `x = constant` from being propagated (mweppc IroPropagate.c IsPropagatable, GC 2.x): the assignment's
+  type, which is its lvalue's type, must be the variable's own Type object. A plain `x = ...` (also `*&x = ...`)
+  always passes, so the constant reaches every use. An unfolded `ETYPCON` only delays this to the second pass after
+  loop motion: an inlined pointer cast, or a `static T *const` object with a constant initializer (CExpr_RewriteConst
+  rewrites each read to a cast of the constant). The lvalues that fail are an inlined out-parameter `*mtx` with
+  `mtx = &x` (the helper's pointee type, even when x and the parameter share a typedef), a cast lvalue
+  `(T *)x = ...` (a CodeWarrior extension) and a struct or union member at offset 0. All three are devices. An
+  absolute object `T obj : addr;` keeps x through the optimizer, but back-end code motion folds `addi x, lis, 0` into
+  the `lis` temporary (28 rows in rob.c). Do not look for a declaration that does it.
+- Observed in one function, not a general law: in rob.c fn_1_92554 the constant base that retail keeps loop-wide in a
+  register coloured AFTER a split variable (p r20, locked-cache base r21, walkers r22-r24) was the operand of an asm
+  kernel on a named local. The same need is documented at one other kernel site (coli.c fn_1_18784, in the kernel's
+  header), and motasglist_b fn_1_433E0 takes its base the same way through a local `mtxA = MTXA`. The asm use stops
+  both propagation and lifetime splitting, as in mathutil_mtxA_set_translate_at.h. The rest is the order among named
+  locals. A walker that two loops share has two ranges and is split into temporaries numbered above every named
+  local. Declared in each loop's own block, it keeps one range and stays a named local, numbered below
+  function-scope locals. fn_1_92554: the kernel mathutil_mtxA_get_translate_vec on a function-scope `f32 *mtx`
+  set in each loop header, with per-loop r/prev/w, is exact. With shared walkers it is 50, with mtx set once before
+  the loops 33, set by a statement before each loop 8, and declared per block 34-90.
