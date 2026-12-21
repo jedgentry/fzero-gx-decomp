@@ -1,5 +1,5 @@
 #include "types.h"
-
+/* CRI build configuration (owner decision C80): built with -inline auto,deferred (units.json extra_cflags). Evidence: the CC0 MK Deception decomp (a later CRI Sofdec) builds its cftfx.c with exactly -inline auto,deferred; cftcoladj.c and cftyp422_ppc.c use the base -inline auto (with deferred they differ by 1080 and 4256 objdump lines). Without it 1690 objdump lines differ here (the functions also come out in the reverse order, see below). */
 typedef unsigned char CFTConvTable[256];
 
 typedef float CFTMtx3D[3][3];
@@ -191,7 +191,7 @@ void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height) {
 /* fn_12_3DF08, from the CC0 MK Deception decomp (cftfx.c) */
 
 
-void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destination) {
+void fn_12_3DF08(CFTYcc420Planar *source, CFTArgb8888Output *destination) {
     s32 block_y;
     s32 block_x;
     s32 width_in_blocks = destination->width / 4;
@@ -244,7 +244,7 @@ void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destina
 
 typedef float CFTArgbTable[3][256][4];
 
-u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table) { s32 rewind;
+u32 fn_12_3DCF0(CFTYcc420Planar *source, CFTArgb8888Output *destination, u8 *table) { s32 rewind;
     s32 output_skip;
     const u8 *y = source->y;
     const u8 *row4;
@@ -321,24 +321,13 @@ typedef struct MovieDst {
     s32 width;
 } MovieDst;
 
-/* WARNING: compiler-diff device, not original code: helper used at one of two equal sites, so that its locals get
- * their own registers; written out here 54 diff lines, 34 in the best body without it; at both sites 72 */
-static inline void cftPackHighPair(const u32 *table, u32 high, u32 low, u32 *output) {
-    u32 low_entry;
-    u32 high_entry;
-
-    low_entry = *(const u32 *)((const u8 *)table + low);
-    high_entry = *(const u32 *)((const u8 *)table + high);
-    output[1] = (high_entry & 0xFFFF0000) | (low_entry >> 16);
-}
-
 /* Packs the luma of every 4x4 pixel block through a table of 32-bit entries: the high halves go to the first 32 bytes
  * of the GX RGBA8 tile (alpha, red) and the low halves to the second 32 bytes (green, blue). */
-void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, const u32 *table) {
+void fn_12_3DBE0(CFTYcc420Planar *source, MovieDst *destination, u32 *table) {
     s32 width;
     u32 offset3;
-    s32 x;
     u32 a;
+    s32 x;
     u32 b;
     s32 y;
     s32 height;
@@ -346,85 +335,91 @@ void fn_12_3DBE0(const CFTYcc420Planar *source, const MovieDst *destination, con
     const u8 *luma;
     u32 *output0;
     u32 *output1;
-    /* WARNING: compiler-diff device, not original code: one-field carriers and their dead zero values; as plain s32
-     * 74 diff lines, without the zeros 18. Measured 2026-12-15 (the earlier note, "shift of output_skip too early",
-     * was wrong for this body): the row end `y = y - y_step + rewind` is retail's form (`subf r3,y_step,y;
-     * add y,r3,rewind`, the sum goes through a temporary in r3). With plain s32 or u32 locals that expression flips the
-     * whole allocation (90 to 125 lines: y_step and rewind land in r0 and r3, caller-saved registers); the two-statement form
-     * `y -= y_step; y += rewind;` keeps the allocation but writes the difference back into y's register (4 lines).
-     * Not changed by: types of the three values, a local for the stride, word steps on a u32 pointer, the sum through
-     * a/b/pixels/the four indexes/row/x as the temporary, zeros on plain locals, a parameter copy. One local struct
-     * with the three fields behaves exactly like the three one-field carriers (right allocation; 14 to 18 lines without
-     * the zeros, 2 with them), so what the carriers supply is struct-field numbering, and the zeros fix the claim order
-     * of r26..r28. Nothing here says the original had a struct.
-     * Likely original (2026-12-16): r27 and r26 are `(stride >> 2) << 2` and `<< 4` (clrrwi, extlwi), the byte steps of
-     * a `const u32 *` luma pointer stepped by `y_step = source->y_stride / sizeof(u32)` (`luma += y_step;`, `luma =
-     * luma - y_step * 4 + 1;`, `luma = luma - y_step + y_step * 4;`), with `output0 += output_skip * 4` for
-     * output_skip = stride - width, the form of the CC0 MK Deception sibling cnvStaticYcc420plnToA256V. All three steps
-     * are then compiler temporaries and no carrier or zero is needed: 9 words, only a rotation of r26..r28 (ours y4 r28,
-     * y16 r27, skip r26; retail skip r28, y4 r27, y16 r26). Declaration order, initialisation order, tail statement
-     * order, step types, loop form, a dead `low` temporary, an inlined body helper and named byte steps (25-30 words)
-     * do not rotate it; the mweppc IR log does not reproduce this function under any 2.x build. */
-    struct { s32 value; } output_skip;
-    struct { s32 value; } y_step;
-    struct { s32 value; } rewind;
+    /* Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The set-up of
+     * y_step and rewind is a stand-in: the aligned stride is computed twice and rewind is built in two steps with a
+     * redundant `& ~15`, shaped so the optimizer creates the three values in retail's order; spellings with the same
+     * meaning differ (`& ~0xF` 0 lines, `& 0xFFFFFFF0` 18), so the original form is unknown (critic review, round 11).
+     * REVIEW NOTE (inferred): the three loop steps are plain locals. Their registers (output_skip r28, y_step r27,
+     * rewind r26) follow from the optimizer step that makes each value (GC/1.3.2 allocator capture,
+     * tools/capture/capture_native.py, 2026-12-19): `output_skip * 4` in the row-block tail is a loop invariant and is
+     * hoisted first; y_step repeats the expression of rewind's first value, so it becomes a common subexpression next;
+     * rewind's scaled value is a second live range of rewind and is split off last. Retail needs that order.
+     * Measured (diff lines): rewind in one statement, `(stride << 2) & ~15` or `y_step * 4`, 78; `rewind = rewind * 4`
+     * or `rewind << 2` (folded into its uses) 18; y_step before rewind's first value 76; the stride in a local 102;
+     * output_skip scaled in its definition 66; `x` declared before `a` 98. This replaces one-field struct carriers with
+     * dead zero stores, which were a compiler-diff device. */
+    s32 output_skip;
+    s32 y_step;
+    s32 rewind;
     u32 pixels;
     u32 offset1;
     u32 offset0;
     u32 offset2;
+    /* REVIEW NOTE (inferred): the first pair (output0[1]) goes through two named temporaries; the second pair (output1[1])
+     * reuses a and b. Measured 2026-12-19: the same statements through a static inline helper, a macro or a block with
+     * these two locals give identical code; reusing a and b at both sites is 54 diff lines, named temporaries at both
+     * sites 96 (with the packed words built in b: 62). Only the first pair's temporaries are needed, so they are plain locals here (no helper). */
+    u32 low_entry;
+    u32 high_entry;
 
-    output_skip.value = 0;
-    y_step.value = 0;
-    rewind.value = 0;
     width = destination->width / 4;
-    b = source->y_stride;
     output0 = (u32 *)destination->data;
     luma = source->y;
     height = destination->height / 4;
     output1 = output0 + 8;
-    y_step.value = b & ~3;
-    rewind.value = (b << 2) & ~15;
-    output_skip.value = (destination->stride - destination->width) << 4;
+    output_skip = destination->stride - destination->width;
+    rewind = source->y_stride & ~3;
+    y_step = source->y_stride & ~3;
+    rewind = (rewind << 2) & ~15;
 
     for (y = 0; y < height; y++) {
         for (x = 0; x < width; x++) {
             for (row = 0; row < 4; row++) {
                 pixels = *(const u32 *)luma;
-                luma += y_step.value;
+                luma += y_step;
                 offset0 = (pixels >> 22) & 0x3FC;
                 offset1 = (pixels >> 14) & 0x3FC;
                 offset3 = (pixels << 2) & 0x3FC;
                 offset2 = (pixels >> 6) & 0x3FC;
                 b = *(const u32 *)((const u8 *)table + offset0);
                 a = *(const u32 *)((const u8 *)table + offset1);
-                output0[0] = (b & 0xFFFF0000) | (a >> 16);
-                cftPackHighPair(table, offset2, offset3, output0);
+                /* REVIEW NOTE (inferred): each packed word is built in b and then stored. Measured 2026-12-19 (GC/1.3.2 allocator
+                 * capture): at the last pair this keeps `b = table[offset3]` in b's own live range instead of forwarding the
+                 * load into the store expression, so the load from offset2 is scheduled first and offset3 keeps r11 as in
+                 * retail. Storing the expression directly is 8 diff lines (loads swapped), building the word in a instead of
+                 * b 16 to 26; the other three sites compile the same either way and use the same form. */
+                b = (b & 0xFFFF0000) | (a >> 16);
+                output0[0] = b;
+                low_entry = *(const u32 *)((const u8 *)table + offset3);
+                high_entry = *(const u32 *)((const u8 *)table + offset2);
+                b = (high_entry & 0xFFFF0000) | (low_entry >> 16);
+                output0[1] = b;
                 output0 += 2;
                 a = *(const u32 *)((const u8 *)table + offset0);
                 b = *(const u32 *)((const u8 *)table + offset1);
-                output1[0] = (a << 16) | (b & 0xFFFF);
+                b = (a << 16) | (b & 0xFFFF);
+                output1[0] = b;
                 a = *(const u32 *)((const u8 *)table + offset2);
-                /* WARNING: compiler-diff device, not original code: volatile view keeps the order of the two table
-                 * loads; plain load 8 diff lines */
-                b = *(const volatile u32 *)((const u8 *)table + offset3); /* fzgx-allow: S2 volatile view keeps the verified load order */
-                output1[1] = (a << 16) | (b & 0xFFFF);
+                b = *(const u32 *)((const u8 *)table + offset3);
+                b = (a << 16) | (b & 0xFFFF);
+                output1[1] = b;
                 output1 += 2;
             }
             output0 += 8;
             output1 += 8;
-            luma -= rewind.value;
+            luma -= rewind;
             luma += 4;
         }
-        output0 = (u32 *)((u8 *)output0 + output_skip.value);
-        output1 = (u32 *)((u8 *)output1 + output_skip.value);
-        luma = luma - y_step.value + rewind.value;
+        output0 += output_skip * 4;
+        output1 += output_skip * 4;
+        luma = luma - y_step + rewind;
     }
 }
 
 
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
-/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other C unit of movie_module
- * (79 units). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
+/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other CRI unit of movie_module
+ * (78 units; _prolog.c is the REL's own code and is built without it). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
  * stmw/lmw and none saves them with individual stw or _savegpr; functions saving 1-4 GPRs use stw (MWCC's threshold
  * under this flag). In this file: 4 stmw functions (6-11 registers: fn_12_3D968, fn_12_3DBE0, fn_12_3DCF0,
  * fn_12_3E09C) and 2 functions saving 1-2 registers with stw (fn_12_3D740, fn_12_3DF08).

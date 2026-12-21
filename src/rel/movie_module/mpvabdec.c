@@ -189,7 +189,9 @@ static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
     return lookahead << 1;
 }
 
-/* WARNING: compiler-diff device, not original code: `#pragma always_inline on` only makes MWCC expand the four helpers
+/* Note (owner decision 2026-12-19: a plain note, not a device): the four helpers below are real inline functions in the original (their registers come from
+ * compiler-named inline temporaries that no C spelling can declare; see the 2026-12-19 measurements below). Which
+ * setting expanded them is unknown; `#pragma always_inline on` stands in for it. It only makes MWCC expand the four helpers
  * below (they exceed its default inline_max_size and inline_max_total_size), which this reconstruction needs. Without it
  * MPVABDEC_NintraBlock is 43 instructions instead of 4390 and MPVABDEC_IntraBlockDc11 differs too (7870 lines). It
  * replaces the earlier pair `inline_max_size(100000)` + `inline_max_total_size(100000)` with the same output, measured
@@ -200,12 +202,38 @@ static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
  * CC0 MWCC source) and reproduces this file without the pragma; added to the 33 other files with this file's
  * flags it changes nothing, because none of them has an inline function over the limits. That moves the same
  * steering into the build without evidence that CRI used it, so the pragma stays where it can be seen.
+ * Measured 2026-12-19: `-inline always` added to all 80 movie_module units breaks four files that carry no inline
+ * pragma (mwsfdsfx.c, sfd_adxt.c, sfd_con.c, sfd_ply.c: 13 functions), so the original build had the default limits
+ * there and the bypass was local to this file; `-inline auto,level=1..7` leaves the helpers unexpanded.
  * Measured 2026-12-14: writing the helpers out inside MPVABDEC_NintraBlock with the file's own macros
  * (MPV_PEEK_BITS, MPV_CONSUME_BITS, jumps for the early returns) and no pragma gives retail's prologue and frame
  * but other registers (about 7800 differing lines); merging only DecodeNonIntraAC into the caller, with the
  * pragmas, is 7859. Retail keeps more temporaries alive than a hand-merged body does, which the parameter copies of
  * a separate inline function explain; so the helpers are real functions in the original and only their expansion
- * needs a reason. None of the permitted reference decompilations uses always_inline in game or middleware source, so there is no evidence that the original did. */
+ * needs a reason. None of the permitted reference decompilations uses always_inline in game or middleware source, so there is no evidence that the original did.
+ * Measured 2026-12-19: the size limits apply per caller (CInline.c of the CC0 MWCC source halves inline_max_size, 512, while
+ * the caller's expanded size exceeds inline_max_total_size, 7000), so in MPVABDEC_IntraBlockDc11 even the one-line
+ * mpvabdec_AlignEscapeLookahead is not expanded without the pragma; writing `peek << 1` there instead leaves 22 lines
+ * (r12/r29 swapped between the shifted lookahead and the escape value; a copy, a two-step local, a top-level local in any
+ * position, the shift in the macro argument: all the same). Without the pragma GC/1.3 matches Dc11 and IntraBlock but not
+ * NintraBlock (4372 lines); 1.3.2r, 2.0, 2.5-2.7 behave like 1.3.2; 1.2.5n, 2.0p1, 2.0p2 change all three; no -O level or
+ * -opt switch helps.
+ * Measured 2026-12-19 (CInline.c, irolog GC_2_6): with the default bottom-up inlining the halving runs until
+ * inline_max_size is 1 for a caller over 7000, so no inline helper of any size expands in either caller, and no driver
+ * option sets the two limits. In Dc11 the helper only routes `peek << 1` through an inline return temporary, which
+ * expression propagation forwards into the first use and keeps for the second; plain C saying that matches Dc11.
+ * Calling the three helpers from NintraBlock directly is 1463 lines even with the pragma.
+ * Measured 2026-12-19 with patched builds of the CC0 MWCC source (GC_2_6, which reproduces this file): the order in
+ * which the inliner creates a helper's locals does not matter (creating them in source order instead: same bytes).
+ * What matters is that it names every expanded local, parameter copy and return temporary as a compiler temporary
+ * (`@N`), and the code generator (CodeGen.c allocate_local_vregs) numbers such locals after all named ones, in the
+ * front-end temporary window; giving them ordinary names instead changes 4322 of NintraBlock's 4390 instructions. A
+ * hand merge with every parameter copy and return temporary written out is 7862 lines. C cannot declare a temporary
+ * (`$x` is rejected, `@` is not an identifier), so no macro or merged spelling reaches these bytes: the helpers are
+ * real inline functions and only their expansion needs a setting. `#pragma inline_bottom_up off` with an inline depth
+ * of 3 or more (`-inline auto,level=3`, or `inline_depth(4)`) also gives 0 lines (top-down inlining has no size check
+ * at an explicit depth), but bottom-up inlining is on by default and only that pragma turns it off, so it is not a
+ * removal. The original's inline setting remains unknown. */
 #pragma always_inline on
 static inline void mpvabdec_DecodeFirst(MPVABDECContext* ctx,
                                       MPVABDECBlock* block, u32 initial_buffer,

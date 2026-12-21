@@ -1,6 +1,6 @@
 #include "sofdec/sfx.h"
 #include "types.h"
-
+/* Build configuration (owner ruling C82, docs/DEVICE_DECISIONS.md): this file's CRI build setting is -inline noauto (units.json extra_cflags), the class of camera_c.c under C81; the other SFX units use the base -inline auto. Without it 5265 objdump lines differ (fn_12_C60, fn_12_132C, fn_12_13D0 and fn_12_1F84 are expanded into their callers). Round 14: the CC0 Shadow the Hedgehog decomp (another game's CRI Sofdec, GC/2.7) builds its SFX conversion file (sfxcnv.c) with -inline noauto and its other SFX files with automatic inlining, the same split as here with this same value. The CC0 MK Deception decomp (a later version) spreads SFX conversion over five files with base flags and no pragma here; dont_inline around the four callees does not match (2335 lines). Two decomps, two mechanisms; neither is CRI's source. Round 15 (critic review): retail calls fn_12_8E4, fn_12_A5C and other small same-file functions that automatic inlining expands into fn_12_D38, fn_12_D60, fn_12_13D0, fn_12_147C and fn_12_21C8 (the callees sit at lower addresses, so non-deferred auto in the file's own order expands them, and auto,deferred does the same). Auto inlining was off for this file: a setting, not a C shape. Round 15: GX's SFX shows two inline regimes: sfx_lib and sfx_zmv keep out-of-line copies of the helpers they expand (automatic inlining), while sfx_cnv's expanded helpers have none. */
 typedef struct Sig_fn_12_748_MovieModule {
     u8 pad_00[0x4];
     s32 mode;           /* 0x04 */
@@ -225,8 +225,8 @@ extern void fn_12_3D730();
 extern void fn_12_3D734();
 extern void fn_12_3D73C();
 extern u32 fn_12_308C(void);
-extern u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table);
-extern void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destination);
+extern u32 fn_12_3DCF0(CFTYcc420Planar *source, CFTArgb8888Output *destination, u8 *table);
+extern void fn_12_3DF08(CFTYcc420Planar *source, CFTArgb8888Output *destination);
 extern void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height);
 extern void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output);
 extern void fn_12_21C8(SFXHandle *handle, SFXFrameInfo *frame, void *output);
@@ -728,8 +728,8 @@ void fn_12_13D0(u32 arg0, struct fn_12_13D0_Arg1 *arg1, u32 arg2) {
     fn_12_132C( (void *)(u32)(arg0), (void *)((u32)arg1), (void *)(u32)((arg2 + (loc_C[0] << 1))));
 }
 
-/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other C unit of movie_module
- * (79 units). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
+/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other CRI unit of movie_module
+ * (78 units; _prolog.c is the REL's own code and is built without it). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
  * stmw/lmw and none saves them with individual stw or _savegpr; functions saving 1-4 GPRs use stw (MWCC's threshold
  * under this flag). In this file: 8 stmw functions (5-7 registers) and 5 four-or-fewer register functions with stw.
  * So the CRI Sofdec objects were built with lmw/stmw on. */
@@ -1157,23 +1157,30 @@ case 257:
     }
 }
 
-// 0x00001F84..0x000023CC
-
-
-
-
-
-
-void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output)
+static inline s32 sfxcnv_IsCnvUpHalf(SFXHandle *handle)
 {
-    s32 guard;
-    CFTYcc420Planar second_source;
-    CFTArgb8888Output second_destination;
-    CFTArgb8888Output destination;
+    switch (handle->composition_mode) {
+    case 0x11:
+    case 0x31:
+    case 0x41:
+    case 0xF1:
+    case 0x1001:
+        return 0;
+    case 0x21:
+    case 0x101:
+        return 1;
+    default:
+        fn_12_309C( 0, 0, ("E201312: sfxcnv_IsCnvUpHalf : compo is invalid."));
+        return 0;
+    }
+}
+
+static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFrameInfo *frame, void *output, s32 use_table)
+{
     CFTYcc420Planar source;
-    s32 flag;
-    s32 half;
-    s32 quarter;
+    CFTArgb8888Output destination;
+    const CFTArgbTable *table;
+    s32 err;
 
     source.y = frame->y.pixels;
     source.cb = frame->cb.pixels;
@@ -1184,51 +1191,65 @@ void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output)
 
     destination.plane.pixels = output;
     destination.plane.width = frame->field_44;
-
-    switch (handle->composition_mode) {
-    case 0x11:
-    case 0x31:
-    case 0x41:
-    case 0xF1:
-    case 0x1001:
-        flag = 0;
-        break;
-    case 0x21:
-    case 0x101:
-        flag = 1;
-        break;
-    default:
-        fn_12_309C(0, 0, "E201312: sfxcnv_IsCnvUpHalf : compo is invalid.");
-        flag = 0;
-        break;
-    }
-
-    if (flag == 1) {
+    if (sfxcnv_IsCnvUpHalf(handle) == 1) {
         destination.plane.height = frame->field_48 / 2;
-    }
-    else {
+    } else {
         destination.plane.height = frame->field_48;
     }
 
     if (handle->output_pitch == 0) {
         destination.plane.pitch = frame->y.width * 4;
-    }
-    else {
+    } else {
         destination.plane.pitch = handle->output_pitch;
     }
 
-    guard = 0;
-    (void) guard;  /* fzgx: keeps the web at its definition */
+    /* REVIEW NOTE: retail loads 0 into a register and compares it with 1 before each converter call
+     * (`li r3,0; cmpwi r3,1; beq`) in this helper's two callers, so the original tested a value that is
+     * always 0 here; MWCC 1.3.2 does not fold the test. An error code is inferred from the shape; the
+     * name and meaning are not known. Without the test fn_12_21C8 is 540 diff lines off. */
+    err = 0;
+    if (use_table == 1) {
+        table = (const CFTArgbTable *)handle->work_buffers[0];
+    } else {
+        table = 0;
+    }
+
     if (frame->field_74 == 1) {
-        if (guard != 1) {
-            fn_12_3D144(&source, &destination);
+        if (table != 0) {
+            if (err != 1) {
+                fn_12_3CB74(&source, &destination, table);
+            }
+        } else {
+            if (err != 1) {
+                fn_12_3D144(&source, &destination);
+            }
+        }
+    } else {
+        if (table != 0) {
+            if (err != 1) {
+                fn_12_3CB74(&source, &destination, table);
+            }
+        } else {
+            if (err != 1) {
+                fn_12_3D144(&source, &destination);
+            }
         }
     }
-    else {
-        if (guard != 1) {
-            fn_12_3D144(&source, &destination);
-        }
-    }
+}
+
+// 0x00001F84..0x000023CC
+
+/* The first half is the normal conversion without a table, the second half converts the alpha plane.
+ * REVIEW NOTE: the call of the inline is inferred: retail's first half is that inline's code with use_table 0,
+ * instruction for instruction (the CC0 MK Deception decomp's alpha converter repeats the same set-up). */
+void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output)
+{
+    CFTYcc420Planar second_source;
+    CFTArgb8888Output second_destination;
+    s32 half;
+    s32 quarter;
+
+    sfxcnv_CnvNormalYcc420plnToArgb8888(handle, frame, output, 0);
 
     half = (frame->y.width * frame->y.height) / 2;
     quarter = half;
@@ -1265,24 +1286,6 @@ void fn_12_1F84(SFXHandle *handle, SFXFrameInfo *frame, void *output)
 
 
 
-
-static inline s32 sfxcnv_IsCnvUpHalf(SFXHandle *handle)
-{
-    switch (handle->composition_mode) {
-    case 0x11:
-    case 0x31:
-    case 0x41:
-    case 0xF1:
-    case 0x1001:
-        return 0;
-    case 0x21:
-    case 0x101:
-        return 1;
-    default:
-        fn_12_309C( 0, 0, ("E201312: sfxcnv_IsCnvUpHalf : compo is invalid."));
-        return 0;
-    }
-}
 
 static inline void SFX_MakeTable(SFXHandle *handle, SFXFrameInfo *frame, s32 compo)
 {
@@ -1333,64 +1336,6 @@ static inline void SFX_MakeTable(SFXHandle *handle, SFXFrameInfo *frame, s32 com
             table[i] = 255;
         }
         break;
-    }
-}
-
-static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFrameInfo *frame, void *output, s32 use_table)
-{
-    CFTYcc420Planar source;
-    CFTArgb8888Output destination;
-    const CFTArgbTable *table;
-    s32 err;
-
-    source.y = frame->y.pixels;
-    source.cb = frame->cb.pixels;
-    source.cr = frame->cr.pixels;
-    source.y_stride = frame->y.width;
-    source.cb_stride = frame->cb.width;
-    source.cr_stride = frame->cr.width;
-
-    destination.plane.pixels = output;
-    destination.plane.width = frame->field_44;
-    if (sfxcnv_IsCnvUpHalf(handle) == 1) {
-        destination.plane.height = frame->field_48 / 2;
-    } else {
-        destination.plane.height = frame->field_48;
-    }
-
-    if (handle->output_pitch == 0) {
-        destination.plane.pitch = frame->y.width * 4;
-    } else {
-        destination.plane.pitch = handle->output_pitch;
-    }
-
-    err = 0;
-    if (use_table == 1) {
-        table = (const CFTArgbTable *)handle->work_buffers[0];
-    } else {
-        table = 0;
-    }
-
-    if (frame->field_74 == 1) {
-        if (table != 0) {
-            if (err != 1) {
-                fn_12_3CB74(&source, &destination, table);
-            }
-        } else {
-            if (err != 1) {
-                fn_12_3D144(&source, &destination);
-            }
-        }
-    } else {
-        if (table != 0) {
-            if (err != 1) {
-                fn_12_3CB74(&source, &destination, table);
-            }
-        } else {
-            if (err != 1) {
-                fn_12_3D144(&source, &destination);
-            }
-        }
     }
 }
 

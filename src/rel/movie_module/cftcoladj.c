@@ -1,6 +1,6 @@
 #include "types.h"
-/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other C unit of movie_module
- * (79 units). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
+/* Build setting, not a device: this unit is built with -use_lmw_stmw on, like every other CRI unit of movie_module
+ * (78 units; _prolog.c is the REL's own code and is built without it). Retail evidence (2026-12-04, all movie_module objects): all 113 functions that save 5 or more GPRs use
  * stmw/lmw and none saves them with individual stw or _savegpr; functions saving 1-4 GPRs use stw (MWCC's threshold
  * under this flag). In this file no function saves a GPR (fn_12_3E500 saves FPRs only), so the
  * flag does not change its code; it is kept as the module setting. So the CRI Sofdec objects were built with
@@ -69,13 +69,13 @@ extern void CFT_MakeInvConvTableCustom(CFTConvTable luma, CFTConvTable chroma_u,
 extern void cnvStaticYcc420plnToA256V(const CFTYcc420Planar *source,
                                       const CFTArgb8888Output *destination);
 
-u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table);
+u32 fn_12_3DCF0(CFTYcc420Planar *source, CFTArgb8888Output *destination, u8 *table);
 
 /* --- rel/movie_module/fn_12_3DF08.c --- */
 /* fn_12_3DF08, from the CC0 MK Deception decomp (cftfx.c) */
 
 
-void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destination);
+void fn_12_3DF08(CFTYcc420Planar *source, CFTArgb8888Output *destination);
 
 /* --- rel/movie_module/fn_12_3E09C.c --- */
 void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height);
@@ -107,7 +107,7 @@ typedef struct Matrix3 {
     f32 m[9];
 } Matrix3;
 
-void fn_12_3E394(const Matrix3 *a, const Matrix3 *b, Matrix3 *out) {
+void fn_12_3E394(Matrix3 *a, Matrix3 *b, Matrix3 *out) {
     out->m[0] = a->m[0] * b->m[0] + a->m[1] * b->m[3] + a->m[2] * b->m[6];
     out->m[1] = a->m[0] * b->m[1] + a->m[1] * b->m[4] + a->m[2] * b->m[7];
     out->m[2] = a->m[0] * b->m[2] + a->m[1] * b->m[5] + a->m[2] * b->m[8];

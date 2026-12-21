@@ -1,6 +1,22 @@
 #include "types.h"
 #include "sofdec/mpvidct_ppc.h"
-
+/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): built with GC/2.5 (units.json mw_version;
+ * 2.6 and 2.7 give the same object), while every other CRI unit of movie_module is built with GC/2.0 (configure.py).
+ * Owner ruling C83 (docs/DEVICE_DECISIONS.md), the class of C76. Under GC/2.0 (also 1.3.2 and 1.3.2r)
+ * DCT_FsriInitScanTbl's loop, unrolled twice, stores destination[i] before it loads source[i + 1] (4 objdump lines);
+ * 2.5, 2.6 and 2.7 hoist the load, and only because `source` points to const (without const 2.5 and 2.7 give the 2.0
+ * order). The back-end log (tools/capture/belog.py, round-15 follow-up) shows why: GC/2.0 adds a `memory (may alias)`
+ * dependence edge from the stb of destination[i] to the lbz of source[i + 1] once the const parameter pointer has been
+ * advanced (strength reduction gives it an `addi rN,rN,2` definition on the loop's back edge). While the base is
+ * still the parameter itself (straight-line code) GC/2.0 keeps the const pointer distinct, and GC/2.5 keeps it
+ * distinct through the advanced pointer too; the two PCode listings are otherwise the same up to scheduling. The CC0
+ * mweppc compiler source agrees (Alias.c gather_instruction_alias/is_address_load; GC/2.5 rewrote that code).
+ * Retail's pointers are parameters: retail uses r3 and r4 as received and advances them with `addi`, and the only
+ * caller, mpv_bdec.c fn_12_6FEC, passes two stack arrays in an external call, so a distinct-object form does not
+ * apply. No GC/2.0 source gives retail's order; 2.0p1 and 2.0p2 are further off (792 and 687 lines), and CRI's
+ * "Patch3" build of the September 2002 compiler is not available. Tried without result under 1.3.2/2.0 (rounds
+ * 13-14): __restrict on either or both parameters, `*const` parameters, a const local copy, pointer increments, a
+ * scan-value temporary, char/u8 element types. */
 typedef struct DctFsriParams {
     s8 coded[0x28];
     s32 coded_block_pattern;

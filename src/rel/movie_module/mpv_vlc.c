@@ -1,7 +1,7 @@
 #include "types.h"
 #include "sofdec/mpv_tables.h"
 #include "sofdec/mpv.h"
-
+/* CRI build configuration (owner decision C80): built with -inline noauto,deferred (units.json extra_cflags); the other MPV units use the base -inline auto. Without the flag 6546 objdump lines differ (most in mpvvlc_InitCbpSub2). Evidence: the CC0 MK Deception decomp (a later CRI Sofdec) builds its mpv_vlc.c with exactly -inline noauto,deferred, while its other MPV files use the base -inline auto there as here; that spelling replaced our on,noauto,deferred and is identical in GFZE01, GFZJ01 and GFZP01. */
 typedef struct DivResult {
     s32 quot;
     s32 rem;

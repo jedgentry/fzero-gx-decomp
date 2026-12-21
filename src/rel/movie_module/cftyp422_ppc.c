@@ -112,7 +112,7 @@ void fn_12_3BEF0(s32 reverse, s32 lo, s32 hi, CFTArgbTable *table) {
  * The rows of a tile are read at a variable offset from the first row's pointer; the compiler turns the
  * three offsets of each plane into pointers of their own. stride, stride2 and stride3 are used by both
  * halves, in bytes for luma and in words for chroma. */
-void fn_12_3C17C(const CFTYcc420Planar *src, u8 *dst_y, register u32 *c_output, s32 width, s32 height) {
+void fn_12_3C17C(CFTYcc420Planar *src, u8 *dst_y, register u32 *c_output, s32 width, s32 height) {
     register f64 *y_output = (f64 *)dst_y;
     register const f64 *y_row;
     const u32 *cb_row;
@@ -229,7 +229,7 @@ typedef struct CFTYcc422Output {
  *   scaled-index temporaries in source order and colours them in reverse; retail's registers in
  *   these two pairs (row 1's high index in r3, row 0's in r4) need row 1's low index scaled before
  *   its high index. With `d1 |= y_lo[i]` after the store instead, 59 of 265 words differ. */
-void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_hi) {
+void fn_12_3C4A8(CFTYcc420Planar *src, CFTYcc422Output *dst, u32 *y_hi) {
     register s32 prefetch;
     u32 a;
     u32 d0;
@@ -480,7 +480,7 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
  * block, keeps the prefetch distance in a register set at entry, and has the scaled pointer steps hoisted
  * by the back end. The declaration order and the order of the five set-up statements before the loop give
  * retail's registers. */
-void fn_12_3C8CC(const CFTYcc420Planar *src, CFTYcc422Output *dst) {
+void fn_12_3C8CC(CFTYcc420Planar *src, CFTYcc422Output *dst) {
     register s32 prefetch;
     u32 *out0;
     u32 *out1;
@@ -1288,10 +1288,92 @@ static_check_row:
 
 #undef CFT_ALPHA_OFFSET
 
-/* Keep the initializer's existing deferred compilation setting local.
- * Deferring the entire file emits the assembly routines before the C
- * converters. The table definitions follow CRI CFT_version/CFT_dummy
- * and the CC0 MK Deception layout, with reverse BSS emission. */
+/* Build configuration (owner ruling C86, docs/DEVICE_DECISIONS.md): CRI built this file with deferred code
+ * generation, as its library siblings cftfx.c and mpv_lib.c (C80). Evidence: the five tables and CFT_dummy are in
+ * .bss in the exact reverse of their declaration order, the mark of deferred generation; and retail's converters
+ * (fn_12_3CB74, fn_12_3D144) are compiled C with asm statements that address the tables by a pool base laid out
+ * before they were generated (`addi r9,r8,0` survives only as a compiled reference; round 16). .rodata is the
+ * same without deferral (round 13). Where the pragma starts is not part of this: see the stand-in note below.
+ * The measurements behind this note and the stand-in follow.
+ * Measured (2026-12-20, GC/1.3.2): without the pragma the .bss
+ * follows first use (CFT_dummy first, cr_r before cr_g), so movie_module.rel fails; the whole file built with
+ * deferred inlining (`-inline deferred` or `auto,deferred`, as other CRI files are) gives retail's .bss and literal order, but emits the two
+ * asm converters first and the C functions in reverse order. The tables and the initializer compiled as a TU of
+ * their own (scratch compile, with and without deferred inlining) give the initializer's literals in a different
+ * order from retail's. Cause unknown; the table definitions follow CRI CFT_version/CFT_dummy
+ * and the CC0 MK Deception layout.
+ * Round 13: without the pragma the .bss follows the order of first reference exactly; over all 720 orders of
+ * the initializer's five table set-ups and the CFT_dummy store, only cr_r, cr_g, cb_b, cb_g, y, CFT_dummy gives
+ * retail's .bss, and that body is 6 lines off (three `addi` issued in another order); 120 declaration orders do not
+ * change it. Retail's .bss is the exact reverse of MK Deception's declaration order, the mark of deferred code
+ * generation. With the two converters written as MK Deception writes them (C functions with an `asm {}` body under
+ * `peephole off`/`scheduling off`; the compiler then builds retail's frame itself) and the file in reverse order
+ * with `-inline deferred`, function order, .bss, .rodata and every C function are exact, but deferred code generation
+ * applies the pragma state at the end of the file, so the converters lose `peephole off` (26 and 21 lines); the
+ * same under GC/2.0-2.7. In an `asm {}` body MWCC also writes `addi r9,r8,0` as `mr r9,r8` (2 lines).
+ * Round 13: without the pragma .rodata is already retail's; only the .bss order differs. Deferred code
+ * generation restores each function's scheduling, optimization level and optimizewithasm, but not its peephole
+ * setting (CC0 mweppc, CInline.h CInlineBackendOptions), so no per-function form survives it: asm bodies whose
+ * instructions are all marked as side effects (the inline assembler's own forms for that, its `scheduling off`
+ * directive, or `optimizewithasm off`) leave 14 and 10 lines, the rlwinm fusions, which the peephole makes regardless; GC/1.0-1.3 are
+ * far off. Function-level asm is never deferred, so it is emitted ahead of the deferred C functions. Retail
+ * (and MK Deception's retail) has the converters in one object with the C functions and one .rodata. Shadow
+ * the Hedgehog's CC0 reconstruction of these converters needs an uncalled stand-in for the same .bss order,
+ * and MK Deception writes the initializer as retail assembly.
+ * Round 14: without deferral no source order can work. MWCC gives an uninitialised (tentative) object its
+ * .bss offset when the first function that uses it is generated (CC0 mweppc BE_symbol.c GetDataPoolRoot), and
+ * every other tentative object at the end of the file in reverse declaration order (CInit_DefineTentativeData).
+ * Over all 120 orders of the initializer's pointer set-ups the `addi` order equals the .bss order, while retail
+ * has them in opposite orders (y, cb_g, cb_b, cr_r, cr_g against cr_r, cr_g, cb_b, cb_g, y); the loop body and
+ * increment orders (240 more) change nothing. Tables declared only `extern` before the initializer, defined after
+ * it, give retail's .bss but no section pool (69 lines); `= {0}` puts the tables in .data; incomplete `[]`
+ * forward declarations pool nothing either. The only other route to late generation, a reference to an inline
+ * function (CInline_ObjectAddrRef / CheckDependencies), needs a reference retail does not have (no relocation in
+ * this object names the initializer) or C++. Deferred generation restores each function's saved options, and
+ * peephole is not one of them (CMach_SetBackEndOptions), nor does `optimization_level 0` stop the peephole passes
+ * (CodeGen.c gates them on copts.peephole only). Every CRI string of this library was built in one run
+ * (May 9 2003 15:17:25-15:19:52, "Append: MW2407").
+ * Round 16 (GC/2.0, the library compiler): the measurements repeat (no pragma: initializer 16 lines, .bss by
+ * first use; file reversed with `-inline auto,deferred`: C functions and .rodata exact, converters as C functions
+ * with asm bodies 26 and 21 lines; tables extern here: 69). This is one translation unit: the initializer shares five
+ * coefficients and the 2^52 constant with fn_12_3B65C in one deduplicated pool, and MK Deception's link map names
+ * one cftyp422_ppc.o. Zero initializers (`{0}`, `{0.0f}`, `{0, 0}`, also with `explicit_zero_data off`) still go
+ * to .data. Any compiled reference to the five tables in .bss order between fn_12_3D144 and the initializer gives
+ * the retail object without the pragma (a test function), so the pragma stands for one early reference in that
+ * order. fn_12_3D144's set-up looks compiled (`addi r9,r8,0` off the pool base, srawi/addze, stack-slot locals,
+ * the GQR set-up scheduled among the loads), as in the converter Shadow the Hedgehog's CC0 project matches as C
+ * with asm statements; generated before the initializer, its hoisted order (y first) would set the pool order
+ * (Shadow needs a stand-in for exactly that). Inference: CRI generated both converters late as well.
+ * What is ours: deferred code generation is likely CRI's setting for this file (its siblings cftfx.c and
+ * mpv_lib.c are deferred, C80), but the mid-file start of the pragma is not. It exists only so that our asm converters
+ * above stay non-deferred and keep `peephole off`; whole-file deferral needs the converters as compiled C with asm
+ * statements (26/21 lines today), which is the route to removing this marker. An early-reference stand-in for the
+ * tables would be judged by the same LOST CODE bar as som.c's som_probe_1810; deferral is preferred here
+ * because it is the better-evidenced explanation, not because a stand-in is a device.
+ * Round 16 (GC/2.0): the converters written as compiled C with asm statements, so that the whole file could be
+ * built `-inline auto,deferred` with no pragma here (file in reverse order; the other C functions, .rodata and .bss are
+ * then exact). fn_12_3D144 with its loops, strides, table pointers, 255.0f and source loads in C and the paired-single
+ * work in asm statements on register variables (declarations in colouring order, the GQR word in a variable so that
+ * r0 stays allocatable, the loads at the head of the inner loop so that its block weighs 64 and `zero` keeps r29) gets
+ * retail's table pointers (`addi r9,r8,0` included), spill slots and tile registers. Three residues remain, with no
+ * natural fix found: (1) retail keeps tile 2's `extrwi`/`clrlwi` + `slwi` pairs; the first forward peephole runs on
+ * source order and fuses them unless a pcode block ends between them, and an asm label, two asm statements, C loads
+ * between the asm statements or the loop-invariant set-up moved into the inner loop (70 of the 101 instructions the
+ * block rule needs) do not end one; (2) retail also spills cpw*4 (five slots, saves from r15), every loop form tried
+ * spills one value fewer (r14) or keeps the counter alive; (3) with the default `optimizewithasm on` the tiles are
+ * rescheduled (one ps_add moves in each tile), so the asm needs `#pragma optimizewithasm off`, and the GQR word then
+ * has to be built by two C statements. Shadow the Hedgehog's CC0 reconstruction of this converter (GC/2.7) needs the
+ * same and marks an empty loop, a dead multiply chain and a twin pointer as contrived. The whole-file route would trade
+ * this pragma for several devices. fn_12_3CB74 was not attempted (same structure; 26 lines as an asm body).
+ */
+/* PRAGMA POSITION STAND-IN (owner ruling C86, docs/DEVICE_DECISIONS.md), not original code: counted with the
+ * STRIPPED-FUNCTION STAND-IN markers, although nothing was stripped here. The deferral itself is CRI's build setting
+ * (note above); its start here, and not at the top of the file, is ours. It starts here only because fn_12_3CB74 and
+ * fn_12_3D144 are represented above as whole-function asm with peephole off: under whole-file deferral function-level
+ * asm is emitted ahead of the deferred C functions, and as C functions with asm bodies they lose `peephole off`.
+ * Retail compiled them as C with asm statements under the same deferral (round 16), and no natural C+asm form of
+ * them matches yet (a block end inside tile 2, one more first-pass value). The position goes when the two converters
+ * match as C+asm; the file then takes `-inline deferred` in its build flags and this pragma is dropped. */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */
