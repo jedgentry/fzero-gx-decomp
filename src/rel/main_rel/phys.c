@@ -63,7 +63,18 @@
  * decompiler casts in place()/separate() keeps the code and lowers the estimate (push_out 697, push_apart 672);
  * calling push_apart without the push_out wrapper changes fn_1_DFBBC (84 rows), pointer locals for &obj->unk_54 and
  * &car->pos change it (628 rows), and Vec3-typed kernel parameters would save only 39 more. The original's tree was
- * at least 185 nodes smaller than any code-identical form found, or the limit was raised. */
+ * at least 185 nodes smaller than any code-identical form found, or the limit was raised.
+ * F-Zero AX (main.dol, read as evidence only, 2026-12-20) makes the same inline decisions. Its
+ * fn_1_DFBBC (800e9bf4) expands push_out (the 0x400 test at 800ea01c) and all three push_apart branches. Its
+ * fn_1_E3C38 (800e54f8) and fn_1_E5CC4 (800e2eb8) both expand phys_move, and only those two read the gravity constant.
+ * Its fn_1_DF6AC (800ea60c) stays a call. AX's push_apart is an earlier revision (branch A pushes a copy of d), which
+ * the same estimator puts at 716. AX was built with other flags (-sdata2 8, peephole and scheduling off; this file's
+ * fn_1_DE180 gives the shape of AX's 800eb924 under them), and under those flags only the limit decides too (without
+ * the pragma push_out is called). Without it, every compiler from GC/1.3 to 2.7 calls push_out. So whatever let
+ * these helpers inline (a raised limit, or helpers about 200 nodes smaller) was in source the two games share, not in
+ * GX's build settings. AX cannot tell which of the two it was. AX's debug fzD modules contain no phys code.
+ * Owner ruling C85: this stays a device; AX shows the helpers were over 512 in both games, not that a pragma
+ * existed, and 800 is fitted (715 to 820 all match). */
 #pragma inline_max_size(800)
 
 
