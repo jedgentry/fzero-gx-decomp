@@ -1893,3 +1893,22 @@ test, C81; applied to six Sofdec files in C82).
   use, 415 rows).
 - Before steering a narrow value's register, compare the file's prototype of its source with the definition: the
   return width decides where the extensions are.
+
+## Round 19 laws (lane h19d, 2026-12-20)
+- What keeps `x = constant` from being propagated (mweppc IroPropagate.c IsPropagatable, GC 2.x): the assignment's
+  type, which is its lvalue's type, must be the variable's own Type object. A plain `x = ...` (also `*&x = ...`)
+  always passes, so the constant reaches every use. An unfolded `ETYPCON` only delays this to the second pass after
+  loop motion: an inlined pointer cast, or a `static T *const` object with a constant initializer (CExpr_RewriteConst
+  rewrites each read to a cast of the constant). The lvalues that fail are an inlined out-parameter `*mtx` with
+  `mtx = &x` (the helper's pointee type, even when x and the parameter share a typedef), a cast lvalue
+  `(T *)x = ...` (a CodeWarrior extension) and a struct or union member at offset 0. All three are devices. An
+  absolute object `T obj : addr;` keeps x through the optimizer, but back-end code motion folds `addi x, lis, 0` into
+  the `lis` temporary (28 rows in rob.c). Do not look for a declaration that does it.
+- A constant base that retail keeps loop-wide in a register coloured AFTER a split variable (rob.c fn_1_92554: p r20,
+  locked-cache base r21, walkers r22-r24) is the operand of an asm kernel on a named local. The asm use stops both
+  propagation and lifetime splitting, as in mathutil_mtxA_set_translate_at.h. The rest is the order among named
+  locals. A walker that two loops share has two ranges and is split into temporaries numbered above every named
+  local. Declared in each loop's own block, it keeps one range and stays a named local, numbered below
+  function-scope locals. fn_1_92554: the kernel mathutil_mtxA_get_translate_vec on a function-scope `f32 *mtx`
+  set in each loop header, with per-loop r/prev/w, is exact. With shared walkers it is 50, with mtx set once before
+  the loops 33, set by a statement before each loop 8, and declared per block 34-90.
