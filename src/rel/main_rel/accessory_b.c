@@ -75,7 +75,7 @@ extern void *fn_1_5448C(void *);
 extern void fn_1_5489C(void *, void *);
 extern void *fn_1_548AC(u32);
 extern void *fn_1_55210(void *);
-extern s32 fn_1_6B48(u32 index);
+extern s16 fn_1_6B48(s32 index);
 extern s32 fn_1_6EC0(u8);
 extern void *fn_1_86254(s32);
 extern Car_12907C *fn_1_8627C(s32);
@@ -85,7 +85,7 @@ extern u32 fn_1_864E8(s32);
 extern s8 fn_1_86624(void);
 extern s32 fn_1_86678(s32 arg);
 extern u32 fn_1_86810(s32);
-extern f32 fn_1_8CAF4(s16, u32);
+extern f32 fn_1_8CAF4(u32, s32);
 extern void fn_1_A714C(f32 *, f32 *, f32 *, f32 *);
 extern f32 fn_1_A71AC(void);
 extern f32 fn_1_A71BC(void);
@@ -131,63 +131,45 @@ void fn_1_128F10(void) {
 }
 
 void Check(void) {
-    /* WARNING: compiler-diff device, not original code: one-field struct carrier. A plain `s16 item` at any
-     * scope or declaration position is allocated after the loop index instead of before the two counts' shadows
-     * (32-48 rows; all 5040 declaration orders of the function-scope form and the block-scope forms measured).
-     * The block that scopes the two counts belongs to the same steering: counts at function scope give 40 rows.
-     * Round 13: `s32 item` assigned through `(s16)` 12 rows (its extsh temporary colours before outer_count; all 120
-     * function-scope orders and the block orders 12-50); the per-player body or the search as an inline helper 62;
-     * fn_1_6B48 returning s16 32-67; the same under GC/2.5. Round 13: walking two element pointers as F-Zero AX does
-     * (r29/r28 stepped by 4), all 240 orders of a plain `s16 item` with them: 44 at best. Round 14: a one-caller
-     * inline getter `static inline s16 player_item(u32 i) { return fn_1_6B48(i); }` gives 0 rows (the s16 return
-     * makes the narrowed value a compiler temporary, the same steering as this carrier); used for CheckDisp's
-     * `id` too it costs CheckDisp 16 rows, an s32 getter 32, `register s16 item` 32, `item == -1` 57.
-     * Round 16 (k6): F-Zero AX's Check (main.dol 80141ec4, evidence only) also colours the item before its two
-     * strength-reduced walkers, so it was a compiler temporary in AX too; that does not show which construct made
-     * it (an inline return value, a cast temporary, this carrier). Owner ruling C84: such an allocation fact is not
-     * two-game evidence for the getter, which was rejected again (crit16 #92). Stays a device.
-     * Round 17: `u32 item` and `s32 item` assigned through `(s16)` in all 120 function-scope orders each: 12 rows at
-     * best (retail's item is below outer_count, ours swaps them); `u32 item` plain 12; the outer loop as a while 32. */
-    struct { s16 value; } item;
+    s16 item;
     u32 i;
     u32 j;
-    {
-        u32 inner_count;
-        u32 outer_count;
+    u32 inner_count;
+    u32 outer_count;
 
-        inner_count = fn_1_86624();
-        outer_count = fn_1_58C4();
-        for (i = 0; i < outer_count; i++) {
-            item.value = fn_1_6B48(i);
-            if (item.value == 0xFFFFFFFF) {
-                ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
-                ((u32 *)&lbl_1_bss_89760)[i] = 0;
-            } else {
-                int found;
-                f32 limit;
+    inner_count = fn_1_86624();
+    outer_count = fn_1_58C4();
+    for (i = 0; i < outer_count; i++) {
+        /* REVIEW NOTE: the assignment inside the test is inferred from retail's register allocation (item in
+         * r29, between outer_count and the two array walkers); a separate `item = ...;` statement gives 32 rows. */
+        if ((item = fn_1_6B48(i)) == 0xFFFFFFFF) {
+            ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
+            ((u32 *)&lbl_1_bss_89760)[i] = 0;
+        } else {
+            int found;
+            f32 limit;
 
-                found = 0;
-                limit = -4.8f;
-                for (j = 0; j < inner_count; j++) {
-                    if (item.value != j) {
-                        f32 value = fn_1_8CAF4(item.value, j);
-                        if (!(value > limit)) {
-                            if (!found) {
-                                ((f32 *)&lbl_1_bss_89770)[i] = value;
-                                found = 1;
-                                ((u32 *)&lbl_1_bss_89760)[i] = j;
-                            }
-                            if (value > ((f32 *)&lbl_1_bss_89770)[i]) {
-                                ((u32 *)&lbl_1_bss_89760)[i] = j;
-                                ((f32 *)&lbl_1_bss_89770)[i] = value;
-                            }
+            found = 0;
+            limit = -4.8f;
+            for (j = 0; j < inner_count; j++) {
+                if (item != j) {
+                    f32 value = fn_1_8CAF4(item, j);
+                    if (!(value > limit)) {
+                        if (!found) {
+                            ((f32 *)&lbl_1_bss_89770)[i] = value;
+                            found = 1;
+                            ((u32 *)&lbl_1_bss_89760)[i] = j;
+                        }
+                        if (value > ((f32 *)&lbl_1_bss_89770)[i]) {
+                            ((u32 *)&lbl_1_bss_89760)[i] = j;
+                            ((f32 *)&lbl_1_bss_89770)[i] = value;
                         }
                     }
                 }
-                if (!found) {
-                    ((u32 *)&lbl_1_bss_89760)[i] = 0;
-                    ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
-                }
+            }
+            if (!found) {
+                ((u32 *)&lbl_1_bss_89760)[i] = 0;
+                ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
             }
         }
     }
@@ -206,7 +188,7 @@ void CheckDisp(void) {
     s32 player;
     f32 dist;
     u32 target;
-    s16 id;
+    s32 id;
     s16 angle;
     s32 count;
     f32 dh;
