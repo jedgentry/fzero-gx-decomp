@@ -3050,7 +3050,13 @@ void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32
  * site where an inline helper shares one, 6 rows, so the triple was written at each site), a predicate helper for the
  * fn_1_58C4/camera test (no statement saved; fn_1_6D488 58 rows, fn_1_71D0C 70), a by-value helper for the copy and
  * lbl_8006E1B0 (31 statements, 37 rows), view_mask stored before id and type (31 rows), `n = 3; if (...) n = 2;`
- * (31 statements, 54 rows), `break` for `return` (same count). */
+ * (31 statements, 54 rows), `break` for `return` (same count).
+ * Round 19: a shared init helper (memset, id read from the owner after the memset, type, view_mask = 0xffff) plus
+ * rand15() for the first draw brings this body to 29 statements and matches it with no keyword, byte-neutral at
+ * fn_1_6A7A4, 6BFB8, 6C87C, 6D6A8, 702A0 and 723E0. But the same four lines also open fn_1_6D488 (view_mask spelled
+ * 65535), and the helper there makes it a candidate too: 15 rows, the same as `inline` on it. fn_1_6D488 and this
+ * function count the same (32) and share the init lines, so no shared init helper can make one a candidate and not
+ * the other; using it at seven of the eight sites only would itself be steering. */
 inline void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     Vec3 pos;
     Vec3 dir;
