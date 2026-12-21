@@ -6272,12 +6272,24 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
      * `mask &= ~0x20000000` (also `mask = mask & ~...`, `^=`, `-=`, `0xDFFFFFFF`, reversed operands) is not
      * propagated, its read being the assignment's own target: 537 differing lines, every register renumbered.
      * Forms that are propagated (`(u32)mask & ~...`, an inline helper) fold to `li 0`: 275 lines. F-Zero AX
-     * (main.dol 800263bc) clears with one rlwinm as well and does not decide. This file's other clears are plain.
+     * (GFZJ8P Rev C) does not decide (round 19: main.dol 80024674 is this function's counterpart and keeps a 0/1
+     * flag there, `li r21,0`; main.dol 800263bc, cited before, is fn_1_1C0D0's). This file's other clears are plain.
      * Round 18: they compile the same with FLAG_CLEAR (the `found` clear below: 0 lines), so they do not show how
      * the original spelled clears. IRO_ConstantFolding (IroEval.c) folds every integer C operator on literals and runs
      * after every propagation pass, so a literal reaches the back end inside an operation only as an intrinsic
      * argument. In GX game code this is the only rlwinm that rotates a literal (census, game/flag_bit.h); the
-     * accepted coli_bit in this function keeps its inlined `side` literals the same way as rlwnm shift amounts. */
+     * accepted coli_bit in this function keeps its inlined `side` literals the same way as rlwnm shift amounts.
+     * Round 19: the 275 lines of the folded forms are one instruction. `if (inside) mask = 0;` gives retail's code and
+     * registers except `li r14,0` for retail's `lis r0,0x2000; rlwinm r14,r0,0,3,1`: retail computes a value the
+     * compiler knew, which only an operation IRO does not fold leaves in the code (an intrinsic call, or __rol/__ror).
+     * The plain `&=` renumbers every register only through its extra read (back-end log): mask's spill cost rises
+     * from 5 to 7, so when every remaining node has degree K=29 or more the allocator pushes test2 (cost 6, both of
+     * degree 30) instead of mask optimistically, and mask is coloured first (r31) instead of last (r14). The site
+     * repeats fn_1_1C0D0's `if (below) mask &= ~0x20000000` (same variable role and bit), where mask is
+     * address-taken and every spelling compiles alike. Every single-bit constant clear of this file written with
+     * FLAG_CLEAR (11 more sites) gives the same object and passes the three-region gate: the spelling shows only where
+     * the cleared variable is a compile-time constant, and this clear is the only one. A file-wide clear macro (as
+     * C87 for name_entry.c) is an owner question; unlike name_entry.c, AX shows nothing at this site. */
     if (inside) FLAG_CLEAR(mask, 29);
     ok[0] = allowed(arg5, arg3, arg7, 2);
     a = dot2(&d, &d);
