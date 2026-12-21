@@ -3038,7 +3038,19 @@ void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32
  * (`n = 2; if (...) n = 3;` is 3 but changes the code, 56 rows), `if (...) return;` 2, the tmp initializer 1, the
  * `dir = tmp` copy 1. No code-identical spelling was found that saves the last two: `Vec3 tmp = {...}` takes constant
  * initializers only (a computed z does not compile), `EffectObject work = {0};` in place of the memset builds a rodata
- * zero table (rodata 0x4f4 against 0x410), do/while loops change the code (130 rows). */
+ * zero table (rodata 0x4f4 against 0x410), do/while loops change the code (130 rows).
+ * Round 18: F-Zero AX (main.dol, read as evidence only) expands this whole body into fn_1_694A4's counterpart
+ * (80044e28): type 33, the caller's timer 38 propagated, both arms of the if/else branching to a loop entry block
+ * appended after the end of the caller (800460b4), the same {0,0,0}/z/copy triple; no out-of-line copy exists. AX
+ * emits this file callee before caller (deferred inlining), expands fn_1_714A8 the same way and calls fn_1_6D7BC,
+ * fn_1_7099C and fn_1_6D488 (80041448, normal layout). In GX `inline` on fn_1_6D488 (the same if/else and loop,
+ * 32 statements) changes it (15 rows), so it was not a candidate and this body was, in both games. Ruled out: an
+ * inline helper for the {0,0,0}/z/copy triple (3 sites; 30 statements and the retail layout, but the rand15()
+ * argument is evaluated before the initializer, 20 rows; and in fn_1_71D0C retail has one initializer object per
+ * site where an inline helper shares one, 6 rows, so the triple was written at each site), a predicate helper for the
+ * fn_1_58C4/camera test (no statement saved; fn_1_6D488 58 rows, fn_1_71D0C 70), a by-value helper for the copy and
+ * lbl_8006E1B0 (31 statements, 37 rows), view_mask stored before id and type (31 rows), `n = 3; if (...) n = 2;`
+ * (31 statements, 54 rows), `break` for `return` (same count). */
 inline void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     Vec3 pos;
     Vec3 dir;
