@@ -32,7 +32,7 @@ turns up.
 
 | File | Markers | Functions |
 |---|---:|---|
-| `src/dol/adx/adx_dcd5.c` | 10 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono (parameter copies only), ADX_DecodeMono4 |
+| `src/dol/adx/adx_dcd5.c` | 12 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono, ADX_DecodeMono4 |
 | `src/dol/adx/adx_bwav.c` | 3 | ADX_DecodeInfoWav |
 | `src/dol/adx/adx_bsps.c` | 2 | ADX_DecodeInfoSpsd |
 | `src/rel/movie_module/dct_fsri.c` | 1 | DCT_FsriInitScanTbl (a unit compiler, not a steering construct; see below) |
@@ -49,13 +49,13 @@ each of them one instruction short, so their remaining steering is not explained
 **Not this behaviour, so marked as compiler-diff devices (`WARNING`, 2026-12-20, owner rule C77):** the label is
 only for the escape described above, made with the documented form (a dead compare kept by `opt_dead_assignments
 off`, and the parameter copies it needs). These are ordinary steering and carry WARNING markers instead:
-- ADX_DecodeSte4AsMono: `#pragma opt_propagation off`, `register short coefficient1`, `dead_sum` and the four dead asm
-  writes that reorder the first schedule, and the dead `zero` arm of the inner-loop clamp. The round-17 dead address
-  compares in its entry block (with the `opt_dead_assignments off` around the function) are WARNING steering that
-  replaced the three dead asm writes of the parameter addresses (owner ruling C86, crit17 #98): with the escape
-  given from entry (EXP-d21a) the body without them is still 86 rows off, so they steer the first schedule.
-- `include/adx_compiler_diff.h`: the `ADX_COMPILER_DIFF_DEAD_WRITE` macro (a dead inline `mr r6`; asm-only
-  steering, technique from a project that is not a permitted evidence source).
+- ADX_DecodeSte4AsMono: `#pragma opt_propagation off` and the split left prediction with the dead `zero` arm of the
+  inner-loop clamp (both for the left clamp's colour order only).
+- Removed in round 19 (EXP-h19a): AsMono's `register short coefficient1`, `dead_sum` with the four dead asm writes,
+  the entry-block dead address compares (owner ruling C86, crit17 #98) and `include/adx_compiler_diff.h` (the
+  `ADX_COMPILER_DIFF_DEAD_WRITE` macro). With local cursors for the three pointers its loop advances (inferred,
+  REVIEW NOTE), the siblings' escape form (parameter copies, compares at the end against `num_samples`) gives
+  retail's entry block.
 
 ## Sofdec: dct_fsri.c (owner ruling C83, 2026-12-20)
 

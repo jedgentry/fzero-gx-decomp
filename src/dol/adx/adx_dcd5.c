@@ -221,7 +221,12 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * (the two `lis` registers swapped, older_left's load one place late, and the left-clamp rows described at the dead
  * arm below). All 720 orders of the six entry statements on that body: 16 at best. In the current body the pragma
  * cannot go on its own: without it, with those two changes, the function is 6 rows off (the left clamp), because
- * propagation folds the dead `zero` arm. */
+ * propagation folds the dead `zero` arm.
+ * Round 19 (EXP-h19a): with local cursors for the three advanced pointers (REVIEW NOTE in the function) the entry
+ * block needs no steering and the escape is the siblings' form, so this pragma's only job left is the dead arm of
+ * the left prediction: without it this body is 303 rows off. The natural body (no pragma, the honest prediction,
+ * cursors, the siblings' escape form, the first mix written back into decoded_right) is 6 rows off in all three
+ * regions, exactly the left clamp described there (303 with that mix in `mixed`). */
 #pragma opt_propagation off
 /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the end of
  * ADX_DecodeSte4AsMono alive until register allocation (see there). */
@@ -345,7 +350,15 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
      * into the entry block does not help: compares against num_samples, (int)state, random_state, num_blocks or
      * multiplier, `(void)&`, a stored address, stock or EXP-d21a, are 274 to 280 rows off. The left prediction on that
      * body through AsSte's PredictSample helper (low left, both lows, all four): 194 to 280 rows; three operand orders
-     * of the prediction: 16, 54 and 16 rows. */
+     * of the prediction: 16, 54 and 16 rows.
+     * Round 19 (EXP-h19a, GC/1.3.2 capture of the natural body with the cursors, replayed exactly with 29 colours):
+     * product (degree 29) is pushed in the second sweep, after shifted (28), so it is coloured first and takes
+     * low_left's r20. Removing one neighbour common to both (the argument pointer the end compares keep live, so r1,
+     * num_samples, block, previous_right, older_right or a cursor) gives retail's two colours and changes nothing
+     * else; from product alone: r1, block, previous_right or older_right. No natural form found on that body:
+     * store and pointer-step orders, older_right computed directly, table reads inlined (32 forms: 6 to 107 rows),
+     * the low sample scaled at its load (44, 280), operands swapped (6), a split with a temporary (51, 53), low_left
+     * as the accumulator (83, 110), a `predicted` local (6), older_right = decoded_right moved later (66 to 303). */
             product = low_left * gain_left;
             sum = c0 * older_left + c1 * previous_left;
             shifted = sum >> 12;
