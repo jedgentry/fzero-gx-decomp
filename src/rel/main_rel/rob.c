@@ -5695,7 +5695,8 @@ static inline void fn_1_92554_items(AvModel *node, Car92554 *car) {
  * web created after p's split, i.e. a variable that copy propagation keeps; IsPropagatable (IroPropagate.c) keeps
  * only assignments to qualified objects or with mismatched types, and a kill needs base's address taken. Reads via
  * mathutilDataV 28, the assignment inside the loop body 92, a block-scope `u8 *const` 28, the translate kernel
- * on a plainly assigned base 28 (on this helper's base: 4, i.e. exact). */
+ * on a plainly assigned base 28 (on this helper's base: 4, i.e. exact).
+ * Round 17: the address held in an existing integer or pointer local instead of base (n, k as s32, o as u32 *): 235. */
 static inline void fn_1_92554_mtxA(u8 **mtx) {
     *mtx = (u8 *)mathutilData;
 }

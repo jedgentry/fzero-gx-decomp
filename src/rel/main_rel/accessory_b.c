@@ -145,7 +145,9 @@ void Check(void) {
      * Round 16 (k6): F-Zero AX's Check (main.dol 80141ec4, evidence only) also colours the item before its two
      * strength-reduced walkers, so it was a compiler temporary in AX too; that does not show which construct made
      * it (an inline return value, a cast temporary, this carrier). Owner ruling C84: such an allocation fact is not
-     * two-game evidence for the getter, which was rejected again (crit16 #92). Stays a device. */
+     * two-game evidence for the getter, which was rejected again (crit16 #92). Stays a device.
+     * Round 17: `u32 item` and `s32 item` assigned through `(s16)` in all 120 function-scope orders each: 12 rows at
+     * best (retail's item is below outer_count, ours swaps them); `u32 item` plain 12; the outer loop as a while 32. */
     struct { s16 value; } item;
     u32 i;
     u32 j;

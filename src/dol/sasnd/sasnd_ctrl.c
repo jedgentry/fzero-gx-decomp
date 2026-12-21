@@ -75,7 +75,9 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
  * SndSlotClear/SndSlotReset; the split reload only inside fn_80064FDC's full copy, interleaved with other stores).
  * Owner ruling C84 (after crit16 #93): an allocation pattern that a second game reproduces, with no
  * construct-specific instruction shape, is not C81's two-game evidence (identical bytes show the same source text,
- * not where the helper's boundary lies). The AX evidence is insufficient and this stays a device. */
+ * not where the helper's boundary lies). The AX evidence is insufficient and this stays a device.
+ * Round 17: the three split loads written with no `split` local (`slot[k].split->unk_B` each) 136 rows, with a
+ * slot pointer local 128 (both inside fn_80063F38; the helper form is 0). */
 static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
