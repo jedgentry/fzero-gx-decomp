@@ -1344,7 +1344,23 @@ static_check_row:
  * above stay non-deferred and keep `peephole off`; whole-file deferral needs the converters as compiled C with asm
  * statements (26/21 lines today), which is the route to removing this marker. An early-reference stand-in for the
  * tables would be judged by the same LOST CODE bar as som.c's som_probe_1810 (crit16 #94); deferral is preferred here
- * because it is the better-evidenced explanation, not because a stand-in is a device. */
+ * because it is the better-evidenced explanation, not because a stand-in is a device.
+ * Round 16 (p1, GC/2.0): the converters written as compiled C with asm statements, so that the whole file could be
+ * built `-inline auto,deferred` with no pragma here (file in reverse order; the other C functions, .rodata and .bss are
+ * then exact). fn_12_3D144 with its loops, strides, table pointers, 255.0f and source loads in C and the paired-single
+ * work in asm statements on register variables (declarations in colouring order, the GQR word in a variable so that
+ * r0 stays allocatable, the loads at the head of the inner loop so that its block weighs 64 and `zero` keeps r29) gets
+ * retail's table pointers (`addi r9,r8,0` included), spill slots and tile registers. Three residues remain, with no
+ * natural fix found: (1) retail keeps tile 2's `extrwi`/`clrlwi` + `slwi` pairs; the first forward peephole runs on
+ * source order and fuses them unless a pcode block ends between them, and an asm label, two asm statements, C loads
+ * between the asm statements or the loop-invariant set-up moved into the inner loop (70 of the 101 instructions the
+ * block rule needs) do not end one; (2) retail also spills cpw*4 (five slots, saves from r15), every loop form tried
+ * spills one value fewer (r14) or keeps the counter alive; (3) with the default `optimizewithasm on` the tiles are
+ * rescheduled (one ps_add moves in each tile), so the asm needs `#pragma optimizewithasm off`, and the GQR word then
+ * has to be built by two C statements. Shadow the Hedgehog's CC0 reconstruction of this converter (GC/2.7) needs the
+ * same and marks an empty loop, a dead multiply chain and a twin pointer as contrived. The whole-file route would trade
+ * this pragma for several devices. fn_12_3CB74 was not attempted (same structure; k7: 26 lines as an asm body).
+ */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */
