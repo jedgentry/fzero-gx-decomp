@@ -212,6 +212,7 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * SA2B's (CC0) CRI flags `-opt peep -opt schedule -fp_contract on`. MK Deception builds all four decoders as one
  * archive member (adx_dcd5.o), so there is no separate TU; no second retail copy of this function is available. */
 #pragma opt_propagation off
+#pragma opt_dead_assignments off
 /* WARNING: compiler-diff device, not original code: coefficient1 is `register` only so that it can be the
  * operand of a dead register write (see the entry block). The honest declaration is `short coefficient1`;
  * without `register` and the four entry-block writes the body is 6 rows off (a28a, t15.py). */
@@ -236,7 +237,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     int i;
     register int num_blocks;
     register int dead_sum;
-    register void *escaped_address;
+    int escaped;
 
     num_blocks = num_samples / 2;
     /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the three stack-passed parameters are copied into
@@ -248,18 +249,17 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     c0 = coefficient0;
     multiplier = random_multiplier;
     increment = random_increment;
-    /* WARNING: compiler-diff device, not original code: dead asm writes of the three stack-parameter addresses
-     * (ADX_COMPILER_DIFF_DEAD_WRITE, adx_compiler_diff.h); nothing of them reaches the object code. They make
-     * MWCC treat the parameter slots as escaped, so the final scheduler orders the three parameter loads
-     * after the prologue's stmw, as retail does. That effect is the escape of docs/CRI_COMPILER.md, but the form is
-     * asm-only steering, not the documented dead compare: compares (or C dead copies) in their place are 192 to 297
-     * rows off (d8, a28a: compares plus the rest of the escape family alone reach 9 rows at best). */
-    escaped_address = &random_state;
-    ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
-    escaped_address = &random_multiplier;
-    ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
-    escaped_address = &random_increment;
-    ADX_COMPILER_DIFF_DEAD_WRITE(escaped_address);
+    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): the documented escape of the three stack-parameter
+     * slots, made with dead address compares kept by `opt_dead_assignments off`, as in the other three decoders of this
+     * file. They must follow the parameter copies above (before them the function is 90 rows off) and sit before the
+     * entry-block writes below. The compared value was fitted: `(int)state` and `(int)random_state` are exact,
+     * `num_blocks` and `delay_left` 4 rows, `multiplier` 2, `0` 6, `num_samples` 153 (round 17, real GC/1.3.2).
+     * REVIEW NOTE: this replaces three dead asm writes of the parameter addresses (ADX_COMPILER_DIFF_DEAD_WRITE), which
+     * were asm-only steering with the same effect; earlier rounds measured compares in that place at 192 to 297 rows,
+     * but not together with `opt_dead_assignments off` around the whole function. */
+    escaped = (int)&random_state == (int)state;
+    escaped = (int)&random_multiplier == (int)state;
+    escaped = (int)&random_increment == (int)state;
     /* WARNING: compiler-diff device, not original code: dead_sum and the four dead asm writes are dead readers
      * of entry-block values; nothing of them reaches the object code. They make the first scheduling issue
      * the state, multiplier and increment loads before the `srawi` of num_samples / 2 and the four delay
@@ -379,6 +379,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     delay_right[1] = older_right;
     return num_samples;
 }
+#pragma opt_dead_assignments reset
 #pragma opt_propagation reset
 
 /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compare at the end of

@@ -32,7 +32,7 @@ turns up.
 
 | File | Markers | Functions |
 |---|---:|---|
-| `src/dol/adx/adx_dcd5.c` | 10 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono (parameter copies only), ADX_DecodeMono4 |
+| `src/dol/adx/adx_dcd5.c` | 11 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono (parameter copies and the escape compares), ADX_DecodeMono4 |
 | `src/dol/adx/adx_bwav.c` | 3 | ADX_DecodeInfoWav |
 | `src/dol/adx/adx_bsps.c` | 2 | ADX_DecodeInfoSpsd |
 | `src/rel/movie_module/dct_fsri.c` | 1 | DCT_FsriInitScanTbl (a unit compiler, not a steering construct; see below) |
@@ -49,9 +49,10 @@ each of them one instruction short, so their remaining steering is not explained
 **Not this behaviour, so marked as compiler-diff devices (`WARNING`, 2026-12-20, owner rule C77):** the label is
 only for the escape described above, made with the documented form (a dead compare kept by `opt_dead_assignments
 off`, and the parameter copies it needs). These are ordinary steering and carry WARNING markers instead:
-- ADX_DecodeSte4AsMono: `#pragma opt_propagation off`, `register short coefficient1`, the three dead asm writes of
-  the parameter addresses (their effect is the escape, but the form is asm-only), `dead_sum` and the four dead asm
-  writes that reorder the first schedule, and the dead `zero` arm of the inner-loop clamp.
+- ADX_DecodeSte4AsMono: `#pragma opt_propagation off`, `register short coefficient1`, `dead_sum` and the four dead asm
+  writes that reorder the first schedule, and the dead `zero` arm of the inner-loop clamp. Its escape of the three
+  stack-parameter slots is now the documented dead address compare (round 17; it replaced three dead asm writes of
+  the parameter addresses), so the escape of ADX_DecodeSte4AsMono belongs to the first table row.
 - `include/adx_compiler_diff.h`: the `ADX_COMPILER_DIFF_DEAD_WRITE` macro (a dead inline `mr r6`; asm-only
   steering, technique from a project that is not a permitted evidence source).
 
