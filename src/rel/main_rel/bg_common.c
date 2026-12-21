@@ -1456,24 +1456,19 @@ typedef struct StarterState {
     u8 pad_82[6];
 } StarterState;
 
-/* WARNING: compiler-diff device, not original code: one-caller inline with no evidence; the last pass index, one
- * fewer with four players. Retail recomputes it with a store and a conditional store at every loop test, which the
- * inline gives; measured without it: a ternary in the condition 232 rows, the jump-entered do/while it replaced.
- * Round 13: F-Zero AX compares against a constant there (no helper); every ternary form 232-245 rows.
- * Round 14: the `li 2; beq; li 1` value occurs nowhere else in GX's DOL or RELs; ternaries over every integer type of
- * v3 and of the arms stay branch-free (232-248); only a float ternary keeps the branch (18, a conversion).
- * Round 16: `li 2; b<cc> +8; li 1` in any context (not only before a compare) occurs in no other GX or AX function, so
- * no shared helper or out-of-line copy exists; F-Zero AX's StarterDisp compares with a constant (no four-player case).
- * Round 17: a ternary with 8-byte arms, `v19 <= (s32)(v3 ? 1LL : 2LL)`, is the only ternary that keeps the branch (5
- * rows: it emits `beq; li 1; b; li 2`, retail `li 2; beq; li 1`); `||`/`&&` over the pass index 10, `v19 + (v3 != 0)
- * <= 2` 32. Statement-expression `(n = 2, v3 && (n = 1), v19 <= n)` with a local n is exact (0 rows) without the
- * inline, but it is the same store-and-conditional-store steering in a less natural spelling (no SMB1/AX evidence of
- * such conditions), so the inline stays. */
-static inline s32 bg_pass_limit(s32 four_players) {
-    s32 n = 2;
-    if (four_players != 0) n = 1;
-    return n;
-}
+/* StarterDisp's draw passes: the race.gma NULL1-NULL6 parts, the same parts mirrored in x, then NULL7 and CENTER
+ * (left out with four players).
+ * REVIEW NOTE: the names are inferred (race.gma model names) and so are the enumerators. Retail picks the last pass
+ * with `li 2; beq +8; li 1` at every loop test. MWCC turns a conditional between two int constants that differ by one
+ * into branch-free arithmetic (mweppc InstrSelection.c gen_COND/COND_has_const; IS_INT_CONST needs an int type),
+ * and an enumerator keeps its enum type (CExpr.c OT_ENUMCONST, CDecl.c), so `cond ? ENUM_A : ENUM_B` keeps the
+ * branch: the same `li; beq +8; li` as MetroTRK's `read ? TRK_MSG_READ_FILE : TRK_MSG_WRITE_FILE` in
+ * TRKSuppAccessFile. Measured: `v3 ? 1 : 2` 10 rows, this 0. It replaces a one-caller inline device. */
+enum {
+    STARTER_PASS_NORMAL,
+    STARTER_PASS_MIRRORED,
+    STARTER_PASS_CENTER
+};
 
 void StarterDisp(void) {
     Vec *p_lbl_1_data_3F2EC;
@@ -1522,18 +1517,18 @@ void StarterDisp(void) {
     fn_80072864(0);
     fn_1_56000(1, 1, 1);
     p_lbl_1_bss_38460 = lbl_1_bss_38460;
-    for (v19 = 0; v19 <= bg_pass_limit(v3); v19++) {
+    for (v19 = STARTER_PASS_NORMAL; v19 <= (v3 ? STARTER_PASS_MIRRORED : STARTER_PASS_CENTER); v19++) {
         lbl_8006DCA4();
         lbl_8006E0A4(&state->pos);
         mathutil_mtxA_rotate_y(state->rot_y);
         lbl_8006DFC4(state->mtx);
-        if (v19 == 1) {
+        if (v19 == STARTER_PASS_MIRRORED) {
             lbl_8006E15C(-1.0f, 1.0f, 1.0f);
             fn_80077BBC(1);
         }
         lbl_8006DAEC();
-        if (v19 != 2) {
-            if (v3 == 0 || v19 != 0) {
+        if (v19 != STARTER_PASS_CENTER) {
+            if (v3 == 0 || v19 != STARTER_PASS_NORMAL) {
                 lbl_8006DBE4();
                 mathutil_mtxA_rotate_x((s16)(((lbl_801A66A0 % 300) << 16) / 300));
                 if (v3) lbl_8006E0B4(2.3f, 0.0f, 0.0f);
@@ -1560,7 +1555,7 @@ void StarterDisp(void) {
             fn_80072558();
             fn_1_556B8(p_lbl_1_bss_38460[SCENE_MODELS_RACE]->entries[5].model);
         }
-        if (v19 == 0) {
+        if (v19 == STARTER_PASS_NORMAL) {
             lbl_8006D758();
             fn_1_560F0(0, lbl_801A6D00->mtxA);
             lbl_8006DBE4();
@@ -1568,7 +1563,7 @@ void StarterDisp(void) {
             if (v3) lbl_8006E0B4(2.3f, 0.0f, 0.0f);
             fn_80072558();
             fn_1_556B8(p_lbl_1_bss_38460[SCENE_MODELS_RACE]->entries[6].model);
-        } else if (v19 == 2) {
+        } else if (v19 == STARTER_PASS_CENTER) {
             lbl_8006D758();
             fn_1_560F0(0, lbl_801A6D00->mtxA);
             lbl_8006DBE4();
@@ -1579,7 +1574,7 @@ void StarterDisp(void) {
             mathutil_mtxA_rotate_x((182.04445f * state->angle));
             fn_80072558();
             fn_1_556B8(p_lbl_1_bss_38460[SCENE_MODELS_RACE]->entries[7].model);
-        } else if (v19 == 1) {
+        } else if (v19 == STARTER_PASS_MIRRORED) {
             lbl_8006D7F4(1.0f, 0.0f, 0.0f);
             lbl_8006E15C(-1.0f, 1.0f, 1.0f);
             fn_1_560F0(0, lbl_801A6D00->mtxA);
@@ -1590,7 +1585,7 @@ void StarterDisp(void) {
             fn_1_556B8(p_lbl_1_bss_38460[SCENE_MODELS_RACE]->entries[6].model);
         }
         lbl_8006DB30();
-        if (v19 == 1) fn_80077BBC(0);
+        if (v19 == STARTER_PASS_MIRRORED) fn_80077BBC(0);
     }
     fn_1_56000(1, 3, 1);
     }
