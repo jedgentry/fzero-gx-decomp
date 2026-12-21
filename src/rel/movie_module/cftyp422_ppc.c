@@ -1288,9 +1288,14 @@ static_check_row:
 
 #undef CFT_ALPHA_OFFSET
 
-/* WARNING: compiler-diff device, not original code: `#pragma defer_codegen on` from here to the end of the file
- * reproduces retail's layout of this part: the five tables and CFT_dummy in .bss in reverse declaration order
- * (.rodata is the same without it, round 13). Measured (2026-12-20, GC/1.3.2): without the pragma the .bss
+/* Build configuration (owner ruling C86, docs/DEVICE_DECISIONS.md): CRI built this file with deferred code
+ * generation, as its library siblings cftfx.c and mpv_lib.c (C80). Evidence: the five tables and CFT_dummy are in
+ * .bss in the exact reverse of their declaration order, the mark of deferred generation; and retail's converters
+ * (fn_12_3CB74, fn_12_3D144) are compiled C with asm statements that address the tables by a pool base laid out
+ * before they were generated (`addi r9,r8,0` survives only as a compiled reference; round 16, p1). .rodata is the
+ * same without deferral (round 13). Where the pragma starts is not part of this: see the stand-in note below.
+ * The measurements behind this note and the stand-in follow.
+ * Measured (2026-12-20, GC/1.3.2): without the pragma the .bss
  * follows first use (CFT_dummy first, cr_r before cr_g), so movie_module.rel fails; the whole file built with
  * deferred inlining (`-inline deferred` or `auto,deferred`, as other CRI files are) gives retail's .bss and literal order, but emits the two
  * asm converters first and the C functions in reverse order. The tables and the initializer compiled as a TU of
@@ -1361,6 +1366,14 @@ static_check_row:
  * same and marks an empty loop, a dead multiply chain and a twin pointer as contrived. The whole-file route would trade
  * this pragma for several devices. fn_12_3CB74 was not attempted (same structure; k7: 26 lines as an asm body).
  */
+/* PRAGMA POSITION STAND-IN (owner ruling C86, docs/DEVICE_DECISIONS.md), not original code: counted with the
+ * STRIPPED-FUNCTION STAND-IN markers, although nothing was stripped here. The deferral itself is CRI's build setting
+ * (note above); its start here, and not at the top of the file, is ours. It starts here only because fn_12_3CB74 and
+ * fn_12_3D144 are represented above as whole-function asm with peephole off: under whole-file deferral function-level
+ * asm is emitted ahead of the deferred C functions, and as C functions with asm bodies they lose `peephole off`.
+ * Retail compiled them as C with asm statements under the same deferral (round 16, p1), and no natural C+asm form of
+ * them matches yet (a block end inside tile 2, one more first-pass value). The position goes when the two converters
+ * match as C+asm; the file then takes `-inline deferred` in its build flags and this pragma is dropped. */
 #pragma defer_codegen on
 const char *lbl_12_bss_1E080;                             /* CFT_dummy */
 f32 lbl_12_bss_1DC80[256] __attribute__((aligned(32))); /* y__r */
