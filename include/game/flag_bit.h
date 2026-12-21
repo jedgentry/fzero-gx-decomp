@@ -31,13 +31,18 @@
 #define BIT_TEST(word, n) PPC_RLWNM((word), (32 - (n)) & 31, 31, 31)
 #define BIT_TEST_MSB(word, n) PPC_RLWNM((word), ((n) + 1) & 31, 31, 31)
 
-/* Clears bit n of a flag word.
+/* Clears bit n of a flag word. It has two uses, under different rulings:
+ * - The three name_entry.c files (sel, option, title): every single-bit clear of the file goes through it, accepted
+ *   by owner ruling C87 (AX shows the bit-30 reload at all three of its copies; the macro text is ours). Each file
+ *   carries a REVIEW NOTE. Not a device there.
+ * - main_rel/coli.c fn_1_1D0CC: one site, a device, marked below and at the site.
  *
- * WARNING: compiler-diff device, not original code: plain `word &= ~MASK` is the form ruled original (C52, an owner
- * ruling, not a measurement) and matches at every other clear (19 sites in coli.c and the three name_entry.c files were plain-tested and use it). This macro is
- * kept only at the four sites where the plain form does not match, each marked at the site:
+ * WARNING: compiler-diff device, not original code (the coli.c use only): in coli.c plain `word &= ~MASK` is the
+ * form ruled original (C52, an owner ruling, not a measurement) and matches at every other clear (the other coli.c
+ * clears were plain-tested and use it). The macro is kept in coli.c only where the plain form does not match:
  * - main_rel/coli.c fn_1_1D0CC `if (inside) FLAG_CLEAR(mask, 29)`: the intrinsic's argument receives the propagated
  *   literal and is not folded (retail `lis r0,0x2000; rlwinm`); 537 lines with `&=`, 275 with any folded form.
+ * History of the name_entry.c use (a WARNING device at the bit-30 clear until C87; kept as the evidence record):
  * - sel/name_entry.c fn_10_25888, option/name_entry.c fn_4_D420, title/name_entry.c fn_8_FC5C, the clear of bit 30:
  *   the compiler treats the intrinsic like a call, so the global pointer is loaded again for the store, as retail
  *   does; `&= ~0x40000000` keeps it in a register (55 lines). Tried without a match: `x = x & ~M`, reversed operands,
@@ -91,11 +96,12 @@
  *   fn_1_19AE0's: 0 lines). In fn_1_1D0CC itself the accepted coli_bit (__rlwnm) keeps the inlined `side` literals
  *   unfolded as shift amounts (`li r3,3; rlwnm.` and `li r3,30; rlwnm.`): the same propagation into an intrinsic's
  *   argument, through a macro that is accepted, in the same function.
- * - Not removed. Neither shape has a second source site in either game. Declarations outside the body cannot split the
- *   two loads (read from the source, not measured): IRO_ExprsSame compares node kind, result type and object, and
- *   every access to the global is spelled alike, so another pointer type, an array or struct form of the global or a
- *   redeclaration changes all its loads together, and an alias would be a second symbol, which retail's relocations
- *   rule out. Only a kill between the read and the store's address splits them. */
+ * - Not removed in round 18 (the name_entry.c use was accepted afterwards under C87). Neither shape has a second
+ *   source site in either game. Declarations outside the body cannot split the two loads (read from the source, not
+ *   measured): IRO_ExprsSame compares node kind, result type and object, and every access to the global is spelled
+ *   alike, so another pointer type, an array or struct form of the global or a redeclaration changes all its loads
+ *   together, and an alias would be a second symbol, which retail's relocations rule out. Only a kill between the
+ *   read and the store's address splits them. */
 #define FLAG_CLEAR(word, n) ((word) = PPC_RLWINM((word), 0, (32 - (n)) & 31, (30 - (n)) & 31))
 
 #endif

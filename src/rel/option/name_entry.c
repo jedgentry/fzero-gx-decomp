@@ -7,6 +7,13 @@
 #include "rel/main_rel/heap.h"
 #include "version.h"
 #include "game/flag_bit.h"
+/* REVIEW NOTE (owner ruling C87): every single-bit clear of a state flag in this file goes through FLAG_CLEAR
+ * (game/flag_bit.h); the macro's name and text are ours. At the bit-30 clear in fn_4_D420 retail loads the work pointer
+ * again between reading the flags and storing them. The intrinsic gives that reload (the compiler treats it like a
+ * call); no plain `&= ~` does. F-Zero AX's optimized builds show the same reload at all three of its copies of this
+ * code (fz.sel.rel 9002867c, fz.title.rel 9000e7c4, fz.test.rel 9000d484). The other clears compile the same with
+ * the macro or a plain `&= ~` (measured 2026-12-20, 0 rows in all three copies), so the file is read as one that
+ * clears its flags through the one macro. */
 #include "game/pad.h"
 #include "ppc_intrinsics.h"
 
@@ -870,7 +877,7 @@ void fn_4_BC04(void) {
     }
     if (lbl_4_bss_5685 != 0) {
         sound_se_play(0xA9010200);
-        lbl_4_bss_5680->unk_0 &= ~0x80000000;
+        FLAG_CLEAR(lbl_4_bss_5680->unk_0, 31);
     }
     lbl_4_bss_5685 = 0;
 }
@@ -1286,15 +1293,15 @@ s32 fn_4_D420(void) {
                 i++;
             }
         }
-        FLAG_CLEAR(lbl_4_bss_5680->unk_0, 30); /* WARNING: compiler-diff device, not original code: see FLAG_CLEAR in game/flag_bit.h */
+        FLAG_CLEAR(lbl_4_bss_5680->unk_0, 30);
     }
     if (FLAG_BIT(lbl_4_bss_5680->unk_0, 31)) {
         return 1;
     }
     if (FLAG_BIT(lbl_4_bss_5680->unk_0, 29) || FLAG_BIT(lbl_4_bss_5680->unk_0, 28)) {
         sound_se_play(0xA9010100);
-        lbl_4_bss_5680->unk_0 &= ~0x20000000;
-        lbl_4_bss_5680->unk_0 &= ~0x10000000;
+        FLAG_CLEAR(lbl_4_bss_5680->unk_0, 29);
+        FLAG_CLEAR(lbl_4_bss_5680->unk_0, 28);
         lbl_4_bss_5680->unk_0 |= 0x80000000;
         if (fn_1_14CEB8((u32)lbl_4_bss_5680->name) != 0) {
             bit = 0;
