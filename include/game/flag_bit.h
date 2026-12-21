@@ -57,8 +57,15 @@
  * the first emits retail's code without a view cast. Also measured (2026-12-20): the letter loop as an inline helper
  * shared with name_entry_set_default_name (295 lines; the loop takes the second loop's shape, so retail's first loop
  * is not inside an inline function); a u32 bit-field view (byte access, 56).
+ * Round 17 (2026-12-20): the whole redraw (colour, letter loop and the clear) as one inline helper (295), the same
+ * helper with the plain clear left at the site (295), and a helper that takes a pointer to the flags (174): none keeps
+ * the store's pointer load apart from the read's. The retail loop body is the inlined name_entry_add_letter, so the
+ * letter loop is open-coded there and the clear is no part of an inline.
  * coli.c: an inline helper clearing through a pointer, shared with the later `found &= ~0x20000000` clear (537), a
- * value helper at both clears (275), `*(&mask) &=`, a local pointer to mask (537). AX's word at that site is another
+ * value helper at both clears (275), `*(&mask) &=`, a local pointer to mask (537). Round 17: s32 and u8 mask (537, 284), the
+ * initial value as a declaration initializer (537), `mask &= ~mask` (275), a conditional expression (342). With mask
+ * declared first the plain form leaves 289 lines: mask and the `circle` flag swap r14/r21 and the clear stays a
+ * `rlwinm mask,mask` instead of retail's `lis r0,0x2000; rlwinm mask,r0`, the propagated-but-unfolded operand again. AX's word at that site is another
  * object (starts at 0xE0000000, three bits cleared, its address passed to 80027e90), so AX shows no GX-like shape.
  * Against one shared clear macro (measured 2026-12-20, every single-bit clear of 18 files rewritten with it): 12
  * functions in 8 files need the plain form, among them sel.c fn_10_3A98 (bit 30 of a flag word in the same sel module,
