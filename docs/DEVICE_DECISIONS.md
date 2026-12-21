@@ -125,3 +125,22 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   one-caller inlines that fn_1_E7764's bytes need (in place 304 rows; open-coded 20-24; the literal for k 12) and
   are now two WARNING devices, one per construct. Devices 23 -> 18 (four removals, two new markers, three
   name_entry markers gone).
+- **C88 (2026-12-20).** Answer after the coli critic (critcoli #110). coli.c fn_1_1D0CC's FLAG_CLEAR stays a
+  WARNING device: unlike name_entry.c under C87 there is no second witness, consistent with C84/C87. Lane h19c's
+  marker text is taken, and flag_bit.h is corrected: F-Zero AX's counterpart of fn_1_1D0CC is main.dol 80024674,
+  which keeps a 0/1 flag there (`li r21,0` under `inside`) and shows nothing about the GX clear; main.dol 800263bc,
+  cited before, is fn_1_1C0D0's. The folded forms' gap is one instruction (`li` for retail's `lis; rlwinm`) plus
+  branch offsets, not 275 rows of code; the plain `&=` renumbers every register. No count change.
+- **C89 (2026-12-20).** Answers after the round-19 critic (crit19 #111-#114). (1) adx_dcd5.c: the EXP-d21a test of
+  C76 is applied consistently to the end-of-function dead address compares (with the `opt_dead_assignments off`
+  around each function). ADX_DecodeSte4AsMono's compares and ADX_DecodeSte4AsSte's, accepted as MISSING CRI
+  COMPILER BEHAVIOUR until then, are one WARNING device each: patched GC/1.3.2 with stack parameters escaped from
+  entry closes none of their rows (278 and 227 without them, as under stock GC/1.3.2), and in AsMono they keep the
+  argument pointer live through the loop (EXP-h19b). Their parameter copies keep the CRI label. docs/CRI_COMPILER.md
+  and the markers say so, and the earlier phrase that the patched compiler left each "one instruction short" is
+  corrected. (2) Critic verdicts applied: AsMono's local cursors for the three advanced pointers with the removal of
+  `register`, dead_sum with its asm writes and include/adx_compiler_diff.h (h19a; REVIEW NOTE states that only the
+  entry block's schedule and colours support the cursors; three removed, the entry compares re-spelled as the end
+  compares); rob.c fn_1_92554 reads the wheel translation through the accepted mathutil_mtxA_get_translate_vec
+  kernel (h19d; one removed); h19b's and h19c's docs with wording fixes; the C88 flag_bit.h fix. Devices 18 -> 15
+  (-3 adx_dcd5, -1 rob, +1 AsSte).
