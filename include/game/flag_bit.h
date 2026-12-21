@@ -41,7 +41,9 @@
  * form ruled original (C52, an owner ruling, not a measurement) and matches at every other clear (the other coli.c
  * clears were plain-tested and use it). The macro is kept in coli.c only where the plain form does not match:
  * - main_rel/coli.c fn_1_1D0CC `if (inside) FLAG_CLEAR(mask, 29)`: the intrinsic's argument receives the propagated
- *   literal and is not folded (retail `lis r0,0x2000; rlwinm`); 537 lines with `&=`, 275 with any folded form.
+ *   literal and is not folded (retail `lis r0,0x2000; rlwinm`); 537 lines with `&=` (every register renumbered),
+ *   275 diff lines with any folded form, which is one instruction (`li` for retail's `lis; rlwinm`) plus branch
+ *   offsets (C88).
  * History of the name_entry.c use (a WARNING device at the bit-30 clear until C87; kept as the evidence record):
  * - sel/name_entry.c fn_10_25888, option/name_entry.c fn_4_D420, title/name_entry.c fn_8_FC5C, the clear of bit 30:
  *   the compiler treats the intrinsic like a call, so the global pointer is loaded again for the store, as retail
@@ -74,8 +76,9 @@
  * value helper at both clears (275), `*(&mask) &=`, a local pointer to mask (537). Round 17: s32 and u8 mask (537, 284), the
  * initial value as a declaration initializer (537), `mask &= ~mask` (275), a conditional expression (342). With mask
  * declared first the plain form leaves 289 lines: mask and the `circle` flag swap r14/r21 and the clear stays a
- * `rlwinm mask,mask` instead of retail's `lis r0,0x2000; rlwinm mask,r0`, the propagated-but-unfolded operand again. AX's word at that site is another
- * object (starts at 0xE0000000, three bits cleared, its address passed to 80027e90), so AX shows no GX-like shape.
+ * `rlwinm mask,mask` instead of retail's `lis r0,0x2000; rlwinm mask,r0`, the propagated-but-unfolded operand again.
+ * AX's counterpart (main.dol 80024674) keeps a 0/1 flag there (`li r21,0` under `inside`), so AX shows nothing about
+ * the GX clear; main.dol 800263bc, cited before, is fn_1_1C0D0's counterpart (C88).
  * Against one shared clear macro (measured 2026-12-20, every single-bit clear of 18 files rewritten with it): 12
  * functions in 8 files need the plain form, among them sel.c fn_10_3A98 (bit 30 of a flag word in the same sel module,
  * 10 lines with the macro), winning.c fn_15_1F4 (15), coli_b.c fn_1_287E8 (15), game.c, interview.c, emblem.c, memcard.c.
