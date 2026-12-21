@@ -32,7 +32,7 @@ turns up.
 
 | File | Markers | Functions |
 |---|---:|---|
-| `src/dol/adx/adx_dcd5.c` | 12 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono, ADX_DecodeMono4 |
+| `src/dol/adx/adx_dcd5.c` | 10 | ADX_DecodeSte4, ADX_DecodeSte4AsSte, ADX_DecodeSte4AsMono (parameter copies only), ADX_DecodeMono4 |
 | `src/dol/adx/adx_bwav.c` | 3 | ADX_DecodeInfoWav |
 | `src/dol/adx/adx_bsps.c` | 2 | ADX_DecodeInfoSpsd |
 | `src/rel/movie_module/dct_fsri.c` | 1 | DCT_FsriInitScanTbl (a unit compiler, not a steering construct; see below) |
@@ -43,14 +43,18 @@ setting (`-proc 7450` on every dol/adx and dol/ahx unit: 183 of 517 functions in
 documented form closes it: with the stack slots aliased by every store, the loads keep their source position ahead
 of the store through data_offset, and EXP-d21a's patched compiler makes the plain body exact.
 
-ADX_DecodeSte4AsSte and ADX_DecodeSte4AsMono also need more than the escape. Even the declined model compiler leaves
-each of them one instruction short, so their remaining steering is not explained yet.
+ADX_DecodeSte4AsSte and ADX_DecodeSte4AsMono also need more than the escape. The declined model compiler (EXP-d21a)
+closes none of their compare rows: without the end compares AsMono is 278 rows off and AsSte 227, under stock GC/1.3.2
+and the patched compiler alike (crit19 #111). In AsMono the compares keep the argument pointer live through the loop
+(EXP-h19b), which is loop-wide interference, not the stack-slot escape; that steering is not explained yet.
 
 **Not this behaviour, so marked as compiler-diff devices (`WARNING`, 2026-12-20, owner rule C77):** the label is
 only for the escape described above, made with the documented form (a dead compare kept by `opt_dead_assignments
 off`, and the parameter copies it needs). These are ordinary steering and carry WARNING markers instead:
 - ADX_DecodeSte4AsMono: `#pragma opt_propagation off` and the split left prediction with the dead `zero` arm of the
-  inner-loop clamp (both for the left clamp's colour order only).
+  inner-loop clamp (both for the left clamp's colour order only), and the three dead address compares at the end of
+  the function with the `opt_dead_assignments off` around it (one device, crit19 #111): the siblings' form, but
+  278 rows off without them under EXP-d21a as under stock GC/1.3.2.
 - Removed in round 19 (EXP-h19a): AsMono's `register short coefficient1`, `dead_sum` with the four dead asm writes,
   the entry-block dead address compares (owner ruling C86, crit17 #98) and `include/adx_compiler_diff.h` (the
   `ADX_COMPILER_DIFF_DEAD_WRITE` macro). With local cursors for the three pointers its loop advances (inferred,

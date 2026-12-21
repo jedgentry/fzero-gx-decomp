@@ -228,8 +228,8 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * cursors, the siblings' escape form, the first mix written back into decoded_right) is 6 rows off in all three
  * regions, exactly the left clamp described there (303 with that mix in `mixed`). */
 #pragma opt_propagation off
-/* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the end of
- * ADX_DecodeSte4AsMono alive until register allocation (see there). */
+/* Part of the device marked at the end compares of ADX_DecodeSte4AsMono (crit19 #111, owner ruling C89): keeps
+ * those dead compares alive until register allocation. */
 #pragma opt_dead_assignments off
 int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *output_left,
                 short delay_left[2], short *output_right, short delay_right[2],
@@ -406,11 +406,16 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
         }
         src += 18;
     }
-    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): dead compares of the three stack-parameter
-     * addresses, kept by `#pragma opt_dead_assignments off` and deleted after register allocation; the same form as
-     * ADX_DecodeSte4AsSte (see there). Without them the body is 278 rows off, also with the stack parameters used
-     * directly, under stock GC/1.3.2 and under EXP-d21a's patched compiler alike (round 19, EXP-h19a); EXP-d21a leaves
-     * AsSte and AsMono each one instruction short, so their remaining steering is not explained yet. */
+    /* WARNING: compiler-diff device, not original code: dead compares of the three stack-parameter addresses, kept
+     * by the `#pragma opt_dead_assignments off` around this function (compares and pragma are one device) and
+     * deleted after register allocation, so nothing of them reaches the object code. This is the siblings' escape
+     * form (docs/CRI_COMPILER.md), but here it does more than the escape: patched GC/1.3.2 with stack parameters
+     * escaped from entry (EXP-d21a) without the compares is 278 rows off, like stock GC/1.3.2, also with the stack
+     * parameters used directly (round 19, EXP-h19a). They keep the argument pointer live through the loop
+     * (EXP-h19b's capture: a phantom neighbour coalesced into r1), which is loop-wide interference, not the
+     * stack-slot escape. ADX_DecodeSte4AsSte's compares measure the same (227 rows without them, stock and
+     * EXP-d21a) and are marked the same way (owner ruling C89, crit19 #111). The honest form has no compares and no
+     * pragma. */
     escaped = (int)&random_state == num_samples;
     escaped = (int)&random_multiplier == num_samples;
     escaped = (int)&random_increment == num_samples;
