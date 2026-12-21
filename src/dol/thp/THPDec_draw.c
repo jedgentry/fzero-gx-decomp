@@ -144,10 +144,12 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
             if (count != 3) {
                 return 0;
             }
-            /* REVIEW NOTE: inferred. Each component's identifier and quantization table selector are read into
-             * arrays that nothing reads, in the field order of the same loop in THPDec.c fn_80039C40 (id, sampling,
-             * tq). GC/1.2.5n drops the dead stores but keeps the arrays' 8 frame bytes: retail's 64-byte frame. An
-             * unread `u8 quant[8]` stood here before only to pad it; with neither the frame is 56 (40 rows). */
+            /* REVIEW NOTE: inferred. The bytes show only the arrays' 8 frame bytes: retail's frame is 64, and with no
+             * array it is 56 (40 rows); one 4-byte array leaves 48 rows. The same arrays declared and never written
+             * give the same code (crit18), so the stores are not needed by the bytes and emit nothing (GC/1.2.5n
+             * drops them). They are inferred from the SOF component layout: each component's identifier and
+             * quantization table selector, in the field order of the same loop in THPDec.c fn_80039C40 (id,
+             * sampling, tq). An unread `u8 quant[8]` stood here before. */
             for (i = 0; i < count; i++) {
                 id[i] = *data++;
                 c = *data++;
