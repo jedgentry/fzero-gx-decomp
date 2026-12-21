@@ -60,35 +60,48 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
     return sum;
 }
 
-static inline void SndSlotEvent(u16 event, u8 k, u8 channel, s8 delta) {
+/* Key-on reset of one slot for fn_80063F38: restart its envelope state and reload the split's settings.
+ * WARNING: compiler-diff device, not original code: SndSlotKeyOn is a one-caller inline (name ours) kept for the
+ * allocator: written in place, `split` is a named local and takes r27 instead of retail's r28 (8 rows). No second
+ * game shows this helper (C81 grants one-caller inlines only with a two-game codegen proof).
+ * Details: the allocator capture of retail numbers `split` and the slot index among
+ * the inline temporaries, not the named locals; it shows that `split` lived in some inline function's scope, not
+ * this boundary. The other two events stay in the switch; fn_80063F38 is called, not inlined, in either spelling
+ * of the pitch case.
+ * Second game (evidence only, nothing copied): F-Zero AX's main.dol holds fn_80063F38 word for word (relocations
+ * masked), `split` in r28 included, inside its own build of sasnd (its sasnd_voice differs from GX's: a 0x60/0xE0
+ * voice offset in three functions and 0x4A8 bytes of extra code), so AX's compiled code shows the same inline-scope
+ * allocation. Neither game has a second site of this key-on sequence (the envelope reset alone recurs in
+ * SndSlotClear/SndSlotReset; the split reload only inside fn_80064FDC's full copy, interleaved with other stores).
+ * Owner ruling C84: an allocation pattern that a second game reproduces, with no
+ * construct-specific instruction shape, is not C81's two-game evidence (identical bytes show the same source text,
+ * not where the helper's boundary lies). The AX evidence is insufficient and this stays a device.
+ * Round 17: the three split loads written with no `split` local (`slot[k].split->unk_B` each) 136 rows, with a
+ * slot pointer local 128 (both inside fn_80063F38; the helper form is 0).
+ * Round 18: the colouring order explains the 8 rows. `split` and the k*32 web do not interfere. Retail colours `split`
+ * before k*32, so `split` takes r28, the lowest callee-saved register already claimed, and k*32 then claims r27.
+ * A named local is coloured last and takes r27 (allocator captures). Only front-end inline objects (inline locals, or
+ * parameter objects for an argument that loads memory) and IroLinearForm value temporaries (comma, ?:, && as a value)
+ * are numbered above the CSE temporary of k*32. A scan of every instruction with offset 0x5A0 in USA's main.dol
+ * finds one load of slot.split, this one. The other accesses store (fn_80064D4C, fn_80064FDC and the two slot clears).
+ * F-Zero AX's main.dol has the same single load. So no helper that holds `split` can have a second caller in either
+ * game. (sasnd_voice.c's SetVolEnvDepth device fell to a shared helper with a real second caller, the note-on
+ * function; nothing comparable exists here.) */
+static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
-    switch (event) {
-    case 1:
-    case 0x11:
-        if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
-            break;
-        }
-        lbl_801A6C80->slot[k].unk_11 = 0x40;
-        lbl_801A6C80->slot[k].unk_12 = 0;
-        lbl_801A6C80->slot[k].unk_13 = 0;
-        lbl_801A6C80->slot[k].unk_14 = 0;
-        lbl_801A6C80->slot[k].unk_15 = 0;
-        split = lbl_801A6C80->slot[k].split;
-        lbl_801A6C80->slot[k].unk_8 = split->unk_B;
-        lbl_801A6C80->slot[k].unk_E = split->unk_D;
-        lbl_801A6C80->slot[k].unk_F = split->unk_E;
-        break;
-    case 0xA004:
-        lbl_801A6C80->slot[k].unk_10 = SndMixVolume(k, channel);
-        break;
-    case 0xA007:
-        if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
-            break;
-        }
-        lbl_801A6C80->slot[k].unk_E = lbl_801A6C80->slot[k].unk_D + delta;
-        break;
+    if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
+        return;
     }
+    lbl_801A6C80->slot[k].unk_11 = 0x40;
+    lbl_801A6C80->slot[k].unk_12 = 0;
+    lbl_801A6C80->slot[k].unk_13 = 0;
+    lbl_801A6C80->slot[k].unk_14 = 0;
+    lbl_801A6C80->slot[k].unk_15 = 0;
+    split = lbl_801A6C80->slot[k].split;
+    lbl_801A6C80->slot[k].unk_8 = split->unk_B;
+    lbl_801A6C80->slot[k].unk_E = split->unk_D;
+    lbl_801A6C80->slot[k].unk_F = split->unk_E;
 }
 
 void fn_80063F38(u16 event, u8 channel) {
@@ -102,7 +115,22 @@ void fn_80063F38(u16 event, u8 channel) {
             if (lbl_801A6C80->voiceMap[channel][i][j] == 0xFF) {
                 continue;
             }
-            SndSlotEvent(event, lbl_801A6C80->voiceMap[channel][i][j], channel, delta);
+            switch (event) {
+            case 1:
+            case 0x11:
+                SndSlotKeyOn(lbl_801A6C80->voiceMap[channel][i][j]);
+                break;
+            case 0xA004:
+                lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_10 =
+                    SndMixVolume(lbl_801A6C80->voiceMap[channel][i][j], channel);
+                break;
+            case 0xA007:
+                if (!((s8)lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_1 & 1)) {
+                    lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_E =
+                        lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_D + delta;
+                }
+                break;
+            }
         }
     }
 }

@@ -1,6 +1,9 @@
+/* Built with the sasnd library set (config/GFZE01/units.json: -use_lmw_stmw on and the DOL default -inline auto).
+ * Retail inlines GetZoneLevel, GetZonePitch, GetPitchRatio and GetRatioFrac at some call sites and calls them at
+ * others: the auto-inliner's own choice, which -inline noauto cannot give (5333 lines) and `inline` cannot either
+ * (every site inlined, 6526 lines). */
 #include "sasnd/sasnd.h"
 #include "ppc_intrinsics.h"
-#pragma use_lmw_stmw on
 
 SndTrack lbl_80192D68[16];
 

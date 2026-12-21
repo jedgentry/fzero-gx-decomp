@@ -349,7 +349,7 @@ typedef struct SndState {
     u8 unk_184[16];
     u32 unk_194;
     u8 *unk_198;
-    s32 unk_19C;
+    u32 unk_19C;
     u32 unk_1A0;
     u32 unk_1A4;
     u32 unk_1A8;

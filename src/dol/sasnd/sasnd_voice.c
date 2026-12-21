@@ -1,6 +1,5 @@
 #include "sasnd/sasnd.h"
 #include "ppc_intrinsics.h"
-#pragma use_lmw_stmw on
 
 /* MSL __float_nan / __float_huge */
 extern unsigned long __float_nan[];
@@ -151,75 +150,95 @@ extern void fn_80062654(u8);
 #endif
 extern void fn_80064E84(u8, u8);
 
+/* Modulation depths of a note: the pitch depth in cents (at most 1200) and the volume depth (at most 120). The
+ * header's signed sensitivity is scaled by the slot's modulation wheel (unk_13, written for controller 1, event
+ * 0xB001) and added to the note's own depth. Used at note-on (fn_8005DCEC) and when the wheel moves (fn_8005C298).
+ * REVIEW NOTE: inferred. The two helpers (names ours) stand for the computation both functions repeat with the same
+ * instructions, constants and operand order (the pitch adds the note's depth after the scaled value, the volume
+ * before it). Each has those two callers. The slot index is a parameter: fn_8005C298 passes a fresh load of it,
+ * which the inliner keeps in a parameter object, as retail's registers need (written in place there, as a named
+ * local, the header pointer and the reloaded state pointer swap r7/r8, 20 rows; allocator captures). */
+static inline s32 PitchModDepth(SndHeader *hdr, SndNote *note, u8 slot) {
+    s8 v;
+    s32 t;
+
+    v = hdr->unk_D;
+    if (v > 0) {
+        t = (v + 1) * 1200;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t += note->unk_28;
+        if (t > 1200) {
+            t = 1200;
+        }
+    } else if (v < 0) {
+        t = PPC_FABS(v);
+        t *= 1200;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t = note->unk_28 - t;
+        if (t < 0) {
+            t = 0;
+        }
+    } else {
+        t = note->unk_28;
+    }
+    return t;
+}
+
+static inline s32 VolModDepth(SndHeader *hdr, SndNote *note, u8 slot) {
+    s8 v;
+    s32 t;
+
+    v = hdr->unk_F;
+    if (v > 0) {
+        t = (v + 1) * 120;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t = note->unk_2A + t;
+        if (t > 120) {
+            t = 120;
+        }
+    } else if (v < 0) {
+        t = PPC_FABS(v);
+        t *= 120;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t = note->unk_2A - t;
+        if (t < 0) {
+            t = 0;
+        }
+    } else {
+        t = note->unk_2A;
+    }
+    return t;
+}
+
 void fn_8005C298(s32 id, u8 mode) {
-SndNote *param;
-s8 v;
-s32 t;
-u8 s;
-SndSlot *slot;
-SndState *state;
-struct { SndHeader *ptr; } in;
-state = lbl_801A6C80 ;
-slot = (&((SndSlot *)state->slot)[(u8)((&state->voice[id])->slot)]) ;
-if (slot->seq == 0) {
-return;
-}
-in.ptr = (&state->voice[id])->hdr;
-param = (&state->voice[id])->note;
-if (mode != 1) {
-return;
-}
-v = in.ptr->unk_D;
-if (v > 0) {
-t = (v + 1) * 1200;
-t >>= 7;
-t *= slot->unk_13;
-t >>= 7;
-t += param->unk_28;
-if (t > 1200) {
-t = 1200;
-}
-} else if (v < 0) {
-t = PPC_FABS(v);
-t *= 1200;
-t >>= 7;
-t *= slot->unk_13;
-t >>= 7;
-t = param->unk_28 - t;
-if (t < 0) {
-t = 0;
-}
-} else {
-t = param->unk_28;
-}
-(&lbl_801A6C80->voice[id])->unk_E8 = t << 16;
-state = lbl_801A6C80 ;
-s = (&state->voice[id])->slot;
-v = in.ptr->unk_F;
-if (v > 0) {
-t = (v + 1) * 120;
-t >>= 7;
-t *= (&((SndSlot *)state->slot)[s]) ->unk_13;
-t >>= 7;
-t = param->unk_2A + t;
-if (t > 120) {
-t = 120;
-}
-} else if (v < 0) {
-t = PPC_FABS(v);
-t *= 120;
-t >>= 7;
-t *= (&((SndSlot *)state->slot)[s]) ->unk_13;
-t >>= 7;
-t = param->unk_2A - t;
-if (t < 0) {
-t = 0;
-}
-} else {
-t = param->unk_2A;
-}
-(&lbl_801A6C80->voice[id])->volEnv = t << 16;
-(&lbl_801A6C80->voice[id])->volDelta = ((&lbl_801A6C80->voice[id])->vol - t) << 16;
+    SndNote *note;
+    SndSlot *slot;
+    SndState *state;
+    SndHeader *hdr;
+    s32 t;
+
+    state = lbl_801A6C80;
+    slot = &((SndSlot *)state->slot)[(u8)state->voice[id].slot];
+    if (slot->seq == 0) {
+        return;
+    }
+    hdr = state->voice[id].hdr;
+    note = state->voice[id].note;
+    if (mode != 1) {
+        return;
+    }
+    lbl_801A6C80->voice[id].unk_E8 = PitchModDepth(hdr, note, lbl_801A6C80->voice[id].slot) << 16;
+    t = VolModDepth(hdr, note, lbl_801A6C80->voice[id].slot);
+    lbl_801A6C80->voice[id].volEnv = t << 16;
+    lbl_801A6C80->voice[id].volDelta = (lbl_801A6C80->voice[id].vol - t) << 16;
 }
 
 static inline s16 Pitch(u8 slot, u8 *seq, u8 key, SndHeader *hdr, s16 *rnd, SndNote *note) {
@@ -974,13 +993,6 @@ static inline void KillVoice(u32 arg0) {
     }
 }
 
-static inline s32 fn_scale(s32 x, s32 range, u8 slot) {
-    s32 v = x * range;
-    v >>= 7;
-    v *= lbl_801A6C80->slot[slot].unk_13;
-    return v >> 7;
-}
-
 static inline SndWave *GetBankWave(u16 sample) {
     SndBank *bank = lbl_801A6C80->chan[lbl_801A6C80->curChan].bank;
     SndWave *w = (SndWave *)(bank->waveOffset + (u32)bank + 4);
@@ -1000,8 +1012,35 @@ static inline SndWave *GetBankWave(u16 sample) {
 #endif
 
 /* Articulator state of voice i.
- * WARNING: compiler-diff device, not original code: only fn_8005DCEC uses it, and only 1.30 (PAL) needs it: with plain
- * member access MWCC spills the envelope there, retail the pitch. The rest of the file does not match through it. */
+ * Note (owner decision 2026-12-19, after eleven rounds: a plain note, not counted as a device). The code here is a stand-in that reproduces retail; the compiler step is measured below and the original form is unknown. Details: only fn_8005DCEC uses it, and only 1.30 (PAL) needs it: with plain
+ * member access MWCC spills the envelope there, retail the pitch. The rest of the file does not match through it.
+ * Measured, round 6 (rows against retail at PAL, base 90): a `SndVoice *v = &lbl_801A6C80->voice[voice]` local for every
+ * voice site 1702..1790, with a second local for voice2 1866..2056, one only for the envelope 1252, a local copy of
+ * lbl_801A6C80 1745..2439; all of them also fail at USA and JPN, where plain access is exact. Retail keeps voice * 280
+ * in r26 and reloads the global each time, which none of these forms reproduces.
+ * Round 8 (IR log of the PAL body, GC_2_6 model, same bytes): with plain access IRO_CommonSubs moves 36 common
+ * subexpressions against 19 with the helper; the inline's parameter copies make each site's envelope address a new
+ * expression, so it is not kept across the calls. Also 1481 (the plain count): the articulator chain as an inline
+ * helper used for both voices (by index or with the state), and `&...env`, `&...env[0]`, `(void *)...env`.
+ * Round 9: only the first voice's AXARTInitSound site needs it (the helper there, plain access at the other 19 sites:
+ * exact at PAL and USA, whole file unchanged). IR log: call arguments are evaluated right to left, so with plain access
+ * the obj argument's load of lbl_801A6C80 comes first and the envelope's load is merged into it; the inline instead
+ * stores the envelope address in its unpropagated return temporary before that load. The call's instructions are the
+ * same either way; only the later spill choice moves. Not it: an accessor at every envelope site of the file (u32,
+ * s32, with or without the state: 1072..1974), compilers 1.2.5n..3.0a5.2 and 14 -opt/-inline flag sets on the plain
+ * body, locals for the 1.30 additions (lpf, srcType), an InitSound wrapper, one-use locals at the site (forwarded).
+ * F-Zero AX ships the pre-1.30 body (USA's size), so it shows nothing about 1.30's spelling.
+ * Round 10: none of 1.30's changes touches that statement (they are the << 16 send levels, the low-pass filter and
+ * source type, the pan index, the loop end and the 0xFF links), and AXARTInitSound is the same 0x34-byte function in
+ * all three builds. Also 1481: the PAL loop end as an inline function, AXARTInitSound without a prototype or with
+ * other parameter types, and an obj accessor at the 1.30 AXSetVoiceLpf/AXSetVoiceSrcType calls. The other functions'
+ * AXARTRemoveSound calls cannot have used an accessor like this one: through it fn_8005FCD8 gets an extra
+ * `mr r3,r31` that retail does not have.
+ * Round 11: fn_8005C298..fn_8005DCEC are one translation unit (they share the file's anonymous float literals), so
+ * fn_8005CBF4's AXARTRemoveSound calls are in the same file, and the accessor breaks them; at the KillVoice inline, the
+ * remove-sound code inside fn_8005DCEC itself, it adds an instruction at USA and PAL alike. Only note-on setup code can
+ * have used it. The real GC/1.3.2 allocator (capture at PAL) spills pitch with the helper and the envelope's << 16 temp
+ * without it. F-Zero AX's copy of this function equals USA's word for word; SMB1 has no AX ART code. */
 static inline void *VoiceEnv(SndState *state, s32 i) {
     return state->voice[i].env;
 }
@@ -1054,7 +1093,6 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     u32 cur;
     s16 rnd;
     s32 env;
-    s8 t;
     s32 voice2;
     u32 key;
     SndHeader *hdr;
@@ -1400,41 +1438,10 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     } else if (note->unk_1F == 5) {
         AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTNoise, 0x40, note->unk_24);
     }
-    t = hdr->unk_D;
-    if (t > 0) {
-        env = t + 1;
-        env *= 1200;
-        env >>= 7;
-        env *= lbl_801A6C80->slot[arg1].unk_13;
-        env >>= 7;
-        env += note->unk_28;
-        if (env > 1200) {
-            env = 1200;
-        }
-    } else if (t < 0) {
-        env = note->unk_28 - fn_scale(PPC_FABS(t), 1200, arg1);
-        if (env < 0) {
-            env = 0;
-        }
-    } else {
-        env = note->unk_28;
-    }
+    env = PitchModDepth(hdr, note, arg1);
     env <<= 16;
     lbl_801A6C80->voice[voice].unk_E8 = env;
-    t = hdr->unk_F;
-    if (t > 0) {
-        env2 = note->unk_2A + fn_scale(t + 1, 120, arg1);
-        if (env2 > 120) {
-            env2 = 120;
-        }
-    } else if (t < 0) {
-        env2 = note->unk_2A - fn_scale(PPC_FABS(t), 120, arg1);
-        if (env2 < 0) {
-            env2 = 0;
-        }
-    } else {
-        env2 = note->unk_2A;
-    }
+    env2 = VolModDepth(hdr, note, arg1);
     lbl_801A6C80->voice[voice].volEnv = env2 << 16;
     lbl_801A6C80->voice[voice].vol = vol;
     lbl_801A6C80->voice[voice].volDelta = (vol - env2) << 16;

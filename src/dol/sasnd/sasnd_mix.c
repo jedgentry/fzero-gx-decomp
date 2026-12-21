@@ -1,6 +1,5 @@
 #include "sasnd/sasnd.h"
 #include "dolphin/os/OSInterrupt.h"
-#pragma use_lmw_stmw on
 
 extern void AXFreeVoice(void *);
 extern u32 MIXReleaseChannel(void *);
@@ -10,32 +9,40 @@ extern f32 log10(f32 x);
 
 s32 fn_80069FCC(SndNote *note, u8 channel);
 
-static inline void stop_voice(u8 i) {
-    AXSetVoiceState(lbl_801A6C80->voice[i].obj, 0);
-    MIXReleaseChannel(lbl_801A6C80->voice[i].obj);
-    AXFreeVoice(lbl_801A6C80->voice[i].obj);
-    lbl_801A6C80->voice[i].obj = 0;
-    AXARTRemoveSound(lbl_801A6C80->voice[i].env);
-    if (lbl_801A6C80->voice[i].state != 0xFF) {
-        lbl_801A6C80->voice[i].state = 0xFF;
-        lbl_801A6C80->voice[i].time = 0;
-        lbl_801A6C80->voice[i].active = 0;
-        lbl_801A6C80->voice[i].unk_28 = 0;
-    }
-}
-
+/* The voice stop (AX state off, MIX channel and voice freed, AXART sound removed, voice cleared) is written out in
+ * both branches, as sasnd_voice.c writes the same sequence out at each of its six stop sites. */
 void fn_80069B10(u32 kind, u32 target) {
     u8 i;
 
     for (i = 0; i < 64; i++) {
         if (kind + 0x60000000 == 0x500) {
             if (lbl_801A6C80->voice[i].state == 4) {
-                stop_voice(i);
+                AXSetVoiceState(lbl_801A6C80->voice[i].obj, 0);
+                MIXReleaseChannel(lbl_801A6C80->voice[i].obj);
+                AXFreeVoice(lbl_801A6C80->voice[i].obj);
+                lbl_801A6C80->voice[i].obj = 0;
+                AXARTRemoveSound(lbl_801A6C80->voice[i].env);
+                if (lbl_801A6C80->voice[i].state != 0xFF) {
+                    lbl_801A6C80->voice[i].state = 0xFF;
+                    lbl_801A6C80->voice[i].time = 0;
+                    lbl_801A6C80->voice[i].active = 0;
+                    lbl_801A6C80->voice[i].unk_28 = 0;
+                }
             }
         } else if (kind + 0x60000000 == 0x1500) {
             if (lbl_801A6C80->voice[i].state == 4) {
                 if (lbl_801A6C80->voice[i].channel == (s32)(target & 0xF)) {
-                    stop_voice(i);
+                    AXSetVoiceState(lbl_801A6C80->voice[i].obj, 0);
+                    MIXReleaseChannel(lbl_801A6C80->voice[i].obj);
+                    AXFreeVoice(lbl_801A6C80->voice[i].obj);
+                    lbl_801A6C80->voice[i].obj = 0;
+                    AXARTRemoveSound(lbl_801A6C80->voice[i].env);
+                    if (lbl_801A6C80->voice[i].state != 0xFF) {
+                        lbl_801A6C80->voice[i].state = 0xFF;
+                        lbl_801A6C80->voice[i].time = 0;
+                        lbl_801A6C80->voice[i].active = 0;
+                        lbl_801A6C80->voice[i].unk_28 = 0;
+                    }
                 }
             }
         }
