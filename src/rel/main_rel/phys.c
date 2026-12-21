@@ -2871,46 +2871,37 @@ void fn_1_E2DCC(void) {
 static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 0.5f, 0.5f, 0.5f};
 
 /* fzgx-tu: fn_1_E3324 */
-/* Gives every object of the six groups the course attribute string (fn_1_E1A00).
- * WARNING: compiler-diff device, not original code: a one-caller inner inline (its only caller is
- * phys_reset_objects), kept so that `name` is an inline temporary numbered below loop 2's counters, as retail's
- * registers need. Its existence is inferred only from that numbering (belog, GC/2.5). fn_1_E7764 inlines the same
- * loop, but no single declaration order serves both fn_1_E7764 and fn_1_E3778, so one shared helper cannot be the
- * original's (crit15 #89). Round 17: with fn_1_E7764 calling this one helper (E7764Loop1 removed) all 120 declaration
- * orders were measured: fn_1_E7764 4 rows needs the `j m ...` orders, which give fn_1_E3778 14-20 rows; the best total
- * over the three functions is 16 rows above their baseline. */
-static inline void phys_set_object_attrs(void) {
-    s16 j;
-    s16 i;
-    void *p;
-    s16 n;
-    u8 *name = lbl_1_data_3DDA8;
-
-    for (i = 0; i < 6; i++) {
-        n = fn_1_E5430(i);
-        p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
-            fn_1_E1A00(p, name);
-        }
-    }
-}
-
-/* Shared by fn_1_E3324 and fn_1_E3778: attributes, per-object init (fn_1_E252C) between fn_1_E2DCC and
- * fn_1_E2AE8, then mode 13 puts every group-4 object into state 3.
- * REVIEW NOTE: the two helper boundaries are inferred from register allocation, measured with the back-end log
+/* Shared by fn_1_E3324 and fn_1_E3778: gives every object of the six groups the course attribute string
+ * (fn_1_E1A00), per-object init (fn_1_E252C) between fn_1_E2DCC and fn_1_E2AE8, then mode 13 puts every group-4
+ * object into state 3.
+ * REVIEW NOTE: the helper boundary is inferred from register allocation, measured with the back-end log
  * (belog, GC/2.5): retail colours the second loop's counters first and the attribute string right after them,
- * in r28 with no copy. That order needs the second loop and the mode-13 loop in this function's own locals and
- * the first loop (with its string local) in an inner inline function: inline locals are numbered by inline
- * order, and only inline/temporary locals may coalesce the string's address (a plain local of fn_1_E3778 gives
- * an `addi r0; mr` copy, 53 rows). fn_1_E7764 inlines the same first loop with the same string local. */
+ * in r28 with no copy. Locals of an inline function are numbered in reverse declaration order, and only
+ * inline/temporary locals may coalesce the string's address (a plain local of fn_1_E3778 gives an `addi r0; mr`
+ * copy, 53 rows), so the string is a local of this inline function and each loop has its own variables, the first
+ * loop's declared first. With the counters shared by both loops the second loop is split off into new temporaries
+ * and colours last (best 26 rows over 1440 orders). Round 18: this form replaced a one-caller inner inline for the
+ * first loop (crit15 #89); the same 5 x 5 declaration orders match with and without it (of 120 per loop), so the
+ * inner inline added nothing. fn_1_E7764 inlines the same first loop with the same string local. */
 static inline void phys_reset_objects(void) {
+    s16 index;
+    s16 group;
+    void *obj;
+    s16 count;
+    u8 *name = lbl_1_data_3DDA8;
     s16 k;
     s16 j;
     s16 n;
     void *p;
     s16 i;
 
-    phys_set_object_attrs();
+    for (group = 0; group < 6; group++) {
+        count = fn_1_E5430(group);
+        obj = fn_1_E54A8(group, 0);
+        for (index = 0; index < count; index++, obj = ((u8 *)obj + 0x1a8)) {
+            fn_1_E1A00(obj, name);
+        }
+    }
     fn_1_E2DCC();
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
