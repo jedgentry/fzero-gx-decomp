@@ -216,7 +216,8 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
  * propagations: `(int)increment` hoisted out of the outer loop with the copy from random_increment propagated into
  * it, low_left forward-substituted, and the copy `older_right = decoded_right` propagated into the low right
  * prediction. `int increment` and the first mix written back into decoded_right (dead after that copy) give, with
- * propagation on, the same object as the pragma: natural body with the escape family 20 rows (also on the patched
+ * propagation on, the same object as the pragma: the body with the escape family (the C76 construct: parameter
+ * copies, end compares, opt_dead_assignments off; natural apart from that) 20 rows (also on the patched
  * EXP-d21a compiler); with the delay loads in the order previous_left, previous_right, older_left, older_right, 16
  * (the two `lis` registers swapped, older_left's load one place late, and the left-clamp rows described at the dead
  * arm below). All 720 orders of the six entry statements on that body: 16 at best. In the current body the pragma
@@ -383,8 +384,9 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
      * after the loop: it is coalesced into r1 and live through the whole loop at colouring time (85 of 132 webs carry
      * its edges; 9 with the compares in the entry block), and it is deleted with the compares. Moving the escape
      * into the entry block does not help: compares against num_samples, (int)state, random_state, num_blocks or
-     * multiplier, `(void)&`, a stored address, stock or EXP-d21a, are 274 to 280 rows off. Nine more spellings of the
-     * left prediction on that body (temporaries, `+=`, the product folded into low_left): 16 to 126 rows. */
+     * multiplier, `(void)&`, a stored address, stock or EXP-d21a, are 274 to 280 rows off. The left prediction on that
+     * body through AsSte's PredictSample helper (low left, both lows, all four): 194 to 280 rows; three operand orders
+     * of the prediction: 16, 54 and 16 rows. */
             product = low_left * gain_left;
             sum = c0 * older_left + c1 * previous_left;
             shifted = sum >> 12;
