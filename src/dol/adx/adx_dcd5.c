@@ -368,8 +368,9 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
      * the low sample scaled at its load (44, 280), operands swapped (6), a split with a temporary (51, 53), low_left
      * as the accumulator (83, 110), a `predicted` local (6), older_right = decoded_right moved later (66 to 303).
      * Round 19 (EXP-h19b, a port of the simplify/select/spill code of the CC0 mweppc Coloring.c that reproduces that
-     * capture's push order and every colour): no source form can give retail's order. Retail's colours force the
-     * order sum, product, shifted, add before allocation (product shares r27 with c0 * older_left, which dies at the
+     * capture's push order and every colour): no local change and no single loop-wide change gives retail's order
+     * (no form that keeps this body's long-lived webs, simulated; combinations of loop-wide changes were not
+     * explored, crit19 #112). Retail's colours force the order sum, product, shifted, add before allocation (product shares r27 with c0 * older_left, which dies at the
      * sum; shifted shares r20 with low_left, which dies at the product), so shifted's range lies inside product's
      * and every web that interferes with shifted also interferes with product. Shifted cannot gain a neighbour of
      * its own; the order changes only if both lose one, and no numbering of the window's webs helps (5,040 orders
