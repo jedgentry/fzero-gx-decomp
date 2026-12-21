@@ -214,7 +214,13 @@ static inline void JpegSetupBuffers(JpegDec *dec) {
  * one-caller helpers. A second caller exists: fn_8003BE1C reads its markers with the same three statements. Sharing
  * `NextMarker(u8 **pp)` between both (`&dec->ptr`, `&data`) leaves fn_8003C1A4 exact but grows fn_8003BE1C's frame
  * by 8 (64 -> 72, 52 rows), because an assigned inline result reserves a home there too, so it cannot be shared.
- * Open-coded APPn with the marker helper: 78 rows (retail's len/j sit one register higher, as inline locals). */
+ * Open-coded APPn with the marker helper: 78 rows (retail's len/j sit one register higher, as inline locals).
+ * Round 18: open-coded APPn (with or without JpegSetupBuffers) is 100 rows with the u16 length at every declaration
+ * position (j/len one register off) and 29 with a u32 length (registers right, but the `clrlwi` and the dead trailing
+ * branch go with the u16; 22 of the 29 are frame rows); j as int/u16/u8 99/115/76, the loop on `bad` or `k` 100,
+ * while and `+`/`*256` spellings 99-101. The SDK's error tail (one errorCode set before a shared exit) 28-43. F-Zero AX
+ * has no JPEG marker parser (masked search of its DOL and RELs for the marker compares and this file's functions:
+ * 0 hits), so no second game can decide it. */
 static inline u8 SkipAppSegment(JpegDec *dec) {
     u32 j;
     u16 len;
