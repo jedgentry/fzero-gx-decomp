@@ -2902,7 +2902,12 @@ void sound_stream_fade(u32 arg0, s32 arg1) {
  * block join can explain the reload; the frame allocator never overlaps two locals; a 31-bit field stays in memory but is forwarded (46 rows),
  * a 32-bit field or union { s32; f64 } is kept in a register (112). None of the callees takes a pointer, so no
  * out-parameter call. The pattern (fctiwz, stw, immediate lwz) occurs nowhere else in the 16 GX targets or in
- * F-Zero AX (main.dol and all RELs); SMB1 (GC/1.1) has address-taken stack round trips, but its compiler differs. */
+ * F-Zero AX (main.dol and all RELs); SMB1 (GC/1.1) has address-taken stack round trips, but its compiler differs.
+ * Round 17 (2026-12-20): the retail sequence is `fctiwz; stfd f1,24(r1); lwz r0,28(r1); stw r0,8(r1); lwz r0,8(r1); xoris`,
+ * i.e. an s32 round trip beside the conversion's own 8-byte slot. A value-returning `static inline` helper for the
+ * truncation (plain `return (s32)f;`, through a local `s32 r`, and combined with an inline int-to-float helper) and
+ * the direct `x = (s32)x` all give 112 rows, the same as a plain local: the inliner's return value is forwarded and
+ * reserves no slot. The 112 rows are the 8-byte shift of every later frame slot plus the missing pair. */
     volatile s32 loc_8;  /* fzgx-allow: S2 retail round-trips the float through a stack slot */
     u8 *v11;
     s32 i;

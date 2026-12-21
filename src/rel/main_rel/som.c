@@ -22,7 +22,12 @@
  * compare or in the index 20, the sum operands swapped 20. The two words are initialised .data, so they cannot belong
  * to a qualified stream-state object in .bss; `static`, plain or qualified, and a definition after the code instead
  * of before it change nothing (plain: 127 rows in fn_1_1304C, 21 in fn_1_1361C, 12 in fn_1_1350C). Nothing in any GX
- * module refers to them but this file's code (no relocation from code or data elsewhere). */
+ * module refers to them but this file's code (no relocation from code or data elsewhere).
+ * Round 17 (2026-12-20): with 5184 plain, the 127 rows in fn_1_1304C are one block of about a dozen lines, the argument
+ * set-up of the first fn_1_45D0 call (retail: all five lis/addi first, then the two loads, __OSCurrHeap then 5184); the
+ * rest are branch-displacement shifts. __OSCurrHeap, loaded just before it, is already qualified in the SDK header
+ * (OSAlloc.h), so retail's order is that of two chained qualified loads; a plain 5184 load is free to move. Nothing
+ * that shapes a plain word's schedule was found that is not a device itself. */
 volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 see the WARNING above */
 volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 see the WARNING above */
 char lbl_1_data_5188[] = "som.c";
