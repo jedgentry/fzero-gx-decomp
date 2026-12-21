@@ -57,8 +57,8 @@
  * 169 to 203 rows.
  * Round 16 (same estimator): CCompiler.c's default is 512. The limit also has a command-line form: mwcceppc's
  * `-pragma` option sets any pragma, and `-pragma inline_max_size(800)` in the unit's flags instead of this line gives
- * the same code (fn_1_DFBBC 0, fn_1_E3C38 0, fn_1_E5CC4 4 = relocation names as with the pragma, fn_1_E1408 0;
- * crit16 #97). So this can be a per-file setting like camera_c.c's; that does not by itself make 800 the original
+ * the same code (fn_1_DFBBC 0, fn_1_E3C38 0, fn_1_E5CC4 4 = relocation names as with the pragma, fn_1_E1408 0).
+ * So this can be a per-file setting like camera_c.c's; that does not by itself make 800 the original
  * value. Of every spelling measured, only dropping the
  * decompiler casts in place()/separate() keeps the code and lowers the estimate (push_out 697, push_apart 672);
  * calling push_apart without the push_out wrapper changes fn_1_DFBBC (84 rows), pointer locals for &obj->unk_54 and
@@ -2881,7 +2881,7 @@ static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 
  * copy, 53 rows), so the string is a local of this inline function and each loop has its own variables, the first
  * loop's declared first. With the counters shared by both loops the second loop is split off into new temporaries
  * and colours last (best 26 rows over 1440 orders). Round 18: this form replaced a one-caller inner inline for the
- * first loop (crit15 #89); the same 5 x 5 declaration orders match with and without it (of 120 per loop), so the
+ * first loop; the same 5 x 5 declaration orders match with and without it (of 120 per loop), so the
  * inner inline added nothing. fn_1_E7764 inlines the same first loop with the same string local. */
 static inline void phys_reset_objects(void) {
     s16 index;
@@ -4367,7 +4367,7 @@ typedef struct {
 
 /* WARNING: compiler-diff device, not original code: a one-caller inline helper with a local holding a constant, kept
  * only because fn_1_E7764's bytes need it; nothing shows the original had this function or the local. Measured
- * (crit18, fn_1_E7764, baseline 4 rows = relocation names): the body open-coded in the loop 20 rows with a `k = 5.0f`
+ * (fn_1_E7764, baseline 4 rows = relocation names): the body open-coded in the loop 20 rows with a `k = 5.0f`
  * local, 24 with the literal; the helper kept but with the literal 5.0f in place of `k` 12 rows. */
 static inline void E7764Place(E7764Entry *e, f32 scale) {
     f32 k = 5.0f;
@@ -4381,7 +4381,7 @@ static inline void E7764Place(E7764Entry *e, f32 scale) {
 /* WARNING: compiler-diff device, not original code: a one-caller inner inline, the per-site copy of the attribute
  * loop that phys_reset_objects also runs. Nothing shows the original had it; fn_1_E7764's bytes need its locals.
  * Measured (fn_1_E7764, baseline 4 rows = relocation names): the loop written in place in a block with its own locals
- * 304 rows (crit18), with plain locals in 8 declaration orders 328-374 (round 18); one helper shared with
+ * 304 rows, with plain locals in 8 declaration orders 328-374 (round 18); one helper shared with
  * phys_reset_objects' first loop, best over 120 declaration orders, 16 rows above baseline in total (round 17). */
 static inline void E7764Loop1(void) {
     s16 count;

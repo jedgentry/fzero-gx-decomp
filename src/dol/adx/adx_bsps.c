@@ -173,7 +173,7 @@ int ADXB_DecodeHeaderSpsd(AdxBasicDecoder *decoder, SpsdHeader *input, u32 input
 
 /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares at the start of
  * ADX_DecodeInfoSpsd alive until register allocation (see there). This is the class of owner decision C76
- * (docs/DEVICE_DECISIONS.md), on the d21a proof: a GC/1.3.2 copy patched to treat stack-passed parameters as escaped
+ * (docs/DEVICE_DECISIONS.md), on this proof: a GC/1.3.2 copy patched to treat stack-passed parameters as escaped
  * from entry makes the plain body exact (4 lines -> 0), the cause of ADX_DecodeMono4/Ste4/InfoWav. The audit's
  * objection to the earlier `#pragma scheduling 7450` form (the opposite of the escape) is resolved by that proof. */
 #pragma opt_dead_assignments off
@@ -195,9 +195,9 @@ int ADX_DecodeInfoSpsd(SpsdHeader *header, int size, short *data_offset, signed 
      * as escaped, so the final scheduler keeps the three parameter loads ahead of the store through data_offset,
      * as retail does. Without them (plain body, no pragma) the function is 4 lines off: `slwi` and the store
      * through data_offset come before the load of the third stack argument. The same plain body is exact under
-     * a GC/1.3.2 copy patched to treat stack-passed parameters as escaped from entry (EXP-d21a; declined as a
+     * a GC/1.3.2 copy patched to treat stack-passed parameters as escaped from entry (declined as a
      * compiler, C71), the same cause as ADX_DecodeMono4, ADX_DecodeSte4 and ADX_DecodeInfoWav. This function
-     * used `#pragma scheduling 7450` before (round 13, E3): 7450 scheduling is not a library setting (`-proc 7450`
+     * used `#pragma scheduling 7450` before (round 13): 7450 scheduling is not a library setting (`-proc 7450`
      * or a file-top `#pragma scheduling 7450` on every dol/adx and dol/ahx unit: 183 of 517 functions in 44 of 57
      * units differ, ADXB_DecodeHeaderSpsd in this file among them). The copies are
      * declared in the reverse of their assignment order: declared in assignment order, the sample_count and codec

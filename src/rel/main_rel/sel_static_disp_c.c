@@ -1107,7 +1107,7 @@ void fn_1_14BFD8(s16 port, u8 *sel, s32 arg2) {
      * 42 in GX) and a second pad's buttons. GX has none of those handlers; the bytes need exactly one pressed-bit read at
      * this point (two or three bits, or the whole word, do not match), so GX keeps ONE of AX's three reads. Which bit is
      * not in the bytes (any single bit compiles the same); 11, AX's single-button handler, is inferred. The owner
-     * previously declined an unread read here as guessed; this one rests on the AX evidence and awaits owner confirmation. */
+     * previously declined an unread read here as guessed; this one rests on the AX evidence and was accepted by owner ruling C74. */
     next = PAD_BIT(lbl_1_bss_9F8[port].pressed.buttons, 11);
     left = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 0)) && !blocked;
     right = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 1)) && !blocked;

@@ -808,7 +808,7 @@ void fn_1_95C(void) {
         /* REVIEW NOTE (owner ruling C82, docs/DEVICE_DECISIONS.md): the u32 `size` is reused to hold the parts base
          * pointer. Reusing a variable adds no construct, and this function already reuses `i` and `name` across both
          * loops; the capture shows the parts base must be a split-lifetime range of a variable that first appears
-         * before `name`, and the arena-size variable is the only one (crit15 #87). Its name and type are ours.
+         * before `name`, and the arena-size variable is the only one. Its name and type are ours.
          * Measured (GC/1.3.2 and GC/2.5): an own `u8 *parts` local
          * at any declaration position 20-48 rows; a separate parts-name pointer as well, every pair of positions
          * 16-50 rows; reusing `machine` 20; `data + 0x1F04` inline 70. Round 13: own parts pointer with its own

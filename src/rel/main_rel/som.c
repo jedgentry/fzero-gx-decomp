@@ -77,7 +77,7 @@ extern u8 fn_1_1361C(void *file, void *buffers);
 /* The stream reader's byte index (fn_1_1350C). Retail reads, reads, stores and reloads it with no call in between
  * (`lwz r0,0(r6); lwz r5,0(r6); addi; stw r0,0(r6); lwz r5,0(r6)`), which only a qualified access gives; plain C
  * forwards the stored value (15 rows in fn_1_1350C without it, measured 2026-12-20). The bytes prove the qualifier
- * (owner decision C80, after the C79 check EXP-vol). */
+ * (owner decision C80, after the C79 check). */
 volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own store (C80) */
 /* The stream reader's file position (fn_1_1350C); fn_1_1361C uses the same word as the stream's file offset.
  * WARNING: compiler-diff device, not original code: it is qualified, but nothing writes it outside synchronous
@@ -87,7 +87,7 @@ volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own s
  * lbl_1_data_5180; with 5180 plain as well the pair stays misordered, 12 rows; the sum's operands swapped, 20).
  * The qualifier is neutral in fn_1_1361C, where the other words of the same stream state need it (cursor 3B28,
  * buffer toggle, ready flag: 23, 112 and 64 rows plain), so it fits a qualified stream state; that is consistency,
- * not proof (owner question, EXP-h3 notes). The stream state is separate objects, not one struct (see
+ * not proof, and it stays a device (owner decision C80). The stream state is separate objects, not one struct (see
  * lbl_1_bss_1800), so a qualifier on a containing object cannot explain this word either.
  * Round 18 (belog.py, GC/2.5): with this word plain only fn_1_1350C's final schedule (after colouring) differs. At both
  * sums with lbl_1_data_5180 (after the first fn_1_45B2C call, and `+=`) retail's 3B2C-then-5180 order is the

@@ -6289,7 +6289,7 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
      * address-taken and every spelling compiles alike. Every single-bit constant clear of this file written with
      * FLAG_CLEAR (11 more sites) gives the same object and passes the three-region gate: the spelling shows only where
      * the cleared variable is a compile-time constant, and this clear is the only one. A file-wide clear macro (as
-     * C87 for name_entry.c) is an owner question; unlike name_entry.c, AX shows nothing at this site. */
+     * C87 for name_entry.c) was declined by owner ruling C88: unlike name_entry.c, AX shows nothing at this site. */
     if (inside) FLAG_CLEAR(mask, 29);
     ok[0] = allowed(arg5, arg3, arg7, 2);
     a = dot2(&d, &d);

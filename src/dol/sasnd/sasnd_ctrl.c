@@ -63,8 +63,8 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
 /* Key-on reset of one slot for fn_80063F38: restart its envelope state and reload the split's settings.
  * WARNING: compiler-diff device, not original code: SndSlotKeyOn is a one-caller inline (name ours) kept for the
  * allocator: written in place, `split` is a named local and takes r27 instead of retail's r28 (8 rows). No second
- * game shows this helper (critic #76; C81 grants one-caller inlines only with a two-game codegen proof).
- * Details: the allocator capture of retail (lane G2, EXP-g2 cap_base.txt) numbers `split` and the slot index among
+ * game shows this helper (C81 grants one-caller inlines only with a two-game codegen proof).
+ * Details: the allocator capture of retail numbers `split` and the slot index among
  * the inline temporaries, not the named locals; it shows that `split` lived in some inline function's scope, not
  * this boundary. The other two events stay in the switch; fn_80063F38 is called, not inlined, in either spelling
  * of the pitch case.
@@ -73,14 +73,14 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
  * voice offset in three functions and 0x4A8 bytes of extra code), so AX's compiled code shows the same inline-scope
  * allocation. Neither game has a second site of this key-on sequence (the envelope reset alone recurs in
  * SndSlotClear/SndSlotReset; the split reload only inside fn_80064FDC's full copy, interleaved with other stores).
- * Owner ruling C84 (after crit16 #93): an allocation pattern that a second game reproduces, with no
+ * Owner ruling C84: an allocation pattern that a second game reproduces, with no
  * construct-specific instruction shape, is not C81's two-game evidence (identical bytes show the same source text,
  * not where the helper's boundary lies). The AX evidence is insufficient and this stays a device.
  * Round 17: the three split loads written with no `split` local (`slot[k].split->unk_B` each) 136 rows, with a
  * slot pointer local 128 (both inside fn_80063F38; the helper form is 0).
  * Round 18: the colouring order explains the 8 rows. `split` and the k*32 web do not interfere. Retail colours `split`
  * before k*32, so `split` takes r28, the lowest callee-saved register already claimed, and k*32 then claims r27.
- * A named local is coloured last and takes r27 (EXP-g2 captures). Only front-end inline objects (inline locals, or
+ * A named local is coloured last and takes r27 (allocator captures). Only front-end inline objects (inline locals, or
  * parameter objects for an argument that loads memory) and IroLinearForm value temporaries (comma, ?:, && as a value)
  * are numbered above the CSE temporary of k*32. A scan of every instruction with offset 0x5A0 in USA's main.dol
  * finds one load of slot.split, this one. The other accesses store (fn_80064D4C, fn_80064FDC and the two slot clears).

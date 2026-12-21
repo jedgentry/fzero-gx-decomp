@@ -4,11 +4,10 @@
  * above the .bss definitions); without it 9972 lines differ and no call is inlined differently. Under -inline auto
  * (with or without deferred) the 4-statement queue push fn_80065A7C is inlined at its five call sites (1800 lines);
  * retail calls it, and in address order it precedes all of them. No gap in .text suggests a TU boundary around it.
- * Round 13 (lane E2): link-tested without deferred (DOL differs, not only the object); no CC0/MIT decomp builds this
- * library. Lane G2: the other five sasnd units share one set (auto); this unit is the only outlier. Round 15 (lane
- * c2): PAL has a second such case: fn_8006A3A4 (between fn_80068BFC and fn_80068EB4, so no TU boundary) is called by
+ * Round 13: link-tested without deferred (DOL differs, not only the object); no CC0/MIT decomp builds this
+ * library. The other five sasnd units share one set (auto); this unit is the only outlier. Round 15: PAL has a second such case: fn_8006A3A4 (between fn_80068BFC and fn_80068EB4, so no TU boundary) is called by
  * fn_80067974 and is inlined there under auto (80 rows). ctrl, fx, mix and voice compile to the same bodies under
- * this unit's set (only emission order differs); sasnd_track needs auto. Round 15 follow-up (fu15), with the first
+ * this unit's set (only emission order differs); sasnd_track needs auto. Round 15 follow-up, with the first
  * two functions (fn_800658B4, fn_80065A7C; in PAL also fn_800675D4) split into their own TU, which then matches
  * under auto: for the rest, non-deferred is refuted by the .bss layout in E and P whatever the inline value (the
  * AXFX effect objects' offsets in fn_80067DE4 move; reversing the definitions does not help), and auto,deferred

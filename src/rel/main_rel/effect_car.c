@@ -3023,7 +3023,7 @@ void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32
 /* Set the translation column of the current matrix (locked cache). */
 
 /* WARNING: compiler-diff device, not original code: `inline` only puts the body through the inline-candidate path;
- * the original was most likely a body of at most 30 statements (an auto-inline candidate), not found (crit15 #85).
+ * the original was most likely a body of at most 30 statements (an auto-inline candidate), not found.
  * Retail places the loop's entry block (`&work.pos`, kept in r26) after the loop, where both arms of the if/else
  * branch to it, and adds a branch around it. MWCC builds that layout
  * only when the arms already jump straight to the loop test before the IR optimizer finds the loop: then no block can

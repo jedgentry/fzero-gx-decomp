@@ -146,7 +146,7 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
             }
             /* REVIEW NOTE: inferred. The bytes show only the arrays' 8 frame bytes: retail's frame is 64, and with no
              * array it is 56 (40 rows); one 4-byte array leaves 48 rows. The same arrays declared and never written
-             * give the same code (crit18), so the stores are not needed by the bytes and emit nothing (GC/1.2.5n
+             * give the same code, so the stores are not needed by the bytes and emit nothing (GC/1.2.5n
              * drops them). They are inferred from the SOF component layout: each component's identifier and
              * quantization table selector, in the field order of the same loop in THPDec.c fn_80039C40 (id,
              * sampling, tq). An unread `u8 quant[8]` stood here before. */
@@ -207,8 +207,8 @@ static inline void JpegSetupBuffers(JpegDec *dec) {
  * CC0 decomps of the THP library); this one cannot fail. Small enough to be inlined.
  * WARNING: compiler-diff device, not original code: a one-caller status handler kept for its GC/1.2.5n frame home.
  * The SDK's THPVideoDecode skips APPn and COM segments inline (CC0 pikmin2/sms THPDec.c) and gives a status only
- * to handlers that can fail; the DD segment as the handler matches equally, so the bytes do not choose this one
- * (crit15 #86). It replaces the larger SegLen/SkipSegment pair. The handler and its name are ours. What the bytes
+ * to handlers that can fail; the DD segment as the handler matches equally, so the bytes do not choose this one.
+ * It replaces the larger SegLen/SkipSegment pair. The handler and its name are ours. What the bytes
  * need is an inlined call whose result is assigned: it gives the frame home retail has (64 bytes, GC/1.2.5n), while
  * the COM and restart segments stay open code (as handlers too: 78 and 20 rows; the previous SegLen/SkipSegment pair is no longer needed).
  * Round 17: the frame is exactly 8 bytes short without it (APPn as a void handler, 22 rows, all frame offsets). The

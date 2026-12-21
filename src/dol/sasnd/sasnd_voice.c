@@ -157,7 +157,7 @@ extern void fn_80064E84(u8, u8);
  * instructions, constants and operand order (the pitch adds the note's depth after the scaled value, the volume
  * before it). Each has those two callers. The slot index is a parameter: fn_8005C298 passes a fresh load of it,
  * which the inliner keeps in a parameter object, as retail's registers need (written in place there, as a named
- * local, the header pointer and the reloaded state pointer swap r7/r8, 20 rows; captures in lanes c2 and h7). */
+ * local, the header pointer and the reloaded state pointer swap r7/r8, 20 rows; allocator captures). */
 static inline s32 PitchModDepth(SndHeader *hdr, SndNote *note, u8 slot) {
     s8 v;
     s32 t;
