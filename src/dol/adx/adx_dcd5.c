@@ -263,7 +263,9 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
      * `delay_left` 4 rows, `multiplier` 2, `0` 6 (round 17 and crit17, real GC/1.3.2, GFZE01). The honest form has no
      * compares and no pragma. Round 17 replaced three dead asm writes of the parameter addresses
      * (ADX_COMPILER_DIFF_DEAD_WRITE, asm-only steering with the same effect) with these C compares; earlier rounds
-     * measured compares in that place at 192 to 297 rows, but not together with `opt_dead_assignments off`. */
+     * measured compares in that place at 192 to 297 rows, but not together with `opt_dead_assignments off`. That
+     * change (round 17, despite its commit's `removal:` subject) re-spelled this device from asm-only steering to C;
+     * it removed no device. */
     escaped = (int)&random_state == (int)state;
     escaped = (int)&random_multiplier == (int)state;
     escaped = (int)&random_increment == (int)state;
