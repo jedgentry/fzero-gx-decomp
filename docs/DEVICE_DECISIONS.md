@@ -89,6 +89,10 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   (a real second caller); som.c's stream state as separate objects is accepted, with som_probe_1810 as a LOST CODE
   stand-in and the toggle/ready qualifiers under C80/C79; phys.c's marker is corrected, since the limit can also be
   set from the command line (`-pragma inline_max_size(800)` gives the same code).
+- **C85 (2026-12-20).** phys.c's `inline_max_size(800)` stays a WARNING device, consistent with C84: F-Zero AX
+  shows that push_out/push_apart and phys_move were over the default limit of 512 in both games and were expanded
+  anyway, not that a pragma existed; 800 is fitted (every limit from 715 to 820 matches). The AX evidence goes into
+  the marker.
 - **C86 (2026-12-20).** Answers after the round-17 critic. (1) cftyp422_ppc.c: CRI built the file with deferred
   code generation, as cftfx.c and mpv_lib.c (C80): .bss is the exact reverse of declaration order, and retail's
   converters are compiled C with asm statements that address the tables by a pool base laid out before they were
@@ -102,3 +106,22 @@ instead of a `WARNING: compiler-diff device` marker. Anything not covered here s
   device, not MISSING CRI COMPILER BEHAVIOUR: with the escape given from entry (EXP-d21a) the body without them is
   still 86 rows off, and the siblings' end-of-function form is 214, so their position and operand steer the first
   schedule. The change re-spelled a device (asm-only steering to C) and removed none; the count is unchanged.
+- **C87 (2026-12-20).** Answers after the round-18 critic. (1) FLAG_CLEAR in the three name_entry.c files (sel,
+  option, title): accepted as the file's own form. Every single-bit clear of each file (bits 31, 30, 29, 28) goes
+  through the one FLAG_CLEAR macro (measured 0 rows in all three copies), with a REVIEW NOTE per file: retail
+  reloads the work pointer between the read and the store of the bit-30 clear, which only the intrinsic gives, and
+  F-Zero AX shows the same reload at all three of its copies; the macro text is ours. The three WARNING markers go.
+  coli.c fn_1_1D0CC stays a WARNING device, so flag_bit.h's marker stays for coli. (2) effect_car.c fn_1_6FFA0's
+  `inline` stays a WARNING: AX shows the function was expanded as an inline candidate, not that `inline` was
+  written (an original body of 30 statements or fewer would be expanded too). (3) Critic verdicts taken without a
+  new ruling: sasnd_voice.c's SetVolEnvDepth becomes two helpers shared with fn_8005DCEC, a real second caller of
+  the same computation (removed); accessory_b.c Check reads its item through the callees' real prototypes, s16
+  fn_1_6B48 and f32 fn_1_8CAF4, with the result assigned in the test (removed); phys.c's one-caller
+  phys_set_object_attrs is folded into phys_reset_objects, which has two callers (removed); bg_common.c StarterDisp
+  names its draw passes with an enum, and the last pass is an enumerator select (removed); THPDec_draw.c
+  fn_8003BE1C's unread pad array becomes per-component id/tq arrays (only their frame bytes are evidenced; unmarked
+  before, no count change) and fn_8003C1A4's one-caller JpegDecInit gives way to JpegSetupBuffers, the SDK's
+  __THPSetupBuffers (REVIEW NOTE). phys.c's E7764Loop1 and E7764Place (with its `f32 k = 5.0f`) were unmarked
+  one-caller inlines that fn_1_E7764's bytes need (in place 304 rows; open-coded 20-24; the literal for k 12) and
+  are now two WARNING devices, one per construct. Devices 23 -> 18 (four removals, two new markers, three
+  name_entry markers gone).
