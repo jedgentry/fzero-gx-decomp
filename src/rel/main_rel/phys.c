@@ -4307,39 +4307,6 @@ void fn_1_E7524(PhysDebugObj *obj) {
 /* fzgx-tu: fn_1_E7764 */
 #include "game/pad.h"
 
-
-/* local view of one 0x1A8-byte entry of the six tables at lbl_1_bss_7AE88 */
-typedef struct {
-    u8 pad_0[0x8];
-    s16 unk_8;
-    u8 pad_A[0x2];
-    s16 unk_C;
-    u8 pad_E[0x46];
-    f32 unk_54;
-    f32 unk_58;
-    f32 unk_5C;
-    f32 unk_60[3];
-    u8 pad_6C[0x18];
-    f32 unk_84;
-    u8 pad_88[0x6C];
-    f32 unk_F4;
-    u8 pad_F8[0x40];
-    u64 unk_138;
-    u8 pad_140[0x68];
-} E7764Entry;
-
-
-/* WARNING: compiler-diff device, not original code: a one-caller inline with a constant in a local, kept for
- * fn_1_E7764's registers. */
-static inline void E7764Place(E7764Entry *e, f32 scale) {
-    f32 k = 5.0f;
-
-    e->unk_54 = scale * (e->unk_8 % 5) - 0.5f * scale * k;
-    e->unk_58 = scale * (e->unk_8 / 25);
-    e->unk_5C = scale * ((e->unk_8 % 25) / 5) - 0.5f * scale * k;
-    fn_80008BA8(e->unk_60, &e->unk_54, 0xC);
-}
-
 /* WARNING: compiler-diff device, not original code: a one-caller inline holding fn_1_E7764's copy of the attribute
  * loop, kept for its registers. */
 static inline void E7764Loop1(void) {
@@ -4347,13 +4314,13 @@ static inline void E7764Loop1(void) {
     s16 j;
     u8 *name = lbl_1_data_3DDA8;
     s16 group;
-    E7764Entry *e;
+    PhysObj *e;
 
     for (group = 0; group < 6; group++) {
         count = fn_1_E5430(group);
-        e = (E7764Entry *)fn_1_E54A8(group, 0);
+        e = fn_1_E54A8(group, 0);
         for (j = 0; j < count; j++, e++) {
-            fn_1_E1A00((PhysObj *)e, name);
+            fn_1_E1A00(e, name);
         }
     }
 }
@@ -4365,7 +4332,7 @@ void fn_1_E7764(void) {
     s16 i;
     s16 j;
     s16 n;
-    E7764Entry *e;
+    PhysObj *e;
 
     mode = 2;
     if (PAD_BIT(lbl_1_bss_9F8[0].held.analog, 7)) {
@@ -4423,12 +4390,12 @@ void fn_1_E7764(void) {
         default: e = 0; break;
         }
         for (j = 0; j < n; j++, e++) {
-            fn_1_E252C(i, j, (PhysObj *)e);
+            fn_1_E252C(i, j, e);
         }
     }
     for (n = 0; n < 6; n++) {
         j = fn_1_E5430(n);
-        e = (E7764Entry *)fn_1_E54A8(n, 0);
+        e = fn_1_E54A8(n, 0);
         for (i = 0; i < j; i++, e++) {
             e->unk_138 |= 0x8;
             e->unk_138 &= ~0x40ULL;
@@ -4437,7 +4404,7 @@ void fn_1_E7764(void) {
             }
             e->unk_138 &= ~0x10000ULL;
             e->unk_138 &= ~0x2000000ULL;
-            E7764Place(e, 3.0f * (e->unk_84 * e->unk_F4));
+            E5CC4_place(e, 3.0f * (e->unk_84 * e->unk_F4.x), 5);
         }
     }
 }
