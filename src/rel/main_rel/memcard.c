@@ -9298,12 +9298,6 @@ typedef void (*MemcardChannelFunc)(fn_1_B4AC0_Channel *);
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
 #define MC_ALL_PADS lbl_1_bss_D58 /* every port's buttons ORed */
 
-/* Puts `val`, rotated left by `rot`, into bits mb..me of `reg`. COMPILER STAND-IN, not original code (C75): retail
- * inserts each field into a fresh zero, which masks and bit-fields do not give. */
-#define PAD_FIELD_INSERT(reg, val, rot, mb, me) ((reg) = PPC_RLWIMI((reg), (val), (rot), (mb), (me)))
-#define SET_DIRS_LOW(val) PAD_FIELD_INSERT(lbl_1_bss_77309, (val), 0, 28, 31)
-#define SET_DIRS_HIGH(buttons) PAD_FIELD_INSERT(lbl_1_bss_77309, (buttons), 28, 24, 27)
-
 static inline void fn_1_B4AC0_closeChannel(fn_1_B4AC0_Channel *c) {
     s32 r;
     if (c->unk_C != 0) {
@@ -9405,16 +9399,16 @@ void fn_1_B4AC0(void) {
     /* low nibble: d-pad or stick direction, high nibble: A B X Y */
     lbl_1_bss_77309 = 0;
     if (lbl_1_bss_718B0 == 255) {
-        SET_DIRS_LOW(MC_ALL_PADS.pressed.buttons);
-        SET_DIRS_HIGH(MC_ALL_PADS.pressed.buttons);
+        lbl_1_bss_77309 = PPC_RLWIMI(lbl_1_bss_77309, MC_ALL_PADS.pressed.buttons, 0, 28, 31);
+        lbl_1_bss_77309 = PPC_RLWIMI(lbl_1_bss_77309, MC_ALL_PADS.pressed.buttons, 28, 24, 27);
         stick = MC_ALL_PADS.pressed.analog & 0xF;
     } else {
-        SET_DIRS_LOW(lbl_1_bss_9F8[lbl_1_bss_718B0].pressed.buttons);
-        SET_DIRS_HIGH(lbl_1_bss_9F8[lbl_1_bss_718B0].pressed.buttons);
+        lbl_1_bss_77309 = PPC_RLWIMI(lbl_1_bss_77309, lbl_1_bss_9F8[lbl_1_bss_718B0].pressed.buttons, 0, 28, 31);
+        lbl_1_bss_77309 = PPC_RLWIMI(lbl_1_bss_77309, lbl_1_bss_9F8[lbl_1_bss_718B0].pressed.buttons, 28, 24, 27);
         stick = lbl_1_bss_9F8[lbl_1_bss_718B0].pressed.analog & 0xF;
     }
     if (stick != 0) {
-        SET_DIRS_LOW(stick);
+        lbl_1_bss_77309 = PPC_RLWIMI(lbl_1_bss_77309, stick, 0, 28, 31);
     }
 
     if (lbl_1_bss_718B2 != 255) {
