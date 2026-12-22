@@ -2121,11 +2121,7 @@ void fn_1_6D7BC(Source_6D7BC *src, void *arg1, f32 strength) {
         mathutil_mtxA_set_translate((Vec3 *)&pos);
         mathutil_mtxA_rotate_y(work.rot.y);
         mathutil_mtxA_rotate_x(work.rot.x);
-        {
-            Vec3 d = {0.0f, 0.0f, 0.0f};
-            d.z = -work.scale;
-            dir = d;
-        }
+        dir = (Vec3){0.0f, 0.0f, -work.scale};
         lbl_8006E1B0( (Vec3 *)(&dir), (Vec3 *)(&work.pos));
         work.unk_94.x = 0.5f * (work.pos.x + pos.x);
         work.unk_94.y = 0.5f * (work.pos.y + pos.y);
@@ -2205,11 +2201,7 @@ void fn_1_6DD68(Fn1_6DD68Car *car, void *unused, u32 count) {
     work.view_mask = 3;
     work.model = (void *)obj->unk_1584;
     ratio = fn_1_584AC() / 32767.0f;
-    {
-        Vec3 ofs = {0.0f, 0.1f, 0.0f};
-        ofs.x = ratio - 0.5;
-        pos = ofs;
-    }
+    pos = (Vec3){ratio - 0.5, 0.1f, 0.0f};
     lbl_8006DC6C(car->unk_b8);
     mathutil_mtxA_set_translate((Vec3 *)&car->unk_3c);
     lbl_8006E1B0(&pos, &pos);
@@ -2385,11 +2377,7 @@ static void effect_car_throw_debris(Fn1_6DD68Car *car, void *unused, u32 count) 
     work.timer = 10.0f + speed / 100.0f * (fn_1_584AC() / 32767.0f);
     side = fn_1_584AC() % 2 ? -1.2f : 1.2f;
     side += fn_1_6DD68_jitter(0.5f);
-    {
-        Vec3 ofs = {0.0f, -0.5f, 1.3f};
-        ofs.x = side;
-        pos = ofs;
-    }
+    pos = (Vec3){side, -0.5f, 1.3f};
     lbl_8006DC6C(car->unk_b8);
     mathutil_mtxA_set_translate((Vec3 *)&car->unk_3c);
     lbl_8006E1B0(&pos, &pos);
@@ -3021,16 +3009,11 @@ void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32
 
 /* Set the translation column of the current matrix (locked cache). */
 
-/* WARNING: compiler-diff device, not original code: `inline` on a function that is never inlined. It gives retail's
- * loop layout; the original was probably short enough to be an automatic candidate. */
-inline void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
+void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     Vec3 pos;
     Vec3 dir;
     EffectObject work;
-    Vec3 tmp;
-    f32 *matrix;
     u16 n;
-    u32 random;
 
     fn_1_867CC(car->unk_18, &pos);
     memset(&work, 0, sizeof(work));
@@ -3045,9 +3028,7 @@ inline void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
     }
     for (; n != 0; n--) {
         work.scale = 0.2f;
-        random = lbl_801A63C0 * 0x676A4B6B + 0x33CB;
-        lbl_801A63C0 = random;
-        work.scale_target = 1.2f * (0.5f + (f32)(0.5f * ((s32)((random >> 16) & 0x7fff) / 32767.0f)));
+        work.scale_target = 1.2f * (0.5f + (f32)(0.5f * (rand15() / 32767.0f)));
         work.rot.x = fn_1_584AC();
         work.rot.y = fn_1_584AC();
         work.rot_vel.x = 256.0f + (f32)(1024.0f * (fn_1_584AC() / 32767.0f));
@@ -3059,17 +3040,11 @@ inline void fn_1_6FFA0(Fn6FFA0Car *car, void *arg1, u32 arg2) {
         mathutil_mtxA_set_translate((Vec3 *)&pos);
         mathutil_mtxA_rotate_y(work.rot.y);
         mathutil_mtxA_rotate_x(work.rot.x);
-        {
-            Vec3 tmp = {0.0f, 0.0f, 0.0f};
-
-            tmp.z = 3.0f * -(rand15() / 32767.0f);
-            dir = tmp;
-        }
+        dir = (Vec3){0.0f, 0.0f, 3.0f * -(rand15() / 32767.0f)};
         lbl_8006E1B0(&dir, &work.pos);
         fn_1_59078(&work);
     }
 }
-#undef FN6FFA0_RAND
 /* LOST CODE (docs/LOST_CODE.md): the function that used these numbers is gone. Nothing shows what it did.
  * STRIPPED-FUNCTION STAND-IN, not original code. Stub for a function retail stripped: it creates the unread literals of .rodata 0x30CC..0x30D8 in retail order (strip_allow.txt).
  * Measured: an unused initialised vector in fn_1_702A0 leaves the same image; see effect_car_stripped_3. */
@@ -3561,11 +3536,7 @@ void fn_1_71D0C(Fn1_71D0CCar *car) {
         work.scale_target = 1.5f;
         mathutil_mtxA_rotate_y(work.rot.y);
         mathutil_mtxA_rotate_x(work.rot.x);
-        {
-            Vec3 d = {0.0f, 0.0f, 0.0f};
-            d.z = -work.scale;
-            dir = d;
-        }
+        dir = (Vec3){0.0f, 0.0f, -work.scale};
         lbl_8006E1B0( (Vec3 *)(&dir), (Vec3 *)(&work.pos));
         work.unk_94.x = 0.5f * (work.pos.x + pos.x);
         work.unk_94.y = 0.5f * (work.pos.y + pos.y);
