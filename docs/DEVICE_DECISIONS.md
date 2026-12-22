@@ -1,0 +1,20 @@
+# Owner decisions on devices
+
+Why a construct carries a note, or a build flag none, instead of `WARNING: compiler-diff device`. One line per ruling.
+`python3 tools/scope_metrics.py` counts every class: `devices`, `stand_ins`, `cri_behaviour` and `lost_code`.
+
+| Ruling | Decision |
+|---|---|
+| C74, C75 (2026-12-19) | game.c, font.c, car.c, mpvabdec.c, memcard.c, enemy_ctrl_d.c, sasnd_voice.c, cftfx.c, sfd_tim.c: steering whose original form is unknown. Marked `COMPILER STAND-IN`. |
+| C76 (2026-12-19) | ADX escape compares are `MISSING CRI COMPILER BEHAVIOUR` (docs/CRI_COMPILER.md). `-opt` file flags accepted for gxutil.c and enemy_ctrl_d.c. |
+| C77 (2026-12-20) | Unmarked steering and unexplained build overrides are devices. |
+| C78 (2026-12-20) | Game RELs are built with GC/2.5. UDP_Stubs is split into its three SDK files. Two sibling asm kernels accepted. |
+| C79, C80 (2026-12-20) | `volatile` is original on handles that queued callbacks write, and where retail stores and reloads a word with no call in between. CRI files take the per-file `-inline` setting of the CC0 MK Deception build. |
+| C81 (2026-12-20) | dol/av is one GC/2.5 library. camera_c.c is built with `-inline on,noauto`. A one-caller inline counts as original when two games show its construct. OSReset's frame pad is a stand-in for an SDK construct. |
+| C82 (2026-12-20) | sfd_mps, mwsfdply, mwsfdsvr, sfx_cnv, sfd_hds and sfd_mpv are built with automatic inlining off. |
+| C83 (2026-12-20) | movie_module is built with GC/2.0, except dct_fsri.c (GC/2.5, CRI behaviour). sasnd_core.c and mwsfdcre.c keep their inline settings. |
+| C84, C85 (2026-12-20) | A register-allocation pattern alone is not evidence. SndSlotKeyOn and phys.c's inline limit stay devices. |
+| C86 (2026-12-20) | cftyp422_ppc.c: deferred generation is CRI's setting; the pragma's position and the two asm converters are stand-ins. |
+| C87 (2026-12-20) | FLAG_CLEAR accepted in the three name_entry.c files. effect_car.c's `inline` stays a device. |
+| C89 (2026-12-20) | The end-of-function compares of ADX_DecodeSte4AsMono and AsSte are devices. |
+| C90 (2026-12-21) | Review with one test: a construct is a REVIEW NOTE when retail has an instruction or load order that only it gives. This clears som.c's stream words, sound.c's `loc_8` and coli.c's FLAG_CLEAR (it replaces C88 and part of C80). |

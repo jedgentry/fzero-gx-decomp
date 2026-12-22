@@ -1370,7 +1370,7 @@ if GX's own bytes ask for it.
   block boundary between the definition and the use keeps `p` in a register, even when the branch that made the boundary is
   deleted later: `if (c) goto next; next:`, `while (1) { ...; break; }` and a one-iteration `for` all do it and leave no
   instruction. `do { } while (0)`, `if (1)`, an empty `if (c) { }` and inline functions do not. That is what retail shows in
-  sel_static_disp.c `fn_1_13EA9C`; the control flow that was there is unknown, so its pragma stays marked.
+  sel_static_disp.c `fn_1_13EA9C`: there it is a switch on a local that holds a constant.
 - Look for `extern` declarations inside functions that disagree with the definition. sasnd_voice.c declared `fn_8005D258` as
   `s32 (..., u32, ...)` in two callers and defined it as `s16 (..., u8, ...)`; with the one true prototype the callers also
   need no `(s16)` re-assignment of the result.
@@ -1558,21 +1558,21 @@ expression, 0 with the object named in that one read, 190 with the name everywhe
 MWCC forms the address of a local where it is used (`addi r3,r1,40` at the call). A pointer variable that holds
 such an address is replaced by it, across any number of calls, by the passes behind `opt_propagation`; pointer
 analysis off alone does not stop that (GC/2.5), and passing the pointer through an inline function's parameter
-does not either. Retail code that works the address out once and keeps it in a saved register has no known plain
-source form (sel_static_disp.c fn_1_13EA9C, open).
+does not either. Only a basic-block boundary between definition and use keeps the pointer; see "Two more levers from
+the near-miss pass" for one that leaves no instruction (sel_static_disp.c fn_1_13EA9C, a switch on a local constant).
 
 ### lg.c was built by a compiler we do not have, and a model of it exists
 
 All six devices of src/dol/lg/lg.c reproduce one thing: the compiler treated small-data globals and float literals
 like memory behind a pointer (a literal is reloaded inside a loop, a small-data global is reloaded after a store, and
 the scheduler orders such loads like loads through a pointer). No shipped build does this: 1.3.2, 2.0, 2.5, 2.6 and
-2.7 each leave ten of the file's 37 functions different. GC/2.0p1, which builds the file here, is a binary patch of
+2.7 each leave ten of the file's 37 functions different. GC/2.0p1, which built the file until then, is a binary patch of
 2.0 made for the decompilation of another game whose retail code shows the same behaviour; it has part of it, and the
-devices supply the rest. The CC0 decompilation of MWCC carries a fuller source-level model of that compiler ("2.0p2").
+devices supplied the rest. The CC0 decompilation of MWCC carries a fuller source-level model of that compiler ("2.0p2").
 Built natively for diagnosis, the model gives retail's instructions in all 37 functions and retail's literal pool
 from source without any device (plain member, plain state words, 4096.0f and 1024.0f as literals, the sine in a
-temporary of its own). Whether to build lg.c with that model is the owner's decision; until then the devices stay
-marked. The three other units on GC/2.0p1 (MWTrace.c, e_acos.c, MWCriticalSection_gc.c) match under the plain 2.0
+temporary of its own). The owner accepted the model (DECISIONS.md C71, C72): lg.c now builds with the published
+GC/2.0p2 binary and has no devices. The three other units that were on GC/2.0p1 (MWTrace.c, e_acos.c, MWCriticalSection_gc.c; now GC/2.0) match under the plain 2.0
 model too.
 
 ### An asm function reads struct fields by name, and one pragma pair disappears with it (THPBits.c)
@@ -1595,8 +1595,8 @@ the initialiser places it at its first use, which is why a helper that touched i
 from the source: with `register u32 reg;` and `asm { mr reg, reg }` anywhere in the function the register-word chain
 (`rlwinm r0; mr r10,r0; rlwimi r10`) of fn_80072014 is retail's, 0 rows in USA, Japan and PAL, with no pragma. An asm
 statement that emits an instruction but does not name reg disables splitting for the whole function too, with a
-different allocation; an empty `asm { }` does nothing. This explains the mechanism only: retail has no asm there, so
-the pragma stays marked as a device.
+different allocation; an empty `asm { }` does nothing. This explains the mechanism only: retail has no asm there. The file is now
+built with `-opt nolifetimes` (owner, DECISIONS.md C76) and the pragma is gone (see the note in gxutil.c).
 
 ### `#pragma always_inline on` replaces the two inline limits (mpvabdec.c, GC/1.3.2)
 
@@ -1605,9 +1605,45 @@ MWCC does not expand a function declared `inline` that exceeds `inline_max_size`
 lifts both limits for every `inline` function defined after it: mpvabdec.c's single pragma gives the same 4390-instruction
 MPVABDEC_NintraBlock and MPVABDEC_IntraBlockDc11 as the earlier pair of 100000 limits, 0 differing lines. It must stay on to
 the end of the file (a reset before Dc11 gives 7870 lines). It explains the mechanism only: no reference decompilation
-uses it, so it stays a marked device.
+uses it. It is a marked stand-in (C74).
 
 ### A volatile local is the only forced reload of a converted value (sound.c fn_1_A2A70)
 
 A plain, union-punned or pointer-punned `s32` slot keeps a dead store and forwards the load; no compiler build from 1.1 to
 2.7 and no `-opt` switch changes that. The SDK's own MSL `sqrtf` uses `volatile float y` for the same kind of round trip.
+
+## Rules from the device campaign (2026-12-19 to 12-21)
+
+Read from the CC0 compiler source (doldecomp/mweppc) and checked with `belog.py`, `irolog.py` and allocator captures.
+
+**Inlining**
+- `-inline auto` expands a same-file function of at most 30 statements. The count is taken before its own calls are
+  expanded, so wrapping open code in helpers can push a function under the limit. Empty SDK assertions count too.
+- A call is expanded only if the callee's estimate, with everything it would expand itself, is within
+  `inline_max_size` (512). No `-inline` option changes that limit.
+- Under `-inline auto` an expanded helper keeps its out-of-line copy. An `inline` helper that is never called does not.
+  If retail calls a small same-file function, automatic inlining was off for that file or the function was larger.
+- An inline function's body is branch-optimized before the IR optimizer. A loop-invariant block placed after its loop
+  means that the function was an inline candidate.
+
+**Register numbering** (higher numbers are coloured first)
+- Named locals < split lifetimes < strength-reduced pointers < scalarized struct members < inlined locals and
+  parameters. An inlined function's locals are numbered in reverse declaration order.
+- Split lifetimes are numbered by the variable's first appearance, not by declaration.
+- A variable shared by two loops is split into temporaries. Declared in each loop's block, it stays a named local.
+- The first definition of a named local from a call result is a copy that does not coalesce; later ones do.
+- A volatile read held in a local and passed as an argument adds one to the degree of every register live there.
+
+**Propagation and folding**
+- Only `x = e` is forwarded. `x += e` with a variable `e` is not; `x += c` folds into its readers unless its value is
+  used (`q = p += 4`).
+- Integer constants fold after every propagation pass. A literal stays unfolded only as an intrinsic's argument.
+- `cond ? 1 : 2` on ints is branch-free. The same with two enumerators keeps the branch.
+- An `s16` call result is extended at each use that needs an int, not at the call. Check that the caller's prototype
+  has the definition's return width before steering a register.
+
+**Loads and stores**
+- The scheduler orders two loads only when both are volatile, or when one produces the other's base register.
+- A store followed by a reload of the same slot loses the reload unless the access is volatile.
+- GC/1.2.5n gives a frame home to an inlined call's result that is assigned to a local, even when it is never read.
+- In `(a << 16) | (b & 0xFFFF)` the load of `b` comes first; building the word in `b` before the store reverses it.

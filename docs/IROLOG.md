@@ -35,3 +35,13 @@ seconds.
   candidate, a bit-field replacement, defined or used by asm, or (C++ only) used at a call with
   exception actions. A compound assignment ties a definition to the previous value and keeps one range.
 - `-inline always` (undocumented driver option) sets the same flag as `#pragma always_inline on`.
+
+## Back-end log (`tools/capture/belog.py`)
+
+irolog stops at the IR. `belog.py` logs the back end of the same mweppc build: register colouring, coalescing,
+scheduling and deleted instructions. It checks that the build gives the function's bytes under the unit's compiler.
+
+    uv run python tools/capture/belog.py src/rel/main_rel/spline.c fn_1_F5458 [--body VARIANT.c] [--version GC_2_6]
+
+Output in `.fzgx/belog/FUNC/`: `.regalloc` (interference graph, push order, reason of each colour), `.sched`
+(dependence edges and each issue slot), `.listing` (PCode after every stage) and `.deletes`.
