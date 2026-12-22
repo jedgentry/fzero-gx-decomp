@@ -1350,7 +1350,7 @@ if GX's own bytes ask for it.
 - `FLAG_CLEAR` (same header) is inferred, not an accepted original. `word &= ~MASK` is the normal spelling. The
   macro is for the sites where retail loads the pointer again between the read and the store (the three
   name_entry.c files), or uses rlwinm although the mask constant is in a register (coli.c `fn_1_1D0CC`). Each use
-  needs a REVIEW NOTE. F-Zero AX has the same reload in its name entry code; that supports the macro but does not
+  needs a ruling (C87, C102). F-Zero AX has the same reload in its name entry code; that supports the macro but does not
   prove it.
 
 ## Two levers found with F-Zero AX at hand (2026-12-13, lane d20a, GC/2.0 and GC/2.5)
