@@ -2624,39 +2624,51 @@ void fn_1_E2DCC(void) {
 static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 0.5f, 0.5f, 0.5f};
 
 /* fzgx-tu: fn_1_E3324 */
-/* Gives every object its course attribute string and per-object init; mode 13 puts group 4 into state 3. */
-static inline void phys_reset_objects(void) {
-    s16 index;
-    s16 group;
-    void *obj;
-    s16 count;
-    u8 *name = lbl_1_data_3DDA8;
-    s16 k;
+/* gives every object of one type its course attribute string */
+static inline void phys_attr_type(s16 type) {
     s16 j;
     s16 n;
-    void *p;
+    PhysObj *e;
+    u8 *str = lbl_1_data_3DDA8;
+
+    n = fn_1_E5430(type);
+    e = fn_1_E54A8(type, 0);
+    for (j = 0; j < n; j++, e++) {
+        fn_1_E1A00(e, str);
+    }
+}
+
+static inline void phys_attr_all(void) {
     s16 i;
 
-    for (group = 0; group < 6; group++) {
-        count = fn_1_E5430(group);
-        obj = fn_1_E54A8(group, 0);
-        for (index = 0; index < count; index++, obj = ((u8 *)obj + 0x1a8)) {
-            fn_1_E1A00(obj, name);
-        }
+    for (i = 0; i < 6; i++) {
+        phys_attr_type(i);
     }
-    fn_1_E2DCC();
+}
+
+static inline void phys_init_all(void) {
+    s16 j;
+    PhysObj *e;
+    s16 n;
+    s16 i;
+
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
-        p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
-            fn_1_E252C(i, j, p);
+        e = fn_1_E54A8(i, 0);
+        for (j = 0; j < n; j++, e++) {
+            fn_1_E252C(i, j, e);
         }
     }
-    fn_1_E2AE8();
+}
+
+/* mode 13 puts group 4 into state 3 */
+static inline void phys_mode13(void) {
+    s16 i;
+
     switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
     case 13:
-        for (k = 0; k < fn_1_E5430(4); k++) {
-            fn_1_E5930(fn_1_E54A8(4, k), 3);
+        for (i = 0; i < fn_1_E5430(4); i++) {
+            fn_1_E5930(fn_1_E54A8(4, i), 3);
         }
         break;
     }
@@ -2717,7 +2729,11 @@ void fn_1_E3324(void) {
         lbl_1_bss_7AE9C = lbl_1_bss_3BE0->unk_B4;
     }
     fn_1_E1C10();
-    phys_reset_objects();
+    phys_attr_all();
+    fn_1_E2DCC();
+    phys_init_all();
+    fn_1_E2AE8();
+    phys_mode13();
     if (fn_1_E5430(2) != 0) {
         fn_1_E87A4(320.0f, 224.0f);
         lbl_1_bss_7AEB8.flags |= 0x80000000;
@@ -2785,7 +2801,11 @@ void fn_1_E35F0(void) {
 
 
 void fn_1_E3778(void) {
-    phys_reset_objects();
+    phys_attr_all();
+    fn_1_E2DCC();
+    phys_init_all();
+    fn_1_E2AE8();
+    phys_mode13();
 }
 
 /* fzgx-tu: PhysObjDisp */
@@ -4047,21 +4067,19 @@ void fn_1_E7524(PhysDebugObj *obj) {
 /* fzgx-tu: fn_1_E7764 */
 #include "game/pad.h"
 
-/* WARNING: compiler-diff device, not original code: a one-caller inline holding fn_1_E7764's copy of the attribute
- * loop, kept for its registers. */
-static inline void E7764Loop1(void) {
-    s16 count;
+/* prepares one group for the test mode and lays it out in a 5 by 5 by 5 grid */
+static inline void phys_test_place(PhysObj *e, s16 count) {
     s16 j;
-    u8 *name = lbl_1_data_3DDA8;
-    s16 group;
-    PhysObj *e;
 
-    for (group = 0; group < 6; group++) {
-        count = fn_1_E5430(group);
-        e = fn_1_E54A8(group, 0);
-        for (j = 0; j < count; j++, e++) {
-            fn_1_E1A00(e, name);
+    for (j = 0; j < count; j++, e++) {
+        e->unk_138 |= 0x8;
+        e->unk_138 &= ~0x40ULL;
+        if (e->unk_C == 1) {
+            e->unk_138 |= 0x40;
         }
+        e->unk_138 &= ~0x10000ULL;
+        e->unk_138 &= ~0x2000000ULL;
+        E5CC4_place(e, 3.0f * (e->unk_84 * e->unk_F4.x), 5);
     }
 }
 
@@ -4070,9 +4088,6 @@ void fn_1_E7764(void) {
     s16 mode;
     s16 v;
     s16 i;
-    s16 j;
-    s16 n;
-    PhysObj *e;
 
     mode = 2;
     if (PAD_BIT(lbl_1_bss_9F8[0].held.analog, 7)) {
@@ -4117,35 +4132,10 @@ void fn_1_E7764(void) {
     case 5: lbl_1_bss_7AEB4 = v; break;
     }
     fn_1_E1C10();
-    E7764Loop1();
+    phys_attr_all();
+    phys_init_all();
     for (i = 0; i < 6; i++) {
-        n = fn_1_E5430(i);
-        switch (i) {
-        case 0: e = (void *)lbl_1_bss_7AE88; break;
-        case 1: e = (void *)lbl_1_bss_7AE90; break;
-        case 2: e = (void *)lbl_1_bss_7AE98; break;
-        case 3: e = (void *)lbl_1_bss_7AEA0; break;
-        case 4: e = (void *)lbl_1_bss_7AEA8; break;
-        case 5: e = (void *)lbl_1_bss_7AEB0; break;
-        default: e = 0; break;
-        }
-        for (j = 0; j < n; j++, e++) {
-            fn_1_E252C(i, j, e);
-        }
-    }
-    for (n = 0; n < 6; n++) {
-        j = fn_1_E5430(n);
-        e = fn_1_E54A8(n, 0);
-        for (i = 0; i < j; i++, e++) {
-            e->unk_138 |= 0x8;
-            e->unk_138 &= ~0x40ULL;
-            if (e->unk_C == 1) {
-                e->unk_138 |= 0x40;
-            }
-            e->unk_138 &= ~0x10000ULL;
-            e->unk_138 &= ~0x2000000ULL;
-            E5CC4_place(e, 3.0f * (e->unk_84 * e->unk_F4.x), 5);
-        }
+        phys_test_place(fn_1_E54A8(i, 0), fn_1_E5430(i));
     }
 }
 
