@@ -87,8 +87,7 @@ int ADX_DecodeSte4AsSte(const signed char *input, int num_samples, short *output
     int i;
     int escaped;
 
-    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): copies of the stack parameters, needed by
-     * the address compares below. */
+    /* Part of the device marked at the end compares (C89): copies of the stack parameters, needed by those compares. */
     state = random_state;
     c1 = coefficient1;
     c0 = coefficient0;
@@ -190,8 +189,7 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
     int escaped;
 
     num_blocks = num_samples / 2;
-    /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): copies of the stack parameters, needed by
-     * the address compares below. */
+    /* Part of the device marked at the end compares (C89): copies of the stack parameters, needed by those compares. */
     state = random_state;
     c1 = coefficient1;
     c0 = coefficient0;

@@ -9298,7 +9298,8 @@ typedef void (*MemcardChannelFunc)(fn_1_B4AC0_Channel *);
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
 #define MC_ALL_PADS lbl_1_bss_D58 /* every port's buttons ORed */
 
-/* Puts `val`, rotated left by `rot`, into bits mb..me of `reg`. */
+/* Puts `val`, rotated left by `rot`, into bits mb..me of `reg`. COMPILER STAND-IN, not original code (C75): retail
+ * inserts each field into a fresh zero, which masks and bit-fields do not give. */
 #define PAD_FIELD_INSERT(reg, val, rot, mb, me) ((reg) = PPC_RLWIMI((reg), (val), (rot), (mb), (me)))
 #define SET_DIRS_LOW(val) PAD_FIELD_INSERT(lbl_1_bss_77309, (val), 0, 28, 31)
 #define SET_DIRS_HIGH(buttons) PAD_FIELD_INSERT(lbl_1_bss_77309, (buttons), 28, 24, 27)

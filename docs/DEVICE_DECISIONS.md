@@ -5,7 +5,7 @@ Why a construct carries a note, or a build flag none, instead of `WARNING: compi
 
 | Ruling | Decision |
 |---|---|
-| C74, C75 (2026-12-19) | font.c, car.c, mpvabdec.c, enemy_ctrl_d.c, sasnd_voice.c, cftfx.c, sfd_tim.c: steering whose original form is unknown. Marked `COMPILER STAND-IN`. |
+| C74, C75 (2026-12-19) | font.c, car.c, mpvabdec.c, memcard.c, enemy_ctrl_d.c, sasnd_voice.c, cftfx.c, sfd_tim.c: steering whose original form is unknown. Marked `COMPILER STAND-IN`. |
 | C76 (2026-12-19) | ADX escape compares are `MISSING CRI COMPILER BEHAVIOUR` (docs/CRI_COMPILER.md). `-opt` file flags accepted for gxutil.c and enemy_ctrl_d.c. Later measurement: the enemy_ctrl_d.c flag only serves its stand-in. |
 | C77 (2026-12-20) | Unmarked steering and unexplained build overrides are devices. |
 | C78 (2026-12-20) | Game RELs are built with GC/2.5. UDP_Stubs is split into its three SDK files. Two sibling asm kernels accepted. |
@@ -19,4 +19,4 @@ Why a construct carries a note, or a build flag none, instead of `WARNING: compi
 | C88 (2026-12-20) | coli.c's FLAG_CLEAR stays a device. |
 | C89 (2026-12-20) | The end-of-function compares of ADX_DecodeSte4AsMono and AsSte are devices. |
 | C90 (2026-12-21) | Review with one test: a construct is not a device when retail has an instruction or load order that only it gives. This clears som.c's stream words and sound.c's `loc_8` (it replaces part of C80). |
-| C91 (2026-12-21) | game.c fn_1_2CBAC's one-pass row loop and memcard.c's `__rlwimi` insert macro are accepted. Both are inferred. From here on, accepted code gets no new note in the source. |
+| C91 (2026-12-21) | game.c fn_1_2CBAC's one-pass row loop is accepted; it is inferred. memcard.c's `__rlwimi` insert macro stays a stand-in: one use and no second witness. From here on, accepted code gets no new note in the source. |
