@@ -16,5 +16,6 @@ Why a construct carries a note, or a build flag none, instead of `WARNING: compi
 | C84, C85 (2026-12-20) | A register-allocation pattern alone is not evidence. SndSlotKeyOn and phys.c's inline limit stay devices. |
 | C86 (2026-12-20) | cftyp422_ppc.c: deferred generation is CRI's setting; the pragma's position and the two asm converters are stand-ins. |
 | C87 (2026-12-20) | FLAG_CLEAR accepted in the three name_entry.c files. effect_car.c's `inline` stays a device. |
+| C88 (2026-12-20) | coli.c's FLAG_CLEAR stays a device. |
 | C89 (2026-12-20) | The end-of-function compares of ADX_DecodeSte4AsMono and AsSte are devices. |
-| C90 (2026-12-21) | Review with one test: a construct is a REVIEW NOTE when retail has an instruction or load order that only it gives. This clears som.c's stream words, sound.c's `loc_8` and coli.c's FLAG_CLEAR (it replaces C88 and part of C80). |
+| C90 (2026-12-21) | Review with one test: a construct is a REVIEW NOTE when retail has an instruction or load order that only it gives. This clears som.c's stream words and sound.c's `loc_8` (it replaces part of C80). |
