@@ -5,7 +5,7 @@ Why a construct carries a note, or a build flag none, instead of `WARNING: compi
 
 | Ruling | Decision |
 |---|---|
-| C74, C75 (2026-12-19) | font.c, enemy_ctrl_d.c, cftfx.c: steering whose original form is unknown. Marked `COMPILER STAND-IN`. |
+| C74, C75 (2026-12-19) | font.c, enemy_ctrl_d.c, cftfx.c: steering whose original form is unknown. Marked `COMPILER STAND-IN`. font.c: replaced by C103. |
 | C76 (2026-12-19) | ADX escape compares are `MISSING CRI COMPILER BEHAVIOUR` (docs/CRI_COMPILER.md). `-opt` file flags accepted for gxutil.c and enemy_ctrl_d.c. Later measurement: the enemy_ctrl_d.c flag only serves its stand-in. |
 | C77 (2026-12-20) | Unmarked steering and unexplained build overrides are devices. |
 | C78 (2026-12-20) | Game RELs are built with GC/2.5. UDP_Stubs is split into its three SDK files. Two sibling asm kernels accepted. |
@@ -31,3 +31,4 @@ Why a construct carries a note, or a build flag none, instead of `WARNING: compi
 | C100 (2026-12-21) | memcard.c fn_1_B4AC0 packs the pad byte with direct `__rlwimi` calls. F-Zero AX's counterpart narrows each insert before the store, which bit-fields do not give. Inferred, not proven: inline asm would look the same. |
 | C101 (2026-12-21) | car.c fn_1_8A1B4 measures both distances through one helper that allows for a missing point, as fn_1_210A8 does. Inferred, not proven: retail shows that something folded late there, not what. |
 | C102 (2026-12-21) | coli.c fn_1_1D0CC keeps FLAG_CLEAR without a marker, as the name_entry.c files (C87). Inferred, not proven: no second witness for this site. |
+| C103 (2026-12-21) | font.c fn_1_4A0D8 holds a compiled-out debug message where no glyph is drawn. Inferred, not proven: retail shows that something folded late there; the text and the switch are invented, and no code links alloc.c's switch names to a test. |

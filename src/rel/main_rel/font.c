@@ -25,6 +25,10 @@
 #include "font_color.h"
 #include "version.h"
 
+/* Debug switches, named after the table in alloc.c. The release build tests none of them. */
+#define DIP_DISP (1 << 1)
+#define DIP_SWITCH(dip) 0
+
 #if VERSION == VERSION_PAL
 #define FONT_SLOT_COUNT 394
 #define FONT_TABLE_COUNT 394
@@ -2120,9 +2124,11 @@ void fn_1_4A0D8(const char *s) {
 #endif
 
         if ((s32)pkt.image < 0) {
-            /* No glyph drawn: x and y keep the previous glyph's position for the ruby anchor. COMPILER STAND-IN, not
-             * original code (C74): `x = x;` keeps the empty arm's branch; what the arm held is unknown. */
-            x = x;
+            /* No glyph drawn: x and y keep the previous glyph's position for the ruby anchor. Retail shows only that
+             * something was compiled out here; this message and its switch are inferred (C103). */
+            if (p != NULL && *p != 0 && DIP_SWITCH(DIP_DISP)) {
+                OSReport("font: no image for %x\n", c);
+            }
         } else {
             if (pkt.flags & 0x400000) {
                 pkt.image &= 0xFFFF;
