@@ -143,8 +143,8 @@ static inline f32 progress_ratio(Progress *self) {
     return position / self->unk_68;
 }
 
-/* Built with -opt nopropagation,nodeadstore (units.json, C76). REVIEW NOTE: the flag is inferred from the code of
- * enemy_ctrl_d_update_mode. */
+/* Built with -opt nopropagation,nodeadstore (units.json, C76). The flag only keeps the dead pedal compare below alive
+ * and is part of that stand-in: without the compare, the default flags give the same code. */
 void enemy_ctrl_d_update_mode(Machine *m) {
     CpuBlock *ai;
     Progress *self;
