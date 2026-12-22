@@ -189,8 +189,6 @@ static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
     return lookahead << 1;
 }
 
-/* COMPILER STAND-IN, not original code (C74): always_inline expands the four helpers below, as retail does; they
- * exceed MWCC's default limits. The original's inline setting is unknown. */
 #pragma always_inline on
 static inline void mpvabdec_DecodeFirst(MPVABDECContext* ctx,
                                       MPVABDECBlock* block, u32 initial_buffer,
