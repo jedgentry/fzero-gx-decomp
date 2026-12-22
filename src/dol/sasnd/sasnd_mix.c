@@ -10,7 +10,7 @@ extern f32 log10(f32 x);
 s32 fn_80069FCC(SndNote *note, u8 channel);
 
 /* The voice stop (AX state off, MIX channel and voice freed, AXART sound removed, voice cleared) is written out in
- * both branches, as sasnd_voice.c writes the same sequence out at each of its six stop sites. */
+ * both branches. */
 void fn_80069B10(u32 kind, u32 target) {
     u8 i;
 
