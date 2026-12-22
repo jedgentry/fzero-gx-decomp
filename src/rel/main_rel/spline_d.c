@@ -42,7 +42,7 @@ extern void fn_1_F9D90(void);
 extern void fn_1_F9E38(void);
 extern void fn_1_F9EE4(s32 value);
 extern u32 fn_1_FA69C(s32 index);
-extern void fn_1_3EF14(void *);
+extern void fn_1_3EF14(RaceState *);
 
 typedef struct {
     u64 unk_0;
@@ -238,7 +238,7 @@ extern void fn_1_F9DA4(void);
 extern void fn_1_FA1D8(u32, u32, CourseRecords *);
 extern void fn_1_FA4D4(void);
 extern void fn_1_FA61C(void);
-extern u32 fn_800793D4(u8 *, u32, u32);
+extern uintptr_t fn_800793D4(u8 *, u32, u32);
 
 void fn_1_F7A20(void) {
     s32 i;
@@ -1280,11 +1280,11 @@ void fn_1_FA1D8(u32 arg0, u32 arg1, CourseRecords *table) {
 }
 // Store the value when initialization permits the update.
 void fn_1_FA450(u8 value) {
-    u8 local[0x14c0];
+    RaceState race;
 
     if (lbl_1_bss_960 == 2) {
-        fn_1_3EF14(local);
-        if ((*(u32 *)local & 0x800) == 0) {
+        fn_1_3EF14(&race);
+        if ((race.unk_0 & 0x800) == 0) {
             lbl_1_bss_84420->unk_8 = value;
         }
     } else {

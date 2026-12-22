@@ -1,40 +1,16 @@
 #include "types.h"
+#include "dolphin/axfx.h"
 #include "dolphin/os/OSInterrupt.h"
 #include "version.h"
+#ifndef __MWERKS__
+#include <stddef.h>
+#endif
 
 typedef struct AXFXChorusSrc {
     u32 *unk_0;
     u32 *unk_4;
     u32 *unk_8;
 } AXFXChorusSrc;
-
-typedef struct AXFXChorus {
-    s32 *lastLeft[3];
-    s32 *lastRight[3];
-    s32 *lastSur[3];
-    u8 currentLast;
-    u8 pad_25[3];
-    s32 oldLeft[4];
-    s32 oldRight[4];
-    s32 oldSur[4];
-    u32 unk_58;
-    u32 unk_5c;
-    s32 unk_60;
-    u32 unk_64;
-    u32 unk_68;
-    u32 *unk_6c;
-    u32 *unk_70;
-    void *unk_74;
-    u32 unk_78;
-    u32 unk_7c;
-    u32 unk_80;
-    s32 unk_84;
-    u32 trigger;
-    u32 target;
-    u32 baseDelay;
-    u32 variation;
-    u32 period;
-} AXFXChorus;
 
 extern void *(*__AXFXAlloc)(u32);
 extern u32 (*__AXFXFree)(void *);
@@ -158,7 +134,39 @@ L_80024FCC:
     blr
 }
 #else
-void do_src1(void *info) { (void)info; }
+/* Resamples 160 samples with a 4-tap filter of 128 phases. Retail does not pick the phase by the
+   top seven bits of the 32-bit position but by its top three below its low four (rlwinm by 7, where
+   11 would give the seven); this keeps that. A carry out of the position moves the source ring on by one sample; do_src2 moves it
+   by one more for every output (pitch 1.0 to 2.0). */
+static void host_resample(void *info, s32 whole) {
+    AXFX_CHORUS *c = (AXFX_CHORUS *)((u8 *)info - offsetof(AXFX_CHORUS, unk_6c));
+    const s32 *ring = (const s32 *)c->unk_70;
+    s32 *out = (s32 *)c->unk_6c;
+    s32 *last = c->unk_74;
+    f32 s0 = last[0], s1 = last[1], s2 = last[2], s3 = ring[c->unk_7c];
+    s32 i;
+
+    for (i = 0; i < 160; i++) {
+        const f32 *h = &lbl_80128190[((c->unk_78 & 0xF) << 3 | c->unk_78 >> 29) * 4];
+        u32 position = c->unk_78 + c->unk_80;
+        s32 steps = whole + (position < c->unk_78);
+
+        c->unk_78 = position;
+        out[i] = (s32)(h[0] * s0 + h[1] * s1 + h[2] * s2 + h[3] * s3);
+        while (steps-- > 0) {
+            if (++c->unk_7c == c->trigger) c->unk_7c = c->target;
+            s0 = s1;
+            s1 = s2;
+            s2 = s3;
+            s3 = ring[c->unk_7c];
+        }
+    }
+    last[0] = s0;
+    last[1] = s1;
+    last[2] = s2;
+}
+
+void do_src1(void *info) { host_resample(info, 0); }
 #endif
 
 #ifdef __MWERKS__
@@ -295,12 +303,12 @@ L_800251B0:
     blr
 }
 #else
-void do_src2(void *info) { (void)info; }
+void do_src2(void *info) { host_resample(info, 1); }
 #endif
 
-u32 AXFXChorusSettings(AXFXChorus *arg0);
+u32 AXFXChorusSettings(AXFX_CHORUS *arg0);
 
-s32 AXFXChorusInit(AXFXChorus *c) {
+s32 AXFXChorusInit(AXFX_CHORUS *c) {
     s32 *left;
     s32 *right;
     s32 *sur;
@@ -344,7 +352,7 @@ s32 AXFXChorusInit(AXFXChorus *c) {
     return 0;
 }
 
-s32 AXFXChorusShutdown(AXFXChorus *arg0) {
+s32 AXFXChorusShutdown(AXFX_CHORUS *arg0) {
     u32 t0;
     t0 = OSDisableInterrupts();
     __AXFXFree(arg0->lastLeft[0]);
@@ -352,7 +360,7 @@ s32 AXFXChorusShutdown(AXFXChorus *arg0) {
     return 1;
 }
 
-u32 AXFXChorusSettings(AXFXChorus *arg0) {
+u32 AXFXChorusSettings(AXFX_CHORUS *arg0) {
     u32 t0;
 
 #if VERSION == VERSION_PAL
@@ -372,7 +380,7 @@ u32 AXFXChorusSettings(AXFXChorus *arg0) {
     return 1;
 }
 
-void AXFXChorusCallback(AXFXChorusSrc *arg0, AXFXChorus *arg1) {
+void AXFXChorusCallback(AXFXChorusSrc *arg0, AXFX_CHORUS *arg1) {
     u8 v5;
 
     u32 *v12;

@@ -31,21 +31,21 @@ extern s32 lbl_801873D8;
 extern u32 lbl_801873DC[4];
 extern AhxPlayer *lbl_801873EC[16];
 
-extern s32 fn_80050180(u32);
-extern u32 fn_800501EC(u32);
-extern void fn_800504BC(u32);
-extern u32 fn_800504EC(SJ *);
+extern s32 fn_80050180(uintptr_t);
+extern u32 fn_800501EC(uintptr_t);
+extern void fn_800504BC(uintptr_t);
+extern uintptr_t fn_800504EC(SJ *);
 extern int fn_80050F64(u32);
 extern int fn_80050F6C(u32);
-extern s32 fn_80050F74(u32);
-extern s32 fn_80050F90(u32, u32, u32, s32);
-extern s32 fn_800510C4(u32);
-extern s32 fn_800510D8(u32);
-extern u32 fn_80051448(u32);
-extern u32 fn_80051594(u32, u32);
-extern u32 fn_80051678(u32);
-extern void fn_8005174C(u32);
-extern u32 fn_800517C0(u32 *, u32);
+extern s32 fn_80050F74(uintptr_t);
+extern s32 fn_80050F90(uintptr_t, uintptr_t, uintptr_t, s32);
+extern s32 fn_800510C4(uintptr_t);
+extern s32 fn_800510D8(uintptr_t);
+extern u32 fn_80051448(uintptr_t);
+extern u32 fn_80051594(uintptr_t, uintptr_t);
+extern u32 fn_80051678(uintptr_t);
+extern void fn_8005174C(uintptr_t);
+extern uintptr_t fn_800517C0(u32 *, u32);
 extern u32 fn_8005190C(void);
 extern u32 fn_80051958(const char *);
 extern int fn_80053A30(void);
@@ -100,12 +100,12 @@ void fn_80053F38(AhxPlayer *player) {
     SJ **list;
     s32 size;
     s32 n;
-    u32 second;
+    uintptr_t second;
     SJ *obj;
     SJ *obj2;
     s32 i;
     s32 total;
-    u32 lo;
+    uintptr_t lo;
     s32 t;
     s32 lim;
 
@@ -145,9 +145,9 @@ void fn_80053F38(AhxPlayer *player) {
     for (i = 0; i < n; i++) {
         list[i]->interface->get_chunk(list[i], 0, total, &items[i]);
     }
-    lo = (u32)items[0].data;
+    lo = (uintptr_t)items[0].data;
     if (n == 2) {
-        second = (u32)items[1].data;
+        second = (uintptr_t)items[1].data;
     }
     if ((s32)((u32)items[0].len >> 1) != count) {
         while (1) {

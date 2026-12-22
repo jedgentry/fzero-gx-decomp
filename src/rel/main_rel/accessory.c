@@ -36,17 +36,6 @@
 #include "font.h"
 #include "game/rand.h"
 
-/* fn_1_107900 */
-typedef struct {
-    u8 unk_0[4];
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_c;
-    void *unk_10;
-    u8 pad_14[0x1C];
-    void *unk_30;
-    u8 pad_34[0x34];
-} Sig_fn_1_108870_fn_1_108870_AccessoryEntry;
 
 /* fn_1_107900 */
 typedef u32 (*fn_1_107930_Fn0)(u32);
@@ -92,13 +81,19 @@ typedef struct {
 
 /* fn_1_107C74 */
 struct BgEntry {
-    u8 pad_0[0x8];
+    u8 flags[4];
+    s32 unk_4;
     u32 unk_8;
-    BgOwner *unk_C;
-    struct BgObjUnk10 *unk_10;
-    u8 pad_14[0x20];
+    BgOwner *unk_C;       /* the machine or driver that wears it; NULL when the entry is free */
+    struct BgObjUnk10 *resource;
+    u8 pad_14[0x10];
+    void *entries;
+    void *indices;
+    void *extra_data;
+    void *unk_30;
     Vec3 unk_34;
-    u8 pad_40[0x28];
+    u8 pad_40[0x24];
+    u8 *positions;
 };
 
 /* fn_1_107C74 */
@@ -842,8 +837,8 @@ typedef struct {
 
 /* fn_1_10D2F0 */
 typedef struct {
-    u32 a;
-    u32 b;
+    void *a;
+    void *b;
     f32 d;
 } Link_10D2F0;
 
@@ -1954,9 +1949,9 @@ void fn_1_107F50(void *arg0);
 void fn_1_107F74(BgObj *obj, int flag);
 void fn_1_108128(Fn108128Context *context, u32 stride);
 void fn_1_10846C(Obj10846C *obj);
-Sig_fn_1_108870_fn_1_108870_AccessoryEntry *fn_1_108870(void);
+BgEntry *fn_1_108870(void);
 void fn_1_1088B8(void *arg);
-void fn_1_108920(u32 accessory);
+void fn_1_108920(BgEntry *acc);
 void fn_1_108A90(fn_1_108A90_Self *self, s32 idx, f32 radius, f32 cx, f32 cy, f32 cz);
 void fn_1_108BD0(Fn1108BD0_Object *object, s32 joint_index, f32 margin, f32 x, f32 y, f32 z);
 void fn_1_108EEC(fn_1_108EEC_Arg *arg0, s32 arg5, s32 arg6, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
@@ -2300,7 +2295,7 @@ static Vec3 lbl_1_bss_88B50[256];
 static Vec3 lbl_1_bss_89750;
 
 void fn_1_107900(void) {
-    fn_80008BEC(&lbl_1_bss_86ED0, 0, 0x1c70);
+    fn_80008BEC(&lbl_1_bss_86ED0, 0, sizeof(lbl_1_bss_86ED0));
 }
 
 void fn_1_107930(fn_1_107930_Object *arg) {
@@ -2320,7 +2315,7 @@ void fn_1_107930(fn_1_107930_Object *arg) {
     s32 skip;
     u32 *p;
     u32 n;
-    Sig_fn_1_108870_fn_1_108870_AccessoryEntry *acc;
+    BgEntry *acc;
     char buf[256];
 
     if (!obj) return;
@@ -2376,9 +2371,9 @@ void fn_1_107930(fn_1_107930_Object *arg) {
         acc = fn_1_108870();
         if (acc) {
             acc->unk_8 = j;
-            acc->unk_c = (u32)obj;
-            acc->unk_10 = vtx;
-            acc->unk_0[0] = 2;
+            acc->unk_C = (BgOwner *)obj;
+            acc->resource = vtx;
+            acc->flags[0] = 2;
             acc->unk_30 = node;
             acc->unk_4 = obj->unk_8C;
         }
@@ -2525,9 +2520,9 @@ void fn_1_107F74(BgObj *obj, int flag) {
         mathutil_mtxA_rotate_x(obj->ry);
         lbl_8006E14C(obj->scale);
         lbl_8006DFC4(ent + 0x88);
-        r = test_sphere_in_frustum(e->unk_10->unk_8, e->unk_10->unk_14) ? 1 : 0;
+        r = test_sphere_in_frustum(((BgObjUnk10 *)e->resource)->unk_8, ((BgObjUnk10 *)e->resource)->unk_14) ? 1 : 0;
         if (flag != 0 && r == 0) continue;
-        if ((void *)e->unk_10 == NULL) continue;
+        if (e->resource == NULL) continue;
         if (lbl_1_bss_960 != 4) {
             names = lbl_1_data_3FCAC;
             if (strstr(names[e->unk_8], "SPADE_MANT") != NULL) {
@@ -2540,7 +2535,7 @@ void fn_1_107F74(BgObj *obj, int flag) {
             }
         }
         fn_80072558();
-        fn_1_556B8((void *)e->unk_10);
+        fn_1_556B8(e->resource);
         if (lbl_1_bss_960 != 4) {
             names = lbl_1_data_3FCAC;
             if (strstr(names[e->unk_8], "_MANT") != NULL) {
@@ -2562,7 +2557,7 @@ static inline void fn_1_108128_cross(Vec3 *a, Vec3 *b, Vec3 *axb) {
 
 void fn_1_108128(Fn108128Context *context, u32 stride) {
     u32 i;
-    s32 base;
+    intptr_t base;
     Fn108128Entry *e;
     u32 odd;
     u32 j;
@@ -2579,7 +2574,7 @@ void fn_1_108128(Fn108128Context *context, u32 stride) {
     fn_1_108128_cross(&a, &b, &n)
 
     if (context != NULL && context->model != NULL) {
-        base = ((s32)fn_80077B14(context->model));
+        base = ((intptr_t)fn_80077B14(context->model));
         e = context->entries;
         odd = (lbl_801A66A0 & 1) ^ 1;
         for (i = 0; i < context->count; i++, e++) {
@@ -2684,8 +2679,8 @@ void fn_1_10846C(Obj10846C *obj) {
 
     count = fn_80077B64((void *)model);
     verts = fn_80077B14(model);
-    obj->groups = (Group10846C *)((u32)fn_1_4630(__OSCurrHeap, (u32)(*count * sizeof(Group10846C)), "accessory.c", (s32)998));
-    obj->positions = (Vec3 *)((u32)fn_1_4630(__OSCurrHeap, (u32)(*count * sizeof(Vec3)), "accessory.c", (s32)999));
+    obj->groups = (Group10846C *)fn_1_4630(__OSCurrHeap, (u32)(*count * sizeof(Group10846C)), "accessory.c", (s32)998);
+    obj->positions = (Vec3 *)fn_1_4630(__OSCurrHeap, (u32)(*count * sizeof(Vec3)), "accessory.c", (s32)999);
     for (i = 0; i < *count; i++) {
         obj->positions[i] = verts->pos;
         verts++;
@@ -2732,12 +2727,12 @@ void fn_1_10846C(Obj10846C *obj) {
 #undef REL_MAIN_REL_CLOTH_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
-Sig_fn_1_108870_fn_1_108870_AccessoryEntry *fn_1_108870(void) {
+BgEntry *fn_1_108870(void) {
     u32 i;
 
     for (i = 0; i < 0x46; i++) {
-        if (((Sig_fn_1_108870_fn_1_108870_AccessoryEntry *)&lbl_1_bss_86ED0)[i].unk_c == 0) {
-            return &((Sig_fn_1_108870_fn_1_108870_AccessoryEntry *)&lbl_1_bss_86ED0)[i];
+        if (lbl_1_bss_86ED0[i].unk_C == NULL) {
+            return &lbl_1_bss_86ED0[i];
         }
     }
     return 0;
@@ -2747,9 +2742,9 @@ void fn_1_1088B8(void *arg) {
     u32 i;
 
     for (i = 0; i < 0x46; i++) {
-        Sig_fn_1_108870_fn_1_108870_AccessoryEntry *entry = ((Sig_fn_1_108870_fn_1_108870_AccessoryEntry *)&lbl_1_bss_86ED0) + i;
-        if (entry->unk_c == (u32)arg) {
-            fn_1_108920((u32)entry);
+        BgEntry *entry = lbl_1_bss_86ED0 + i;
+        if (entry->unk_C == arg) {
+            fn_1_108920(entry);
         }
     }
 }
@@ -2765,10 +2760,9 @@ typedef struct {
     u8 *positions;
 } Accessory108920;
 
-void fn_1_108920(u32 accessory) {
-    Accessory108920 *acc = (Accessory108920 *)accessory;
+void fn_1_108920(BgEntry *acc) {
     void *resource;
-    s32 matrix_address;
+    intptr_t matrix_address;
     s32 source_offset;
     s32 entry_index;
     u8 *source_address;
@@ -2777,12 +2771,12 @@ void fn_1_108920(u32 accessory) {
     void *indices;
     void *extra_data;
     void * entry_count;
-    s32 matrix_base;
+    intptr_t matrix_base;
     if (acc != NULL) {
         resource = acc->resource;
         if (resource != NULL) {
             entry_count = fn_80077B64(resource);
-            matrix_base = (s32)fn_80077B14(resource);
+            matrix_base = (intptr_t)fn_80077B14(resource);
             matrix_address = matrix_base;
             entry_index = 0;
             source_offset = 0;
@@ -2876,7 +2870,7 @@ void fn_1_108BD0(Fn1108BD0_Object *object, s32 joint_index, f32 margin, f32 x, f
     }
     entry = table->entries;
     for (i = 0; i < table->count; i++, entry++) {
-        if (entry != 0 && ((u32)strstr((char *)entry->name, lbl_1_data_3FCAC[obj->name_index])) != 0) {
+        if (entry != 0 && ((uintptr_t)strstr((char *)entry->name, lbl_1_data_3FCAC[obj->name_index])) != 0) {
             radius = 0.5f * entry->shape->radius;
             break;
         }
@@ -3055,10 +3049,10 @@ typedef struct Obj1091D4 {
 
 void fn_1_1091D4(u32 arg0) {
     Obj1091D4 *obj = (Obj1091D4 *)arg0;
-    u32 v1;
+    uintptr_t v1;
     u32 v5;
     u32 v34;
-    u32 t5;
+    uintptr_t t5;
     f32 v0;
     u32 v3;
     v1 = arg0;
@@ -3121,7 +3115,7 @@ void fn_1_1091D4(u32 arg0) {
     t5 = ((v34 - 1) << 1) + 4;
     obj->link_count = v34 + t5;
     v1 = __OSCurrHeap;
-    t5 = ((u32)fn_1_4630(v1, (obj->link_count * 12), "accessory.c", 0x666));
+    t5 = ((uintptr_t)fn_1_4630(v1, (obj->link_count * 12), "accessory.c", 0x666));
     v1 = t5;
     obj->links = (Link1091D4 *)v1;
     {
@@ -3936,7 +3930,7 @@ void fn_1_10AD18(Work *arg0) {
  vn->vel.y=vn->pos.y-vn->prev.y;
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -4404,7 +4398,7 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
  dst=&((Vec3 *)lbl_1_bss_88B50)[ci];
  *dst=cn->pos;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -4777,7 +4771,7 @@ void fn_1_10CC38(Rope *arg0) {
  p_r4->vel.y=(accel/p_r4->mass)*(p_r4->pos.y-p_r4->prev.y);
  p_r4->vel.z=(accel/p_r4->mass)*(p_r4->pos.z-p_r4->prev.z);
  }
- vertices=(u8 *)((s32)fn_80077B14((void *)arg0->handle));
+ vertices=(u8 *)fn_80077B14((void *)arg0->handle);
  SETMAT(BASE(arg0));
  { Particle *q; s32 l; u32 k; u16 *link;
  q=arg0->particles;
@@ -4909,20 +4903,20 @@ void fn_1_10D2F0(Ctx *arg0) {
 
     q = arg0->unk_18 >> 2;
     arg0->unk_1C = q * 3 + (q - 1) * 4;
-    arg0->unk_28 = (Link_10D2F0 *)((u32)fn_1_4630(__OSCurrHeap, arg0->unk_1C * 12, "accessory.c", 0xDF0));
+    arg0->unk_28 = (Link_10D2F0 *)fn_1_4630(__OSCurrHeap, arg0->unk_1C * sizeof(Link_10D2F0), "accessory.c", 0xDF0);
 
     pairs = 0;
     for (i = 0, p = arg0->unk_24; i < arg0->unk_18 - 1; i++, p++) {
         if (p->unk_1 == (*((p) + (1))).unk_1) {
-            (*((arg0->unk_28) + pairs)).a = (u32)p;
-            (*((arg0->unk_28) + pairs)).b = (u32)(p + 1);
+            (*((arg0->unk_28) + pairs)).a = p;
+            (*((arg0->unk_28) + pairs)).b = (p + 1);
             (*((arg0->unk_28) + pairs)).d = fn_1_1289BC((void *)p, (void *)(p + 1));
             pairs++;
         }
     }
     for (i = 0, p = arg0->unk_24; i < arg0->unk_18 - q; i++, p++) {
-        (*((arg0->unk_28) + pairs)).a = (u32)p;
-        (*((arg0->unk_28) + pairs)).b = (u32)(p + q);
+        (*((arg0->unk_28) + pairs)).a = p;
+        (*((arg0->unk_28) + pairs)).b = (p + q);
         (*((arg0->unk_28) + pairs)).d = fn_1_1289BC((void *)p, (void *)(p + q));
         pairs++;
     }
@@ -5055,7 +5049,7 @@ void fn_1_10D7D4(Work_10D7D4 *arg0) {
  vn->vel.z+=0.8*(vn->pos.z-vn->prev.z);
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -6269,7 +6263,7 @@ void fn_1_112F40(fn_1_10D2F0_Obj *obj) {
 
     n = obj->unk_18 / 2;
     obj->unk_1C = (((n - 1)) << 1) + n;
-    obj->unk_28 = (void *)((u32)fn_1_4630(__OSCurrHeap, (u32)(obj->unk_1C * sizeof(fn_1_10D2F0_Link)), "accessory.c", (s32)0x1330));
+    obj->unk_28 = (void *)fn_1_4630(__OSCurrHeap, (u32)(obj->unk_1C * sizeof(fn_1_10D2F0_Link)), "accessory.c", (s32)0x1330);
 
     count = 0;
     for (i = 0, a = obj->unk_24; i < obj->unk_18 - 1; i++, a++) {
@@ -6431,7 +6425,7 @@ void fn_1_1132E4(Work_1132E4 *arg0) {
  vn->vel.y=vn->pos.y-vn->prev.y;
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -7518,10 +7512,10 @@ void fn_1_11677C(void *arg0) {
     RopeNode *v72;
     struct fn_1_11677C_Rig *v74;
     RopeModel *v75;
-    u32 v76;
+    uintptr_t v76;
     f64 v71, v70;
     s32 v77;
-    u32 v0;
+    uintptr_t v0;
     struct { u32 a[12]; } loc_CC;
     struct { u32 a[12]; } loc_9C;
     if (lbl_1_bss_962 != ACCESSORY_IDLE_MODE && ((Obj1091D4 *)arg0) != 0) {
@@ -7546,8 +7540,8 @@ void fn_1_11677C(void *arg0) {
     v13 = (struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig;
     v2 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
     v14 = lbl_1_data_3FFBC[((Obj1091D4 *)arg0)->bone_idx];
-    v0 = (u32)v13->model;
-    v0 = (u32)((RopeModel *)v0)->base;
+    v0 = (uintptr_t)v13->model;
+    v0 = (uintptr_t)((RopeModel *)v0)->base;
     v46 = (u8 *)(v0 + v14 * 396);
     for (v16 = 0; v16 < v8; v16++) {
     if ((v2->flags & 1) != 0) {
@@ -7650,9 +7644,9 @@ void fn_1_11677C(void *arg0) {
     v3 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
     v9 = 0;
     v44 = lbl_1_data_3FFBC[((Obj1091D4 *)arg0)->bone_idx];
-    v0 = (u32)v43->model;
+    v0 = (uintptr_t)v43->model;
     v45 = 0.010000000707805157f;
-    v0 = (u32)((RopeModel *)v0)->base;
+    v0 = (uintptr_t)((RopeModel *)v0)->base;
     v46 = (u8 *)v0;
     v46 += v44 * 396;
     while (v9 < ((Obj1091D4 *)arg0)->group_count) {
@@ -7677,7 +7671,7 @@ void fn_1_11677C(void *arg0) {
     loc_38.a[1] = v1;
     loc_38.a[0] = 0.12399999797344208f;
     loc_38.a[2] = v1;
-    v0 = (u32)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
+    v0 = (uintptr_t)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
     lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
     lbl_8006E1B0((void *)((Vec3 *)&loc_38), (void *)((Vec3 *)&loc_38));
     v2 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
@@ -7697,7 +7691,7 @@ void fn_1_11677C(void *arg0) {
     loc_20.a[1] = v1;
     loc_20.a[0] = 0.06400000303983688f;
     loc_20.a[2] = v1;
-    v0 = (u32)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
+    v0 = (uintptr_t)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
     lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
     lbl_8006E1B0((void *)((Vec3 *)&loc_20), (void *)((Vec3 *)&loc_20));
     v2 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
@@ -7717,7 +7711,7 @@ void fn_1_11677C(void *arg0) {
     loc_8.a[1] = v1;
     loc_8.a[0] = 0.01600000075995922f;
     loc_8.a[2] = v1;
-    v0 = (u32)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
+    v0 = (uintptr_t)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
     lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
     lbl_8006E1B0((void *)((Vec3 *)&loc_8), (void *)((Vec3 *)&loc_8));
     v2 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
@@ -7765,17 +7759,17 @@ void fn_1_11677C(void *arg0) {
     v72++;
     }
     v0 = ((Obj1091D4 *)arg0)->obj_10;
-    v3 = (RopeNode *)((s32)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0)));
+    v3 = (RopeNode *)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0));
     v74 = (struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig;
     v75 = v74->model;
     lbl_8006DBAC((void *)((&((struct fn_1_11677C_Part *)v75->base)[lbl_1_data_3FFBC[((Obj1091D4 *)arg0)->bone_idx]].matrix)));
     v2 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
     v77 = 0;
     while (v77 < ((Obj1091D4 *)arg0)->group_count) {
-    v76 = (u32)v2;
+    v76 = (uintptr_t)v2;
     i = 0;
     while ((s32)i < (s32)v2->count) {
-    fn_8006E250((void *)&v2->pos, (void *)((Vec3f *)((u32)v3 + (((RopeNode *)v76)->links[0] << 6))));
+    fn_8006E250((void *)&v2->pos, (void *)((Vec3f *)((uintptr_t)v3 + (((RopeNode *)v76)->links[0] << 6))));
     v76 += 2;
     i++;
     }
@@ -8532,7 +8526,7 @@ void fn_1_1188CC(Rope_1188CC *rope) {
         n6->vel.z = 1.2f * (n6->pos.z - n6->prev.z);
     }
 
-    skin = (SkinMtx *)((s32)fn_80077B14((void *)rope->skin));
+    skin = (SkinMtx *)fn_80077B14((void *)rope->skin);
     lbl_8006DBAC((void *)(&ROPE_MODELS(rope)[ROPE_INDEX(rope)].mtx));
     for (i7 = 0, n7 = rope->nodes; i7 < rope->count; i7++, n7++) {
         for (k7 = 0; k7 < n7->linkCount; k7++) {
@@ -8846,7 +8840,7 @@ void fn_1_1192D0(Work_1192D0 *arg0) {
  vn->vel.z+=0.2*(vn->pos.z-vn->prev.z);
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  fn_1_1192D0_loop6(fmodel, arg0);
  }
@@ -8969,7 +8963,7 @@ void fn_1_11A158(fn_1_10D2F0_Obj *obj) {
 
         q = obj->unk_18 / 13;
         obj->unk_1C = q * 12 + (q - 1) * 13;
-        obj->unk_28 = (fn_1_10D2F0_Link *)((u32)fn_1_4630(__OSCurrHeap, obj->unk_1C * sizeof(fn_1_10D2F0_Link), "accessory.c", 0x1D66));
+        obj->unk_28 = (fn_1_10D2F0_Link *)fn_1_4630(__OSCurrHeap, obj->unk_1C * sizeof(fn_1_10D2F0_Link), "accessory.c", 0x1D66);
 
         n = 0;
         p = obj->unk_24;
@@ -9168,7 +9162,7 @@ void fn_1_11A774(Work_11A774 *arg0) {
  vn->vel.z+=0.2*(vn->pos.z-vn->prev.z);
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -9458,7 +9452,7 @@ void fn_1_11B958(Work_11B958 *arg0) {
  vn->vel.y=vn->pos.y-vn->prev.y;
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -9755,7 +9749,7 @@ void fn_1_11C440(Work_11C440 *arg0) {
  vn->vel.y=vn->pos.y-vn->prev.y;
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -9957,7 +9951,7 @@ void fn_1_11CD3C(Work_11CD3C *arg0) {
  vn->vel.y=0.8f*(vn->pos.y-vn->prev.y);
  vn->vel.z=0.8f*(vn->pos.z-vn->prev.z);
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -10438,7 +10432,7 @@ void fn_1_11DE2C(Work_11DE2C *arg0) {
             vn->vel.z *= 0.9f;
             if (vn->vel.y > 0.0f) vn->vel.y *= 0.8f;
         }
-        fmodel = (u8 *)((s32)fn_80077B14((void *)arg0->obj));
+        fmodel = (u8 *)fn_80077B14((void *)arg0->obj);
         lbl_8006DBAC(arg0->owner->model->base + INDEX(arg0->index) * 396 + 136);
         for (fi = 0, fn = arg0->nodes; fi < arg0->count; fi++, fn++) {
             for (fj = 0, lp = (u16 *)fn; fj < fn->count; lp++, fj++) {
@@ -10789,7 +10783,7 @@ void fn_1_11F250(Work_11F250 *arg0) {
  vn->vel.z+=0.2*(vn->pos.z-vn->prev.z);
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -11768,7 +11762,7 @@ void fn_1_123050(SimRope *r) {
         n->vel.z += 0.5 * noise.z;
     }
     fn_1_108128((void *)r, ndiv);
-    vertices = (u8 *)((s32)fn_80077B14(r->mesh));
+    vertices = (u8 *)fn_80077B14(r->mesh);
     lbl_8006DBAC(BONE(r, BONEID(r)));
     sim_upload(r, vertices);
     }
@@ -12056,7 +12050,7 @@ void fn_1_124AD4(Work_124AD4 *arg0) {
  vn->vel.z+=0.2*(vn->pos.z-vn->prev.z);
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -12183,7 +12177,7 @@ void fn_1_1250D0(fn_1_10D2F0_Obj *obj) {
 
         q = obj->unk_18 / 13;
         obj->unk_1C = q * 12 + (q - 1) * 13;
-        obj->unk_28 = (fn_1_10D2F0_Link *)((u32)fn_1_4630(__OSCurrHeap, obj->unk_1C * sizeof(fn_1_10D2F0_Link), "accessory.c", 0x29F7));
+        obj->unk_28 = (fn_1_10D2F0_Link *)fn_1_4630(__OSCurrHeap, obj->unk_1C * sizeof(fn_1_10D2F0_Link), "accessory.c", 0x29F7);
 
         n = 0;
         p = obj->unk_24;
@@ -12338,7 +12332,7 @@ void fn_1_1256EC(Work_1256EC *arg0) {
  vn->vel.z+=0.2*(vn->pos.z-vn->prev.z);
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -12509,7 +12503,7 @@ void fn_1_125DF0(Work_125DF0 *arg0) {
  vn->vel.y=0.98f*(vn->pos.y-vn->prev.y);
  vn->vel.z=0.95f*(vn->pos.z-vn->prev.z);
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -12825,7 +12819,7 @@ void fn_1_126774(Work_126774 *arg0) {
  vn->vel.y=vn->pos.y-vn->prev.y;
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
@@ -12937,7 +12931,7 @@ void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj) {
  }
  nn[0]=obj->groupCount/width;
  obj->unk_1C=nn[0]*(width-1)+(nn[0]-1)*width;
- obj->unk_28=(void *)((u32)fn_1_4630(__OSCurrHeap,obj->unk_1C*12,"accessory.c",0x2f44));
+ obj->unk_28=(void *)fn_1_4630(__OSCurrHeap,obj->unk_1C*12,"accessory.c",0x2f44);
  edgeCount=0;
  for(i=0,p=obj->groups;i<obj->groupCount-1;i++,p++) {
   if((i+1)%width) {
@@ -13111,7 +13105,7 @@ void fn_1_12744C(Work_12744C *arg0) {
  vn->vel.z+=0.2*(vn->pos.z-vn->prev.z);
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
- fmodel=(u8 *)((s32)fn_80077B14((void *)arg0->obj));
+ fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {

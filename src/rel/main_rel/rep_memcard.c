@@ -11,7 +11,7 @@ typedef struct {
     u32 unk_0;
     u8 unk_4;
     u8 pad_5[0x3];
-    u32 unk_8;
+    void *unk_8;
     u32 unk_C;
     u32 unk_10;
     s8 unk_14;
@@ -23,7 +23,7 @@ typedef struct {
     u32 unk_0;
     u32 unk_4;
     u32 unk_8;
-    u32 unk_C;
+    void *unk_C;
     u8 *unk_10;
     u32 unk_14;
     u32 unk_18;
@@ -50,9 +50,9 @@ extern s32 atoi(u8 *text);
 extern s32 fn_80008E30(u32); /* GFZP01: frame-rate conversion; the USA build has an empty stub */
 #endif
 extern f64 atof(u8 *text);
-extern s32 fn_1_3F8C(void *name, void (*func)(void), s32 arg2, s32 arg3);
+extern s32 fn_1_3F8C(void *name, void (*func)(void), intptr_t arg2, s32 arg3);
 extern void fn_1_426C(s32 id);
-extern void fn_1_435C(u32 arg0);
+extern void fn_1_435C(uintptr_t arg0);
 extern void fn_1_48418(s32 arg0);
 extern void fn_1_484CC(s32 arg0);
 extern void fn_1_A8EB0(s32 x, s32 y);
@@ -63,7 +63,7 @@ extern void fn_1_B9DE8(RepMemcardReplay *replay);
 extern s32 fn_1_BA144(RepMemcardReplay *replay);
 extern void fn_1_BC29C(RepMemcardReplay *replay);
 extern void fn_1_BC310(RepMemcardReplay *replay);
-extern void fn_1_C0510(void *arg0, u32 arg1, u32 arg2);
+extern void fn_1_C0510(void *arg0, u32 arg1, uintptr_t arg2);
 extern void fn_1_C1394(RepMemcardReplay *replay);
 extern s32 fn_1_FA638(void);
 extern void fn_1_159440(s32 arg0, s32 arg1);
@@ -92,12 +92,12 @@ s32 lbl_1_data_49AB4 = -1;  /* next state */
 void *lbl_1_bss_8ED90 = 0;  /* saved replay data */
 u32 lbl_1_bss_8ED94 = 0;    /* its size */
 void *lbl_1_bss_8ED98 = 0;
-u32 lbl_1_bss_8ED9C = 0;
+uintptr_t lbl_1_bss_8ED9C = 0;
 u8 lbl_1_bss_8EDA0 = 0;
 RepMemcardReplay lbl_1_bss_8EDA4;
 RepMemcardText lbl_1_bss_8EDF0;
 
-void fn_1_154708(u32 arg0) {
+void fn_1_154708(uintptr_t arg0) {
     lbl_1_bss_8ED9C = arg0;
     lbl_1_data_49AA8 = -1;
     fn_1_435C(arg0);
@@ -181,10 +181,10 @@ void fn_1_154930(void) {
 
 // Copy the tow state into the active settings and advance the tow mode.
 void fn_1_1549B8(void) {
-    lbl_1_bss_8EDA4.unk_8 = (u32)lbl_1_bss_8ED90;
+    lbl_1_bss_8EDA4.unk_8 = lbl_1_bss_8ED90;
     lbl_1_bss_8EDA4.unk_C = lbl_1_bss_8ED94;
     lbl_1_bss_8EDA4.unk_10 = 5;
-    fn_1_C0510(&lbl_1_bss_8EDA4, lbl_1_bss_8ED94, (u32)lbl_1_bss_8ED90);
+    fn_1_C0510(&lbl_1_bss_8EDA4, lbl_1_bss_8ED94, (uintptr_t)lbl_1_bss_8ED90);
     lbl_1_data_49AB4 = 3;
 }
 
@@ -310,7 +310,7 @@ void fn_1_154E4C(void) {
 
 void fn_1_154ED0(RepMemcardSource *src) {
     fn_1_154F1C();
-    lbl_1_bss_8EDF0.unk_C = (u32)src;
+    lbl_1_bss_8EDF0.unk_C = src;
     lbl_1_bss_8EDF0.unk_10 = src->unk_134;
     lbl_1_bss_8EDF0.unk_0 = 0;
     lbl_1_bss_8EDF0.unk_4 = 0;

@@ -49,7 +49,7 @@ extern void DSPInit(void);
 extern void DSPAddTask(DSPTaskInfo *task);
 extern void DSPAssertTask(DSPTaskInfo *task);
 extern void DSPCancelTask(DSPTaskInfo *task);
-extern void AIInitDMA(u32, u32);
+extern void AIInitDMA(uintptr_t, u32);
 extern void AIStartDMA(void);
 extern void AIStopDMA(void);
 extern void *AIRegisterDMACallback(void (*callback)(void));
@@ -58,7 +58,7 @@ extern void OSSleepThread(OSThreadQueue *queue);
 extern void OSWakeupThread(OSThreadQueue *queue);
 extern void __AXSyncPBs(u32);
 extern void __AXPrintStudio(void);
-extern u32 __AXGetCommandListAddress(void);
+extern uintptr_t __AXGetCommandListAddress(void);
 extern void __AXServiceCallbackStack(void);
 extern void __AXProcessAux(void);
 extern void __AXNextFrame(void *sbuffer, void *buffer);
@@ -93,7 +93,7 @@ static u32 __AXOutputBufferMode;
 #endif
 
 void __AXOutNewFrame(u32 lessDspCycles) {
-    u32 cl;
+    uintptr_t cl;
     AXPROFILE* profile;
     u8* src;
     u8* dest;
@@ -133,7 +133,7 @@ void __AXOutNewFrame(u32 lessDspCycles) {
 #endif
     {
         __AXOutFrame &= 1;
-        AIInitDMA((u32)&__AXOutBuffer[__AXOutFrame][0], sizeof(__AXOutBuffer[0]));
+        AIInitDMA((uintptr_t)&__AXOutBuffer[__AXOutFrame][0], sizeof(__AXOutBuffer[0]));
     }
 
     __AXLocalProfile.axFrameEnd = OSGetTime();
@@ -276,7 +276,7 @@ void __AXOutInit(void)
     } else
 #endif
     {
-        AIInitDMA((u32)&__AXOutBuffer[__AXOutFrame][0], sizeof(__AXOutBuffer[0]));
+        AIInitDMA((uintptr_t)&__AXOutBuffer[__AXOutFrame][0], sizeof(__AXOutBuffer[0]));
     }
 
     AIStartDMA();

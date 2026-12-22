@@ -39,7 +39,7 @@ typedef struct {
     u8 pad_38[0x2];
     u8 unk_3A; /* letter pulse ticks */
     u8 unk_3B;
-    u32 unk_3C; /* NameEntryAlphabet table */
+    void *unk_3C; /* NameEntryAlphabet table */
 } Obj_4_bss_5680_Target;
 
 /* One character page: cursor, character count, the three letter cases and the page title. */
@@ -62,8 +62,8 @@ typedef struct NameEntryRGBA {
 #include "game/name_tables.h"
 
 
-extern void fn_1_435C(u32);
-extern u32 fn_1_4060(void);
+extern void fn_1_435C(uintptr_t);
+extern uintptr_t fn_1_4060(void);
 extern void fn_1_49514(NameEntryRGBA);
 extern void *fn_800793D4(void *, s32, u32);
 void title_name_entry_fixed_letter_task();
@@ -1122,7 +1122,7 @@ static void name_entry_set_default_name(void) {
         lbl_8_bss_550->unk_E = i;
     }
 }
-extern void fn_1_435C(u32);
+extern void fn_1_435C(uintptr_t);
 extern void game_b_load_extra_by_index(u32);
 extern void title_name_entry_line_task();
 extern void title_name_entry_main_task(void);
@@ -1151,7 +1151,7 @@ void title_name_entry_init(u32 arg0, u32 arg1, u8 arg2) {
 Node *n;
 u32 i;
 u16 *clear;
-lbl_8_bss_550 = (Obj_4_bss_5680_Target *)fn_1_45D0(__OSCurrHeap, 0x40, "name_entry.c", VERSION_SELECT(0x4EF, 0x553, 0x4ED));
+lbl_8_bss_550 = (Obj_4_bss_5680_Target *)fn_1_45D0(__OSCurrHeap, sizeof(Obj_4_bss_5680_Target), "name_entry.c", VERSION_SELECT(0x4EF, 0x553, 0x4ED));
 fn_800793D4(lbl_8_bss_550, 0, 0x40);
 lbl_8_bss_550->unk_4 = arg0;
 lbl_8_bss_550->unk_8 = arg1;
@@ -1166,14 +1166,14 @@ game_b_load_extra_by_index(1);
 fn_1_435C(arg1);
 lbl_8_bss_550->unk_1C = fn_1_3F8C("name_entry_disp_main", (TaskCallback)title_name_entry_disp_task, 0, 0xa);
 #if VERSION == VERSION_PAL
-lbl_8_bss_550->unk_3C = (u32)name_entry_pages[lbl_801A66B4];
+lbl_8_bss_550->unk_3C = name_entry_pages[lbl_801A66B4];
 lbl_8_bss_550->unk_3B = name_entry_page_counts[lbl_801A66B4];
 #else
 if (lbl_801A66B4 == 5) {
-lbl_8_bss_550->unk_3C = (u32)lbl_8_data_A1E8;
+lbl_8_bss_550->unk_3C = lbl_8_data_A1E8;
 lbl_8_bss_550->unk_3B = 4;
 } else {
-lbl_8_bss_550->unk_3C = (u32)lbl_8_data_A238;
+lbl_8_bss_550->unk_3C = lbl_8_data_A238;
 lbl_8_bss_550->unk_3B = 4;
 }
 #endif

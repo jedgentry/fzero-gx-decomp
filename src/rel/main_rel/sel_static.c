@@ -8,6 +8,7 @@
 #include "msl/string.h"
 #include "dolphin/os/OSError.h"
 #include "types.h"
+#include "game/render_view.h"
 #include "rel/main_rel/part_display.h"
 #include "rel/main_rel/task.h"
 #include "ppc_intrinsics.h"
@@ -112,8 +113,7 @@ typedef struct { u8 pad0[8]; Sig_fn_1_933D8_Fn933D8Data *field_8; void *field_c;
 
 struct fn_1_12E468_Arg0 { u16 unk_0; };
 
-extern s32 fn_1_12BB18(Fn12E0B8_Car *cars, fn_1_12BB18_Car2 *cars2, RaceSelect *data, MachinePlayerState *states, s32 force);
-extern void fn_1_8D168(void *arg);
+extern s32 fn_1_12BB18(Fn12E0B8_Car *cars, fn_1_12BB18_Car2 *cars2, RaceSelect *data, MachinePlayerState *states, intptr_t force);
 extern void fn_1_14DB48(u32 *state, void *arg1, u32 arg2);
 extern void fn_1_14DBCC(void *arg);
 extern u32 fn_1_95120(void *arg);
@@ -125,9 +125,6 @@ extern void *fn_1_435C(void *manager);
 extern void fn_1_12DAEC(fn_1_12DAEC_Object *objs, fn_1_12DAEC_Object *subObjs, u32 arg2, void *owner, s32 *handles, s32 *subHandles, s32 tracked);
 struct SelStaticEntry;
 extern void fn_1_12C524(struct SelStaticEntry *entries);
-extern void fn_1_12C000(void *arg, s16 count);
-extern void fn_1_8CED0(void *arg, u16 a, u16 b);
-extern void fn_1_8D0A4(void *arg);
 extern s16 fn_1_12C930(s16 arg0);
 extern char lbl_1_bss_8B4EC[128];
 extern u32 fn_1_F89E4(u8 value);
@@ -135,11 +132,10 @@ extern const u32 lbl_1_rodata_8160[4];
 extern MachineRecord *fn_1_36AD0(void);
 extern void fn_1_12C0EC(fn_1_12C0EC_FnData *arg);
 extern u16 fn_1_A5D88(void);
-extern void fn_1_12BF7C(void *, s16, u32, u32);
 extern void fn_1_12C110(Car_12C110 *cars, s16 arg1, s16 arg2);
 extern MachineRecord *fn_1_12F118(void);
 extern void fn_1_12C47C(void *, void *, s32);
-extern void fn_1_12D404(u8 *, u8 *, u32, u32, s32 *, s32 (*)[2], u32, u32, s32, const char **, u32);
+extern void fn_1_12D404(u8 *, u8 *, u32, uintptr_t, s32 *, s32 (*)[2], uintptr_t, u32, s32, const char **, u32);
 extern void fn_1_12F1E8(s32);
 extern void fn_1_132488(void *);
 extern int fn_1_8623C(void);
@@ -155,7 +151,7 @@ extern u8 bg_lig_const_zero_b(void);
 extern void fn_1_12F17C(void);
 extern void fn_1_80058(s8 arg0, u8 *arg1);
 extern void fn_1_80270(void *arg0, void *arg1);
-extern void fn_1_12A2D0(s32 value);
+extern void fn_1_12A2D0(intptr_t value);
 extern void fn_1_12A2B8(u32);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_12AC00(void *arg0);
@@ -254,8 +250,8 @@ typedef struct {
     s16 unk_16;
     u32 unk_18;
     Sig_fn_1_12C0EC_FnData *unk_1C;
-    u8 *unk_20;
-    void *unk_24;
+    RenderView *unk_20;
+    RenderView *unk_24;
     u32 unk_28;
     u32 unk_2C;
     u32 unk_30;
@@ -267,7 +263,7 @@ typedef struct {
     s32 unk_4;
 } Fn112B120Entry;
 
-void fn_1_12B120(SelStaticCtx *arg0, u32 arg1, u32 arg2, s32 *arg3, void *arg4, s32 *arg5, s32 arg_sp0) {
+void fn_1_12B120(SelStaticCtx *arg0, uintptr_t arg1, uintptr_t arg2, s32 *arg3, void *arg4, s32 *arg5, s32 arg_sp0) {
     s32 *var_r31;
     s16 var_r31_2;
     u32 temp_r24;
@@ -299,7 +295,7 @@ void fn_1_12B120(SelStaticCtx *arg0, u32 arg1, u32 arg2, s32 *arg3, void *arg4, 
         if (lbl_1_bss_8B3A0.flags & 0x40000000) {
             temp_r24 = (480.0f / var_r31_2);
             fn_1_12BF7C(arg0->unk_20, var_r31_2, (fn_1_A5D88() / var_r31_2), temp_r24);
-            fn_1_12BF7C(arg0->unk_20 + 0x64, 3, (fn_1_A5D88() >> 2U) & 0x3FFF, 0x78U);
+            fn_1_12BF7C(&arg0->unk_20[1], 3, (fn_1_A5D88() >> 2U) & 0x3FFF, 0x78U);
         } else if (var_r31_2 == 4) {
             fn_1_12BF7C(arg0->unk_20, var_r31_2, 0xA0U, 0x78U);
         } else if (var_r31_2 == 2) {
@@ -347,7 +343,7 @@ typedef struct {
 void fn_1_12B3BC(FnObj *arg0, void *arg1, void *arg2, void *arg3,
                  void *arg4, void *arg5, void *arg6) {
     fn_1_12BB18(arg0->unk_4, arg0->unk_8, &lbl_1_bss_8B3A0,
-                arg0->unk_1C, (s32)arg6);
+                arg0->unk_1C, (intptr_t)arg6);
 }
 /* fzgx:end fn_1_12B3BC */
 
@@ -360,8 +356,8 @@ typedef struct fn_1_12B3F8_Arg0 {
     u8 pad_10[0x8];
     u32 unk_18;                 /* 0x18 */
     u8 pad_1C[0x4];
-    void *unk_20;               /* 0x20 */
-    void *unk_24;               /* 0x24 */
+    RenderView *unk_20;               /* 0x20 */
+    RenderView *unk_24;               /* 0x24 */
     u8 pad_28[0xC];
     u32 unk_34;                 /* 0x34 */
 } fn_1_12B3F8_Arg0;
@@ -602,7 +598,7 @@ char lbl_1_data_40BC0[] = "SelS_MiniStageDisp";
 
 
 s32 fn_1_12BB18(Fn12E0B8_Car *cars, fn_1_12BB18_Car2 *cars2, RaceSelect *data,
-                MachinePlayerState *states, s32 force) {
+                MachinePlayerState *states, intptr_t force) {
     s16 i;
     s16 id;
     s8 delta;
@@ -712,17 +708,17 @@ s32 fn_1_12BB18(Fn12E0B8_Car *cars, fn_1_12BB18_Car2 *cars2, RaceSelect *data,
 
 /* fzgx:begin fn_1_12BF7C */
 
-void fn_1_12BF7C(void *arg, s16 count, u32 a, u32 b) {
-    u8 *p;
+void fn_1_12BF7C(RenderView *views, s16 count, u32 width, u32 height) {
+    RenderView *view;
     s16 i;
 
     if ((lbl_1_bss_8B3A0.flags & 0x80000000) == 0) {
-        p = arg;
+        view = views;
         i = 0;
         while (i < count) {
-            fn_1_8CED0(p, a, b);
-            fn_1_8D0A4(p);
-            p += 100;
+            fn_1_8CED0(view, width, height);
+            fn_1_8D0A4(view);
+            view++;
             i++;
         }
     }
@@ -730,15 +726,15 @@ void fn_1_12BF7C(void *arg, s16 count, u32 a, u32 b) {
 /* fzgx:end fn_1_12BF7C */
 
 /* fzgx:begin fn_1_12C000 */
-void fn_1_12C000(void *arg, s16 count) {
-    u8 *p;
+void fn_1_12C000(RenderView *views, s16 count) {
+    RenderView *view;
     s16 i;
 
-    p = arg;
+    view = views;
     i = 0;
     while (i < count) {
-        fn_1_8D168(p);
-        p += 100;
+        fn_1_8D168(view);
+        view++;
         i++;
     }
 }
@@ -1139,7 +1135,7 @@ void fn_1_12D354(void *arg0, void *arg1, void *arg2) {
 /* fzgx:end fn_1_12D354 */
 
 /* fzgx:begin fn_1_12D404 */
-static inline void startChildTasks(s16 id, u8 *objects, s32 *handles, u32 priority, u32 manager) {
+static inline void startChildTasks(s16 id, u8 *objects, s32 *handles, uintptr_t priority, uintptr_t manager) {
     s16 j;
 
     for (j = 0; j < fn_1_12CB04(id); j++) {
@@ -1150,15 +1146,15 @@ static inline void startChildTasks(s16 id, u8 *objects, s32 *handles, u32 priori
     }
 }
 
-void fn_1_12D404(u8 *machines, u8 *children, u32 mask, u32 heap,
-                 s32 *handles, s32 (*childHandles)[2], u32 priority, u32 mask2,
+void fn_1_12D404(u8 *machines, u8 *children, u32 mask, uintptr_t heap,
+                 s32 *handles, s32 (*childHandles)[2], uintptr_t priority, u32 mask2,
                  s32 tracked, const char **names, u32 count) {
     s32 slotOffset;
     u8 *machine;
     s32 *handle;
     u8 *child;
     s32 (*childHandle)[2];
-    u32 taskPriority;
+    uintptr_t taskPriority;
     u32 playerMask;
     s16 player;
     s16 id;

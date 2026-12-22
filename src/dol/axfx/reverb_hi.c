@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/axfx.h"
 #include "msl/string.h"
 #include "version.h"
 #include <dolphin/os.h>
@@ -6,45 +7,6 @@
 /* The C follows zeldaret/tp (CC0, state/sdkimports/licenses/tp.txt).
  * Built with -fp_contract off, a build setting of the whole library: reverb_std.c
  * needs it too, and chorus.c, delay.c and axfx.c compile to the same code under it. */
-
-typedef struct AXFX_REVHI_DELAYLINE {
-    /* 0x00 */ s32 inPoint;
-    /* 0x04 */ s32 outPoint;
-    /* 0x08 */ s32 length;
-    /* 0x0C */ f32* inputs;
-    /* 0x10 */ f32 lastOutput;
-} AXFX_REVHI_DELAYLINE;
-
-typedef struct AXFX_REVHI_WORK {
-    /* 0x000 */ AXFX_REVHI_DELAYLINE AP[9];
-    /* 0x0B4 */ AXFX_REVHI_DELAYLINE C[9];
-    /* 0x168 */ f32 allPassCoeff;
-    /* 0x16C */ f32 combCoef[9];
-    /* 0x190 */ f32 lpLastout[3];
-    /* 0x19C */ f32 level;
-    /* 0x1A0 */ f32 damping;
-    /* 0x1A4 */ s32 preDelayTime;
-    /* 0x1A8 */ f32 crosstalk;
-    /* 0x1AC */ f32* preDelayLine[3];
-    /* 0x1B8 */ f32* preDelayPtr[3];
-} AXFX_REVHI_WORK;
-
-typedef struct AXFX_REVERBHI {
-    /* 0x000 */ AXFX_REVHI_WORK rv;
-    /* 0x1C4 */ u8 tempDisableFX;
-    /* 0x1C8 */ f32 coloration;
-    /* 0x1CC */ f32 mix;
-    /* 0x1D0 */ f32 time;
-    /* 0x1D4 */ f32 damping;
-    /* 0x1D8 */ f32 preDelay;
-    /* 0x1DC */ f32 crosstalk;
-} AXFX_REVERBHI;
-
-typedef struct AXFX_BUFFERUPDATE {
-    /* 0x00 */ s32* left;
-    /* 0x04 */ s32* right;
-    /* 0x08 */ s32* surround;
-} AXFX_BUFFERUPDATE;
 
 extern void *(*__AXFXAlloc)(u32 bytes);
 extern void (*__AXFXFree)(void *p);
@@ -294,7 +256,24 @@ L_80023C08:
     blr
 }
 #else
-void DoCrossTalk(u32 left, u32 right, f32 a, f32 b) { (void)left; (void)right; (void)a; (void)b; }
+static s32 host_round(f32 x) { /* to nearest, as fctiw */
+    return (s32)(((f64)x + 6755399441055744.0) - 6755399441055744.0);
+}
+
+/* Mixes a share of each channel into the other. */
+void DoCrossTalk(uintptr_t left, uintptr_t right, f32 a, f32 b) {
+    s32 *l = (s32 *)left;
+    s32 *r = (s32 *)right;
+    s32 i;
+
+    for (i = 0; i < 160; i++) {
+        f32 x = l[i];
+        f32 y = r[i];
+
+        l[i] = host_round(x * b + y * a);
+        r[i] = host_round(x * a + y * b);
+    }
+}
 #endif
 
 #ifdef __MWERKS__
@@ -654,7 +633,42 @@ L_80024164:
     blr
 }
 #else
-void HandleReverb_reverb_hi(u32 input, u32 rv, u32 channel) { (void)input; (void)rv; (void)channel; }
+#define AXFX_HOST_LINE AXFX_REVHI_DELAYLINE
+#include "dol/axfx_host.h"
+
+/* One channel, 160 samples in place: three combs, two all-pass filters, a low-pass and a third
+   all-pass. Retail stores the advanced pre-delay pointer beside the wrong base register, so the
+   pre-delay never moves and is one sample long; the stray store itself is left out here. */
+void HandleReverb_reverb_hi(uintptr_t input, uintptr_t rv, u32 channel) {
+    s32 *buffer = (s32 *)input;
+    AXFX_REVHI_WORK *work = (AXFX_REVHI_WORK *)rv;
+    AXFX_REVHI_DELAYLINE *ap = &work->AP[channel * 3];
+    AXFX_REVHI_DELAYLINE *comb = &work->C[channel * 3];
+    f32 *combCoef = &work->combCoef[channel * 3];
+    f32 g = work->allPassCoeff;
+    f32 wet = work->level * lbl_801A6FB8;
+    f32 dry = lbl_801A6FB8 - wet;
+    s32 i;
+
+    for (i = 0; i < 160; i++) {
+        f32 in = buffer[i];
+        f32 x = in;
+        f32 sum;
+
+        if (work->preDelayTime != 0) {
+            x = *work->preDelayPtr[channel];
+            *work->preDelayPtr[channel] = in;
+        }
+        sum = axfx_comb(&comb[0], combCoef[0], x);
+        sum += axfx_comb(&comb[1], combCoef[1], x);
+        sum += axfx_comb(&comb[2], combCoef[2], x);
+        sum = axfx_all_pass(&ap[0], g, sum);
+        sum = axfx_all_pass(&ap[1], g, sum) * lbl_801A6FB4;
+        sum += work->damping * work->lpLastout[channel];
+        work->lpLastout[channel] = sum;
+        buffer[i] = (s32)(wet * axfx_all_pass(&ap[2], g, sum) + dry * in);
+    }
+}
 #endif
 
 #if VERSION == VERSION_PAL
@@ -731,15 +745,15 @@ static void ReverbHICallback(s32* left, s32* right, s32* surround, AXFX_REVHI_WO
         switch(k) {
         case 0:
             if (0.0f != rv->crosstalk) {
-                DoCrossTalk((u32)left, (u32)right, 0.5f * rv->crosstalk, 1.0f - (0.5f * rv->crosstalk));
+                DoCrossTalk((uintptr_t)left, (uintptr_t)right, 0.5f * rv->crosstalk, 1.0f - (0.5f * rv->crosstalk));
             }
-            HandleReverb_reverb_hi((u32)left, (u32)rv, 0);
+            HandleReverb_reverb_hi((uintptr_t)left, (uintptr_t)rv, 0);
             break;
         case 1:
-            HandleReverb_reverb_hi((u32)right, (u32)rv, 1);
+            HandleReverb_reverb_hi((uintptr_t)right, (uintptr_t)rv, 1);
             break;
         case 2:
-            HandleReverb_reverb_hi((u32)surround, (u32)rv, 2);
+            HandleReverb_reverb_hi((uintptr_t)surround, (uintptr_t)rv, 2);
             break;
         }
     }

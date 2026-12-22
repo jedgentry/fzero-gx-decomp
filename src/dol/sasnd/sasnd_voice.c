@@ -265,7 +265,7 @@ static inline void SetProgramCulling(u32 channel, u32 program, u8 value) {
 
 static inline SndWave *GetBankWave(u16 sample) {
     SndBank *bank = lbl_801A6C80->chan[lbl_801A6C80->curChan].bank;
-    SndWave *w = (SndWave *)(bank->waveOffset + (u32)bank + 4);
+    SndWave *w = (SndWave *)(bank->waveOffset + (uintptr_t)bank + 4);
     u32 i;
 
     for (i = 0; i < sample - 0x100; i++) {
@@ -1462,7 +1462,7 @@ s16 fn_8005D258(SndHeader *arg0, SndNote *info, u8 slot, u8 count, f32 *out_db, 
     bank = lbl_801A6C80->chan[lbl_801A6C80->curChan].bank;
     if (HAS_BANK(bank)) {
         /* the record address spelled as integers, as in fn_80069FCC.c */
-        p = (u8 *)(bank->levelOffset + (u32)bank + arg0->unk_6 * 0x80 + 4);
+        p = (u8 *)(bank->levelOffset + (uintptr_t)bank + arg0->unk_6 * 0x80 + 4);
         for (i = 0; i < count; i++) {
             p++;
         }

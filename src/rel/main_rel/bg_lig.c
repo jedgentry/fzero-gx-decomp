@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/course_work.h"
 #include "rel/main_rel/camera_view.h"
 #include "dolphin/gx/GXFunc.h"
 #include "dolphin/os/OSArena.h"
@@ -12,62 +13,54 @@
 #include "game/game_main.h"
 
 
-typedef struct {
-    u32 unk0;
-    void *data;
-    u32 unk8;
-    u32 flags;
-    u8 rest[0xac - 0x10];
-} Elem;
 
-#define IDX (*(s32 *)(p - 0x1820))
-#define FLAG(idx) (((Elem *)(p - 0x1820))[idx].flags)
-#define DATA(idx) (((Elem *)(p - 0x1820))[idx].data)
 #define SB0 (*(s16 *)(p - 0x1888))
 #define SB1 (*(s16 *)(p - 0x1886))
 
 s32 bg_lig_select_light(u32 arg0, u32 *arg1) {
+    BgLigWork *work;
     u8 *p;
     u8 *scan;
 
-    p = (u8 *)lbl_1_data_2A7E0.unk_3C + 0x10000;
+    work = (BgLigWork *)lbl_1_data_2A7E0.unk_3C;
+    p = (u8 *)work + 0x10000;
 
     switch (arg0) {
     case 0:
-        FLAG(IDX) |= 0x40000000;
-        FLAG(IDX) |= 0x10000000;
-        DATA(IDX) = arg1;
-        IDX = IDX + 1;
-        if (IDX >= 32) {
+        work->spots.lights[work->spots.count].flags |= 0x40000000;
+        work->spots.lights[work->spots.count].flags |= 0x10000000;
+        work->spots.lights[work->spots.count].object = (CourseObject *)arg1;
+        work->spots.count++;
+        if (work->spots.count >= 32) {
             OSPanic("bg_lig.c", 0x577, "SPOT LIGHT OVER!");
         }
         break;
     case 1:
-        FLAG(IDX) |= 0x40000000;
-        FLAG(IDX) |= 0x20000000;
-        DATA(IDX) = arg1;
-        IDX = IDX + 1;
-        if (IDX >= 32) {
+        work->spots.lights[work->spots.count].flags |= 0x40000000;
+        work->spots.lights[work->spots.count].flags |= 0x20000000;
+        work->spots.lights[work->spots.count].object = (CourseObject *)arg1;
+        work->spots.count++;
+        if (work->spots.count >= 32) {
             OSPanic("bg_lig.c", 0x57e, "SPOT LIGHT OVER!");
         }
         break;
     case 2:
-        FLAG(IDX) |= 0x40000000;
-        FLAG(IDX) |= 0x10000000;
-        FLAG(IDX) |= 0x08000000;
-        DATA(IDX) = arg1;
-        IDX = IDX + 1;
-        if (IDX >= 32) {
+        work->spots.lights[work->spots.count].flags |= 0x40000000;
+        work->spots.lights[work->spots.count].flags |= 0x10000000;
+        work->spots.lights[work->spots.count].flags |= 0x08000000;
+        work->spots.lights[work->spots.count].object = (CourseObject *)arg1;
+        work->spots.count++;
+        if (work->spots.count >= 32) {
             OSPanic("bg_lig.c", 0x586, "SPOT LIGHT OVER!");
         }
         break;
     case 3:
-        FLAG(IDX) |= 0x40000000;
-        FLAG(IDX) |= 0x20000000;
-        FLAG(IDX) |= 0x08000000;
-        DATA(IDX) = arg1;
-        IDX = IDX + 1;
-        if (IDX >= 32) {
+        work->spots.lights[work->spots.count].flags |= 0x40000000;
+        work->spots.lights[work->spots.count].flags |= 0x20000000;
+        work->spots.lights[work->spots.count].flags |= 0x08000000;
+        work->spots.lights[work->spots.count].object = (CourseObject *)arg1;
+        work->spots.count++;
+        if (work->spots.count >= 32) {
             OSPanic("bg_lig.c", 0x58e, "SPOT LIGHT OVER!");
         }
         break;
@@ -122,8 +115,8 @@ typedef struct HeapColor { u8 r, g, b, a; } HeapColor;
 static inline void VERT(f32 x, f32 y, f32 z) { GXPosition3f32(x, y, z); }
 void bg_lig_draw_quad(s32 heap, HeapView *pos, f32 width, f32 height) {
 HeapBlock *head;
-u32 lo;
-u32 hi;
+uintptr_t lo;
+uintptr_t hi;
 HeapBlock *block;
 u32 index;
 HeapBlock *scan;
@@ -131,8 +124,8 @@ u32 count;
 f32 start, end;
 f32 depth;
 head = (HeapBlock *)fn_8000961C(heap);
-lo = (u32)OSGetArenaLo();
-hi = (u32)OSGetArenaHi();
+lo = (uintptr_t)OSGetArenaLo();
+hi = (uintptr_t)OSGetArenaHi();
 fn_80074918(0, 7, 0);
 fn_80074788(1);
 fn_80074660(0);

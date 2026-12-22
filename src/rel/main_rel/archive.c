@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/main_rel/load_api.h"
+#include "rel/main_rel/som_api.h"
 #include "dolphin/os/OSCache.h"
 #include "dol/mem_util.h"
 #include "msl/string.h"
@@ -12,15 +13,14 @@
 
 extern s32 lbl_1_bss_897A4;
 extern s32 lbl_1_bss_897A8;
-extern u32 fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2);
-extern u32 som_decode_image_async();
+extern ARCHeader *fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2);
 extern void *fn_1_D38A4(void *data, void *base);
 extern void *fn_1_D3884(void *name);
-extern u32 fn_1_12A350(char *name, u32 arg1);
+extern uintptr_t fn_1_12A350(char *name, u32 arg1);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 
 extern void fn_80006E10(const char *path);
-extern void fn_1_12A2D0(s32 value);
+extern void fn_1_12A2D0(intptr_t value);
 extern void fn_1_12A2B8(u32);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_12AC00(void *arg0);
@@ -41,13 +41,13 @@ char lbl_1_data_40720[] = "ArchiveFreeARC: Current work is already freed.\n";
 char lbl_1_data_40750[] = "alloc_read : Can't open3.";
 char lbl_1_data_4076C[] = "archive_open_start_addr: Can't ARCOpen.";
 
-u32 lbl_1_bss_897A0 = 0;
+uintptr_t lbl_1_bss_897A0 = 0;
 s32 lbl_1_bss_897A4 = 0;
 s32 lbl_1_bss_897A8 = 0;
 ArchiveTable lbl_1_bss_897AC;
 u8 lbl_1_bss_8B2C0[0x20];
 
-u32 fn_1_12A290(s32 index) {
+uintptr_t fn_1_12A290(s32 index) {
     if (index == -1) {
         return 0;
     }
@@ -70,7 +70,7 @@ void fn_1_12A2C4(u32 value) {
 /* fzgx:begin fn_1_12A2D0 */
 
 // Store the selected entry when it is valid; otherwise report an invalid entry.
-void fn_1_12A2D0(s32 value) {
+void fn_1_12A2D0(intptr_t value) {
     ArchiveEntry *entry;
 
     entry = &lbl_1_bss_897AC.entries[value];
@@ -91,7 +91,7 @@ void fn_1_12A32C(void *arg0) {
 
 /* fzgx:begin fn_1_12A350 */
 
-u32 fn_1_12A350(char *name, u32 arg1)
+uintptr_t fn_1_12A350(char *name, u32 arg1)
 {
     int i;
     ArchiveEntry *base = lbl_1_bss_897AC.entries;
@@ -113,7 +113,7 @@ found:
         } else {
             flag = 0;
         }
-        if (ARCInitHandle((ARCHeader *)fn_1_12A4B0(buf, flag, arg1),
+        if (ARCInitHandle(fn_1_12A4B0(buf, flag, arg1),
                         &lbl_1_bss_897AC.entries[lbl_1_bss_897A0].handle) == 0) {
             OSPanic(lbl_1_data_40608, 0x94, badFormat);
         }
@@ -121,7 +121,7 @@ found:
         OSPanic(lbl_1_data_40608, 0x97, missingFile);
     }
     {
-        u32 slot = lbl_1_bss_897A0;
+        uintptr_t slot = lbl_1_bss_897A0;
         lbl_1_bss_897AC.entries[slot].active = 1;
         return slot;
     }
@@ -129,7 +129,7 @@ found:
 /* fzgx:end fn_1_12A350 */
 
 /* fzgx:begin fn_1_12A4B0 */
-u32 fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
+ARCHeader *fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
     void *tmp2;
     u32 size;
     void *hp;
@@ -180,15 +180,15 @@ u32 fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
         fn_1_45850(arg0);
     }
 
-    return (uintptr_t)lbl_1_bss_897AC.entries[lbl_1_bss_897A0].data;
+    return lbl_1_bss_897AC.entries[lbl_1_bss_897A0].data;
 }
 /* fzgx:end fn_1_12A4B0 */
 
 /* fzgx:begin fn_1_12A6D8 */
-s32 fn_1_12A6D8(void *arg0) {
+intptr_t fn_1_12A6D8(void *arg0) {
     ARCFileInfo local;
     if (ARCOpen(&lbl_1_bss_897AC.entries[lbl_1_bss_897A0].handle, arg0, &local) != 0) {
-        return (s32)ARCGetStartAddrInMem(&local);
+        return (intptr_t)ARCGetStartAddrInMem(&local);
     }
     return 0;
 }
@@ -212,7 +212,7 @@ s32 fn_1_12A7C4(const char *path, void *dst, u32 size) {
     u8 info[0x60];
 
     if (lbl_1_bss_897A4 != 0) {
-        s32 count = lbl_1_bss_897A0;
+        intptr_t count = lbl_1_bss_897A0;
         if (ARCOpen(&lbl_1_bss_897AC.entries[count].handle, path, &work) != 0) {
             result = ARCGetStartAddrInMem(&work);
         } else {
@@ -243,7 +243,7 @@ s32 fn_1_12A8A4(u32 arg0, void *arg1) {
     u8 info[0x60];
 
     if (lbl_1_bss_897A4 != 0) {
-        s32 count = lbl_1_bss_897A0;
+        intptr_t count = lbl_1_bss_897A0;
         if (ARCOpen(&lbl_1_bss_897AC.entries[count].handle,
                         (void *)arg0, &work) != 0) {
             result = ARCGetStartAddrInMem(&work);
@@ -279,7 +279,7 @@ s32 fn_1_12A9BC(void *arg0, void *arg1) {
     u8 info[0x50];
 
     if (lbl_1_bss_897A4 != 0) {
-        s32 count = lbl_1_bss_897A0;
+        intptr_t count = lbl_1_bss_897A0;
         if (ARCOpen(&lbl_1_bss_897AC.entries[count].handle,
                         arg0, &work) != 0) {
             result = ARCGetStartAddrInMem(&work);
@@ -325,7 +325,7 @@ void fn_1_12AAC8(void *arg0) {
 /* fzgx:begin fn_1_12AB38 */
 void fn_1_12AB38(void *arg0) {
     if (lbl_1_bss_897A4 != 0) {
-        s32 index = lbl_1_bss_897A0;
+        intptr_t index = lbl_1_bss_897A0;
         ARCChangeDir(&lbl_1_bss_897AC.entries[index].handle, arg0);
         if (lbl_1_bss_897A8 != 0) {
             fn_80006E10(arg0);

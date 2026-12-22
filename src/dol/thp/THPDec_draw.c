@@ -183,7 +183,7 @@ static inline void JpegSetupBuffers(JpegDec *dec) {
     u8 i;
     u8 *buf;
 
-    buf = (u8 *)(((u32)dec->heap + 0x1F) & ~0x1F);
+    buf = (u8 *)(((uintptr_t)dec->heap + 0x1F) & ~0x1F);
     dec->heap = buf + 0x800;
     for (i = 0; i < 16; i++) {
         dec->blocks[i] = buf + i * 0x80;

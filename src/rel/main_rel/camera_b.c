@@ -273,7 +273,7 @@ extern s16 lbl_8006D24C(f32,f32);
 extern void fn_8006F1F0(void *,void *,void *);
 extern void fn_8006F4E0(s16 *arg0);
 extern int fn_1_20A5C(void *, void *);
-extern u32 fn_1_15578(void *, void *, void *, void *, u32, void *, u32, u32, u32, u32);
+extern u32 fn_1_15578(void *, void *, void *, void *, u32, void *, u32, uintptr_t, u32, uintptr_t);
 extern s16 camera_get_entry_field_0xa8(u32 index);
 extern void camera_set_entry_field_0xa8(u8 index, s16 value);
 extern s16 camera_get_entry_field_0xa4(u32 index);
@@ -588,7 +588,7 @@ u32 lbl_1_data_36EC[0x36] = {
 /* the table of GameCameraExec */
 static u32 lbl_1_data_37C4[0x60] = {
     0x3F000000, 0x3FC00000, 0x40A00000, 0x3F000000, 0x3FC00000, 0x0, 0x20000000, 0x0,
-    0xBF000000, 0x3FC00000, 0x40A00000, 0xBF000000, 0x3FC00000, 0x0, LC_BASE, 0x0,
+    0xBF000000, 0x3FC00000, 0x40A00000, 0xBF000000, 0x3FC00000, 0x0, 0xE0000000, 0x0,  /* fzgx-allow: A1 retail data: the s16 angle pair -0x2000, 0 */
     0x40800000, 0x41200000, 0xC1500000, 0x0, 0x3E4CCCCD, 0x41500000, 0x15550000, 0x0,  /* fzgx-allow: A1 retail data bytes */
     0xC0800000, 0x41200000, 0xC1500000, 0x0, 0x3E4CCCCD, 0x41500000, 0xEAAB0000, 0x0,  /* fzgx-allow: A1 retail data bytes */
     0x40800000, 0x3F000000, 0x40A00000, 0x0, 0x3F666666, 0x0, 0xE380000, 0x0,

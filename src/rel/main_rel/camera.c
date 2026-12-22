@@ -40,11 +40,6 @@ typedef struct {
     f32 x, y, z;
 } Vec;
 
-typedef struct {
-    u8 pad_0[0x6];
-    u8 unk_6;
-    u8 pad_7[0x14b1];
-} RaceInfo;
 
 typedef struct {
     u8 pad_0[0x475];
@@ -79,14 +74,14 @@ extern void fn_1_A358C(s32 arg0);
 extern u32 fn_1_86514(s32 index);
 extern f32 fn_1_8652C(s32 index);
 extern void fn_1_A4BC8(u32, u8, SoundTarget *);
-extern void fn_1_3EF14(void *arg1);
+extern void fn_1_3EF14(RaceState *);
 extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern s8 lbl_1_bss_6F2C4;
 extern u32 lbl_1_bss_6F2C8[4];
 extern u8 lbl_1_bss_6F520[4];
 extern u8 lbl_1_bss_6F59C[];
 extern void bg_for_init_camera(void *);
-extern u32 fn_1_435C(u32 value);
+extern uintptr_t fn_1_435C(uintptr_t value);
 extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void FixCameraExec(void);
 extern void frustum_save(void);
@@ -111,7 +106,7 @@ extern Obj_1_bss_F68_Target *camera_get_state_object(void);
 extern void camera_update_state(Obj_1_bss_F68_Target *);
 extern u16 fn_1_A5D88(void);
 extern u16 fn_1_A5DB0(void);
-extern u8 fn_1_A3D5C(u32, s8 *, s8 *, u8 *);
+extern u8 fn_1_A3D5C(uintptr_t, s8 *, s8 *, u8 *);
 extern void fn_1_A4268(u32, u32, u8, u8);
 extern void fn_1_A3654(u32, u32);
 
@@ -137,7 +132,7 @@ s8 lbl_1_bss_F7C = 0;
 u8 lbl_1_bss_F7D[136];
 
 
-void fn_1_5124(u32 arg0, u32 arg1) {
+void fn_1_5124(uintptr_t arg0, uintptr_t arg1) {
     LiveCamera *allocated;
 
     if (lbl_1_bss_F68 != 0) {
@@ -212,8 +207,8 @@ u8 fn_1_5348(void) {
 }
 
 extern void fn_1_426C(s16);
-extern u32 fn_1_435C(u32);
-extern u32 fn_1_434C(void);
+extern uintptr_t fn_1_435C(uintptr_t);
+extern uintptr_t fn_1_434C(void);
 extern void fn_1_8298(s8);
 extern void fn_1_847C(s8);
 extern void fn_1_857C(s8);
@@ -261,7 +256,7 @@ s8 fn_1_5370(s8 arg0, s32 arg1) {
     s8 old;
     u32 num = 0;
     u32 flag = 0;
-    u32 t;
+    uintptr_t t;
     Item *item;
     u32 kind;
     f32 f;
@@ -795,7 +790,7 @@ void fn_1_5948(u32 arg0) {
     fn_1_727C();
 }
 
-extern u32 fn_1_435C(u32 value);
+extern uintptr_t fn_1_435C(uintptr_t value);
 extern void fn_1_426C(s16 value);
 extern void fn_800793D4(Obj_1_bss_F68_Target *, u32, u32);
 extern void fn_1_DF74(void);
@@ -1786,7 +1781,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
     u8 fade;
 
     Vec p;
-    RaceInfo info;
+    RaceState info;
 
     mode = fn_1_3F0C8();
     if (mode == 0x27) {

@@ -126,7 +126,7 @@ extern void mathutil_mtxA_rotate_z(s32);
 extern void mathutil_mtxA_rotate_y(s32);
 extern void mathutil_mtxA_rotate_x(s32);
 extern void fn_1_E57F4(void *base, f32 value);
-extern void fn_1_DCFA4(u32);
+extern void fn_1_DCFA4(uintptr_t);
 extern void fn_1_55FF0(f32 scale);
 extern f32 fn_1_E5734(PhysObj *self);
 #include "game/game_main.h"
@@ -156,7 +156,7 @@ extern void fn_1_DF6AC(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *out_b, Vec3 *out_c, f32 
 extern void fn_1_24F10(CarBody *, f32);
 extern u8 * fn_1_14F04(void);
 extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
-extern s32 fn_1_15578(Vec3 *, Vec3 *, f32 *, HitPoint *, s32, s32 *, u32, s32, s32, s32);
+extern s32 fn_1_15578(Vec3 *, Vec3 *, f32 *, HitPoint *, s32, s32 *, u32, intptr_t, s32, intptr_t);
 extern s16 fn_1_DF2A4(Vec3 *pos, Vec3 *prev, void *mtx, Vec3 *point, Vec3 *normal, Vec3 *hit, Vec3 *out, f32 radius, f32 height);
 extern void fn_1_E57FC(void *object, void *source);
 extern void fn_1_E5884(void *base, void *value);
@@ -181,10 +181,7 @@ extern Obj_1_bss_84428 *bg_cas_get_state(void);
 extern void fn_1_E1C10(void);
 extern void fn_1_E87A4(f32, f32);
 #include "game/story_progress.h"
-extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
 extern f32 get_perspective_tan(void);
-extern void fn_1_8CED0(void* object, s32 value0, s32 value1);
-extern void fn_1_8D0A4(void* object);
 extern void C_MTXLightFrustum(f32 *out, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
 extern void lbl_8006DFFC(void *, void *, void *);
 extern f32 get_aspect_ratio(void);
@@ -194,7 +191,7 @@ extern void fn_1_DD890(PhysObj *);
 extern void fn_1_9CC40(void);
 
 extern s8 fn_1_A5DC4(void);
-extern void fn_1_4E92C(const FontDrawPacket *, u32, u16, u16, u32);
+extern void fn_1_4E92C(const FontDrawPacket *, u32, u16, u16, void *);
 extern void fn_1_DE9C4(PhysObj *arg0);
 extern void fn_1_DE4B0(PhysObj *obj, Vec3 *dir);
 extern void fn_1_E1934(PhysObj *obj, PhysObj *base, s16 limit);
@@ -252,15 +249,15 @@ char *lbl_1_data_3DCC8[6] = {"PYLON", "FLAG0", "ROCK", "SROCK", "COIN", "ETANK"}
  * unit and is emitted at the end. */
 u32 lbl_1_bss_7AE88 = 0;
 s16 lbl_1_bss_7AE8C = 0;
-u32 lbl_1_bss_7AE90 = 0;
+uintptr_t lbl_1_bss_7AE90 = 0;
 s16 lbl_1_bss_7AE94 = 0;
-u32 lbl_1_bss_7AE98 = 0;
+uintptr_t lbl_1_bss_7AE98 = 0;
 s16 lbl_1_bss_7AE9C = 0;
-u32 lbl_1_bss_7AEA0 = 0;
+uintptr_t lbl_1_bss_7AEA0 = 0;
 s16 lbl_1_bss_7AEA4 = 0;
-u32 lbl_1_bss_7AEA8 = 0;
+uintptr_t lbl_1_bss_7AEA8 = 0;
 s16 lbl_1_bss_7AEAC = 0;
-u32 lbl_1_bss_7AEB0 = 0;
+uintptr_t lbl_1_bss_7AEB0 = 0;
 s16 lbl_1_bss_7AEB4 = 0;
 s16 lbl_1_bss_7B14E;
 Vec3 lbl_1_bss_7B150;
@@ -386,7 +383,7 @@ typedef struct DCFA4Sub {
     f32 unk_17C;        /* 0x17C */
 } DCFA4Sub;
 
-void fn_1_DCFA4(u32 arg0) {
+void fn_1_DCFA4(uintptr_t arg0) {
     DCFA4Obj *obj = (DCFA4Obj *)arg0;
     u64 flags;
     DCFA4Sub *v0;
@@ -506,7 +503,7 @@ void fn_1_DD4DC(PhysObj *obj) {
         fn_1_556B8(lbl_1_bss_38454->entries[7].model);
     }
     fn_1_56298(0.0f, 0.0f, 0.0f, 0.0f);
-    fn_1_DCFA4((u32)obj);
+    fn_1_DCFA4((uintptr_t)obj);
     lbl_8006D784(&matrix);
     lbl_8006DBAC(&obj->unk_C4);
     mathutil_mtxA_load_translate(&mathutilData->mtxA[0][0], &matrix.m[0][3], &matrix.m[1][3], &matrix.m[2][3]);
@@ -575,7 +572,7 @@ typedef struct DD890Entry {
 } DD890Entry;
 
 void fn_1_DD890(PhysObj *arg0) {
-    u32 v0;
+    uintptr_t v0;
     f32 v1;
     f32 v7;
     f32 v11;
@@ -591,7 +588,7 @@ void fn_1_DD890(PhysObj *arg0) {
     DDMtx tempMtx;
     s16 angles[3];
     f32 length;
-    v0 = (u32)arg0;
+    v0 = (uintptr_t)arg0;
 
     if (arg0 != 0) {
     if ((FLAGS & 1ULL) == 0) {
@@ -1799,27 +1796,27 @@ void fn_1_E1C10(void) {
     if (lbl_1_bss_7AE94 != 0 && objs == 0) {
         objs = phys_new_table(lbl_1_bss_7AE94, 1);
     }
-    lbl_1_bss_7AE90 = (u32)objs;
+    lbl_1_bss_7AE90 = (uintptr_t)objs;
     objs = (Elem1A8 *)lbl_1_bss_7AE98;
     if (lbl_1_bss_7AE9C != 0 && objs == 0) {
         objs = phys_new_table(lbl_1_bss_7AE9C, 2);
     }
-    lbl_1_bss_7AE98 = (u32)objs;
+    lbl_1_bss_7AE98 = (uintptr_t)objs;
     objs = (Elem1A8 *)lbl_1_bss_7AEA0;
     if (lbl_1_bss_7AEA4 != 0 && objs == 0) {
         objs = phys_new_table(lbl_1_bss_7AEA4, 3);
     }
-    lbl_1_bss_7AEA0 = (u32)objs;
+    lbl_1_bss_7AEA0 = (uintptr_t)objs;
     objs = (Elem1A8 *)lbl_1_bss_7AEA8;
     if (lbl_1_bss_7AEAC != 0 && objs == 0) {
         objs = phys_new_table(lbl_1_bss_7AEAC, 4);
     }
-    lbl_1_bss_7AEA8 = (u32)objs;
+    lbl_1_bss_7AEA8 = (uintptr_t)objs;
     objs = (Elem1A8 *)lbl_1_bss_7AEB0;
     if (lbl_1_bss_7AEB4 != 0 && objs == 0) {
         objs = phys_new_table(lbl_1_bss_7AEB4, 5);
     }
-    lbl_1_bss_7AEB0 = (u32)objs;
+    lbl_1_bss_7AEB0 = (uintptr_t)objs;
 }
 
 /* fzgx-tu: fn_1_E1E9C */
@@ -2744,15 +2741,15 @@ void fn_1_E3324(void) {
 
 /* fzgx-tu: fn_1_E35F0 */
 void fn_1_E35F0(void) {
-    u32 v0;
-    u32 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    u32 v5;
+    uintptr_t v0;
+    uintptr_t v1;
+    uintptr_t v2;
+    uintptr_t v3;
+    uintptr_t v4;
+    uintptr_t v5;
     
     if ((lbl_1_bss_7AEB8.flags & ~0x7FFFFFFF) != 0) {
-    fn_1_8D168((Sig_fn_1_8D168_Fn1_8D168State *)lbl_1_bss_7AEB8.block.unk_20C);
+    fn_1_8D168(&lbl_1_bss_7AEB8.block.view);
     lbl_1_bss_7AEB8.flags = (lbl_1_bss_7AEB8.flags & 0x7FFFFFFF);
     }
     v0 = lbl_1_bss_7AE88;
@@ -2814,7 +2811,6 @@ void fn_1_E3778(void) {
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/phys.h"
 
-extern void fn_1_8D1C8(void *object, void (*callback)(void), int arg);
 
 
 typedef struct {
@@ -2886,8 +2882,8 @@ void PhysObjPostDisp(void) {
         sp8.x = (320.0f);
         sp8.y = (240.0f);
         sp8.z = (255.0f);
-        sp8.scale_x *= ((640.0f) / lbl_1_bss_7AEB8.block.unk_23C);
-        sp8.scale_y *= ((480.0f) / lbl_1_bss_7AEB8.block.unk_23E);
+        sp8.scale_x *= ((640.0f) / lbl_1_bss_7AEB8.block.view.texture_width);
+        sp8.scale_y *= ((480.0f) / lbl_1_bss_7AEB8.block.view.texture_height);
         if (fn_1_A5DC4()) {
             sp8.scale_x *= (1.27058828f);
             sp8.scale_y *= (1.27058828f);
@@ -2895,9 +2891,9 @@ void PhysObjPostDisp(void) {
         sp8.color = (GXColor){0, 0, 0, 0};
         sp8.alpha = (0.5f);
         sp8.flags = 10;
-        fn_1_4E92C(&sp8, lbl_1_bss_7AEB8.block.unk_240,
-                   lbl_1_bss_7AEB8.block.unk_23C, lbl_1_bss_7AEB8.block.unk_23E,
-                   lbl_1_bss_7AEB8.block.unk_26C);
+        fn_1_4E92C(&sp8, lbl_1_bss_7AEB8.block.view.format,
+                   lbl_1_bss_7AEB8.block.view.texture_width, lbl_1_bss_7AEB8.block.view.texture_height,
+                   lbl_1_bss_7AEB8.block.view.image);
     }
 
     fn_1_9C724();
@@ -3154,11 +3150,11 @@ void fn_1_E4A38(PhysObj *arg0, s16 arg1, s16 arg2, Cb arg3) {
     f32 *fv;
     char loc_8[0x20];
 
-    if ((u32)arg3 == (u32)fn_1_4AE0C) {
+    if ((uintptr_t)arg3 == (uintptr_t)fn_1_4AE0C) {
         fn_1_496FC((s16)arg1, (s16)arg2);
         fn_1_4955C(0.4f, 0.4f);
     } else {
-        if ((u32)arg3 == (u32)fn_1_A8DD4) {
+        if ((uintptr_t)arg3 == (uintptr_t)fn_1_A8DD4) {
             fn_1_A8EF8(arg1, arg2);
         }
     }
@@ -3395,7 +3391,6 @@ void * fn_1_E54A8(s16 type, s16 index) {
 }
 
 /* fzgx-tu: fn_1_E5568 */
-extern void fn_1_8D1C8(void *object, void (*callback)(void), int arg);
 
 
 typedef struct { u8 pad[0x138]; u64 flags; u8 tail[0x68]; } E5568Entry;
@@ -4141,15 +4136,15 @@ void fn_1_E7764(void) {
 
 /* fzgx-tu: fn_1_E7E00 */
 void fn_1_E7E00(void) {
-    u32 v0;
-    u32 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    u32 v5;
+    uintptr_t v0;
+    uintptr_t v1;
+    uintptr_t v2;
+    uintptr_t v3;
+    uintptr_t v4;
+    uintptr_t v5;
     
     if ((lbl_1_bss_7AEB8.flags & ~0x7FFFFFFF) != 0) {
-    fn_1_8D168((Sig_fn_1_8D168_Fn1_8D168State *)lbl_1_bss_7AEB8.block.unk_20C);
+    fn_1_8D168(&lbl_1_bss_7AEB8.block.view);
     lbl_1_bss_7AEB8.flags = (lbl_1_bss_7AEB8.flags & 0x7FFFFFFF);
     }
     v0 = lbl_1_bss_7AE88;
@@ -4386,16 +4381,11 @@ u32 fn_1_E86FC(StringValueTable* table, const char* string) {
 }
 
 /* fzgx-tu: fn_1_E87A4 */
-void fn_1_E87A4(f32 value0, f32 value1) {
-    s32 converted0;
-    s32 converted1;
-    void* object;
+void fn_1_E87A4(f32 width, f32 height) {
+    RenderView *view = &lbl_1_bss_7AEB8.block.view;
 
-    converted0 = value0;
-    converted1 = value1;
-    object = lbl_1_bss_7AEB8.block.unk_20C;
-    fn_1_8CED0(object, converted0, converted1);
-    fn_1_8D0A4(object);
+    fn_1_8CED0(view, width, height);
+    fn_1_8D0A4(view);
 }
 
 /* fzgx-tu: fn_1_E87FC */
@@ -4733,19 +4723,19 @@ void PhysShadowPreRend(void) {
     }
 
     camera = ((Camera *)game_camera_get());
-    lbl_1_bss_7AEB8.block.unk_250 = camera->unk_8;
+    lbl_1_bss_7AEB8.block.view.fov_y = camera->unk_8;
     camera = ((Camera *)game_camera_get());
-    camera_y = lbl_1_bss_7AEB8.block.unk_250;
-    lbl_1_bss_7AEB8.block.unk_254 = camera->unk_C;
+    camera_y = lbl_1_bss_7AEB8.block.view.fov_y;
+    lbl_1_bss_7AEB8.block.view.aspect = camera->unk_C;
 
     if (camera_y < 1.0f || camera_y > 179.0f) {
-        lbl_1_bss_7AEB8.block.unk_250 = 55.0f;
-        lbl_1_bss_7AEB8.block.unk_254 = get_aspect_ratio();
+        lbl_1_bss_7AEB8.block.view.fov_y = 55.0f;
+        lbl_1_bss_7AEB8.block.view.aspect = get_aspect_ratio();
     }
 
-    lbl_1_bss_7AEB8.block.unk_258 = 0.1f;
-    lbl_1_bss_7AEB8.block.unk_25C = 90000.0f;
-    fn_1_8D1C8(lbl_1_bss_7AEB8.block.unk_20C, (void (*)(void))fn_1_E8938, 0);
+    lbl_1_bss_7AEB8.block.view.near_plane = 0.1f;
+    lbl_1_bss_7AEB8.block.view.far_plane = 90000.0f;
+    fn_1_8D1C8(&lbl_1_bss_7AEB8.block.view, (RenderViewCallback)fn_1_E8938, NULL);
 }
 
 /* LOST CODE (docs/LOST_CODE.md): two functions that seem to draw debug lines are gone. Only a vector, colours and a

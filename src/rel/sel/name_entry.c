@@ -41,7 +41,7 @@ typedef struct {
     u8 pad_38[0x2];
     u8 unk_3A; /* 2 loads, 2 stores */
     u8 unk_3B; /* 5 loads, 2 stores */
-    u32 unk_3C; /* 4 loads, 2 stores */
+    void *unk_3C; /* 4 loads, 2 stores */
 } Obj_10_bss_55CD8_Target;
 
 typedef struct { u8 r, g, b, a; } MenuColor;
@@ -60,8 +60,8 @@ typedef struct {
 
 #include "game/name_tables.h"
 
-extern void fn_1_435C(u32);
-extern u32 fn_1_4060(void);
+extern void fn_1_435C(uintptr_t);
+extern uintptr_t fn_1_4060(void);
 extern void game_b_load_extra_by_index(u32);
 extern u32 game_b_free_extra(u32);
 extern u32 fn_1_A8F78(void);
@@ -74,7 +74,7 @@ extern u32 fn_1_13ABA8(u32);
 extern int fn_1_4F734(FontDrawPacket *);
 extern void fn_1_49514(MenuColor);
 extern f32 lbl_8006D188(s16);
-extern u32 fn_800793D4(void *, s32, u32);
+extern uintptr_t fn_800793D4(void *, s32, u32);
 extern char *strncat(char *, const char *, size_t);
 const char lbl_10_rodata_1548[] = "\211p\220\224";
 const char lbl_10_rodata_1550[] =
@@ -1198,12 +1198,12 @@ static void name_entry_set_default_name(void) {
     }
 }
 
-void name_entry_init(u32 arg0, u32 arg1, u8 arg2) {
+void name_entry_init(uintptr_t arg0, uintptr_t arg1, u8 arg2) {
 Node *n;
 u32 i;
 
 u16 *clear;
-lbl_10_bss_55CD8 = (Obj_10_bss_55CD8_Target *)fn_1_45D0(__OSCurrHeap, 0x40, "name_entry.c", VERSION_SELECT(1263, 1363, 1261));
+lbl_10_bss_55CD8 = (Obj_10_bss_55CD8_Target *)fn_1_45D0(__OSCurrHeap, sizeof(Obj_10_bss_55CD8_Target), "name_entry.c", VERSION_SELECT(1263, 1363, 1261));
 fn_800793D4(lbl_10_bss_55CD8, 0, 0x40);
 lbl_10_bss_55CD8->unk_4 = arg0;
 lbl_10_bss_55CD8->unk_8 = arg1;
@@ -1218,14 +1218,14 @@ game_b_load_extra_by_index(1);
 fn_1_435C(arg1);
 lbl_10_bss_55CD8->unk_1C = fn_1_3F8C("name_entry_disp_main", (TaskCallback)name_entry_disp_main_task, 0, 0xa);
 #if VERSION == VERSION_PAL
-lbl_10_bss_55CD8->unk_3C = (u32)name_entry_pages[lbl_801A66B4];
+lbl_10_bss_55CD8->unk_3C = name_entry_pages[lbl_801A66B4];
 lbl_10_bss_55CD8->unk_3B = name_entry_page_counts[lbl_801A66B4];
 #else
 if (lbl_801A66B4 == 5) {
-lbl_10_bss_55CD8->unk_3C = (u32)lbl_10_data_68E0;
+lbl_10_bss_55CD8->unk_3C = lbl_10_data_68E0;
 lbl_10_bss_55CD8->unk_3B = 4;
 } else {
-lbl_10_bss_55CD8->unk_3C = (u32)lbl_10_data_6930;
+lbl_10_bss_55CD8->unk_3C = lbl_10_data_6930;
 lbl_10_bss_55CD8->unk_3B = 4;
 }
 #endif

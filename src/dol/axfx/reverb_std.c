@@ -1,49 +1,13 @@
 #include "types.h"
+#include "dolphin/axfx.h"
 #include "msl/string.h"
 #include "version.h"
 #include <dolphin/os.h>
 
 /* The C follows zeldaret/tp (CC0, state/sdkimports/licenses/tp.txt). */
 
-typedef struct AXFX_REVSTD_DELAYLINE {
-    /* 0x00 */ s32 inPoint;
-    /* 0x04 */ s32 outPoint;
-    /* 0x08 */ s32 length;
-    /* 0x0C */ f32* inputs;
-    /* 0x10 */ f32 lastOutput;
-} AXFX_REVSTD_DELAYLINE;
-
-typedef struct AXFX_REVSTD_WORK {
-    /* 0x000 */ AXFX_REVSTD_DELAYLINE AP[6];
-    /* 0x078 */ AXFX_REVSTD_DELAYLINE C[6];
-    /* 0x0F0 */ f32 allPassCoeff;
-    /* 0x0F4 */ f32 combCoef[6];
-    /* 0x10C */ f32 lpLastout[3];
-    /* 0x118 */ f32 level;
-    /* 0x11C */ f32 damping;
-    /* 0x120 */ s32 preDelayTime;
-    /* 0x124 */ f32* preDelayLine[3];
-    /* 0x130 */ f32* preDelayPtr[3];
-} AXFX_REVSTD_WORK;
-
 /* Name the reviewed assembly body below (config/original_assembly.json) uses for it. */
 typedef AXFX_REVSTD_WORK Fn800244C8_ReverbStd;
-
-typedef struct AXFX_REVERBSTD {
-    /* 0x000 */ AXFX_REVSTD_WORK rv;
-    /* 0x13C */ u8 tempDisableFX;
-    /* 0x140 */ f32 coloration;
-    /* 0x144 */ f32 mix;
-    /* 0x148 */ f32 time;
-    /* 0x14C */ f32 damping;
-    /* 0x150 */ f32 preDelay;
-} AXFX_REVERBSTD;
-
-typedef struct AXFX_BUFFERUPDATE {
-    /* 0x00 */ s32* left;
-    /* 0x04 */ s32* right;
-    /* 0x08 */ s32* surround;
-} AXFX_BUFFERUPDATE;
 
 extern void *(*__AXFXAlloc)(u32 bytes);
 extern void (*__AXFXFree)(void *p);
@@ -430,7 +394,44 @@ L_80024C04:
     blr
 }
 #else
-void HandleReverb_reverb_std(s32 *input, Fn800244C8_ReverbStd *rv) { (void)input; (void)rv; }
+#define AXFX_HOST_LINE AXFX_REVSTD_DELAYLINE
+#include "dol/axfx_host.h"
+
+/* The three channels lie one after the other, 160 samples each, and are changed in place: a
+   pre-delay, two combs, an all-pass filter, a low-pass and a second all-pass. */
+void HandleReverb_reverb_std(s32 *input, Fn800244C8_ReverbStd *rv) {
+    f32 g = rv->allPassCoeff;
+    f32 wet = rv->level * value0_6;
+    f32 dry = value0_6 - wet;
+    s32 channel;
+    s32 i;
+
+    for (channel = 0; channel < 3; channel++) {
+        AXFX_REVSTD_DELAYLINE *ap = &rv->AP[channel * 2];
+        AXFX_REVSTD_DELAYLINE *comb = &rv->C[channel * 2];
+
+        for (i = 0; i < 160; i++, input++) {
+            f32 in = *input;
+            f32 x = in;
+            f32 sum;
+
+            if (rv->preDelayTime != 0) {
+                f32 *p = rv->preDelayPtr[channel];
+
+                x = *p;
+                *p++ = in;
+                if (p == rv->preDelayLine[channel] + (rv->preDelayTime - 1)) p = rv->preDelayLine[channel];
+                rv->preDelayPtr[channel] = p;
+            }
+            sum = axfx_comb(&comb[0], rv->combCoef[channel * 2], x);
+            sum += axfx_comb(&comb[1], rv->combCoef[channel * 2 + 1], x);
+            sum = axfx_all_pass(&ap[0], g, sum) * value0_3;
+            sum += rv->damping * rv->lpLastout[channel];
+            rv->lpLastout[channel] = sum;
+            *input = (s32)(wet * axfx_all_pass(&ap[1], g, sum) + dry * in);
+        }
+    }
+}
 #endif
 
 #if VERSION == VERSION_PAL

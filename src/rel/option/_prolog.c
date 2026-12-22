@@ -1,5 +1,7 @@
 /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
 #include "types.h"
+#include "rel/main_rel/task_types.h"
+#include "game/memcard_request.h"
 #include "game/game_progress.h"
 #include "game/save_data.h"
 #include "game/rel_module.h"
@@ -38,7 +40,7 @@
 
 /* _epilog */
 struct OptHandle {
-    u32 unk_0;
+    uintptr_t unk_0;
 };
 
 /* _epilog */
@@ -116,7 +118,6 @@ typedef struct { u32 unk_0; u32 unk_4; } Sig_fn_1_B7F58_Result;
 /* fn_4_3568 */
 
 /* fn_4_3568 */
-struct fn_4_9C14_Request { u8 unk_0; u8 pad_1[3]; u32 unk_4; void *unk_8; void *unk_C; u8 pad_10[0x14]; };
 
 
 
@@ -238,22 +239,22 @@ extern void pad_clamp_stick_gate(s8 *, s8 *, StickPoint *, StickRange *);
 extern s8 pad_clamp_axis(s8, u8 *, u8 *);
 extern u8 pad_get_port_map(u32);
 extern void timer_clear_flag_da4(void);
-extern u32 timer_set_flag_da6(u32);
-extern u32 fn_1_3CF0(u32, u32);
-extern u32 fn_1_3F8C(u32, u32, u32, u32);
-extern u32 fn_1_407C(u32);
+extern u32 timer_set_flag_da6(uintptr_t);
+extern u32 fn_1_3CF0(uintptr_t, u32);
+extern u32 fn_1_3F8C(uintptr_t, uintptr_t, uintptr_t, u32);
+extern u32 fn_1_407C(uintptr_t);
 extern void game_b_load_extra_by_index(u32);
 extern void game_b_free_extra(u32);
 extern void fn_1_41A8(void);
 extern u32 fn_1_426C(u32);
-extern u32 fn_1_435C(u32);
+extern uintptr_t fn_1_435C(uintptr_t);
 extern u32 fn_1_479F0(s16);
 extern void fn_1_47A60(u32);
 extern void fn_1_48418(int);
 extern void fn_1_484CC(u32);
 extern void fn_1_49514(GXColor);
 extern void fn_1_49528(GXColor);
-extern u32 fn_1_4A00(u32, u32, u32);
+extern u32 fn_1_4A00(u32, u32, uintptr_t);
 extern void fn_1_4D0A0(void);
 extern void fn_1_4D274(GXColor *, f32);
 extern void fn_1_4D2AC(void *, f32, f32);
@@ -271,7 +272,7 @@ extern void fn_1_53E40(void *, f32, f32, f32, f32, f32, char *);
 s32 sound_bgm_play_new(void *, s32);
 extern s8 fn_1_A5DC4(void);
 extern void fn_1_A6840(u32);
-extern void fn_1_AA6D8(u32, u32, void *);
+extern void fn_1_AA6D8(u32, u32, MemcardRequest *);
 extern u8 fn_1_B7C00(void);
 extern s32 fn_1_B7C5C(void);
 extern int fn_1_B7CD4(void);
@@ -285,10 +286,10 @@ extern u32 fn_1_B8170(u32);
 extern void fn_1_B9904(u32, u32, u32, u32);
 extern void fn_1_C34F0(void);
 extern u32 fn_1_C3688(void);
-extern u32 RumbleInit(u32);
+extern u32 RumbleInit(uintptr_t);
 extern void RumbleMain(void);
 extern u32 RumbleEnd(void);
-extern void RumbleSet(s32, u32, u32);
+extern void RumbleSet(s32, uintptr_t, uintptr_t);
 extern void RumbleSetEnableMask(u8);
 extern u32 RumbleGetEnableMask(void);
 extern s32 sync_game_progress_save(void);
@@ -387,7 +388,7 @@ void option_b_init(void);
 void option_b_finish(void);
 u32 option_b_update(void);
 void option_b_draw(void);
-void option_name_entry_init(u32 arg0, u32 arg1, u8 arg2);
+void option_name_entry_init(uintptr_t arg0, uintptr_t arg1, u8 arg2);
 s32 option_name_entry_update(void);
 void option_name_entry_finish(void);
 void option_name_entry_get_name(u8 *arg0);
@@ -395,8 +396,8 @@ void option_name_entry_request_close(void);
 /* .bss, in address order. Zero-initialized definitions keep their source order. */
 u16 lbl_4_bss_0 = 0;
 u8 lbl_4_bss_2 = 0;
-u32 lbl_4_bss_4 = 0;
-u32 lbl_4_bss_8 = 0;
+uintptr_t lbl_4_bss_4 = 0;
+uintptr_t lbl_4_bss_8 = 0;
 u8 lbl_4_bss_C = 0;
 u8 lbl_4_bss_D = 0;
 u8 lbl_4_bss_E = 0;
@@ -1129,15 +1130,15 @@ static void fn_4_2D4(u32 arg0, char *arg1) {
 }
 
 void _prolog(void) {
-    lbl_4_bss_4 = (u32)fn_1_45D0(__OSCurrHeap, 0xE3C, "option.c", VERSION_SELECT(0x320, 0x3B9, 0x2E4));
-    lbl_4_bss_8 = (u32)fn_1_45D0(__OSCurrHeap, 0xE3C, "option.c", VERSION_SELECT(0x321, 0x3BA, 0x2E5));
+    lbl_4_bss_4 = (uintptr_t)fn_1_45D0(__OSCurrHeap, TASK_MANAGER_SIZE(0x40), "option.c", VERSION_SELECT(0x320, 0x3B9, 0x2E4));
+    lbl_4_bss_8 = (uintptr_t)fn_1_45D0(__OSCurrHeap, TASK_MANAGER_SIZE(0x40), "option.c", VERSION_SELECT(0x321, 0x3BA, 0x2E5));
     fn_1_3CF0(lbl_4_bss_4, 0x40);
     fn_1_3CF0(lbl_4_bss_8, 0x40);
     fn_1_435C(lbl_4_bss_4);
     fn_1_435C(lbl_4_bss_8);
-    fn_1_3F8C((u32)"SelS_DispPolygonBG", (u32)fn_1_133DBC, 0, 0x11);
-    fn_1_3F8C((u32)"SelS_DispSpriteBG", (u32)fn_1_134AD4, 0, 0x11);
-    fn_1_3F8C((u32)"option_common_disp", (u32)fn_4_250, 0, 0x11);
+    fn_1_3F8C((uintptr_t)"SelS_DispPolygonBG", (uintptr_t)fn_1_133DBC, 0, 0x11);
+    fn_1_3F8C((uintptr_t)"SelS_DispSpriteBG", (uintptr_t)fn_1_134AD4, 0, 0x11);
+    fn_1_3F8C((uintptr_t)"option_common_disp", (uintptr_t)fn_4_250, 0, 0x11);
     lbl_1_bss_970.unk_0 = 0;
     lbl_1_bss_970.unk_4 = 0;
     lbl_4_bss_C = 0;
@@ -1201,7 +1202,7 @@ void fn_4_800(void) {
 // Initializes both option subsystems in sequence.
 
 void fn_4_894(void) {
-    u32 first_state;
+    uintptr_t first_state;
 
     first_state = fn_1_435C(lbl_4_bss_4);
     first_state = fn_1_407C(first_state);
@@ -1288,7 +1289,7 @@ void fn_4_A0C(void) {
 
 void fn_4_D10(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_menu_disp", (u32)fn_4_A0C, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"option_menu_disp", (uintptr_t)fn_4_A0C, 0, 5);
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
@@ -2126,7 +2127,7 @@ void fn_4_3128(void) {
 
 void fn_4_347C(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_calib_disp", (u32)fn_4_3128, 0, 20);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"option_calib_disp", (uintptr_t)fn_4_3128, 0, 20);
     fn_80008BA8(lbl_4_bss_60, lbl_1_data_2AC0, sizeof(lbl_4_bss_60));
     fn_80008BA8(lbl_4_bss_A0, lbl_1_data_2B40, sizeof(lbl_4_bss_A0));
     fn_80008BA8(lbl_4_bss_A8, lbl_1_data_2B50, sizeof(lbl_4_bss_A8));
@@ -2569,10 +2570,10 @@ void fn_4_4784(void) {
     lbl_4_bss_BB = 0;
     t1 = fn_1_435C(lbl_4_bss_4);
     RumbleInit(t1);
-    t3 = fn_1_3F8C((u32)"RumbleMain", (u32)RumbleMain, 0, 10);
+    t3 = fn_1_3F8C((uintptr_t)"RumbleMain", (uintptr_t)RumbleMain, 0, 10);
     lbl_4_bss_C0 = t3;
     fn_1_435C(lbl_4_bss_8);
-    t5 = fn_1_3F8C((u32)"option_rumble_disp", (u32)fn_4_467C, 0, 5);
+    t5 = fn_1_3F8C((uintptr_t)"option_rumble_disp", (uintptr_t)fn_4_467C, 0, 5);
     lbl_4_bss_0 = t5;
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
@@ -3979,7 +3980,7 @@ fn_1_13ABA8(flags);
 
 void fn_4_6678(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_pcust_disp", (u32)fn_4_63D4, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"option_pcust_disp", (uintptr_t)fn_4_63D4, 0, 5);
     fn_80008BA8(lbl_4_bss_120, lbl_1_bss_AA0, sizeof(lbl_4_bss_120));
     memcpy(lbl_4_bss_270, lbl_1_data_2B60, sizeof(lbl_4_bss_270));
     lbl_4_bss_11B = 0;
@@ -4358,7 +4359,7 @@ void fn_4_7938(void) {
 
 void fn_4_7C38(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_ctrl_menu_disp", (u32)fn_4_7938, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"option_ctrl_menu_disp", (uintptr_t)fn_4_7938, 0, 5);
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
@@ -4423,7 +4424,7 @@ void fn_4_7DEC(void) {
 
 void fn_4_80EC(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_card_menu_disp", (u32)fn_4_7DEC, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"option_card_menu_disp", (uintptr_t)fn_4_7DEC, 0, 5);
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
@@ -4536,7 +4537,7 @@ void fn_4_869C(void) {
     lbl_4_bss_283 = lbl_1_bss_718E0.display_mode;
     lbl_4_bss_282 = lbl_1_bss_718E0.display_mode;
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_wide_disp", (u32)fn_4_82A0, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"option_wide_disp", (uintptr_t)fn_4_82A0, 0, 5);
     lbl_4_bss_280 = 0;
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
@@ -4610,7 +4611,7 @@ void fn_4_89E4(void) {
     option_b_init();
     lbl_4_bss_10 = 0;
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"OptionGhostDisp", (u32)option_b_draw, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"OptionGhostDisp", (uintptr_t)option_b_draw, 0, 5);
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
 
@@ -4769,7 +4770,7 @@ void fn_4_8DC0(void) {
     lbl_4_bss_286 = 0;
     lbl_4_bss_285 = 0;
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_card_gdata_disp", (u32)fn_4_8B3C, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"option_card_gdata_disp", (uintptr_t)fn_4_8B3C, 0, 5);
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
@@ -4792,7 +4793,7 @@ static void option_card_yes_no_input(u8 *no) {
 
 /* Runs the controller-setup save screen: checks the memory card and saves the option data. */
 void fn_4_8E38(void) {
-    struct fn_4_9C14_Request request;
+    MemcardRequest request;
     char comment[0x20];
     Sig_fn_1_B7F58_Result card;
 
@@ -4827,10 +4828,10 @@ void fn_4_8E38(void) {
             break;
         }
         if (lbl_4_bss_286 == 0) {
-            fn_80008BEC(&request, 0, 0x24);
-            request.unk_0 = 1;
-            request.unk_4 = 0;
-            request.unk_C = &lbl_1_bss_718E0;
+            fn_80008BEC(&request, 0, sizeof(request));
+            request.file = 1;
+            request.flags = 0;
+            request.buffer = &lbl_1_bss_718E0;
             fn_1_AA6D8(2, 0, &request);
             lbl_4_bss_285 = 2;
         } else if (lbl_4_bss_286 == 1) {
@@ -4889,11 +4890,11 @@ void fn_4_8E38(void) {
     case 4:
         lbl_4_bss_2B8 = lbl_1_bss_7F0C0;
         sync_game_progress_save();
-        fn_80008BEC(&request, 0, 0x24);
+        fn_80008BEC(&request, 0, sizeof(request));
         fn_80008BEC(comment, 0, 0x20);
-        request.unk_0 = 1;
-        request.unk_8 = comment;
-        request.unk_C = &lbl_1_bss_718E0;
+        request.file = 1;
+        request.comment = comment;
+        request.buffer = &lbl_1_bss_718E0;
         if (lbl_4_bss_290 != 0) {
             if (fn_1_B7F58(&card) != 0) {
                 fn_1_F7A20();
@@ -4907,10 +4908,10 @@ void fn_4_8E38(void) {
             strcpy(lbl_1_bss_718E0.name, (char *)lbl_4_bss_294);
             fn_1_B7E14(comment);
             lbl_1_bss_718C0->timestamp = fn_1_C3688();
-            request.unk_4 = 0x10000;
+            request.flags = 0x10000;
         } else {
             fn_1_B7CE4(1, comment);
-            request.unk_4 = 0;
+            request.flags = 0;
         }
         fn_1_AA6D8(0, 0, &request);
         lbl_4_bss_285 = 5;
@@ -4999,7 +5000,7 @@ void fn_4_9AD0(void) {
 /* Opens the save screen and checks whether the memory card can take the option data. */
 void fn_4_9B20(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_save_wait_disp", (u32)fn_4_9AD0, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uintptr_t)"option_save_wait_disp", (uintptr_t)fn_4_9AD0, 0, 5);
     lbl_4_bss_5618 = 1;
     lbl_4_bss_5619 = 0;
     lbl_4_bss_561A = 0;
@@ -5027,7 +5028,7 @@ void fn_4_9B20(void) {
 
 /* Runs the save-wait screen: asks to overwrite or create the save file, then writes the option data. */
 void fn_4_9C14(void) {
-    struct fn_4_9C14_Request request;
+    MemcardRequest request;
     char comment[0x20];
     Sig_fn_1_B7F58_Result card;
 
@@ -5126,11 +5127,11 @@ void fn_4_9C14(void) {
     if (lbl_4_bss_5620 != 0) {
         lbl_4_bss_2B8 = lbl_1_bss_7F0C0;
         sync_game_progress_save();
-        fn_80008BEC(&request, 0, 0x24);
+        fn_80008BEC(&request, 0, sizeof(request));
         fn_80008BEC(comment, 0, 0x20);
-        request.unk_0 = 1;
-        request.unk_8 = comment;
-        request.unk_C = &lbl_1_bss_718E0;
+        request.file = 1;
+        request.comment = comment;
+        request.buffer = &lbl_1_bss_718E0;
         if (lbl_4_bss_294[0] != 0) {
             if (fn_1_B7F58(&card) != 0) {
                 fn_1_F7A20();
@@ -5144,10 +5145,10 @@ void fn_4_9C14(void) {
             strcpy(lbl_1_bss_718E0.name, (char *)lbl_4_bss_294);
             fn_1_B7E14(comment);
             lbl_1_bss_718C0->timestamp = fn_1_C3688();
-            request.unk_4 = 0x10000;
+            request.flags = 0x10000;
         } else {
             fn_1_B7CE4(1, comment);
-            request.unk_4 = 4;
+            request.flags = 4;
         }
         fn_1_AA6D8(0, 0, &request);
         lbl_4_bss_5620 = 0;

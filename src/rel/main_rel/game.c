@@ -6,6 +6,7 @@
 #include "game/scene_models.h"
 #include "game/name_tables.h"
 #include "game/race_result.h"
+#include "game/race_state.h"
 #include "game/race_select.h"
 #include "rel/main_rel/load_api.h"
 #include "rel/main_rel/bitmap_api.h"
@@ -23,6 +24,7 @@
 #include "dolphin/os/OSError.h"
 #include "rel/main_rel/heap.h"
 #include "types.h"
+#include "rel/main_rel/task_types.h"
 #include "version.h"
 #include "ppc_intrinsics.h"
 #include "dolphin/types.h"
@@ -182,7 +184,6 @@ struct StcoliNode {
 /* fn_1_2C97C */
 
 /* fn_1_2C97C */
-/* Obj3C30: see the unit type after Config */
 
 
 /* fn_1_2C97C */
@@ -233,14 +234,10 @@ struct StcoliNode_fn_1_2D888 {
 
 
 /* fn_1_2DE00 */
-typedef u32 (*GameStepFn)(void *gs);
 
 /* fn_1_2DE00 */
-typedef struct Obj3C30 Obj3C30;
-typedef int (*GameModeFn)(Obj3C30 *gs);
 
 /* fn_1_2DE00 */
-/* Obj3C30: see Obj3C30 */
 
 
 /* fn_1_2DE00 */
@@ -308,7 +305,6 @@ struct StcoliNode_fn_1_2DF98 {
 
 
 /* fn_1_2DF98 */
-/* Obj3C30: see Obj3C30 */
 
 
 /* to_gameover_event */
@@ -567,13 +563,11 @@ struct Sig_ADXT_Stop_SJ_np_fn_1_32200 {
 
 
 /* fn_1_32200 */
-/* Obj3C30: see Obj3C30 */
 
 /* fn_1_32600 */
 /* Racer: see struct Racer */
 
 /* fn_1_32600 */
-/* Obj3C30: see Obj3C30 */
 
 /* fn_1_327F8 */
 /* Racer: see struct Racer */
@@ -696,73 +690,11 @@ struct Sig_ADXT_Stop_SJ_np_fn_1_331EC {
 /* fn_1_331EC */
 typedef struct Config { u32 flags; u8 pad4; u8 mode; u8 pad6[0x26]; GameRaceRecord *track; u8 pad30[0x74]; u16 lock; u8 pada6[0x2a]; void (*callback)(struct Config*,Racer*); } Config;
 
-typedef struct Obj3C30 {
-    u32 unk_0;
-    u8 unk_4;
-    u8 unk_5;
-    u8 unk_6;
-    u8 unk_7;
-    u8 unk_8;
-    u8 unk_9;
-    u8 unk_A;
-    u8 unk_B;
-    u8 unk_C;
-    u8 unk_D;
-    u8 unk_E[30];
-    void *unk_2C[30];
-    u16 unk_A4;
-    u8 unk_A6;
-    u8 unk_A7;
-    GameStepFn unk_A8;
-    GameStepFn unk_AC;
-    GameStepFn unk_B0;
-    GameStepFn unk_B4;
-    GameStepFn unk_B8;
-    GameStepFn unk_BC;
-    u32 (*unk_C0)();
-    s32 (*unk_C4)(void);
-    GameStepFn unk_C8;
-    GameModeFn unk_CC;
-    void (*unk_D0)(struct Obj3C30 *, struct Racer *);
-    GamePlayer unk_D4[30];
-    u8 unk_1394[32];
-    u32 unk_13B4[8];
-    u32 unk_13D4[8];
-    u8 unk_13F4;
-    u8 unk_13F5;
-    u8 unk_13F6;
-    u8 pad_13F7[0x1];
-    u16 unk_13F8[5];
-    u8 unk_1402;
-    u8 unk_1403;
-    u8 unk_1404;
-    u8 unk_1405;
-    u8 pad_1406[0x3E];
-    TimeRecord unk_1444;
-    u32 unk_1464;
-    u8 unk_1468[4];
-    u8 unk_146C;
-    u8 unk_146D;
-    u16 unk_146E;
-    u8 unk_1470;
-    u8 unk_1471;
-    u8 unk_1472;
-    u8 unk_1473;
-    u32 unk_1474;
-    u16 unk_1478[4];
-    u32 unk_1480[4];
-    s64 unk_1490;
-    s64 unk_1498;
-    s64 unk_14A0;
-    u32 unk_14A8;
-    u8 pad_14AC[0xC];
-} Obj3C30;
 
 /* fn_1_331EC */
 
 
 /* start_countdown */
-/* Obj3C30: see Obj3C30 */
 
 /* start_countdown */
 struct Racer {
@@ -1141,7 +1073,6 @@ struct Sig_ADXT_Stop_SJ_np_fn_1_39420 {
 
 
 /* fn_1_3A044 */
-/* Obj3C30: see Obj3C30 */
 
 /* fn_1_3AEC4 */
 typedef struct Sig_ADXT_Pause_SJCK_np_fn_1_3AEC4 {
@@ -1593,7 +1524,7 @@ typedef struct Fn41488Data {
 
 extern void ADXT_Pause(void *, s32);
 extern void ADXT_Stop(void *);
-extern void ARQPostRequest(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, u32 arg7);
+extern void ARQPostRequest(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, uintptr_t arg4, uintptr_t arg5, u32 arg6, uintptr_t arg7);
 extern u32 GXGetTexBufferSize(u32, u32, u32, u32, u32);
 extern s16 camera_get_entry_field_0x2(u32 index);
 extern s32 camera_get_flags(void);
@@ -1613,9 +1544,9 @@ extern void CheckDisp(void);
 extern void fn_1_12AB38(void *arg0);
 extern u32 fn_1_12AF50(u32);
 extern u32 fn_1_12AF64(void);
-extern void fn_1_12B120(GameLink *, u32, u32, s32 *, s32 *, s32 *);
-extern s16 fn_1_12B3BC(GameLink *, u32, u32, void *, void *, void *, u32);
-extern void fn_1_12B3F8(void *, u32, u32, void *, void *, void *);
+extern void fn_1_12B120(GameLink *, uintptr_t, uintptr_t, s32 *, s32 *, s32 *);
+extern s16 fn_1_12B3BC(GameLink *, uintptr_t, uintptr_t, void *, void *, void *, u32);
+extern void fn_1_12B3F8(void *, uintptr_t, uintptr_t, void *, void *, void *);
 extern void fn_1_12B5B4(s16, s16);
 extern void fn_1_12C060(GameLinkSlot *);
 extern void fn_1_12C0EC(GameLinkSlot *);
@@ -1626,8 +1557,8 @@ extern s16 fn_1_12EF24(s16 row, s16 column);
 extern u32 fn_1_12EF80(u8, s16 *, s16 *);
 extern void fn_1_12F10C(void *);
 extern void fn_1_12F194(void);
-extern void fn_1_12F28C(u32 heap, s32 *task, s32 priority, u8 *arg3);
-extern void fn_1_12F30C(u32 heap, s32 *task);
+extern void fn_1_12F28C(uintptr_t heap, s32 *task, s32 priority, u8 *arg3);
+extern void fn_1_12F30C(uintptr_t heap, s32 *task);
 extern void fn_1_12F308(void);
 extern u32 fn_1_12F358(u32);
 extern s32 som_is_thread_running(void);
@@ -1636,7 +1567,7 @@ extern void GameResultCtrl(void);
 extern void fn_1_14A17C(void);
 extern char *fn_1_14EA74(s16 arg0, char *arg1, s16 arg2);
 extern void fn_1_14F38C(GameEntry *, MachineRecord *);
-extern void fn_1_154708(u32);
+extern void fn_1_154708(uintptr_t);
 extern void fn_1_1547FC(void);
 extern s32 fn_1_154C84(void);
 extern void fn_1_154CC4(s32);
@@ -1658,29 +1589,29 @@ extern void fn_1_15E330(s32 index, u32 value, void *arg);
 extern void fn_1_15E3E0(s32 index, u32 value);
 extern void fn_1_15E434(u32 value);
 extern void fn_1_15E44C(void);
-extern void fn_1_15E540(s32 index, u32 heap);
+extern void fn_1_15E540(s32 index, uintptr_t heap);
 extern void fn_1_15E5E4(s32 index, void *arg);
-extern void fn_1_15E688(s32 index, u32 value, u8 state, u32 heap);
-extern void fn_1_15E764(s32, u32);
+extern void fn_1_15E688(s32 index, u32 value, u8 state, uintptr_t heap);
+extern void fn_1_15E764(s32, uintptr_t);
 extern void fn_1_22B10(void *, f32);
 extern void fn_1_22E8C(Racer*,MachineParameterRecord*);
 extern void pad_update_connections(void);
 extern u8 pad_get_port_map(u32);
 extern void timer_set_flag_da5(void);
 extern void timer_set_flag_da6(void);
-extern void fn_1_3CF0(u32 heap, u32 count);
+extern void fn_1_3CF0(uintptr_t heap, u32 count);
 extern s32 fn_1_3F8C(char *name, void *func, void *arg, s32 priority);
 extern void fn_1_4010(u32 task, void *func);
 extern void fn_1_4030(void (*func)(void));
-extern u32 fn_1_4060(void);
+extern uintptr_t fn_1_4060(void);
 extern void fn_1_407C(void);
 extern void fn_1_41A8(void);
 extern void fn_1_426C(u32);
 extern void fn_1_4310(u32 arg0);
 extern void fn_1_4324(u32);
 extern u32 fn_1_4338(void);
-extern u32 fn_1_434C(void);
-extern u32 fn_1_435C(u32 value);
+extern uintptr_t fn_1_434C(void);
+extern uintptr_t fn_1_435C(uintptr_t value);
 extern void fn_1_43E8(u32);
 extern void fn_1_43F4(void);
 extern u32 fn_1_44A4(void);
@@ -1705,14 +1636,14 @@ extern s32 fn_1_485A8(s32);
 extern u16 fn_1_486C4(u32);
 extern void fn_1_49514(GXColor *color);
 extern void fn_1_49F0(GXColor *color);
-extern void fn_1_4A00(s32 enabled, u8 mode, u32 value);
+extern void fn_1_4A00(s32 enabled, u8 mode, uintptr_t value);
 extern void fn_1_4CC0(void);
 extern void fn_1_4DE04(void);
 extern void fn_1_50A90(void *, u32, u32, u32, u32);
-extern void fn_1_5124(u32, u32);
+extern void fn_1_5124(uintptr_t, uintptr_t);
 extern void fn_1_5370(u32 arg0, u32 arg1);
 extern void DrawOrdSys(void);
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
+extern void fn_1_55A84(void (*callback)(void), void *arg0, intptr_t arg1, intptr_t arg2);
 extern void fn_1_55FF0(f32);
 extern void fn_1_56018(s32);
 extern void fn_1_560F0(s32 index, void *mtx);
@@ -1754,20 +1685,20 @@ extern void fn_1_81778(void);
 extern void fn_1_817C0(void);
 extern void fn_1_81808(s8 *);
 extern void fn_1_81834(s8, s8, s8);
-extern u32 fn_1_82724(u32, u32, void *, u32, u32);
+extern u32 fn_1_82724(uintptr_t, uintptr_t, void *, u32, u32);
 extern void *fn_1_82EDC(s16, s16, void *);
-extern struct Racer *fn_1_83070(u32, u32, GameEntry *, u8);
-extern void fn_1_835E0(void *, u32, void *);
+extern struct Racer *fn_1_83070(uintptr_t, uintptr_t, GameEntry *, u8);
+extern void fn_1_835E0(void *, uintptr_t, void *);
 extern f32 fn_1_84038(void *, s16, u8, f32);
 extern u8 fn_1_84794(s16);
 extern void fn_1_85878(void);
-extern void fn_1_8589C(Obj3C30 *);
+extern void fn_1_8589C(RaceState *);
 extern void fn_1_8616C(void);
 extern void fn_1_86194(f32);
 extern void fn_1_861B4(void);
 extern s32 fn_1_8623C(void);
 extern struct Racer *fn_1_86254(s32);
-extern u32 fn_1_8627C(int index);
+extern uintptr_t fn_1_8627C(int index);
 extern s8 fn_1_86624(void);
 #if VERSION == VERSION_JPN
 extern u8 fn_1_8AD6C(void);
@@ -1848,7 +1779,7 @@ extern void PhysObjDisp(void);
 extern void PhysObjPostDisp(void);
 extern void PhysObjCalc(void);
 extern void PhysShadowPreRend(void);
-extern void fn_1_E9770(u32 a, u32 b, u8 race_type, u8 course);
+extern void fn_1_E9770(uintptr_t a, uintptr_t b, u8 race_type, u8 course);
 extern u16 fn_1_E9CFC(void);
 extern void fn_1_EA314(s32);
 extern void fn_1_EB074(s32);
@@ -1883,7 +1814,7 @@ extern u8 fn_1_F45B4(void);
 extern void RumbleInit(void);
 extern void RumbleMain(void);
 extern void RumbleEnd(void);
-extern void RumbleSetIfEnabled(s32, s32, s32);
+extern void RumbleSetIfEnabled(s32, intptr_t, intptr_t);
 extern void RumbleStopAll(void);
 extern void GameCalcLight(void *);
 extern void CarCalcLight(void *);
@@ -1911,7 +1842,7 @@ extern void fn_1_FA67C(s32);
 extern void fn_1_FCF74(void);
 extern void fn_80006E10(const char *path);
 extern u32 fn_800075AC(u32, u32, u32);
-extern u32 fn_80008F88(u32 start, u32 end);
+extern u32 fn_80008F88(void *start, void *end);
 extern s32 ADXT_IsReadyPlayStart(void *);
 extern struct ADXTHandle *ADXT_Create(s32, void *, s32);
 extern void fn_80067344(int arg0, int arg1, u32 arg2, int arg3);
@@ -2019,7 +1950,7 @@ int fn_1_32600(Racer* obj);
 void fn_1_327F8(struct Racer *arg0, u32 arg1);
 void fn_1_32A40(struct Racer *racer);
 void fn_1_331EC(struct Racer *r);
-int fn_1_33890(Obj3C30 *arg0);
+int fn_1_33890(RaceState *arg0);
 void fn_1_33A20(void);
 void start_countdown(u16 *timer);
 void fn_1_34AC0(s8 *arr, s8 start, s8 total, s32 mode);
@@ -2072,13 +2003,13 @@ void fn_1_3EA70(void);
 void fn_1_3EA90(u8 count, u8 *name_src, u8 *code_src, u32 *value_src);
 void fn_1_3EB78(u8 count, u8 *names, u8 *codes, u32 *values);
 void fn_1_3EC88(u8 count, MachineEntrant *src);
-void fn_1_3ED8C(Obj3C30 *setup, u8 unk_4, u8 unk_1404, u8 course, u8 unk_7, u8 racers, u32 flags);
+void fn_1_3ED8C(RaceState *setup, u8 unk_4, u8 unk_1404, u8 course, u8 unk_7, u8 racers, u32 flags);
 void fn_1_3EF08(u8 value);
-void fn_1_3EF14(void *arg1);
+void fn_1_3EF14(RaceState *arg1);
 void fn_1_3EF8C(u8 value);
 s32 fn_1_3EFA8(void);
-void fn_1_3EFF0(void (*arg1)(struct Obj3C30 *), u8 arg2);
-void fn_1_3F02C(void (*arg1)(Obj3C30 *gs));
+void fn_1_3EFF0(void (*arg1)(RaceState *), u8 arg2);
+void fn_1_3F02C(void (*arg1)(RaceState *gs));
 int fn_1_3F038(void);
 s16 fn_1_3F0C8(void);
 GameRaceRecord *fn_1_3F0D8(u32 index, f32 *value, u8 *flag);
@@ -2121,7 +2052,7 @@ u32 fn_1_3FC8C(void);
 void fn_1_3FCB0(s32 value);
 void fn_1_3FCD4(u32 mask);
 u32 fn_1_3FCF8(void);
-void fn_1_3FDA8(u32 arg0, u32 arg1);
+void fn_1_3FDA8(uintptr_t arg0, uintptr_t arg1);
 void fn_1_3FF90(void);
 int fn_1_4017C(void);
 int fn_1_40224(void);
@@ -2316,17 +2247,17 @@ u32 lbl_1_bss_3C14 = 0;
 u32 lbl_1_bss_3C18 = 0;
 void *lbl_1_bss_3C1C = 0;
 u8 lbl_1_bss_3C20 = 0;
-u32 lbl_1_bss_3C24 = 0;
+uintptr_t lbl_1_bss_3C24 = 0;
 /* Unknown retail object: .bss 3C28, 2 bytes. No function of this file reads it. Type assumed u16. */
 u16 lbl_1_bss_3C28 = 0;
 s16 lbl_1_bss_3C2A;
-Obj3C30 lbl_1_bss_3C30;
+RaceState lbl_1_bss_3C30;
 s16 lbl_1_bss_50E8;
 u16 lbl_1_bss_50EC[4];
 u8 lbl_1_bss_50F4;
 s32 lbl_1_bss_50F8;
 s16 lbl_1_bss_50FC;
-extern u32 lbl_1_bss_5100;
+extern uintptr_t lbl_1_bss_5100;
 extern s8 lbl_1_bss_5104;
 Fn40710Object lbl_1_bss_5108;
 TicketMessage lbl_1_bss_5138;
@@ -2375,7 +2306,7 @@ Fn40710Object *lbl_1_bss_25C40;
 s32 lbl_1_bss_25C44;
 s16 lbl_1_bss_25C48[30];
 u32 lbl_1_bss_25C84[8];
-u32 lbl_1_bss_25CA4;
+uintptr_t lbl_1_bss_25CA4;
 s32 lbl_1_bss_25CA8;
 s32 lbl_1_bss_25CAC;
 s32 lbl_1_bss_25CB0;
@@ -2396,7 +2327,7 @@ s32 lbl_1_bss_25E64;
 u32 lbl_1_bss_25E68;
 s32 lbl_1_bss_25E6C;
 s32 lbl_1_bss_25E70;
-void (*lbl_1_bss_25E74)(struct Obj3C30 *);
+void (*lbl_1_bss_25E74)(RaceState *);
 extern s32 lbl_1_bss_25E78;
 extern s32 lbl_1_bss_25E7C;
 extern s32 lbl_1_bss_25E80;
@@ -2442,7 +2373,7 @@ s16 lbl_1_bss_26B7A;
 extern u8 lbl_1_bss_26B7C;
 GridSlot lbl_1_bss_26B80[30];
 extern s8 lbl_1_bss_26C16;
-extern u32 lbl_1_bss_26C18;
+extern uintptr_t lbl_1_bss_26C18;
 s32 lbl_1_bss_26C1C;
 u32 lbl_1_bss_26C20;
 u8 lbl_1_bss_26C24;
@@ -2452,7 +2383,7 @@ u32 lbl_1_bss_26C30;
 u32 lbl_1_bss_26C34;
 u32 lbl_1_bss_26C38;
 u32 lbl_1_bss_26C3C;
-u32 lbl_1_bss_26C40;
+uintptr_t lbl_1_bss_26C40;
 u32 lbl_1_bss_26C44;
 f32 lbl_1_bss_26C48;
 f32 lbl_1_bss_26C4C;
@@ -2461,7 +2392,7 @@ f32 lbl_1_bss_26C54;
 u8 lbl_1_bss_26C58;
 s32 lbl_1_bss_26C5C;
 void (*lbl_1_bss_26C60)(void);
-void (*lbl_1_bss_26C64)(Obj3C30 *gs);
+void (*lbl_1_bss_26C64)(RaceState *gs);
 u16 lbl_1_bss_26C68;
 extern u8 lbl_1_bss_26C6A;
 s32 lbl_1_bss_26C6C;
@@ -2578,8 +2509,8 @@ void fn_1_2C7C4(u8 *value, const u8 *target, int step) {
 
 /* fzgx:begin replay_exit_gap */
 u32 replay_exit_gap(void) {
-    u32 result = fn_1_4C10();
-    if ((s32)result == 0) {
+    uintptr_t result = fn_1_4C10();
+    if ((intptr_t)result == 0) {
         lbl_1_bss_50E8 = 42;
         lbl_1_bss_3C30.unk_0 |= 0x1000;
         lbl_1_bss_50EC[0] = 0;
@@ -2594,7 +2525,7 @@ u32 replay_exit_gap(void) {
 /* fzgx:end replay_exit_gap */
 
 /* fzgx:begin fn_1_2C97C */
-u32 lbl_1_bss_5100 = 0;
+uintptr_t lbl_1_bss_5100 = 0;
 s8 lbl_1_bss_5104 = 0;
 
 s32 fn_1_2C97C(void) {
@@ -2661,7 +2592,6 @@ s32 fn_1_2C97C(void) {
 
 /* fzgx:begin fn_1_2CBAC */
 /* fn_1_2CBAC: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 
 static inline int fn_1_2CBAC_active(void) {
     if (lbl_1_bss_3C30.unk_5 != 1) {
@@ -2789,7 +2719,7 @@ void fn_1_2CBAC(void) {
     s32 n;
     s32 id;
     s32 all;
-    Obj3C30 *g;
+    RaceState *g;
     const u16 (*row)[2];
 
     g = &lbl_1_bss_3C30;
@@ -3353,7 +3283,7 @@ s32 fn_1_2DF98(void)
         if (lbl_1_data_5B7C == 1) {
             saved = (void *)fn_1_435C( (u32)(lbl_1_bss_25B88));
             fn_1_40E08(0x12C);
-            fn_1_435C( (u32)(saved));
+            fn_1_435C( (uintptr_t)(saved));
         }
     }
 
@@ -3403,7 +3333,7 @@ void to_gameover_event(void) {
         s32 active = lbl_1_bss_3C0C;
         lbl_1_bss_50E8 = 45;
         if (active) {
-            Obj3C30 *object = &lbl_1_bss_3C30;
+            RaceState *object = &lbl_1_bss_3C30;
             u32 result;
             lbl_1_bss_25B9C = 0;
             if (object->unk_C0 != 0) {
@@ -3421,7 +3351,7 @@ void to_gameover_event(void) {
 
 /* fzgx:begin fn_1_2E268 */
 void fn_1_2E268(void) {
-    Obj3C30 *state = &lbl_1_bss_3C30;
+    RaceState *state = &lbl_1_bss_3C30;
     s32 i;
     s32 j;
     GamePlayer *player;
@@ -3663,7 +3593,7 @@ void fn_1_2E3B4(GamePlayer *arg0, struct Racer *arg1) {
 
 /* fzgx:begin fn_1_2E928 */
 void fn_1_2E928(struct Racer *racer) {
-    Obj3C30 *st = &lbl_1_bss_3C30;
+    RaceState *st = &lbl_1_bss_3C30;
     GameRaceRecord *info = racer->unk_49C;
     GamePlayer *e = &st->unk_D4[racer->unk_4];
     s32 i;
@@ -3730,7 +3660,7 @@ s32 lbl_1_bss_25BA0 = 0;
 s32 lbl_1_bss_25BA4 = 0;
 
 static void game_start_gameover_event(void) {
-    u32 old;
+    uintptr_t old;
 
     lbl_1_bss_25BA4 = 1;
     old = fn_1_435C(lbl_1_bss_5100);
@@ -3830,7 +3760,6 @@ s32 fn_1_2EBB8(u32 flags, u8 kind) {
 
 /* fzgx:begin fn_1_2EE3C */
 /* fn_1_2EE3C: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 
 /* asks to confirm the chosen item with message */
 
@@ -4282,7 +4211,7 @@ void fn_1_2FAA0(void) {
 
 /* fzgx:begin car_status_check */
 #if VERSION != VERSION_JPN
-static inline void fn_1_2FDBC_set(Obj3C30 *f) {
+static inline void fn_1_2FDBC_set(RaceState *f) {
     f->unk_5 = 6;
 }
 #endif
@@ -4463,7 +4392,6 @@ void fn_1_30054(void)
 /* fzgx:begin fn_1_304A8 */
 /* fn_1_304A8: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_304A8(void)
 {
@@ -4494,7 +4422,6 @@ void fn_1_304A8(void)
 /* fzgx:begin setting_gap */
 /* setting_gap: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 s32 lbl_1_bss_25E78 = 0;
 s32 lbl_1_bss_25E7C = 0;
@@ -4510,7 +4437,7 @@ s32 lbl_1_bss_25E94 = 0;
 /* The replay work release that setting_gap, next_stage_gap and GameRestart_gap share (retail holds one inlined copy in each). */
 static inline void game_replay_release(void)
 {
-    u32 heap;
+    uintptr_t heap;
 
     heap = fn_1_434C();
     if ((lbl_1_bss_3C30.unk_0 & 0x00800000) && lbl_1_bss_7EFD8.task != 0) {
@@ -4599,11 +4526,10 @@ void setting_gap(void)
 /* fzgx:begin next_stage_gap */
 /* next_stage_gap: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 static void game_goto_setting(void)
 {
-    s32 heap;
+    intptr_t heap;
     struct GameCar *car;
 
     if (lbl_1_bss_25BA0 != 0) {
@@ -4685,9 +4611,8 @@ void next_stage_gap(void)
 /* fzgx:begin GameRestart_gap */
 /* GameRestart_gap: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
-static inline void fn_1_3B7D4_copy(Obj3C30 *gs)
+static inline void fn_1_3B7D4_copy(RaceState *gs)
 {
     s32 i;
     GamePlayer *q;
@@ -4700,7 +4625,7 @@ static inline void fn_1_3B7D4_copy(Obj3C30 *gs)
 
 static void game_goto_next_stage(void)
 {
-    s32 heap;
+    intptr_t heap;
     struct GameCar *car;
 
     if (lbl_1_bss_25BA0 != 0) {
@@ -4798,11 +4723,10 @@ void GameRestart_gap(s32 arg)
 /* fzgx:begin fn_1_3181C */
 /* fn_1_3181C: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 static void game_restart(s32 mode)
 {
-    s32 heap;
+    intptr_t heap;
     struct GameCar *car;
 
     if (lbl_1_bss_25BA0 != 0) {
@@ -4910,7 +4834,7 @@ void fn_1_3181C(void)
     OSSetCurrentHeap(heap);
     for (i = 0; i < lbl_1_bss_3C30.unk_9; i++) {
         pl = &lbl_1_bss_3C30.unk_D4[i];
-        pl->unk_0 = (u32)res[i].unk_3C;
+        pl->unk_0 = res[i].unk_3C;
         t = res[i].unk_475;
         if (t != -1) {
             lbl_1_bss_262FC[t] = res[i].unk_474;
@@ -5081,7 +5005,6 @@ void fn_1_31C3C(u32 player) {
 /* fzgx:begin fn_1_320A4 */
 /* fn_1_320A4: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 static inline s32 fn_1_320A4_grand(u8 mode)
 {
@@ -5529,7 +5452,7 @@ void fn_1_32A40(struct Racer *racer) {
                 u32 n = fn_1_8C884(racer->unk_4);
                 u32 q;
                 u32 rem;
-                Obj3C30 *sub = &lbl_1_bss_3C30;
+                RaceState *sub = &lbl_1_bss_3C30;
                 if (sub->unk_1403 < n) {
                     s32 v;
                     q = n >> 2;
@@ -5581,7 +5504,7 @@ void fn_1_32A40(struct Racer *racer) {
         if (!(lbl_1_bss_3C30.unk_0 & 0x20)) {
             u8 joined;
             u8 left;
-            Obj3C30 *sub;
+            RaceState *sub;
             s32 i;
             sub = &lbl_1_bss_3C30;
             joined = lbl_1_bss_50F4;
@@ -5706,7 +5629,7 @@ void fn_1_331EC(struct Racer *r) {
 /* fzgx:end fn_1_331EC */
 
 /* fzgx:begin fn_1_33890 */
-int fn_1_33890(Obj3C30 *arg0) {
+int fn_1_33890(RaceState *arg0) {
     u8 count;
     u8 limit;
     u32 flags;
@@ -5779,13 +5702,12 @@ fallback:
 /* fzgx:begin fn_1_33A20 */
 /* fn_1_33A20: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 u32 lbl_1_bss_26B4C = 0;
 
 void fn_1_33A20(void)
 {
-    Obj3C30 *gs;
+    RaceState *gs;
     s32 code;
     s32 j;
 
@@ -6242,7 +6164,7 @@ static void game_set_rival_machines(void) {
 }
 
 s8 lbl_1_bss_26C16 = 0;
-u32 lbl_1_bss_26C18 = 0;
+uintptr_t lbl_1_bss_26C18 = 0;
 
 static inline void game_reset_order(void) {
     s32 i;
@@ -6333,7 +6255,7 @@ void fn_1_3522C(void) {
         game_heap_report(__OSCurrHeap);
     }
     created = light_calc_buf_size(32, 32, 64);
-    lbl_1_bss_3C24 = (u32)fn_1_45D0(__OSCurrHeap, created, "game.c", VERSION_SELECT(6063, 6076, 6016));
+    lbl_1_bss_3C24 = (uintptr_t)fn_1_45D0(__OSCurrHeap, created, "game.c", VERSION_SELECT(6063, 6076, 6016));
     light_init_buf();
     fn_1_435C(lbl_1_bss_25CA4);
     fn_1_3F8C("LightMain", LightMain, (void *)lbl_1_bss_3C24, 3);
@@ -6368,7 +6290,6 @@ void fn_1_3522C(void) {
 
 /* fzgx:begin fn_1_359B8 */
 /* fn_1_359B8: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_359B8(void) {
     s32 i;
@@ -6419,12 +6340,11 @@ void fn_1_359B8(void) {
 /* fzgx:begin fn_1_35BC4 */
 /* fn_1_35BC4: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_35BC4(void)
 {
     u32 result;
-    Obj3C30 *st;
+    RaceState *st;
 
     fn_1_3F75C();
     if (lbl_1_bss_960 != 10 && lbl_1_bss_960 != 12) {
@@ -6562,7 +6482,6 @@ void fn_1_35BC4(void)
 
 /* fzgx:begin fn_1_36330 */
 /* fn_1_36330: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 
 s32 lbl_1_bss_26C28 = 0;
 
@@ -6588,8 +6507,8 @@ void fn_1_36330(void) {
     game_save_heap_free(heap);
     fn_1_A8F78();
     lbl_1_bss_25B88 = (u32)fn_1_45D0(__OSCurrHeap, 0x215C, "game.c", VERSION_SELECT(6545, 6558, 6498));
-    lbl_1_bss_25CA4 = (u32)fn_1_45D0(__OSCurrHeap, 0x161C, "game.c", VERSION_SELECT(6546, 6559, 6499));
-    lbl_1_bss_5100 = (u32)fn_1_45D0(__OSCurrHeap, 0x80C, "game.c", VERSION_SELECT(6547, 6560, 6500));
+    lbl_1_bss_25CA4 = (uintptr_t)fn_1_45D0(__OSCurrHeap, 0x161C, "game.c", VERSION_SELECT(6546, 6559, 6499));
+    lbl_1_bss_5100 = (uintptr_t)fn_1_45D0(__OSCurrHeap, TASK_MANAGER_SIZE(20), "game.c", VERSION_SELECT(6547, 6560, 6500));
     fn_1_3CF0(lbl_1_bss_5100, 20);
     fn_1_3CF0(lbl_1_bss_25B88, 200);
     fn_1_4310(0x2C0);
@@ -6616,9 +6535,9 @@ void fn_1_36330(void) {
     } else {
         lbl_1_bss_26C3C = 0x630000;
     }
-    lbl_1_bss_26C40 = (u32)fn_1_4630(__OSCurrHeap, lbl_1_bss_26C3C, "game.c", VERSION_SELECT(6596, 6609, 6549));
+    lbl_1_bss_26C40 = (uintptr_t)fn_1_4630(__OSCurrHeap, lbl_1_bss_26C3C, "game.c", VERSION_SELECT(6596, 6609, 6549));
     heap = lbl_1_bss_25CCC =
-        fn_80008F88(lbl_1_bss_26C40, lbl_1_bss_26C40 + lbl_1_bss_26C3C);
+        fn_80008F88((void *)lbl_1_bss_26C40, (void *)(lbl_1_bss_26C40 + lbl_1_bss_26C3C));
     game_heap_report(__OSCurrHeap);
     game_save_heap_free(heap);
     if (lbl_1_bss_962 == 0xA0 || lbl_1_bss_962 == 0xA2) {
@@ -6634,9 +6553,9 @@ void fn_1_36330(void) {
     } else {
         lbl_1_bss_26C44 = 0x601100;
     }
-    lbl_1_bss_26C18 = (u32)fn_1_45D0(__OSCurrHeap, lbl_1_bss_26C44, "game.c", VERSION_SELECT(6626, 6639, 6579));
+    lbl_1_bss_26C18 = (uintptr_t)fn_1_45D0(__OSCurrHeap, lbl_1_bss_26C44, "game.c", VERSION_SELECT(6626, 6639, 6579));
     heap = lbl_1_bss_262F8 =
-        fn_80008F88(lbl_1_bss_26C18, lbl_1_bss_26C18 + lbl_1_bss_26C44);
+        fn_80008F88((void *)lbl_1_bss_26C18, (void *)(lbl_1_bss_26C18 + lbl_1_bss_26C44));
     game_heap_report(__OSCurrHeap);
     game_save_heap_free(heap);
     get_perspective(&lbl_1_bss_26C48, &lbl_1_bss_26C4C, &lbl_1_bss_26C50,
@@ -6788,7 +6707,6 @@ void fn_1_36ADC(void) {
 /* fzgx:begin fn_1_36B10 */
 /* fn_1_36B10: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 static inline s32 fn_1_36B10_ready(void)
 {
@@ -7052,7 +6970,6 @@ void fn_1_36B10(void)
 /* fzgx:begin fn_1_37AA8 */
 /* fn_1_37AA8: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_37AA8(void)
 {
@@ -7246,7 +7163,6 @@ void fn_1_37E98(void) {
 
 /* fzgx:begin fn_1_382C4 */
 /* fn_1_382C4: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 /* Racer: see struct Racer */
 
 u8 lbl_1_bss_26C6A = 0;
@@ -7359,7 +7275,6 @@ void fn_1_385A4(void)
 
 /* fzgx:begin fn_1_3867C */
 /* fn_1_3867C: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 /* Racer: see struct Racer */
 
 void fn_1_3867C(void) {
@@ -7489,7 +7404,6 @@ void fn_1_3867C(void) {
 
 /* fzgx:begin fn_1_38BBC */
 /* fn_1_38BBC: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 /* GameLink: see GameLink */
 
 void fn_1_38BBC(void) {
@@ -7529,7 +7443,6 @@ void fn_1_38BBC(void) {
 
 /* fzgx:begin fn_1_38CF4 */
 /* fn_1_38CF4: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_38CF4(void) {
     s16 i;
@@ -7780,7 +7693,6 @@ void fn_1_39420(void)
 /* fzgx:begin fn_1_395CC */
 /* fn_1_395CC: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_395CC(void)
 {
@@ -7882,7 +7794,6 @@ void fn_1_395CC(void)
 /* fzgx:begin fn_1_39C60 */
 /* fn_1_39C60: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_39C60(void)
 {
@@ -8006,7 +7917,6 @@ void fn_1_3A2C4(void) {
 /* fzgx:begin fn_1_3A330 */
 /* fn_1_3A330: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 static inline void game_update_countdown(void)
 {
@@ -8222,7 +8132,6 @@ void fn_1_3AEC4(void) {
 /* fzgx:begin fn_1_3B11C */
 /* fn_1_3B11C: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 static inline void game_award_points(void)
 {
@@ -8463,7 +8372,6 @@ void fn_1_3B7D4(void)
 /* fzgx:begin fn_1_3C880 */
 /* fn_1_3C880: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 static inline void fn_1_3C880_loop1(void)
 {
@@ -8588,7 +8496,6 @@ void fn_1_3C880(void)
 
 /* fzgx:begin fn_1_3CDB0 */
 /* fn_1_3CDB0: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_3CDB0(void) {
     mode_set_draw_flag(0);
@@ -8616,7 +8523,6 @@ void fn_1_3CDB0(void) {
 /* fzgx:begin fn_1_3CE94 */
 /* fn_1_3CE94: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_3CE94(void)
 {
@@ -8806,7 +8712,6 @@ void fn_1_3DDAC(void) {
 /* fzgx:begin fn_1_3DE80 */
 /* fn_1_3DE80: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 #define FN_1_3DE80_CLAMP(x) ((x) < 0.0f ? 0.0f : ((x) > 1.0f ? 1.0f : (x)))
 
@@ -8952,7 +8857,6 @@ void fn_1_3E670(void) {
 /* fzgx:begin fn_1_3E6D8 */
 /* fn_1_3E6D8: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_3E6D8(void)
 {
@@ -9054,9 +8958,8 @@ void fn_1_3EC88(u8 count, MachineEntrant *src) {
 
 /* fzgx:begin fn_1_3ED8C */
 /* fn_1_3ED8C: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 
-void fn_1_3ED8C(Obj3C30 *setup, u8 unk_4, u8 unk_1404, u8 course, u8 unk_7, u8 racers, u32 flags) {
+void fn_1_3ED8C(RaceState *setup, u8 unk_4, u8 unk_1404, u8 course, u8 unk_7, u8 racers, u32 flags) {
     u32 i;
 
     if (setup == NULL) {
@@ -9110,16 +9013,16 @@ static inline s16 current_mode(void) {
 
 // Selects the appropriate buffer initialization based on the current mode.
 
-void fn_1_3EF14(void *arg1) {
+void fn_1_3EF14(RaceState *arg1) {
     if (lbl_1_bss_3C12 != 0 ||
         (u16)(current_mode() - 13) <= 1 ||
 #if VERSION != VERSION_JPN
         current_mode() == 10 ||
 #endif
         current_mode() == 16) {
-        fn_80008BA8(arg1, &lbl_1_bss_3C30, sizeof(Obj3C30));
+        fn_80008BA8(arg1, &lbl_1_bss_3C30, sizeof(RaceState));
     } else {
-        fn_80008BEC(arg1, (0), 0x14b8);
+        fn_80008BEC(arg1, 0, sizeof(RaceState));
     }
 }
 /* fzgx:end fn_1_3EF14 */
@@ -9150,7 +9053,7 @@ s32 fn_1_3EFA8(void) {
 /* fzgx:end fn_1_3EFA8 */
 
 /* fzgx:begin fn_1_3EFF0 */
-void fn_1_3EFF0(void (*arg1)(struct Obj3C30 *), u8 arg2) {
+void fn_1_3EFF0(void (*arg1)(RaceState *), u8 arg2) {
     lbl_1_bss_25E74 = arg1;
     lbl_1_bss_3C10 = arg2;
     lbl_1_bss_3C11 = 1;
@@ -9160,7 +9063,7 @@ void fn_1_3EFF0(void (*arg1)(struct Obj3C30 *), u8 arg2) {
 /* fzgx:end fn_1_3EFF0 */
 
 /* fzgx:begin fn_1_3F02C */
-void fn_1_3F02C(void (*arg1)(Obj3C30 *gs)) {
+void fn_1_3F02C(void (*arg1)(RaceState *gs)) {
     lbl_1_bss_26C64 = arg1;
 }
 /* fzgx:end fn_1_3F02C */
@@ -9378,7 +9281,6 @@ s32 fn_1_3F440(u8 index) {
 
 /* fzgx:begin fn_1_3F4B8 */
 /* fn_1_3F4B8: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 
 void fn_1_3F4B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5)
 {
@@ -9751,7 +9653,7 @@ void fn_1_3FCD4(u32 mask) {
 /* fzgx:begin fn_1_3FCF8 */
 u32 fn_1_3FCF8(void) {
     u32 v0;
-    Obj3C30 *p;
+    RaceState *p;
     u32 v1;
     u32 t0;
     lbl_1_bss_3C30.unk_1480[0] = 0;
@@ -9782,7 +9684,7 @@ u32 fn_1_3FCF8(void) {
         p->unk_D4[5].unk_83 = 0;
         p->unk_D4[5].rank = 0;
         p->unk_D4[5].unk_4 = 0;
-        p = (Obj3C30 *)((u8 *)p + 6 * sizeof(GamePlayer));
+        p = (RaceState *)((u8 *)p + 6 * sizeof(GamePlayer));
     }
     v1 = 0x80000000;
     t0 = fn_800075AC(v1, 8192, 1);
@@ -9792,9 +9694,9 @@ u32 fn_1_3FCF8(void) {
 /* fzgx:end fn_1_3FCF8 */
 
 /* fzgx:begin fn_1_3FDA8 */
-void fn_1_3FDA8(u32 arg0, u32 arg1) {
+void fn_1_3FDA8(uintptr_t arg0, uintptr_t arg1) {
     s32 condition;
-    u32 value;
+    uintptr_t value;
 
     if (lbl_1_bss_5138.tickets != 0) {
         lbl_1_bss_5138.page = 0;
@@ -9853,8 +9755,8 @@ done:
 
 /* fzgx:begin fn_1_3FF90 */
 void fn_1_3FF90(void) {
-    u32 bss_25b88;
-    u32 bss_25ca4;
+    uintptr_t bss_25b88;
+    uintptr_t bss_25ca4;
     int flag;
 
     bss_25ca4 = lbl_1_bss_25CA4;
@@ -10341,7 +10243,7 @@ void fn_1_40D44(void) {
         arg = state;
     }
 
-    ARQPostRequest(lbl_1_bss_38218, 0, 0, 1, (u32)arg, result,
+    ARQPostRequest(lbl_1_bss_38218, 0, 0, 1, (uintptr_t)arg, result,
                 lbl_1_bss_26C34, 0);
 
     lbl_1_bss_3820C = lbl_1_bss_3820C + 1;

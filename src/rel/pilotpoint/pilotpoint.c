@@ -18,6 +18,10 @@
 #include "msl/stdio.h"
 #include "scene_id.h"
 #include "types.h"
+#include "game/render_view.h"
+#include "rel/main_rel/task_types.h"
+#include "game/memcard_request.h"
+#include "game/race_state.h"
 #include "rel/main_rel/heap.h"
 #include "game/main_rel/parts.h"
 #include "rel/main_rel/part_display.h"
@@ -73,11 +77,11 @@ extern void fn_1_A514C(s32);
 
 
 extern u32 light_calc_buf_size(u32, u32, u32);
-extern void light_init_buf(u32);
-extern void fn_1_3CF0(u32, u32);
-extern u32 fn_1_435C(u32);
-extern u32 fn_1_407C(u32);
-extern u32 timer_set_flag_da6(u32);
+extern void light_init_buf(uintptr_t);
+extern void fn_1_3CF0(uintptr_t, u32);
+extern uintptr_t fn_1_435C(uintptr_t);
+extern u32 fn_1_407C(uintptr_t);
+extern u32 timer_set_flag_da6(uintptr_t);
 extern void fn_1_41A8(void);
 extern s32 fn_1_3F8C(const char *, void (*)(void *), void *, u32);
 extern void LightMain(void *);
@@ -94,7 +98,7 @@ extern void fn_1_A8F78(void);
 extern u32 sound_scene_begin(void);
 extern void sound_scene_end(void);
 extern u32 sound_bgm_play(void *, u32);
-extern void fn_1_3EF14(void *);
+extern void fn_1_3EF14(RaceState *);
 extern u32 fn_1_12F1E8(u32);
 extern void fn_1_133DBC(void *);
 extern u32 fn_1_134AD4(void);
@@ -211,7 +215,6 @@ extern s16 fn_1_12CCB0(s16, s16);
 extern u16 fn_1_A5D88(void);
 extern u32 game_b_strtable_find(void *, const char *);
 extern MachineRecord *fn_1_36AD0(void);
-extern void fn_1_12BF7C(void *, s16, u32, u32);
 extern void fn_1_8F198(fn_14_2C80_Elem *, s32, u32, u32);
 extern void RobExec(void *);
 extern void fn_1_933D8(fn_14_2C80_Elem *, void *, u16);
@@ -238,11 +241,10 @@ typedef struct PPRect {
 extern void fn_1_14E9E4(int, PPMachineInfo *);
 extern char *fn_1_14EA74(s16, char *, s16);
 extern s16 fn_1_14F344(s16);
-extern void fn_1_8D3F8(void *, FontDrawPacket *, void *, s16 *);
 extern u16 fn_1_A5DB0(void);
 
 
-extern void fn_1_13EF64(s16, s16, s32, void *, u32, fn_14_1090_Color *, s32, f32);
+extern void fn_1_13EF64(s16, s16, s32, void *, u32, fn_14_1090_Color *, intptr_t, f32);
 extern char *fn_1_13F72C(f32, s16, char *);
 extern void *fn_1_14F6F8(s16, s16, s16, MachineParameterRecord *);
 extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
@@ -255,7 +257,6 @@ extern void fn_1_8F494(fn_14_2C80_Elem *);
 extern s16 fn_1_12CB04(s16);
 extern void fn_1_426C(s32);
 extern void fn_1_14DC68(void *, s16);
-extern void fn_1_12C000(void *, s16);
 
 /* one ticket reward: kind -1 ends the list; 0 machine part, 1 character, 2-4 parts, 5 BGM, 6 tickets */
 typedef struct PPReward {
@@ -520,10 +521,10 @@ s32 lbl_14_bss_4 = 0;
 s32 lbl_14_bss_8 = 0;
 s32 lbl_14_bss_C = 0;
 s32 lbl_14_bss_10 = 0;
-u32 lbl_14_bss_14 = 0;
+uintptr_t lbl_14_bss_14 = 0;
 void *lbl_14_bss_18 = NULL;
-u32 lbl_14_bss_1C;
-u32 lbl_14_bss_20;
+uintptr_t lbl_14_bss_1C;
+uintptr_t lbl_14_bss_20;
 s32 lbl_14_bss_24;
 s32 lbl_14_bss_28;
 s32 lbl_14_bss_2C;
@@ -556,12 +557,12 @@ s16 lbl_14_bss_166;
 MachineRecord lbl_14_bss_180 __attribute__((aligned(32)));
 void *lbl_14_bss_8340; /* struct PilotPoint records */
 struct PilotPoint *lbl_14_bss_8344;
-void *lbl_14_bss_8348;
-void *lbl_14_bss_834C;
+RenderView *lbl_14_bss_8348;
+RenderView *lbl_14_bss_834C;
 fn_14_2C80_Rec *lbl_14_bss_8350;
 fn_14_2C80_Elem lbl_14_bss_8354[3];
-u8 lbl_14_bss_91F4[0x64];
-u8 lbl_14_bss_9258[0x64];
+RenderView lbl_14_bss_91F4[1];
+RenderView lbl_14_bss_9258[1];
 s32 lbl_14_bss_92BC;
 s32 lbl_14_bss_92C0;
 PPCamera lbl_14_bss_92C4;
@@ -573,19 +574,19 @@ PPReward lbl_14_bss_92FC[54];
 /* fzgx:begin _prolog */
 /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
 void _prolog(void) {
-    u32 buffer[1328];
+    RaceState race;
 
     lbl_1_bss_7167C = fn_14_220;
     lbl_1_bss_71680 = fn_14_268;
     lbl_1_bss_71684 = fn_14_2A0;
 
-    lbl_14_bss_14 = (u32)fn_1_45D0(__OSCurrHeap, light_calc_buf_size(0x20, 0x20, 0x40), "pilotpoint.c", 787);
+    lbl_14_bss_14 = (uintptr_t)fn_1_45D0(__OSCurrHeap, light_calc_buf_size(0x20, 0x20, 0x40), "pilotpoint.c", 787);
     light_init_buf(lbl_14_bss_14);
 
-    lbl_14_bss_1C = (u32)fn_1_45D0(__OSCurrHeap, 0x173C, "pilotpoint.c", 788);
+    lbl_14_bss_1C = (uintptr_t)fn_1_45D0(__OSCurrHeap, TASK_MANAGER_SIZE(0x80), "pilotpoint.c", 788);
     fn_1_3CF0(lbl_14_bss_1C, 0x80);
 
-    lbl_14_bss_20 = (u32)fn_1_45D0(__OSCurrHeap, 0x173C, "pilotpoint.c", 789);
+    lbl_14_bss_20 = (uintptr_t)fn_1_45D0(__OSCurrHeap, TASK_MANAGER_SIZE(0x80), "pilotpoint.c", 789);
     fn_1_3CF0(lbl_14_bss_20, 0x80);
 
     fn_1_435C(lbl_14_bss_20);
@@ -605,7 +606,7 @@ void _prolog(void) {
 
     sound_bgm_play(lbl_1_bss_6EAD0->bgm, 0x1F);
     fn_14_DC2C();
-    fn_1_3EF14(buffer);
+    fn_1_3EF14(&race);
 }
 /* fzgx:end _prolog */
 
@@ -851,8 +852,8 @@ typedef struct fn_14_904_Player {
 
 /* fzgx:begin fn_14_904 */
 void fn_14_904(void) {
-    struct { u8 a[5304]; } race;
-    fn_14_904_Player *player;
+    RaceState race;
+    GamePlayer *player;
     s32 rank;
     fn_14_1090_Score *score;
     s32 i;
@@ -873,13 +874,13 @@ void fn_14_904(void) {
         score->prev = 0;
     }
     fn_1_3EF14(&race);
-    player = (fn_14_904_Player *)(race.a + fn_14_DC2C() * 160 + 212);
+    player = &race.unk_D4[fn_14_DC2C()];
     lbl_14_data_2C20[0].cur = player->unk_84 / 10 * 10;
     lbl_14_data_2C20[1].cur = player->unk_86 / 10 * 10;
     lbl_14_data_2C20[2].cur = player->unk_88 / 10 * 10;
-    if (race.a[5] == 2) {
+    if (race.unk_5 == 2) {
         rank = fn_1_155F8C() + 1;
-        if (rank == 0 || (*(u32 *)race.a & 0x1000) == 0) {
+        if (rank == 0 || (race.unk_0 & 0x1000) == 0) {
             lbl_14_data_2C20[3].cur = 0;
         } else if (rank == 1) {
             lbl_14_data_2C20[3].cur = 5000;
@@ -904,17 +905,17 @@ void fn_14_904(void) {
     lbl_14_data_2C20[5].cur = player->unk_8E / 10 * 10;
     lbl_14_data_2C20[6].cur = player->unk_98 / 10 * 10;
     if (lbl_14_bss_3C != 0) {
-        lbl_14_data_2C20[7].cur = player->unk_90 / 10 * 10;
+        lbl_14_data_2C20[7].cur = (s32)player->unk_90 / 10 * 10;
     } else {
         lbl_14_data_2C20[7].cur = 0;
     }
     if (lbl_14_bss_38 != 0) {
-        lbl_14_data_2C20[8].cur = player->unk_94 / 10 * 10;
+        lbl_14_data_2C20[8].cur = (s32)player->unk_94 / 10 * 10;
     } else {
         lbl_14_data_2C20[8].cur = 0;
     }
-    if (race.a[5] == 2) {
-        if (fn_1_F1B84() == 1 && player->unk_0E != 254) {
+    if (race.unk_5 == 2) {
+        if (fn_1_F1B84() == 1 && player->unk_E[0] != 254) {
             lbl_14_data_2C20[9].cur = 50000;
         } else {
             lbl_14_data_2C20[9].cur = 0;
@@ -923,7 +924,7 @@ void fn_14_904(void) {
         lbl_14_data_2C20[9].cur = 0;
     }
     lbl_14_data_2C20[10].cur = player->unk_9C / 10 * 10;
-    if (race.a[5] == 2 && fn_1_F1B84() == 0 && fn_1_F1B94() == 1) {
+    if (race.unk_5 == 2 && fn_1_F1B84() == 0 && fn_1_F1B94() == 1) {
         if (lbl_1_bss_8B3A0.unk_9C == 3) {
             lbl_14_data_2C20[10].cur += 3000;
         } else if (lbl_1_bss_8B3A0.unk_9C == 2) {
@@ -1663,8 +1664,8 @@ void fn_14_2C80(void) {
     mask = lbl_14_data_2F30;
     lbl_14_bss_8340 = fn_1_4630(__OSCurrHeap, lbl_14_bss_164 * 0xA20, "pilotpoint.c", 0x888);
     lbl_14_bss_8344 = fn_1_4630(__OSCurrHeap, lbl_14_bss_164 * 0xA20, "pilotpoint.c", 0x889);
-    lbl_14_bss_8348 = fn_1_4630(__OSCurrHeap, lbl_14_bss_160 * 0x12C, "pilotpoint.c", 0x88A);
-    lbl_14_bss_834C = fn_1_4630(__OSCurrHeap, lbl_14_bss_162 * 0x64, "pilotpoint.c", 0x88B);
+    lbl_14_bss_8348 = fn_1_4630(__OSCurrHeap, lbl_14_bss_160 * (3 * sizeof(RenderView)), "pilotpoint.c", 0x88A);
+    lbl_14_bss_834C = fn_1_4630(__OSCurrHeap, lbl_14_bss_162 * sizeof(RenderView), "pilotpoint.c", 0x88B);
     lbl_14_bss_8350 = fn_1_4630(__OSCurrHeap, lbl_14_bss_162 * 0xEA0, "pilotpoint.c", 0x88D);
 
     word = lbl_14_data_2F38;
@@ -2716,7 +2717,7 @@ void fn_14_6044(s16 arg0, s16 arg1) {
             if (fn_1_14F344(lbl_14_bss_110.unk_8[i].unk_0) == 1) {
                 spr.y += 7.0f;
             }
-            fn_1_8D3F8((u8 *)lbl_14_bss_8348 + cnt0 * 100, &spr, fn_14_3AE8, &cnt0);
+            fn_1_8D3F8(&lbl_14_bss_8348[cnt0], &spr, (RenderViewCallback)fn_14_3AE8, &cnt0);
             spr.y = savedY;
             cnt0++;
         }
@@ -2724,7 +2725,7 @@ void fn_14_6044(s16 arg0, s16 arg1) {
             spr.x = arg0 + 0x221;
             spr.flags |= 0x4000000;
             spr.vertex_callback = (void (*)(const FontDrawPacket *, FontVertex *))fn_14_600C;
-            fn_1_8D3F8((u8 *)lbl_14_bss_834C + cnt1 * 100, &spr, fn_14_3DF0, &cnt1);
+            fn_1_8D3F8(&lbl_14_bss_834C[cnt1], &spr, (RenderViewCallback)fn_14_3DF0, &cnt1);
             cnt1++;
         }
         if (i == lbl_14_bss_110.unk_4) {
@@ -2822,7 +2823,7 @@ void fn_14_6494(void) {
     s.scale_y = 0.75f;
     s.scale_x = 0.75f;
     s.vertex_callback = (void (*)(const FontDrawPacket *, FontVertex *))fn_14_645C;
-    fn_1_8D3F8(lbl_14_bss_9258, &s, fn_14_4460, 0);
+    fn_1_8D3F8(lbl_14_bss_9258, &s, (RenderViewCallback)fn_14_4460, NULL);
 
     {
     GXColor magenta = {0xFF, 0x00, 0xFF, 0xFF};
@@ -3192,7 +3193,7 @@ static void draw_card(void) {
     s.y = 332.0f;
     s.z = 40.0f;
     s.flags = 10;
-    fn_1_8D3F8(lbl_14_bss_91F4, &s, fn_14_4008, 0);
+    fn_1_8D3F8(lbl_14_bss_91F4, &s, (RenderViewCallback)fn_14_4008, NULL);
 
     {
     static const GXColor pink = {0xFF, 0x00, 0xFF, 0xFF};
@@ -4024,18 +4025,10 @@ extern u8 fn_1_B7C00(void);
 extern s32 fn_1_B7C6C(u32);
 extern void sync_game_progress_save(void);
 extern u32 fn_1_B7CE4(u32, void *);
-extern u32 fn_1_AA6D8(u32, u32, void *);
+extern u32 fn_1_AA6D8(u32, u32, MemcardRequest *);
 extern s32 fn_1_B7CD4(void);
 void fn_14_A3DC(void);
 
-typedef struct PPMemcardCfg {
-    u8 enabled;
-    u8 pad[3];
-    u32 fn;
-    void *state_ptr;
-    void *table;
-    u8 pad_10[0x14];
-} PPMemcardCfg;
 
 void fn_14_A1F4(void) {
     fn_1_48140(151);
@@ -4059,7 +4052,7 @@ void fn_14_A244(void) {
 
 /* fzgx:begin fn_14_A2A4 */
 void fn_14_A2A4(void) {
-    PPMemcardCfg cfg;
+    MemcardRequest cfg;
     u8 state[64];
 
     fn_1_133DBC(0);
@@ -4074,10 +4067,10 @@ void fn_14_A2A4(void) {
         if (fn_1_B7C6C(1) == 0 && lbl_14_bss_9454 == 0) {
             sync_game_progress_save();
             fn_1_B7CE4(1, state);
-            cfg.enabled = 1;
-            cfg.state_ptr = state;
-            cfg.table = &lbl_1_bss_718E0;
-            cfg.fn = 0xA004;
+            cfg.file = 1;
+            cfg.comment = (char *)state;
+            cfg.buffer = &lbl_1_bss_718E0;
+            cfg.flags = 0xA004;
             fn_1_AA6D8(0, 1, &cfg);
             lbl_14_bss_9454 = 1;
             return;
@@ -5230,22 +5223,16 @@ void fn_14_DC28(void) {
 /* fzgx:end fn_14_DC28 */
 
 /* fzgx:begin fn_14_DC2C */
-typedef struct LocalData {
-    u8 data[0x1471];
-    u8 field_1479;
-    u8 field_147a;
-    u8 tail[0x38];
-} LocalData;
 
 u8 fn_14_DC2C(void) {
-    LocalData local;
+    RaceState local;
     u32 result;
 
     fn_1_3EF14(&local);
-    if (local.field_147a != 0) {
+    if (local.unk_1472 != 0) {
         result = 0;
     } else {
-        result = local.field_1479;
+        result = local.unk_1471;
     }
     return result;
 }

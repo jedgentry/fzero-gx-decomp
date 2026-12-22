@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/main_rel/bitmap_api.h"
+#include "rel/main_rel/bitmap_resource.h"
 #include "dolphin/gx/GXFunc.h"
 #include "dol/gxutil.h"
 #include "dolphin/os/OSCache.h"
@@ -23,7 +24,7 @@ typedef struct ARQRequest {
     ARQCallback callback;
 } ARQRequest;
 
-extern void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length,
+extern void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, uintptr_t source, uintptr_t dest, u32 length,
                            ARQCallback callback);
 extern BOOL DVDCancelAsync(DVDCommandBlock *block, DVDCBCallback callback);
 /* A file opened through the DOL file layer: kind 0 is a DVD file, kind 1 is resident. */
@@ -34,9 +35,9 @@ typedef struct LoadFile {
 } LoadFile;
 
 extern s32 fn_80006C2C(s32 entry, LoadFile *file);
-extern s32 fn_80006CE4(LoadFile *file);
-extern s32 fn_80006D1C(LoadFile *file, void *addr, s32 length, u32 offset);
-extern s32 fn_80006DAC(LoadFile *file, void *addr, s32 length, u32 offset, DVDCallback callback, void *done, s32 prio);
+extern intptr_t fn_80006CE4(LoadFile *file);
+extern intptr_t fn_80006D1C(LoadFile *file, void *addr, intptr_t length, u32 offset);
+extern intptr_t fn_80006DAC(LoadFile *file, void *addr, s32 length, u32 offset, DVDCallback callback, void *done, s32 prio);
 extern u32 fn_80006DE8(LoadFile *file);
 extern void *fn_80006DFC(LoadFile *file);
 extern void fn_80006FE0(char *buf, u32 size);
@@ -83,11 +84,6 @@ extern void fn_1_4F724(void);
 
 /* bitmap sets: per set, ten (bitmap, image) pairs ended by -1 */
 extern s32 lbl_1_data_67F0[];
-extern struct {
-    s32 id;
-    u32 unk_4;
-    u32 unk_8;
-} lbl_1_data_6CA0[3];
 
 /* An ARAM slot. flags: 0x80000000 being loaded, 0x40000000 file, 0x10000000 locked, 0x08000000 unnamed,
  * 0x04000000 archive. */
@@ -101,8 +97,8 @@ typedef struct LoadSlot {
 /* A queued load command */
 typedef struct LoadCommand {
     u32 type;
-    s32 arg0;
-    u32 arg1;
+    intptr_t arg0;
+    uintptr_t arg1;
 } LoadCommand;
 
 /* The file being streamed into ARAM */
@@ -234,7 +230,7 @@ void fn_1_451E4(void) {
         if (lbl_1_bss_384C8 > 0) {
             break;
         }
-        ((void (*)(u32))cmd->arg0)(cmd->arg1);
+        ((void (*)(uintptr_t))cmd->arg0)(cmd->arg1);
         lbl_1_bss_384C4 = fn_1_45E84(lbl_1_bss_384C4);
         break;
     /* commands 1-6 open a file; they share the loader below and differ only in kind */
@@ -288,7 +284,7 @@ void fn_1_451E4(void) {
         file = lbl_1_bss_3DD2C + HALF * (lbl_1_bss_3DD34.index & 1);
         block = (LoadSlot *)(lbl_1_bss_3DD34.slot->addr + lbl_1_bss_3DD34.index * HALF);
         lbl_1_bss_384CC = 1;
-        ARQPostRequest(&lbl_1_bss_3DD94, 0, 0, 1, (u32)file, (u32)block, lbl_1_bss_3DD34.chunk, fn_1_451D4);
+        ARQPostRequest(&lbl_1_bss_3DD94, 0, 0, 1, (uintptr_t)file, (uintptr_t)block, lbl_1_bss_3DD34.chunk, fn_1_451D4);
         lbl_1_bss_3DD34.index++;
         lbl_1_bss_3DD34.remaining -= lbl_1_bss_3DD34.chunk;
         if (lbl_1_bss_3DD34.remaining == 0) {
@@ -384,8 +380,8 @@ int fn_1_45730(const char *name, LoadHandle *handle) {
     return fn_80006C2C(status, &handle->file);
 }
 
-s32 fn_1_45850(LoadHandle *handle) {
-    s32 result;
+intptr_t fn_1_45850(LoadHandle *handle) {
+    intptr_t result;
 
     switch (handle->kind) {
     case 1:
@@ -403,14 +399,14 @@ void fn_1_45890(u32 request) {
     lbl_1_bss_384D0 = 0;
 }
 
-s32 fn_1_458A0(LoadHandle *handle, void *addr, s32 length, u32 offset) {
+intptr_t fn_1_458A0(LoadHandle *handle, void *addr, s32 length, u32 offset) {
     ARQRequest req;
 
     switch (handle->kind) {
     case 1:
         lbl_1_bss_384D0 = 1;
         DCInvalidateRange(addr, length);
-        ARQPostRequest(&req, 0, 1, 1, handle->slot.addr + offset, (u32)addr, length, fn_1_45890);
+        ARQPostRequest(&req, 0, 1, 1, handle->slot.addr + offset, (uintptr_t)addr, length, fn_1_45890);
         while (fn_1_45AD4() != 0) {
             reset_exec();
         }
@@ -420,7 +416,7 @@ s32 fn_1_458A0(LoadHandle *handle, void *addr, s32 length, u32 offset) {
     }
 }
 
-u32 fn_1_45964(LoadHandle *handle, void *addr, s32 length, u32 offset, LoadCallback callback) {
+uintptr_t fn_1_45964(LoadHandle *handle, void *addr, s32 length, u32 offset, LoadCallback callback) {
     u32 i;
     u32 indexBytes;
     u8 n;
@@ -441,7 +437,7 @@ u32 fn_1_45964(LoadHandle *handle, void *addr, s32 length, u32 offset, LoadCallb
     case 1:
         size = length;
         DCInvalidateRange(addr, size);
-        ARQPostRequest(req, 0, 1, 1, handle->slot.addr + off, (u32)addr, size, fn_1_45A58);
+        ARQPostRequest(req, 0, 1, 1, handle->slot.addr + off, (uintptr_t)addr, size, fn_1_45A58);
         return 1;
     default:
         return fn_80006DAC(&handle->file, addr, length, off, (DVDCallback)fn_1_45A58, fn_1_45A58, 0);
@@ -618,7 +614,7 @@ s32 fn_1_45E98(const char *name, LoadSlot **out) {
             }
             lbl_1_bss_384D0 = 1;
             DCInvalidateRange(lbl_1_bss_3DD2C, e->size);
-            ARQPostRequest(&arq, 0, 1, 1, e->addr, (u32)lbl_1_bss_3DD2C, e->size, fn_1_45890);
+            ARQPostRequest(&arq, 0, 1, 1, e->addr, (uintptr_t)lbl_1_bss_3DD2C, e->size, fn_1_45890);
             while (fn_1_45AD4()) {
                 reset_exec();
             }
@@ -680,7 +676,7 @@ int fn_1_46144(LoadSlot *archive, s32 locked, s32 named) {
     }
     lbl_1_bss_384D0 = 1;
     DCInvalidateRange(lbl_1_bss_3DD2C, 0x20);
-    ARQPostRequest(&request, 0, 1, 1, aram, (u32)lbl_1_bss_3DD2C, 0x20, fn_1_45890);
+    ARQPostRequest(&request, 0, 1, 1, aram, (uintptr_t)lbl_1_bss_3DD2C, 0x20, fn_1_45890);
     while (fn_1_45AD4()) {
         reset_exec();
     }
@@ -690,7 +686,7 @@ int fn_1_46144(LoadSlot *archive, s32 locked, s32 named) {
     archive->size = size + offset;
     lbl_1_bss_384D0 = 1;
     DCInvalidateRange(lbl_1_bss_3DD2C + offset, size);
-    ARQPostRequest(&request, 0, 1, 1, aram + offset, (u32)(lbl_1_bss_3DD2C + offset), size, fn_1_45890);
+    ARQPostRequest(&request, 0, 1, 1, aram + offset, (uintptr_t)(lbl_1_bss_3DD2C + offset), size, fn_1_45890);
     while (fn_1_45AD4()) {
         reset_exec();
     }
@@ -914,7 +910,8 @@ u32 fn_1_46A8C(u32 value) {
     return current;
 }
 
-u32 fn_1_46B44(u32 arg0, u32 arg1) {
+/* Queues a call of arg0 with the argument arg1, once the loads before it are done. */
+u32 fn_1_46B44(uintptr_t arg0, uintptr_t arg1) {
     u32 index;
     s32 next;
     LoadCommand *cmd;
@@ -937,7 +934,7 @@ u32 fn_1_46B44(u32 arg0, u32 arg1) {
     return current;
 }
 
-u32 fn_1_46BA0(u32 arg0, u32 arg1) {
+u32 fn_1_46BA0(uintptr_t arg0, u32 arg1) {
     u32 index;
     s32 next;
     LoadCommand *cmd;
@@ -1231,9 +1228,9 @@ void fn_1_47330(Pos *pos, f32 width, f32 height) {
 void fn_1_479B0(void) {
     fn_1_47EE4(0);
     fn_1_485C8(0);
-    lbl_1_data_6CA0[0].id = -1;
-    lbl_1_data_6CA0[1].id = -1;
-    lbl_1_data_6CA0[2].id = -1;
+    lbl_1_data_6CA0[0].heap = -1;
+    lbl_1_data_6CA0[1].heap = -1;
+    lbl_1_data_6CA0[2].heap = -1;
 }
 
 void fn_1_479F0(s16 index) {
