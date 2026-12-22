@@ -147,7 +147,7 @@ SfdMpvFrame *SFMPVF_HoldFrm(SfdHandle *handle, int *sole_frame) {
     return selected;
 }
 
-int SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, int value, int scale); /* SFTIM_IsGetFrmTimeTunit */
+s32 SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, s32 value, s32 scale); /* SFTIM_IsGetFrmTimeTunit */
 
 int SFMPVF_IsNextFrmReady(SfdHandle *handle) {
     SfdMpvFrame *second;

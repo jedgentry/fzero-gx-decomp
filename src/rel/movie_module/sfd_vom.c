@@ -7,8 +7,8 @@ typedef struct SfdFrameTime SfdFrameTime;
 
 extern int SFBUF_VfrmAddRead(SfdHandle *handle, int buffer, int amount);            /* SFBUF_VfrmAddRead */
 extern int SFBUF_VfrmGetRead(SfdHandle *handle, int buffer, SfdFrameTime **frame); /* SFBUF_VfrmGetRead */
-extern int SFTIM_IsVideoTerm(SfdHandle *handle);                                   /* SFTIM_IsVideoTerm */
-extern int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame);        /* SFTIM_IsGetFrmTime */
+extern s32 SFTIM_IsVideoTerm(SfdHandle *handle);                                   /* SFTIM_IsVideoTerm */
+extern s32 SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame);        /* SFTIM_IsGetFrmTime */
 
 int SFVOM_Init(SfdHandle *handle);
 int SFVOM_Finish(SfdHandle *handle);

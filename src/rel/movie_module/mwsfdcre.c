@@ -114,7 +114,7 @@ extern int mwSfdExecSvrHndl(MwsPlayer *player);
 extern void mwSfdStartFname(MwsPlayer *player, const char *filename);
 extern void mwSfdStop(MwsPlayer *player);
 extern int mwSfdGetStat(MwsPlayer *player);
-extern void mwSfdGetTime(MwsPlayer *player, int *value, int *scale);
+extern void mwSfdGetTime(MwsPlayer *player, s32 *value, s32 *scale);
 extern void mwSfdSetOutVol(MwsPlayer *player, int volume);
 extern int mwSfdGetOutVol(MwsPlayer *player);
 extern void mwSfdSetOutPan(MwsPlayer *player, int channel, int pan);

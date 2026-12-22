@@ -41,7 +41,7 @@ extern int SFD_GetPlaybackSettings(SfdHandle *sfd, SfdHdrInf *inf);             
 extern int SFD_GetCond(SfdHandle *sfd, int condition, int *value);   /* SFD_GetCond */
 extern int SFD_SetCond(SfdHandle *sfd, int condition, int value);    /* SFD_SetCond */
 extern int SFD_GetHnStat(SfdHandle *sfd);                              /* SFD_GetHnStat */
-extern int SFD_GetTime(SfdHandle *sfd, int *value, int *scale);      /* SFD_GetTime */
+extern s32 SFD_GetTime(SfdHandle *sfd, s32 *value, s32 *scale);      /* SFD_GetTime */
 extern int fn_12_2A55C(SfdHandle *sfd, int *count);                  /* SFD_GetNumDecPool */
 extern int SFD_SetVideoCh(SfdHandle *sfd, int channel);                 /* SFD_SetVideoCh */
 extern int SFD_SetAudioCh(SfdHandle *sfd, int channel);                 /* SFD_SetAudioCh */
@@ -263,7 +263,7 @@ int mwPlyGetNumTotalDec(MwsPlayer *player) {
     return inf.decoded;
 }
 
-void mwSfdGetTime(MwsPlayer *player, int *value, int *scale) {
+void mwSfdGetTime(MwsPlayer *player, s32 *value, s32 *scale) {
     if (MWSFD_IsEnableHndl(player) == 0) {
         MWSFSVM_Error("E1122603 mwSfdGetTime; handle is invalid.");
         *value = 0;
