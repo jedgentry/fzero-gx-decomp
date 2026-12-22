@@ -410,7 +410,6 @@ void fn_8006AE90(PadStatus *arg0, PadStatus *arg1, LGCalib *arg2) {
 }
 
 void fn_8006AF94(void) {
-    s32 off;
     u8 *base;
     s32 i;
     Fn8006B048Entry *entry;
@@ -435,7 +434,6 @@ void fn_8006AF94(void) {
             }
         }
         i++;
-        off += 0x1248;
     } while (i < 4);
 }
 
