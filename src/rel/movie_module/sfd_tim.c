@@ -211,12 +211,15 @@ static s32 sftim_IsFrameClockOn(SfdHandle *handle) {
 }
 
 static s32 sftim_CallTimeFn(SfdHandle *handle, s32 *value, s32 *scale) {
+    SfdTimerState *timer = &handle->timer_state;
     SfdTimeSourceFn get_time;
     int token;
+    s32 source;
     s32 result;
 
     sflib_Unlock(&token);
-    get_time = handle->timer_state.time_sources[SFSET_GetCond(handle, 15)];
+    source = SFSET_GetCond(handle, 15);
+    get_time = timer->time_sources[source];
     if (get_time == 0) {
         get_time = sftim_GetTimeNone;
     }
@@ -363,12 +366,17 @@ s32 SFTIM_GetTimeSub(SfdHandle *handle, s32 *value, s32 *scale) {
 }
 
 s32 SFTIM_GetTime(SfdHandle *handle, s32 *value, s32 *scale) {
-    if (handle->timer_state.current_time_value == -5) {
-        return sftim_CallTimeFn(handle, value, scale);
+    SfdTimerState *timer = &handle->timer_state;
+    s32 result;
+
+    if (timer->current_time_value == -5) {
+        result = sftim_CallTimeFn(handle, value, scale);
+    } else {
+        *value = timer->current_time_value;
+        *scale = timer->current_time_scale;
+        result = 0;
     }
-    *value = handle->timer_state.current_time_value;
-    *scale = handle->timer_state.current_time_scale;
-    return 0;
+    return result;
 }
 
 s32 sftim_GetTimeNone(SfdHandle *handle, s32 *value, s32 *scale) {
@@ -570,9 +578,6 @@ s32 SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
     return SFTIM_IsGetFrmTimeTunit(handle, frame_time->value, frame_time->scale);
 }
 
-/* COMPILER STAND-IN, not original code (C75): dont_inline keeps this function out of line, as in retail. As written
- * it is small enough for automatic inlining. */
-#pragma dont_inline on
 s32 SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, s32 value, s32 scale) {
     s32 ready;
 
@@ -583,41 +588,30 @@ s32 SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, s32 value, s32 scale) {
     return ready;
 }
 
-#pragma dont_inline reset
-
-static s32 sftim_IsNtscFilm(SfdHandle *handle) {
-    s32 special_timing = 0;
-
-    if (lbl_12_bss_7C64.timer_work.source == 59940 && handle->playback_settings.frame_rate_code <= 2 &&
-        handle->timer_state.speed == 1000) {
-        special_timing = 1;
-    }
-    return special_timing != 0;
-}
-
-static float sftim_ToFloat(s32 value);
+static s32 sftim_IsNtscFilm(SfdHandle *handle);
+static void sftim_JudgeFrmTime(SfdHandle *handle, float target_time, float current_time, s32 *ready);
 
 void sftim_IsGetFrmTime(SfdHandle *handle, s32 value, s32 scale, s32 *ready, s32 adjustment) {
     SfdTimerLibraryWork *library;
+    SfdTimerState *timer = &handle->timer_state;
     s32 clock_value;
     s32 clock_scale;
     s32 frame_clock;
+    s32 clock_rate;
     float target_time;
-    float tolerance;
     float current_time;
-    s32 repeat_count;
 
     library = &lbl_12_bss_7C64.timer_work;
     SFTIM_GetTime(handle, &clock_value, &clock_scale);
     if (clock_scale == 1) {
         if (clock_value == -2) {
             *ready = 1;
-        } else if (handle->timer_state.frame_clock < 0) {
-            handle->timer_state.frame_clock = 0;
+        } else if (timer->frame_clock < 0) {
+            timer->frame_clock = 0;
             *ready = 1;
         } else {
-            frame_clock = handle->timer_state.frame_clock;
-            if (UTY_CmpTime(value, scale, frame_clock, library->source) != 0) {
+            frame_clock = timer->frame_clock;
+            if (SFD_CmpTime(value, scale, frame_clock, library->source) != 0) {
                 *ready = 1;
             } else {
                 *ready = 0;
@@ -625,33 +619,12 @@ void sftim_IsGetFrmTime(SfdHandle *handle, s32 value, s32 scale, s32 *ready, s32
         }
         return;
     }
-    clock_value += (clock_scale * adjustment) / library->source;
-    target_time = 10000.0f * sftim_ToFloat(value) / sftim_ToFloat(scale);
-    current_time = 10000.0f * sftim_ToFloat(clock_value) / sftim_ToFloat(clock_scale);
+    clock_rate = library->source;
+    clock_value += (clock_scale * adjustment) / clock_rate;
+    target_time = 10000.0f * (float)value / (float)scale;
+    current_time = 10000.0f * (float)clock_value / (float)clock_scale;
     if (handle->conditions_primary[15] != 1) {
-        tolerance = handle->conditions_primary[46];
-        if (current_time + tolerance < target_time) {
-            *ready = 0;
-        } else if (current_time - tolerance >= target_time) {
-            *ready = 1;
-            if (handle->timer_state.last_frame_time != target_time &&
-                handle->timer_state.previous_frame_time != target_time) {
-                handle->timer_state.previous_frame_time = target_time;
-                handle->timer_state.frame_time_repeat_count++;
-            }
-        } else {
-            repeat_count = handle->timer_state.frame_time_repeat_count;
-            if (repeat_count <= sftim_IsNtscFilm(handle)) {
-                *ready = handle->timer_state.previous_frame_ready;
-            } else if (current_time < target_time) {
-                *ready = 0;
-            } else {
-                *ready = 1;
-            }
-            handle->timer_state.frame_time_repeat_count = 0;
-            handle->timer_state.previous_frame_ready = *ready;
-            handle->timer_state.last_frame_time = target_time;
-        }
+        sftim_JudgeFrmTime(handle, target_time, current_time, ready);
     } else if (target_time <= current_time) {
         *ready = 1;
     } else {
@@ -659,8 +632,38 @@ void sftim_IsGetFrmTime(SfdHandle *handle, s32 value, s32 scale, s32 *ready, s32
     }
 }
 
-static float sftim_ToFloat(s32 value) {
-    return (float)value;
+static void sftim_JudgeFrmTime(SfdHandle *handle, float target_time, float current_time, s32 *ready) {
+    SfdTimerState *timer = &handle->timer_state;
+    float tolerance;
+    s32 repeat_count;
+
+    tolerance = handle->conditions_primary[46];
+    if (current_time + tolerance < target_time) {
+        *ready = 0;
+    } else if (current_time - tolerance >= target_time) {
+        *ready = 1;
+        if (timer->last_frame_time != target_time && timer->previous_frame_time != target_time) {
+            timer->previous_frame_time = target_time;
+            timer->frame_time_repeat_count++;
+        }
+    } else {
+        repeat_count = timer->frame_time_repeat_count;
+        if (repeat_count <= (sftim_IsNtscFilm(handle) != 0)) {
+            *ready = timer->previous_frame_ready;
+        } else if (current_time < target_time) {
+            *ready = 0;
+        } else {
+            *ready = 1;
+        }
+        timer->frame_time_repeat_count = 0;
+        timer->previous_frame_ready = *ready;
+        timer->last_frame_time = target_time;
+    }
+}
+
+static s32 sftim_IsNtscFilm(SfdHandle *handle) {
+    return lbl_12_bss_7C64.timer_work.source == 59940 && handle->playback_settings.frame_rate_code <= 2 &&
+           handle->timer_state.speed == 1000;
 }
 
 s32 SFTIM_IsVideoTerm(SfdHandle *handle) {

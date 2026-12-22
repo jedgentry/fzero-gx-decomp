@@ -1542,8 +1542,12 @@ GC/1.3.2: an unused 1028-byte local stops the expansion and leaves no other trac
 deferred inlining the order of caller and callee does not matter. Nothing at the call changes it: an implicit or
 unprototyped declaration, a K&R definition, the call in a `?:` arm, a result variable, `level=`, `all`, `smart`.
 A file whose public functions are expanded in their callers was built with automatic inlining; one small function
-that is still called then had a pragma or was over one of the limits in the original
-(sfd_tim.c SFTIM_IsGetFrmTimeTunit, open).
+that is still called then had a pragma or was over one of the limits in the original. The size limit (512) counts
+the automatic candidates a function calls, so a small function around a large one is kept too
+(sfd_tim.c SFTIM_IsGetFrmTimeTunit).
+
+A constant in `.rodata` ahead of its place comes from a function the linker dropped: sfd_tim.c's int-to-float
+constant precedes 10000.0f because the static function that judges the tolerance converts it first.
 
 ### Two reads that are not merged were two different expressions
 
