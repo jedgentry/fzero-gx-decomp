@@ -3670,8 +3670,8 @@ s32 lbl_7_data_12E68 = -1;
 s32 lbl_7_data_12E6C = -1;
 
 u32 lbl_7_data_12E70 = -1;
-/* heap handle: fn_7_4094, queued through fn_1_46B44, frees the heap and writes -1 here */
-volatile u32 lbl_7_data_12E74 = -1;
+/* Heap handle. volatile: fn_7_4094, queued through fn_1_46B44, frees the heap and writes -1 here (C79). */
+volatile u32 lbl_7_data_12E74 = -1; /* fzgx-allow: S2 see above */
 
 s32 lbl_7_data_12E78 = -1;
 
