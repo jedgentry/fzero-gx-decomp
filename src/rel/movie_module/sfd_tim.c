@@ -570,22 +570,8 @@ int SFTIM_IsGetFrmTime(SfdHandle *handle, const SfdFrameTime *frame_time) {
     return SFTIM_IsGetFrmTimeTunit(handle, frame_time->value, frame_time->scale);
 }
 
-/* WARNING: compiler-diff device, not original code: retail calls this function; without the pragma
- * -inline auto expands it in SFTIM_IsGetFrmTime (18 diff lines). The file does need automatic inlining: retail
- * expands public functions such as SFTIM_GetTime, SFTIM_GetTimeSub and SFTIM_ChkRegularTime in their callers, and
- * with it off nine functions differ. MWCC expands a function automatically when it has at most 30 statements, at
- * most 1024 bytes of locals and no variable arguments (CInline.c of the CC0 MWCC decompilation; the limit on locals
- * confirmed with GC/1.3.2). This function passes all three. Measured, no effect: an implicit or unprototyped
- * declaration at the caller, a K&R definition, the call in a `?:` arm or through a result variable, `-inline
- * level=1..8`, `all`, `smart`. So the original had a pragma here too, or a callee over those limits in a way that
- * left no code; nothing shows which.
- * Also measured 2026-12-15: putting the callee above its caller, `int ready = 0;` in it (18 and 8 lines) change
- * nothing useful. A file boundary between this function and SFTIM_IsGetFrmTime is ruled out by .rodata order: the
- * frame-rate table at E10 (read by SFD_GetFps, after the boundary) lies before the float pool at E80 (read by
- * sftim_IsGetFrmTime, before it), and one object's pool follows its tables. The CC0 MK Deception sfd_tim.c has no
- * pragma here, but its structure differs (a static inline helper with three parameters shared by this entry and by
- * a full second copy in the record entry), so it does not show what this build did. CRI's own ADX source there
- * (lsc.c) does carry `#pragma auto_inline off`, so CRI code did use inline pragmas. */
+/* COMPILER STAND-IN, not original code (C75): dont_inline keeps this function out of line, as in retail. As written
+ * it is small enough for automatic inlining. */
 #pragma dont_inline on
 int SFTIM_IsGetFrmTimeTunit(SfdHandle *handle, int value, int scale) {
     int ready;
@@ -611,63 +597,35 @@ static int sftim_IsNtscFilm(SfdHandle *handle) {
 
 static float sftim_ToFloat(int value);
 
-static inline SfdTimeSourceFn sftim_ReadTimeFn(SfdTimeSourceFn *sources, int index) {
-    return sources[index];
-}
-
-/* WARNING: compiler-diff device, not original code: with opt_common_subs on, and without the one-field
- * carrier callback and the expanded SFTIM_GetTime, the library pointer is in r27 and not in r31 (45 words).
- * A plain call of SFTIM_GetTime with neither gives retail's instructions with only the registers different:
- * one rotation of five registers (retail: library r31, handle, value, scale, ready r27..r30; plain: library r27,
- * the four parameters r28..r31). The pragma with a plain call, and the carrier and the expansion without the
- * pragma, each leave the same 45 words.
- * Measured on the plain form, no effect: the pointer declared last, initialised at its declaration, typed as the
- * whole work area, read through an inline getter, `register`, -O4,p, `-opt nocse`, GC/1.3.2r and GC/2.0.
- * Measured with tools/capture/capture_native.py (GC/1.3.2): CSE creates two named temps < v46 (@376 for
- * current_time_value, @377 for clock_scale), dropping &lbl_12_bss_7C64 from p1deg=29 (Pass 2, r31) to
- * p1deg=27 (< K=29, Pass 1, r27).
- * Measured 2026-12-15, one change at a time on the hand-expanded form: the callback as a plain local
- * `SfdTimeSourceFn callback;` instead of the one-field carrier is 158 lines (with and without the pragma); carrier
- * without the pragma 90; an explicit local for current_time_value 90; the three locals of sftim_CallTimeFn in any
- * of the six orders, with the plain call, 90; the library assignment after the time read, a `timer` local, or a local
- * for `library->source`, 90 to 176. Only pragma, carrier and hand expansion together give 0. */
+/* COMPILER STAND-IN, not original code (C75): with opt_common_subs on, five registers rotate. */
 #pragma opt_common_subs off
 void sftim_IsGetFrmTime(SfdHandle *handle, int value, int scale, int *ready, int adjustment) {
     SfdTimerLibraryWork *library;
     int clock_value;
     int clock_scale;
-    int token;
-    struct {
-        SfdTimeSourceFn value;
-    } callback;
+    int frame_clock;
     float target_time;
     float tolerance;
     float current_time;
     int repeat_count;
 
     library = &lbl_12_bss_7C64.timer_work;
-    if (handle->timer_state.current_time_value == -5) {
-        sflib_Unlock(&token);
-        callback.value = sftim_ReadTimeFn(handle->timer_state.time_sources, SFSET_GetCond(handle, 15));
-        if (callback.value == 0) {
-            callback.value = sftim_GetTimeNone;
-        }
-        callback.value(handle, &clock_value, &clock_scale);
-        sflib_Lock(&token);
-    } else {
-        clock_value = handle->timer_state.current_time_value;
-        clock_scale = handle->timer_state.current_time_scale;
-    }
+    SFTIM_GetTime(handle, &clock_value, &clock_scale);
     if (clock_scale == 1) {
         if (clock_value == -2) {
             *ready = 1;
         } else if (handle->timer_state.frame_clock < 0) {
             handle->timer_state.frame_clock = 0;
             *ready = 1;
-        } else if (UTY_CmpTime(value, scale, handle->timer_state.frame_clock, library->source) != 0) {
-            *ready = 1;
         } else {
-            *ready = 0;
+            /* REVIEW NOTE: frame_clock read into a local as in the CC0 MK Deception sfd_tim.c (same function, later
+             * version); the register colouring depends on it (see the note above the function). */
+            frame_clock = handle->timer_state.frame_clock;
+            if (UTY_CmpTime(value, scale, frame_clock, library->source) != 0) {
+                *ready = 1;
+            } else {
+                *ready = 0;
+            }
         }
         return;
     }
