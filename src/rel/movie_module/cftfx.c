@@ -325,10 +325,7 @@ typedef struct MovieDst {
  * of the GX RGBA8 tile (alpha, red) and the low halves to the second 32 bytes (green, blue). */
 void CFTFX_Ycc420ToRgba8Tile(CFTYcc420Planar *source, MovieDst *destination, u32 *table) {
     s32 width;
-    u32 offset3;
-    u32 a;
     s32 x;
-    u32 b;
     s32 y;
     s32 height;
     s32 row;
@@ -341,11 +338,7 @@ void CFTFX_Ycc420ToRgba8Tile(CFTYcc420Planar *source, MovieDst *destination, u32
     s32 y_step;
     s32 rewind;
     u32 pixels;
-    u32 offset1;
-    u32 offset0;
-    u32 offset2;
-    u32 low_entry;
-    u32 high_entry;
+    u32 packed;
 
     width = destination->width / 4;
     output0 = (u32 *)destination->data;
@@ -362,27 +355,19 @@ void CFTFX_Ycc420ToRgba8Tile(CFTYcc420Planar *source, MovieDst *destination, u32
             for (row = 0; row < 4; row++) {
                 pixels = *(const u32 *)luma;
                 luma += y_step;
-                offset0 = (pixels >> 22) & 0x3FC;
-                offset1 = (pixels >> 14) & 0x3FC;
-                offset3 = (pixels << 2) & 0x3FC;
-                offset2 = (pixels >> 6) & 0x3FC;
-                b = *(const u32 *)((const u8 *)table + offset0);
-                a = *(const u32 *)((const u8 *)table + offset1);
-                b = (b & 0xFFFF0000) | (a >> 16);
-                output0[0] = b;
-                low_entry = *(const u32 *)((const u8 *)table + offset3);
-                high_entry = *(const u32 *)((const u8 *)table + offset2);
-                b = (high_entry & 0xFFFF0000) | (low_entry >> 16);
-                output0[1] = b;
+                packed = table[pixels >> 24] & 0xFFFF0000;
+                packed |= table[(pixels >> 16) & 0xFF] >> 16;
+                output0[0] = packed;
+                packed = table[(pixels >> 8) & 0xFF] & 0xFFFF0000;
+                packed |= table[pixels & 0xFF] >> 16;
+                output0[1] = packed;
                 output0 += 2;
-                a = *(const u32 *)((const u8 *)table + offset0);
-                b = *(const u32 *)((const u8 *)table + offset1);
-                b = (a << 16) | (b & 0xFFFF);
-                output1[0] = b;
-                a = *(const u32 *)((const u8 *)table + offset2);
-                b = *(const u32 *)((const u8 *)table + offset3);
-                b = (a << 16) | (b & 0xFFFF);
-                output1[1] = b;
+                packed = table[pixels >> 24] << 16;
+                packed |= table[(pixels >> 16) & 0xFF] & 0xFFFF;
+                output1[0] = packed;
+                packed = table[(pixels >> 8) & 0xFF] << 16;
+                packed |= table[pixels & 0xFF] & 0xFFFF;
+                output1[1] = packed;
                 output1 += 2;
             }
             output0 += 8;
