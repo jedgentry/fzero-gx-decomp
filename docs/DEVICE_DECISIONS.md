@@ -24,3 +24,5 @@ Why a construct carries a note, or a build flag none, instead of `WARNING: compi
 | C93 (2026-12-21) | THPDec_draw.c's `SkipAppSegment`, a helper that always returns 0, is accepted. The library's fn_80039E48 also always returns 0 and its caller tests it; retail's frame and registers fit a separate scope. It is inferred. |
 | C94 (2026-12-21) | sasnd_ctrl.c is built with `-inline auto,deferred`: four functions hold inlined copies of fn_80064E84 and fn_80064D4C, and plain calls give the same bytes. |
 | C95 (2026-12-21) | sasnd_ctrl.c's `SndSlotKeyOn` is accepted as a static function that MWCC inlines under C94. `split` is numbered above a compiler temporary, which a local of the caller cannot be. The function's exact extent is inferred. |
+| C96 (2026-12-21) | phys.c's shared object loops are accepted: phys_attr_all, phys_init_all and phys_mode13 have two or three callers. phys_attr_type and phys_test_place have one each and are inferred. |
+| C97 (2026-12-21) | sasnd_voice.c is built with `-inline auto,deferred`, as sasnd_ctrl.c (C94): plain calls replace copies of fn_8005DB68, fn_8005FCD8 and fn_8005FBDC, and .sdata2 comes out in retail's order. |
