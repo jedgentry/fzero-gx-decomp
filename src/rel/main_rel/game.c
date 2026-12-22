@@ -2778,10 +2778,6 @@ static inline void fn_1_2CBAC_unlock(void) {
 #endif
 }
 
-/* COMPILER STAND-IN, not original code (C75): opt_dead_assignments off keeps the two dead stores marked below until
- * register allocation. */
-#pragma opt_dead_assignments off
-
 void fn_1_2CBAC(void) {
     TicketMessage *p;
     s32 i;
@@ -2813,27 +2809,28 @@ void fn_1_2CBAC(void) {
     }
     row = lbl_1_rodata_DCDC[cup];
     p = &lbl_1_bss_5138;
-    for (count = n; count > 0; count--) {
-        id = row[diff][count - 1];
-        /* COMPILER STAND-IN, not original code (C74): dead store. It gives retail's order of the loop setup. */
-        i = (s16)((u32)n * 2);
-        if (id == 0xFFFE) {
-            found = fn_1_2CBAC_pick(p);
-            if (found) {
-                break;
-            }
-        } else if (id != 0xFFFF) {
-            if (!fn_1_F7EDC(id)) {
-                u8 k = p->car_count++;
-                found = 1;
-                lbl_1_bss_5138.cars[k] = id;
-                break;
+    /* REVIEW NOTE: the one-pass row loop is inferred. Retail keeps its two traces: a second compare of found, and the
+     * order of the pointer set-up. */
+    for (i = 0; i < 1; i++) {
+        for (count = n; count > 0; count--) {
+            id = row[diff + i][count - 1];
+            if (id == 0xFFFE) {
+                found = fn_1_2CBAC_pick(p);
+                if (found) {
+                    break;
+                }
+            } else if (id != 0xFFFF) {
+                if (!fn_1_F7EDC(id)) {
+                    u8 k = p->car_count++;
+                    found = 1;
+                    lbl_1_bss_5138.cars[k] = id;
+                    break;
+                }
             }
         }
-    }
-    /* COMPILER STAND-IN, not original code (C74): dead store. It keeps retail's second compare of found. */
-    if (found) {
-        i = 0;
+        if (found) {
+            break;
+        }
     }
     if (!found) {
         fn_1_2CBAC_bonus(p, rank, cup, diff);
@@ -2864,8 +2861,6 @@ void fn_1_2CBAC(void) {
         }
     }
 }
-
-#pragma opt_dead_assignments reset
 /* fzgx:end fn_1_2CBAC */
 
 /* fzgx:begin disp_fail_record */
