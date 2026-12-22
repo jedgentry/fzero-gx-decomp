@@ -207,10 +207,10 @@ void enemy_ctrl_d_update_mode(Machine *m) {
         ai->unk_10 = 0.0f;
         if (near && !(m->flags & 0x2800000)) {
             ai->throttle = 0.3f;
-            ai->lateral = -0.42f + (f32)(0.84f * ((m->id >> 1) & 1));
+            ai->lateral = -0.42f + 0.84f * ((m->id >> 1) & 1);
         } else {
             ai->throttle = 0.3f;
-            ai->lateral = -0.225f + (f32)(0.15f * (m->id % 4));
+            ai->lateral = -0.225f + 0.15f * (m->id % 4);
         }
         enemy_ctrl_d_update_steering(ai, self);
         break;
@@ -246,7 +246,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
             psvec_add(((Vec3 *)fn_1_E5748( (u8 *)(void *)(obj))), &ofs, &pt);
             pt.y = 0.00001f + base.y;
             lensq = mathutil_vec_distance_sq(&pt, &base);
-            r = 10.0f + (f32)(fn_1_E57E4(obj) * *fn_1_E5768(obj));
+            r = 10.0f + fn_1_E57E4(obj) * *fn_1_E5768(obj);
             if (lensq < r * r) {
                 psvec_sub(&pt, &base, &diff);
                 mathutil_vec_cross_prod(&self->up, &self->front, &cross);
@@ -266,7 +266,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
                     ai->lateral = pos + r / self->unk_68;
                 }
                 found = 1;
-                ai->throttle = 1.0f + (f32)(0.05f * (ai->mode - 5));
+                ai->throttle = 1.0f + 0.05f * (ai->mode - 5);
             }
         }
         switch (ai->mode) {
@@ -286,7 +286,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
                 m->flags |= 8;
             }
             if (ai->mode == 5) {
-                ai->throttle = 0.8f + (f32)(0.05f * level);
+                ai->throttle = 0.8f + 0.05f * level;
             } else if ((!found && PPC_FABS(self->lateralPosition / self->unk_68) < 0.4f) || (pad->flags & 0x20028)) {
                 if (m->unk_17C > 600.0f && leader->distance < self->distance) {
                     ai->throttle = 0.5f;
@@ -452,7 +452,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
         break;
     }
     case 20:
-        near = PPC_FABS(leader->distance - self->distance) < 120.0f - (f32)(40.0f * level);
+        near = PPC_FABS(leader->distance - self->distance) < 120.0f - 40.0f * level;
         far = PPC_FABS(leader->distance - self->distance) > 1000.0;
         ai->unk_10 = 0.0f;
         if (near && !(m->flags & 0x2800000)) {
@@ -460,9 +460,9 @@ void enemy_ctrl_d_update_mode(Machine *m) {
                 ai->unk_10 = 0.5f;
             }
             ai->throttle = 0.6f;
-            ai->lateral = -0.38f + (f32)(0.76f * ((m->id >> 1) & 1));
+            ai->lateral = -0.38f + 0.76f * ((m->id >> 1) & 1);
         } else {
-            ai->lateral = -0.225f + (f32)(0.15f * (m->id % 4));
+            ai->lateral = -0.225f + 0.15f * (m->id % 4);
             if (far) {
                 ai->throttle = 0.5f;
             } else {
@@ -490,7 +490,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
         } else {
             cpu_pedals(ai, 1.0f, 0.0f);
         }
-        ai->lateral = -0.38f + (f32)(0.76f * ((m->id >> 1) & 1));
+        ai->lateral = -0.38f + 0.76f * ((m->id >> 1) & 1);
         enemy_ctrl_d_update_steering(ai, self);
         break;
     case 25: {
@@ -500,7 +500,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
         ai->flags &= ~0x08000000;
         ai->unk_24 = 0.0f;
         enemy_ctrl_update_ai(m);
-        ai->throttle *= 1.0 + (f64)(0.02 * level);
+        ai->throttle *= 1.0 + 0.02 * level;
         ai->throttle = mind(ai->throttle, 1.3);
         ai->unk_24 = prev;
         ai->flags |= 1;
@@ -513,7 +513,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
         ai->flags &= ~0x08000000;
         ai->unk_24 = 0.0f;
         enemy_ctrl_update_ai(m);
-        ai->throttle *= 1.01f + (f64)(0.02 * level);
+        ai->throttle *= 1.01f + 0.02 * level;
         ai->throttle = mind(ai->throttle, 1.3);
         ai->unk_24 = prev;
         ai->flags |= 1;
@@ -526,7 +526,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
         ai->flags &= ~0x08000000;
         ai->unk_24 = 0.0f;
         enemy_ctrl_update_ai(m);
-        ai->throttle *= 1.02f + (f64)(0.02 * level);
+        ai->throttle *= 1.02f + 0.02 * level;
         if (leader->distance > self->distance - 100.0f) {
             ai->throttle *= 1.05f;
         }
@@ -542,7 +542,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
         ai->flags &= ~0x08000000;
         ai->unk_24 = 0.0f;
         enemy_ctrl_update_ai(m);
-        ai->throttle *= 1.03f + (f64)(0.02 * level);
+        ai->throttle *= 1.03f + 0.02 * level;
         ai->throttle = mind(ai->throttle, 1.3);
         ai->unk_24 = prev;
         ai->flags |= 1;
@@ -559,7 +559,7 @@ void enemy_ctrl_d_update_mode(Machine *m) {
             ai->flags &= ~1;
             ai->unk_24 = 0.0f;
             enemy_ctrl_update_ai(m);
-            ai->throttle *= 1.1f + (f64)(0.05 * level);
+            ai->throttle *= 1.1f + 0.05 * level;
             ai->throttle = mind(ai->throttle, 1.3);
             ai->unk_24 = saved;
             ai->flags |= 1;
@@ -662,7 +662,7 @@ void enemy_ctrl_d_update_steering(CpuBlock *ai, Progress *progress) {
         v = 0.0f;
     }
     if ((ai->flags >> 1) & 1) {
-        ai->steer = ai->steer + (f32)(0.2f * (v - ai->steer));
+        ai->steer = ai->steer + 0.2f * (v - ai->steer);
     } else {
         ai->steer = v;
     }

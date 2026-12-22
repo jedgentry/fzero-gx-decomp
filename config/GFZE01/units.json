@@ -10605,6 +10605,8 @@
     "status": "matching",
     "mw_version": null,
     "extra_cflags": [
+      "-fp_contract",
+      "off",
       "-opt",
       "nopropagation,nodeadstore"
     ],
