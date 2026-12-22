@@ -2,7 +2,8 @@
 #include "dol/mfci.h"
 
 static const char s_adx_gcsdk_ver[] = "\nADXGCSDK Ver.05Sep2002Patch2 Build:May  9 2003 17:11:18\n";
-static const char *const s_adx_gcsdk_ver_ptr = s_adx_gcsdk_ver;
+/* CRI build-stamp pointer, volatile like the siblings in lsc_ini.c and sj_rbf.c */
+static const char *const volatile s_adx_gcsdk_ver_ptr = s_adx_gcsdk_ver;
 static const char s_mfs[] = "MFS";
 static const char s_gcd[] = "GCD";
 
@@ -13,8 +14,7 @@ extern u32 ADXERR_CallErrFunc1(u32, u32);
 void adxgc_err_dvd(u32 arg0, u32 arg1);
 
 void ADXGC_SetupDvdFs(u32 *p) {
-    /* retail keeps this dead load of the version string pointer: a volatile read reproduces it */
-    *(const char *const volatile *)&s_adx_gcsdk_ver_ptr;
+    (void)s_adx_gcsdk_ver_ptr;
     cvFsEntryErrFunc(adxgc_err_dvd, 0);
     cvFsAddDev((char *)s_mfs, mfCiGetInterface, 0);
     cvFsEntryErrFunc(adxgc_err_dvd, 0);

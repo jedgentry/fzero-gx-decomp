@@ -1,3 +1,5 @@
+/* Built with -inline noauto,deferred, as the CC0 MK Deception decomp builds this file (C80). Functions and .bss are
+ * emitted in reverse source order. */
 #include "types.h"
 #include "dolphin/vi.h"
 #include "dolphin/os/OSInterrupt.h"
