@@ -7837,16 +7837,6 @@ void fn_1_67D0C(EffectObject *arg0)
 /* fzgx:end fn_1_67D0C */
 
 /* fzgx:begin fn_1_67E94 */
-static inline f32 pool_pad(u32 sel) {
-    switch (sel) {
-    case 0: return 1.0f;
-    case 1: return 2.0f;
-    case 2: return 3.0f;
-    case 3: return 4.0f;
-    }
-    return 0.0f;
-}
-
 typedef struct Fn167E94Obj {
     u8 pad_00[0x10];
     s32 timer;
@@ -7863,8 +7853,6 @@ void fn_1_67E94(u8 *object) {
         lbl_1_data_1D628 = value;
         obj->timer = (s32)(60.0f *
             (0.2f + ((value & 0x7fff8000) >> 16) / 32767.0f));
-    } else {
-        pool_pad(value);
     }
     obj->unk_AE = 0;
 }
