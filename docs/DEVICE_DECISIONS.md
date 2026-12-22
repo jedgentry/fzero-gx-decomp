@@ -5,7 +5,7 @@ Why a construct carries a note, or a build flag none, instead of `WARNING: compi
 
 | Ruling | Decision |
 |---|---|
-| C74, C75 (2026-12-19) | font.c, car.c, memcard.c, enemy_ctrl_d.c, sasnd_voice.c, cftfx.c, sfd_tim.c: steering whose original form is unknown. Marked `COMPILER STAND-IN`. |
+| C74, C75 (2026-12-19) | font.c, car.c, memcard.c, enemy_ctrl_d.c, sasnd_voice.c, cftfx.c: steering whose original form is unknown. Marked `COMPILER STAND-IN`. |
 | C76 (2026-12-19) | ADX escape compares are `MISSING CRI COMPILER BEHAVIOUR` (docs/CRI_COMPILER.md). `-opt` file flags accepted for gxutil.c and enemy_ctrl_d.c. Later measurement: the enemy_ctrl_d.c flag only serves its stand-in. |
 | C77 (2026-12-20) | Unmarked steering and unexplained build overrides are devices. |
 | C78 (2026-12-20) | Game RELs are built with GC/2.5. UDP_Stubs is split into its three SDK files. Two sibling asm kernels accepted. |
@@ -26,3 +26,4 @@ Why a construct carries a note, or a build flag none, instead of `WARNING: compi
 | C95 (2026-12-21) | sasnd_ctrl.c's `SndSlotKeyOn` is accepted as a static function that MWCC inlines under C94. `split` is numbered above a compiler temporary, which a local of the caller cannot be. The function's exact extent is inferred. |
 | C96 (2026-12-21) | phys.c's shared object loops are accepted: phys_attr_all, phys_init_all and phys_mode13 have two or three callers. phys_attr_type and phys_test_place have one each and are inferred. |
 | C97 (2026-12-21) | sasnd_voice.c is built with `-inline auto,deferred`, as sasnd_ctrl.c (C94): plain calls replace copies of fn_8005DB68, fn_8005FCD8 and fn_8005FBDC, and .sdata2 comes out in retail's order. |
+| C98 (2026-12-21) | sfd_tim.c's `sftim_JudgeFrmTime` is accepted: .rodata's constant order needs such a function. The locals that bring sftim_IsGetFrmTime over MWCC's inline limit (517, limit 512) are inferred. |
