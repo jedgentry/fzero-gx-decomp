@@ -6266,8 +6266,8 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
     sign = bit0 ? 1.0f : -1.0f;
     psvec_sub_vec3(&v0, &v1, &d);
     inside = !(sign * ((v0.x * v0.x) + (v0.y * v0.y) - 0.25f) >= 0.0f);
-    /* WARNING: compiler-diff device, not original code: FLAG_CLEAR keeps the constant mask unfolded, as retail
-     * has it (`lis; rlwinm`). MWCC folds it in every other form tried (C88). */
+    /* WARNING: compiler-diff device, not original code: retail clears a bit of a constant without folding. MWCC folds the
+     * plain `&=`; whether the original had this macro is not known (C88). */
     if (inside) FLAG_CLEAR(mask, 29);
     ok[0] = allowed(arg5, arg3, arg7, 2);
     a = dot2(&d, &d);
