@@ -462,7 +462,7 @@ void CARDInit(void) {
         OSInitThreadQueue(&card->threadQueue);
         OSCreateAlarm(&card->alarm);
     }
-    __CARDSetDiskID((const DVDDiskID *)0x80000000); /* fzgx-allow: A1,A2 OS lowmem disk ID */
+    __CARDSetDiskID((const DVDDiskID *)0x80000000); /* fzgx-allow: A2 OS lowmem disk ID */
 
     OSRegisterResetFunction(&lbl_8012AA50);
 }
@@ -501,7 +501,7 @@ s32 CARDSetDiskID(s32 chan, const DVDDiskID *diskID) {
     if (card->result == -1) {
         return -1;
     }
-    card->diskID = diskID ? diskID : (const DVDDiskID *)0x80000000; /* fzgx-allow: A1,A2 OS lowmem disk ID */
+    card->diskID = diskID ? diskID : (const DVDDiskID *)0x80000000; /* fzgx-allow: A2 OS lowmem disk ID */
     OSRestoreInterrupts(enabled);
     return 0;
 }

@@ -1,3 +1,4 @@
+/* REVIEW NOTE: the u8 pointer is inferred: retail compares the path's characters unsigned. */
 #include "types.h"
 #include "msl/string.h"
 #include "dolphin/os/OSError.h"
@@ -205,6 +206,7 @@ s32 fn_8000700C(const char *path) {
     char buf[0x88];
     s32 result;
     s32 i;
+    const u8 *p = (const u8 *)path;
 
     if (lbl_801A66F8 == 0) {
         result = DVDConvertPathToEntrynum(path);
@@ -212,9 +214,9 @@ s32 fn_8000700C(const char *path) {
         if (lbl_801A6704 == 0) {
             OSPanic(lbl_80122118, 749, "no initialize entrynum_buffer");
         }
-        if (path[0] == '/') {
+        if (p[0] == '/') {
             for (i = 1; i < strlen(path) + 1; i++) {
-                if (path[i] != '/') {
+                if (p[i] != '/') {
                     strcpy(buf, &path[i - 1]);
                     break;
                 }

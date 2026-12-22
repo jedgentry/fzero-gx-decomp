@@ -1,3 +1,5 @@
+/* Build setting: GC/1.3.2 with no flags, the dol/av library set, not the SDK's GC/1.2.5n (2383 lines differ under
+ * it): this is AV's modified copy of the SDK allocator kept in the os folder. */
 #include "types.h"
 #include "dolphin/os/OSError.h"
 #include "dolphin/os/OSAlloc.h"

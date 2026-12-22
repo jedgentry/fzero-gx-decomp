@@ -204,10 +204,17 @@ s32 OSEnableScheduler(void) {
     return count;
 }
 
+/* The SDK's assertions (tp and ac have these three here) are empty in this library but keep UnsetRun out of line.
+ * REVIEW NOTE: this revision's exact text is not known. */
 void UnsetRun(OSThread *thread) {
     OSThreadQueue *queue;
     OSThread *next;
     OSThread *prev;
+
+    ASSERT(thread->state == OS_THREAD_STATE_READY);
+    ASSERT(0 <= thread->priority && thread->priority <= 31);
+    ASSERT(thread->queue == &RunQueue[thread->priority]);
+
     queue = thread->queue;
     next = thread->link.next;
     prev = thread->link.prev;

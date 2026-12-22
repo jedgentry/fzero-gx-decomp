@@ -21,11 +21,9 @@ void DBInit(void) {
     u32 *base;
     u32 t0;
 
-    // fzgx-allow: A1 DB hardware register
     base = (u32 *)0x80000000;  /* fzgx-allow: A2 unnamed OS/hardware memory */
     t0 = (u32)base + 0x40;
     __DBInterface = (DBInterface *)t0;
-    // fzgx-allow: A1 DB hardware register
     base[0x12] = (u32)__DBExceptionDestination + (u32)base;
     DBVerbose = 1;
 }
@@ -35,11 +33,10 @@ extern void PPCHalt(void);
 void OSReport(const char *msg, ...);
 
 void __DBExceptionDestinationAux(void) {
-    u32 context = *(u32 *)0xc0; /* fzgx-allow: A2 zero-page context pointer */
-    void *exception_context = (void *)(context + 0x80000000);
-    u8 pad[1] __attribute__((aligned(8)));
+    u32 *contextAddr = (u32 *)0xc0; /* fzgx-allow: A2 zero-page context pointer */
+    void *exception_context = (void *)(*contextAddr + 0x80000000);
 
-    OSReport(lbl_80123E10, context);
+    OSReport(lbl_80123E10);
     OSDumpContext(exception_context);
     PPCHalt();
 }

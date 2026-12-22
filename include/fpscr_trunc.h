@@ -19,6 +19,8 @@
  *
  * As in fpscr_floor, the stack word pair is an s32 array, not a double: retail homes it
  * at 4-byte alignment. Each inline site gets its own home. */
+/* Sibling of fpscr_floor (include/fpscr.h): the retail sequence at both sites. A plain (s32) cast converts through
+ * another stack slot. Accepted as a noted kernel (C78). */
 static inline s32 fpscr_trunc(register f32 x) {
     register f64 t;
     s32 w[2];

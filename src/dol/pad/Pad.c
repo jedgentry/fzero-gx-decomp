@@ -15,9 +15,6 @@ extern BOOL SIIsChanBusy(s32 chan);
 extern u32 SIGetStatus(s32 chan);
 #include "version.h"
 
-/* SDK assertions: checked in the debug library, empty statements in this release one. */
-#define ASSERTMSG(cond, msg) ((void)0)
-
 typedef unsigned int uint;
 
 

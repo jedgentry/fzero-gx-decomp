@@ -49,7 +49,7 @@ f32 lbl_801A661C = 224.0f;
 
 extern void fn_8006E2B0(void *, void *);
 extern void fn_8006E5FC(f32 *arg0);
-extern void fn_8006EB4C(Vec4 *arg0, const Vec4 *arg1, const Vec4 *arg2, f32 arg3);
+extern void fn_8006EB4C(Vec4 *arg0, Vec4 *arg1, Vec4 *arg2, f32 arg3);
 extern f32 lbl_8006D0B4(f32 p0);
 extern s32 lbl_8006D24C(f32 p0, f32 p1);
 extern void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t);

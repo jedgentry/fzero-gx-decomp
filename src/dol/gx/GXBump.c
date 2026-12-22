@@ -5,6 +5,9 @@
 #include "types.h"
 #include "dolphin/hw_regs.h"
 
+/* GXSetTevIndirect stays out of line through the range assertions of its ten SET_REG_FIELD writes (the SDK's macro;
+ * empty in this release library): they put it over the -inline auto size limit (a statement count), so
+ * GXSetTevDirect calls it as in retail (170 differing lines without them). */
 void GXSetTevIndirect(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXIndTexFormat format, GXIndTexBiasSel bias_sel, GXIndTexMtxID matrix_sel, GXIndTexWrap wrap_s, GXIndTexWrap wrap_t, GXBool add_prev, GXBool utc_lod, GXIndTexAlphaSel alpha_sel) {
     u32 reg;
 

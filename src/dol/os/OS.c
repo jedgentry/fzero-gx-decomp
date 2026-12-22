@@ -256,7 +256,7 @@ u32 OSGetConsoleType() {
 }
 
 void ClearArena(void) {
-    if ((u32)(OSGetResetCode() + 0x80000000) != 0U) {
+    if (OSGetResetCode() != 0x80000000) {
         __OSSavedRegionStart = 0U;
         __OSSavedRegionEnd = 0U;
         memset(OSGetArenaLo(), 0U, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());

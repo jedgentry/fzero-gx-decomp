@@ -1,3 +1,5 @@
+/* Built with GC/1.2.5 -char unsigned: arc.a is its own SDK library. REVIEW NOTE: inferred from the code and from how
+ * other decomps build their SDK. */
 #include "dolphin/arc.h"
 #include "dolphin/os/OSError.h"
 
@@ -56,95 +58,84 @@ s32 ARCOpen(ARCHandle *arg0, const char *arg1, ARCFileInfo *arg2) {
     return 1;
 }
 
-s32 ARCConvertPathToEntrynum(ARCHandle *arg0, u8 *p) {
-    ARCEntry *ent;
-    s32 idx;
-    u8 *end;
-    s32 len;
-    s32 i;
-    s32 flag;
-    ARCEntry *entries;
-    u32 pad_a, pad_b;
-
-    idx = arg0->currDir;
-    entries = (ARCEntry *)arg0->FSTStart;
-
-    for (;;) {
-        if (*p == 0) {
-            return idx;
-        }
-        if (*p == '/') {
-            idx = 0;
-            p++;
-            continue;
-        }
-        if (*p == '.') {
-            if (p[1] == '.') {
-                if (p[2] == '/') {
-                    idx = entries[idx].parentOrPosition;
-                    p += 3;
-                    continue;
-                }
-                if (p[2] == 0) {
-                    return entries[idx].parentOrPosition;
-                }
-            } else if (p[1] == '/') {
-                p += 2;
-                continue;
-            } else if (p[1] == 0) {
-                return idx;
-            }
-        }
-        end = p;
-        while (((0) != (*end)) && *end != '/') {
-            end++;
-        }
-        flag = (*end == 0) ? 0 : 1;
-        len = end - p;
-        i = idx + 1;
-        while (i < (&entries[idx])->nextEntryOrLength) {
-            ent = &entries[i];
-            (void)ent; /* fzgx: keeps the web at its definition */
-            if (((ent->isDirAndStringOff & 0xFF000000) == 0 ? 0 : 1) != 0 || flag != 1) {
-                s32 f = ent->isDirAndStringOff;
-                u8 *t = p;
-                u8 *s = (u8 *)(arg0->FSTStringStart + (f & 0x00FFFFFF));
-                s32 m = 1;
-                while (*s != 0) {
-                    s32 c1 = tolower(*s++);
-                    s32 c2 = tolower(*t++);
-                    if (c2 != c1) {
-                        m = 0;
-                        goto cmp; // fzgx-allow: S1 goto shape is the retail control flow; no equivalent exists in C
-                    }
-                }
-                if (*t == '/' || *t == 0) {
-                    m = 1;
-                } else {
-                    m = 0;
-                }
-            cmp:
-                if (m == 1) {
-                    goto found; // fzgx-allow: S1 goto shape is the retail control flow; no equivalent exists in C
-                }
-            }
-            i = ((ent->isDirAndStringOff & 0xFF000000) == 0 ? 0 : 1) ? ent->nextEntryOrLength : i + 1;
-        }
-        return -1;
-    found:
-        if (flag == 0) {
-            return i;
-        }
-        idx = i;
-        p = (u8 *)(len + (u32)p);
-        p = p + 1;
-    }
-}
-
 #define entryIsDir(i) (((FSTEntries[i].isDirAndStringOff & 0xff000000) == 0) ? FALSE : TRUE)
 #define stringOff(i) (FSTEntries[i].isDirAndStringOff & ~0xff000000)
 #define parentDir(i) (FSTEntries[i].parentOrPosition)
 #define nextDir(i) (FSTEntries[i].nextEntryOrLength)
+
+/* REVIEW NOTE: the same path walk as dvdfs.c DVDConvertPathToEntrynum. origPathPtr is left over from it and gives
+ * retail's frame size. */
+static inline BOOL isSame(u8 *path, u8 *string) {
+    while (*string != '\0') {
+        if (tolower(*path++) != tolower(*string++)) {
+            return FALSE;
+        }
+    }
+    if ((*path == '/') || (*path == '\0')) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+s32 ARCConvertPathToEntrynum(ARCHandle *handle, u8 *pathPtr) {
+    u8 *ptr;
+    u8 *stringPtr;
+    BOOL isDir;
+    u32 length;
+    u32 dirLookAt;
+    u32 i;
+    u8 *origPathPtr = pathPtr;
+    ARCEntry *FSTEntries;
+
+    dirLookAt = handle->currDir;
+    FSTEntries = (ARCEntry *)handle->FSTStart;
+    while (1) {
+        if (*pathPtr == '\0') {
+            return (s32)dirLookAt;
+        } else if (*pathPtr == '/') {
+            dirLookAt = 0;
+            pathPtr++;
+            continue;
+        } else if (*pathPtr == '.') {
+            if (*(pathPtr + 1) == '.') {
+                if (*(pathPtr + 2) == '/') {
+                    dirLookAt = parentDir(dirLookAt);
+                    pathPtr += 3;
+                    continue;
+                } else if (*(pathPtr + 2) == '\0') {
+                    return (s32)parentDir(dirLookAt);
+                }
+            } else if (*(pathPtr + 1) == '/') {
+                pathPtr += 2;
+                continue;
+            } else if (*(pathPtr + 1) == '\0') {
+                return (s32)dirLookAt;
+            }
+        }
+        for (ptr = pathPtr; (*ptr != '\0') && (*ptr != '/'); ptr++)
+            ;
+        isDir = (*ptr == '\0') ? FALSE : TRUE;
+        length = (u32)(ptr - pathPtr);
+        ptr = pathPtr;
+        for (i = dirLookAt + 1; i < nextDir(dirLookAt); i = entryIsDir(i) ? nextDir(i) : (i + 1)) {
+            if ((entryIsDir(i) == FALSE) && (isDir == TRUE)) {
+                continue;
+            }
+            stringPtr = (u8 *)(handle->FSTStringStart + stringOff(i));
+            if (isSame(ptr, stringPtr) == TRUE) {
+                goto next_hier; // fzgx-allow: S1 the SDK path walk leaves the search loop this way (as dvdfs.c)
+            }
+        }
+        return -1;
+    next_hier:
+        if (!isDir) {
+            return (s32)i;
+        }
+        dirLookAt = i;
+        pathPtr += length + 1;
+    }
+}
+
 
 static inline u32 myStrncpy(char *dest, char *src, u32 maxlen) {
     u32 i = maxlen;
