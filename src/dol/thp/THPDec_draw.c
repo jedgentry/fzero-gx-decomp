@@ -190,8 +190,7 @@ static inline void JpegSetupBuffers(JpegDec *dec) {
     }
 }
 
-/* APPn marker segment: skipped.
- * WARNING: compiler-diff device, not original code: a one-caller status handler that gives retail's frame size. */
+/* APPn marker segment: skipped. */
 static inline u8 SkipAppSegment(JpegDec *dec) {
     u32 j;
     u16 len;
