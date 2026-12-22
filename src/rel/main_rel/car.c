@@ -8825,25 +8825,6 @@ static inline s32 fn_1_8A1B4_nonfinite(f32 x) {
     return (*(s32 *)&x & 0x7F800000) == 0x7F800000;
 }
 
-static inline f32 fn_1_8A1B4_dist2(Vec3 *a, Vec3 *b) {
-    f32 dx;
-    f32 dy;
-    f32 dz;
-    f32 t;
-
-    dx = a->x;
-    dx -= b->x;
-    dy = a->y;
-    dy -= b->y;
-    dz = a->z;
-    t = b->z;
-    dz -= t;
-    t = dx * dx;
-    t += dy * dy;
-    t += dz * dz;
-    return t;
-}
-
 static inline s32 fn_1_8A1B4_changed(CarProgress *p) {
     s32 changed;
 
@@ -9021,7 +9002,7 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
                 sb = *(Seg8A1B4 **)(lbl_1_bss_3BE0->unk_C + 4 + p->unk_D8[0] * 0xC);
                 a = sa->unk_40 + (f32)(p->unk_C8[0] * (sa->unk_44 - sa->unk_40));
                 b = sb->unk_40 + (f32)(p->unk_E8[0] * (sb->unk_44 - sb->unk_40));
-                diff = b - a - lbl_8006D0B4(fn_1_8A1B4_dist2(&p->unk_AC, &car->pos));
+                diff = b - a - lbl_8006D0B4(mathutil_vec_distance_sq(&p->unk_AC, &car->pos));
                 if (fn_1_7B054() == 3) {
                     if (diff > 1500.0f) {
                         warp = 1;
