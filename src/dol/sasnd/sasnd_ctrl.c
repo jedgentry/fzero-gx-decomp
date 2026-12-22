@@ -60,35 +60,24 @@ static inline s16 SndMixVolume(u8 k, u8 channel) {
     return sum;
 }
 
-static inline void SndSlotEvent(u16 event, u8 k, u8 channel, s8 delta) {
+/* Key-on reset of one slot for fn_80063F38: restarts its envelope and reloads the split's settings.
+ * WARNING: compiler-diff device, not original code: a one-caller inline; written in place, `split` takes another
+ * register (C84). */
+static inline void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
-    switch (event) {
-    case 1:
-    case 0x11:
-        if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
-            break;
-        }
-        lbl_801A6C80->slot[k].unk_11 = 0x40;
-        lbl_801A6C80->slot[k].unk_12 = 0;
-        lbl_801A6C80->slot[k].unk_13 = 0;
-        lbl_801A6C80->slot[k].unk_14 = 0;
-        lbl_801A6C80->slot[k].unk_15 = 0;
-        split = lbl_801A6C80->slot[k].split;
-        lbl_801A6C80->slot[k].unk_8 = split->unk_B;
-        lbl_801A6C80->slot[k].unk_E = split->unk_D;
-        lbl_801A6C80->slot[k].unk_F = split->unk_E;
-        break;
-    case 0xA004:
-        lbl_801A6C80->slot[k].unk_10 = SndMixVolume(k, channel);
-        break;
-    case 0xA007:
-        if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
-            break;
-        }
-        lbl_801A6C80->slot[k].unk_E = lbl_801A6C80->slot[k].unk_D + delta;
-        break;
+    if ((s8)lbl_801A6C80->slot[k].unk_1 & 1) {
+        return;
     }
+    lbl_801A6C80->slot[k].unk_11 = 0x40;
+    lbl_801A6C80->slot[k].unk_12 = 0;
+    lbl_801A6C80->slot[k].unk_13 = 0;
+    lbl_801A6C80->slot[k].unk_14 = 0;
+    lbl_801A6C80->slot[k].unk_15 = 0;
+    split = lbl_801A6C80->slot[k].split;
+    lbl_801A6C80->slot[k].unk_8 = split->unk_B;
+    lbl_801A6C80->slot[k].unk_E = split->unk_D;
+    lbl_801A6C80->slot[k].unk_F = split->unk_E;
 }
 
 void fn_80063F38(u16 event, u8 channel) {
@@ -102,7 +91,22 @@ void fn_80063F38(u16 event, u8 channel) {
             if (lbl_801A6C80->voiceMap[channel][i][j] == 0xFF) {
                 continue;
             }
-            SndSlotEvent(event, lbl_801A6C80->voiceMap[channel][i][j], channel, delta);
+            switch (event) {
+            case 1:
+            case 0x11:
+                SndSlotKeyOn(lbl_801A6C80->voiceMap[channel][i][j]);
+                break;
+            case 0xA004:
+                lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_10 =
+                    SndMixVolume(lbl_801A6C80->voiceMap[channel][i][j], channel);
+                break;
+            case 0xA007:
+                if (!((s8)lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_1 & 1)) {
+                    lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_E =
+                        lbl_801A6C80->slot[lbl_801A6C80->voiceMap[channel][i][j]].unk_D + delta;
+                }
+                break;
+            }
         }
     }
 }

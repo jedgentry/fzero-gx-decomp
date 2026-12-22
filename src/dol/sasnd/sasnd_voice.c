@@ -1,6 +1,5 @@
 #include "sasnd/sasnd.h"
 #include "ppc_intrinsics.h"
-#pragma use_lmw_stmw on
 
 /* MSL __float_nan / __float_huge */
 extern unsigned long __float_nan[];
@@ -151,75 +150,89 @@ extern void fn_80062654(u8);
 #endif
 extern void fn_80064E84(u8, u8);
 
+/* Pitch depth in cents (at most 1200) and volume depth (at most 120) of a note, scaled by the modulation wheel.
+ * REVIEW NOTE: the two helpers are inferred from the code their two callers share. */
+static inline s32 PitchModDepth(SndHeader *hdr, SndNote *note, u8 slot) {
+    s8 v;
+    s32 t;
+
+    v = hdr->unk_D;
+    if (v > 0) {
+        t = (v + 1) * 1200;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t += note->unk_28;
+        if (t > 1200) {
+            t = 1200;
+        }
+    } else if (v < 0) {
+        t = PPC_FABS(v);
+        t *= 1200;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t = note->unk_28 - t;
+        if (t < 0) {
+            t = 0;
+        }
+    } else {
+        t = note->unk_28;
+    }
+    return t;
+}
+
+static inline s32 VolModDepth(SndHeader *hdr, SndNote *note, u8 slot) {
+    s8 v;
+    s32 t;
+
+    v = hdr->unk_F;
+    if (v > 0) {
+        t = (v + 1) * 120;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t = note->unk_2A + t;
+        if (t > 120) {
+            t = 120;
+        }
+    } else if (v < 0) {
+        t = PPC_FABS(v);
+        t *= 120;
+        t >>= 7;
+        t *= lbl_801A6C80->slot[slot].unk_13;
+        t >>= 7;
+        t = note->unk_2A - t;
+        if (t < 0) {
+            t = 0;
+        }
+    } else {
+        t = note->unk_2A;
+    }
+    return t;
+}
+
 void fn_8005C298(s32 id, u8 mode) {
-SndNote *param;
-s8 v;
-s32 t;
-u8 s;
-SndSlot *slot;
-SndState *state;
-struct { SndHeader *ptr; } in;
-state = lbl_801A6C80 ;
-slot = (&((SndSlot *)state->slot)[(u8)((&state->voice[id])->slot)]) ;
-if (slot->seq == 0) {
-return;
-}
-in.ptr = (&state->voice[id])->hdr;
-param = (&state->voice[id])->note;
-if (mode != 1) {
-return;
-}
-v = in.ptr->unk_D;
-if (v > 0) {
-t = (v + 1) * 1200;
-t >>= 7;
-t *= slot->unk_13;
-t >>= 7;
-t += param->unk_28;
-if (t > 1200) {
-t = 1200;
-}
-} else if (v < 0) {
-t = PPC_FABS(v);
-t *= 1200;
-t >>= 7;
-t *= slot->unk_13;
-t >>= 7;
-t = param->unk_28 - t;
-if (t < 0) {
-t = 0;
-}
-} else {
-t = param->unk_28;
-}
-(&lbl_801A6C80->voice[id])->unk_E8 = t << 16;
-state = lbl_801A6C80 ;
-s = (&state->voice[id])->slot;
-v = in.ptr->unk_F;
-if (v > 0) {
-t = (v + 1) * 120;
-t >>= 7;
-t *= (&((SndSlot *)state->slot)[s]) ->unk_13;
-t >>= 7;
-t = param->unk_2A + t;
-if (t > 120) {
-t = 120;
-}
-} else if (v < 0) {
-t = PPC_FABS(v);
-t *= 120;
-t >>= 7;
-t *= (&((SndSlot *)state->slot)[s]) ->unk_13;
-t >>= 7;
-t = param->unk_2A - t;
-if (t < 0) {
-t = 0;
-}
-} else {
-t = param->unk_2A;
-}
-(&lbl_801A6C80->voice[id])->volEnv = t << 16;
-(&lbl_801A6C80->voice[id])->volDelta = ((&lbl_801A6C80->voice[id])->vol - t) << 16;
+    SndNote *note;
+    SndSlot *slot;
+    SndState *state;
+    SndHeader *hdr;
+    s32 t;
+
+    state = lbl_801A6C80;
+    slot = &((SndSlot *)state->slot)[(u8)state->voice[id].slot];
+    if (slot->seq == 0) {
+        return;
+    }
+    hdr = state->voice[id].hdr;
+    note = state->voice[id].note;
+    if (mode != 1) {
+        return;
+    }
+    lbl_801A6C80->voice[id].unk_E8 = PitchModDepth(hdr, note, lbl_801A6C80->voice[id].slot) << 16;
+    t = VolModDepth(hdr, note, lbl_801A6C80->voice[id].slot);
+    lbl_801A6C80->voice[id].volEnv = t << 16;
+    lbl_801A6C80->voice[id].volDelta = (lbl_801A6C80->voice[id].vol - t) << 16;
 }
 
 static inline s16 Pitch(u8 slot, u8 *seq, u8 key, SndHeader *hdr, s16 *rnd, SndNote *note) {
@@ -974,13 +987,6 @@ static inline void KillVoice(u32 arg0) {
     }
 }
 
-static inline s32 fn_scale(s32 x, s32 range, u8 slot) {
-    s32 v = x * range;
-    v >>= 7;
-    v *= lbl_801A6C80->slot[slot].unk_13;
-    return v >> 7;
-}
-
 static inline SndWave *GetBankWave(u16 sample) {
     SndBank *bank = lbl_801A6C80->chan[lbl_801A6C80->curChan].bank;
     SndWave *w = (SndWave *)(bank->waveOffset + (u32)bank + 4);
@@ -999,9 +1005,8 @@ static inline SndWave *GetBankWave(u16 sample) {
 #define SRC_TYPE(note) 1
 #endif
 
-/* Articulator state of voice i.
- * WARNING: compiler-diff device, not original code: only fn_8005DCEC uses it, and only 1.30 (PAL) needs it: with plain
- * member access MWCC spills the envelope there, retail the pitch. The rest of the file does not match through it. */
+/* Articulator state of voice i. COMPILER STAND-IN, not original code (C75): only PAL's fn_8005DCEC needs the
+ * accessor; plain access spills another variable there. */
 static inline void *VoiceEnv(SndState *state, s32 i) {
     return state->voice[i].env;
 }
@@ -1054,7 +1059,6 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     u32 cur;
     s16 rnd;
     s32 env;
-    s8 t;
     s32 voice2;
     u32 key;
     SndHeader *hdr;
@@ -1400,41 +1404,10 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     } else if (note->unk_1F == 5) {
         AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTNoise, 0x40, note->unk_24);
     }
-    t = hdr->unk_D;
-    if (t > 0) {
-        env = t + 1;
-        env *= 1200;
-        env >>= 7;
-        env *= lbl_801A6C80->slot[arg1].unk_13;
-        env >>= 7;
-        env += note->unk_28;
-        if (env > 1200) {
-            env = 1200;
-        }
-    } else if (t < 0) {
-        env = note->unk_28 - fn_scale(PPC_FABS(t), 1200, arg1);
-        if (env < 0) {
-            env = 0;
-        }
-    } else {
-        env = note->unk_28;
-    }
+    env = PitchModDepth(hdr, note, arg1);
     env <<= 16;
     lbl_801A6C80->voice[voice].unk_E8 = env;
-    t = hdr->unk_F;
-    if (t > 0) {
-        env2 = note->unk_2A + fn_scale(t + 1, 120, arg1);
-        if (env2 > 120) {
-            env2 = 120;
-        }
-    } else if (t < 0) {
-        env2 = note->unk_2A - fn_scale(PPC_FABS(t), 120, arg1);
-        if (env2 < 0) {
-            env2 = 0;
-        }
-    } else {
-        env2 = note->unk_2A;
-    }
+    env2 = VolModDepth(hdr, note, arg1);
     lbl_801A6C80->voice[voice].volEnv = env2 << 16;
     lbl_801A6C80->voice[voice].vol = vol;
     lbl_801A6C80->voice[voice].volDelta = (vol - env2) << 16;
