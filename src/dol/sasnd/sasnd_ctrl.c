@@ -477,7 +477,7 @@ void fn_800643F4(u32 cmd) {
     u8 ch;
     u32 chOffset;
     u32 group;
-    u8 value;
+    u16 value;
     u32 i;
     u32 slot;
     u32 flags;

@@ -281,12 +281,6 @@ static inline SndWave *GetBankWave(u16 sample) {
 #define SRC_TYPE(note) 1
 #endif
 
-/* Articulator state of voice i. COMPILER STAND-IN, not original code (C75): only PAL's fn_8005DCEC needs the
- * accessor; plain access spills another variable there. */
-static inline void *VoiceEnv(SndState *state, s32 i) {
-    return state->voice[i].env;
-}
-
 #if VERSION != VERSION_PAL
 void fn_8005FDE0(u32 arg0) {
     u32 channel;
@@ -977,15 +971,21 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         wave = &local_wave;
     }
 
-    AXARTInitSound(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].obj, 32000);
+    AXARTInitSound(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].obj, 32000);
     vol = fn_8005D258(hdr, note, arg1, vel, &db, &level);
     if (wave->stereo == 1) {
         pan = 4;
-        p = note->pan & 0x80 ? lbl_801A6C80->slot[arg1].unk_8 : note->pan;
+        p = note->pan;
+        if (note->pan & 0x80) {
+            p = lbl_801A6C80->slot[arg1].unk_8;
+        }
         fn_8005DB68(lbl_80092A38[p], db, level, &left, &right);
         vol = left;
     } else {
-        p = note->pan & 0x80 ? lbl_801A6C80->slot[arg1].unk_8 : note->pan;
+        p = note->pan;
+        if (note->pan & 0x80) {
+            p = lbl_801A6C80->slot[arg1].unk_8;
+        }
         pan = lbl_80092A38[p];
     }
     if (lbl_801A6C80->unk_462 == 0) {
@@ -1175,15 +1175,15 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         lbl_801A6C80->voice[voice].unk_B8 = 0;
         lbl_801A6C80->voice[voice].unk_BC = 0;
     }
-    AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].unk_70);
-    AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].unk_7C);
-    AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].unk_94);
-    AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].unk_A0);
-    AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].unk_AC);
-    AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].unk_88);
-    AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].unk_C0);
-    AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice), lbl_801A6C80->voice[voice].unk_EC);
-    AXARTAddSound(VoiceEnv(lbl_801A6C80, voice));
+    AXARTAddArticulator(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].unk_70);
+    AXARTAddArticulator(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].unk_7C);
+    AXARTAddArticulator(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].unk_94);
+    AXARTAddArticulator(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].unk_A0);
+    AXARTAddArticulator(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].unk_AC);
+    AXARTAddArticulator(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].unk_88);
+    AXARTAddArticulator(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].unk_C0);
+    AXARTAddArticulator(lbl_801A6C80->voice[voice].env, lbl_801A6C80->voice[voice].unk_EC);
+    AXARTAddSound(lbl_801A6C80->voice[voice].env);
     if (fx & 1) {
         MIXAuxAPreFader(lbl_801A6C80->voice[voice].obj);
     } else {
@@ -1214,7 +1214,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
                 vol = right;
                 pan = 0x7C;
             }
-            AXARTInitSound(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].obj, 32000);
+            AXARTInitSound(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].obj, 32000);
             if ((wave->format & 3) == 0) {
                 params2.format = 10;
             } else if ((wave->format & 3) == 1) {
@@ -1307,15 +1307,15 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
                 lbl_801A6C80->voice[voice2].unk_B8 = 0;
                 lbl_801A6C80->voice[voice2].unk_BC = 0;
             }
-            AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].unk_70);
-            AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].unk_7C);
-            AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].unk_94);
-            AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].unk_A0);
-            AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].unk_AC);
-            AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].unk_88);
-            AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].unk_C0);
-            AXARTAddArticulator(VoiceEnv(lbl_801A6C80, voice2), lbl_801A6C80->voice[voice2].unk_EC);
-            AXARTAddSound(VoiceEnv(lbl_801A6C80, voice2));
+            AXARTAddArticulator(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].unk_70);
+            AXARTAddArticulator(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].unk_7C);
+            AXARTAddArticulator(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].unk_94);
+            AXARTAddArticulator(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].unk_A0);
+            AXARTAddArticulator(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].unk_AC);
+            AXARTAddArticulator(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].unk_88);
+            AXARTAddArticulator(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].unk_C0);
+            AXARTAddArticulator(lbl_801A6C80->voice[voice2].env, lbl_801A6C80->voice[voice2].unk_EC);
+            AXARTAddSound(lbl_801A6C80->voice[voice2].env);
             if (fx & 1) {
                 MIXAuxAPreFader(lbl_801A6C80->voice[voice2].obj);
             } else {

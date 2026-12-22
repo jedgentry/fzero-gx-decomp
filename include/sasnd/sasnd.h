@@ -212,7 +212,7 @@ typedef struct SndSlot {
     u8 unk_3[3];
     u8 unk_6;
     u8 unk_7;
-    u8 unk_8;
+    s8 unk_8;
     u8 unk_9;
     u8 unk_A;
     u8 unk_B;
