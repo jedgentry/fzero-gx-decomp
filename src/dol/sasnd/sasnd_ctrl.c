@@ -646,9 +646,7 @@ void fn_8006413C(u16 event) {
     }
 }
 
-/* Key-on reset of one slot for fn_80063F38: restarts its envelope and reloads the split's settings.
- * WARNING: compiler-diff device, not original code: a helper with one caller; written in place, `split` takes
- * another register (C84). */
+/* Key-on reset of one slot for fn_80063F38: restarts its envelope and reloads the split's settings. */
 static void SndSlotKeyOn(u8 k) {
     SndSplit *split;
 
