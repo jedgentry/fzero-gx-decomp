@@ -208,8 +208,7 @@ static inline void WriteBPReg(u32 value) {
     WAIT_GATHER_PIPE();
 }
 
-/* Built with -opt nolifetimes (units.json, C76). REVIEW NOTE: the flag is inferred from fn_80072014, which keeps
- * `reg` in one register through every field insert. */
+/* Built with -opt nolifetimes (units.json, C76). */
 void fn_80072014(GXStateColor color) {
     u32 reg;
 

@@ -618,8 +618,6 @@ void sftim_IsGetFrmTime(SfdHandle *handle, int value, int scale, int *ready, int
             handle->timer_state.frame_clock = 0;
             *ready = 1;
         } else {
-            /* REVIEW NOTE: frame_clock read into a local as in the CC0 MK Deception sfd_tim.c (same function, later
-             * version); the register colouring depends on it (see the note above the function). */
             frame_clock = handle->timer_state.frame_clock;
             if (UTY_CmpTime(value, scale, frame_clock, library->source) != 0) {
                 *ready = 1;

@@ -8,10 +8,8 @@
 #include "ppc_intrinsics.h"
 #include "rel/main_rel/globals.h"
 
-/* REVIEW NOTE (C90): volatile is inferred. Retail keeps the loads of both sizes in order with the volatile stream
- * state below, which MWCC does only between two qualified accesses. */
-volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 see the note above */
-volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 see the note above */
+volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 retail keeps the load order (C90) */
+volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 retail keeps the load order (C90) */
 char lbl_1_data_5188[] = "som.c";
 
 
@@ -43,9 +41,8 @@ volatile SomSource lbl_1_bss_3B30; /* fzgx-allow: S2 see the REVIEW NOTE above *
 extern u8 som_read_byte_async(void *file, void *buffers);
 /* The stream reader's byte index. volatile: retail stores and reloads it with no call in between (C80). */
 volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own store (C80) */
-/* The stream reader's file position. REVIEW NOTE (C90): volatile is inferred from its load order, as for the two
- * sizes above. */
-volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the note above */
+/* The stream reader's file position. */
+volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 retail keeps the load order (C90) */
 /* The stream reader's buffer toggle. volatile: retail stores and reloads it with no call in between (C80). */
 volatile u8 lbl_1_bss_3BB8; /* fzgx-allow: S2 retail reloads it after its own store */
 /* The streaming reader's DMA-ready flag: cleared before each read, set by the completion callback som_dma_callback and

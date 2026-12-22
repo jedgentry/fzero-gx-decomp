@@ -1,5 +1,4 @@
-/* Built with GC/1.2.5 -char unsigned: arc.a is its own SDK library. REVIEW NOTE: inferred from the code and from how
- * other decomps build their SDK. */
+/* Built with GC/1.2.5 -char unsigned: arc.a is its own SDK library. */
 #include "dolphin/arc.h"
 #include "dolphin/os/OSError.h"
 
@@ -63,8 +62,6 @@ s32 ARCOpen(ARCHandle *arg0, const char *arg1, ARCFileInfo *arg2) {
 #define parentDir(i) (FSTEntries[i].parentOrPosition)
 #define nextDir(i) (FSTEntries[i].nextEntryOrLength)
 
-/* REVIEW NOTE: the same path walk as dvdfs.c DVDConvertPathToEntrynum. origPathPtr is left over from it and gives
- * retail's frame size. */
 static inline BOOL isSame(u8 *path, u8 *string) {
     while (*string != '\0') {
         if (tolower(*path++) != tolower(*string++)) {

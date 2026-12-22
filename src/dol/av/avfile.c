@@ -1,4 +1,3 @@
-/* REVIEW NOTE: the u8 pointer is inferred: retail compares the path's characters unsigned. */
 #include "types.h"
 #include "msl/string.h"
 #include "dolphin/os/OSError.h"

@@ -5637,8 +5637,7 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
     fn_1_4F734(&packet);
 }
 
-/* Labels aligned like the player icon beside them. REVIEW NOTE: `format` as a local is inferred: with a literal 9
- * MWCC recomputes both string addresses at the calls. */
+/* Labels aligned like the player icon beside them. */
 static const fn_1_13EA9C_Str17 lbl_1_rodata_8E38 = {"\202\262\202\335\202\250\202\251\202\275\202\334\202\253\201\232"};
 
 static const fn_1_13EA9C_Str29 lbl_1_rodata_8E4C = {"\202\261\202\320\202\302\202\266\202\314\202Q\202P\213\211\203\211\203C\203Z\203\223\203X\201\232"};

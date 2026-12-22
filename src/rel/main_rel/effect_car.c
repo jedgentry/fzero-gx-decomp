@@ -1316,8 +1316,6 @@ void fn_1_6AF70(EffectCarObj *arg0, Vec3 *normal) {
     register f32 dot;
     f32 color;
     f32 size;
-    /* REVIEW NOTE: the initialised locals are inferred: retail reads 0.8 as a float and multiplies by 1.0, which
-     * literals would fold. */
     f32 spread = 0.8f;
     f32 step = 1.0f;
     f32 total;
@@ -1326,8 +1324,6 @@ void fn_1_6AF70(EffectCarObj *arg0, Vec3 *normal) {
     Vec3 delta;
     Vec3 end;
     Vec3 start;
-    /* REVIEW NOTE: retail keeps the delta in memory (its stack home) and reads it from there; that is retail's,
-     * the pointer local and its name are ours (direct `delta.x` access: 560 rows). */
     Vec3 *d = &delta;
 
     total = 0.0f;

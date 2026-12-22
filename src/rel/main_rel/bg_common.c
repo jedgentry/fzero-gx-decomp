@@ -1463,7 +1463,7 @@ typedef struct StarterState {
 } StarterState;
 
 /* StarterDisp's draw passes: the race.gma NULL1-NULL6 parts, the same mirrored in x, then NULL7 and CENTER (not with
- * four players). REVIEW NOTE: the names are inferred. Enumerators keep retail's branch. */
+ * four players). */
 enum {
     STARTER_PASS_NORMAL,
     STARTER_PASS_MIRRORED,

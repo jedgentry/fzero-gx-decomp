@@ -5934,9 +5934,7 @@ void fn_1_62C84(EffectObject *p) {
 /* fzgx:end fn_1_62C84 */
 
 /* fzgx:begin fn_1_62E9C */
-/* Distance from pos to the nearest camera. REVIEW NOTE: the helper and its name are inferred. The same loop,
- * with the minimum written as a ternary, is a static inline in bg_lig_b.c, bg_san.c, effect_car.c and mdlload.c
- * and an out-of-line function in bg_san_c.c (fn_1_DC084); retail inlines it here. */
+/* Distance from pos to the nearest camera. */
 static inline f32 nearest_camera(Vec3 *pos) {
     Vec3 cam;
     u32 count;

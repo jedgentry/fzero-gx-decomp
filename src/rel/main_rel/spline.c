@@ -131,7 +131,6 @@ void spline_squad_eval(void *arg0, u32 count, f32 value, f32 *samples, void *tab
     u8 work2[16];
     u8 work1[16];
     u8 work0[16];
-    /* REVIEW NOTE: the double weight is inferred: a float local swaps two instructions in the entry block (C74). */
     f64 weight;
 
     index = 0;

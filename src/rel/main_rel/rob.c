@@ -5923,8 +5923,6 @@ void fn_1_92554(Car92554 *car, s32 arg1) {
         Vec3 ra[2] = {{0.004585f, -0.05806f, -0.072865f}, {0.004585f, -0.05806f, 0.02932f}};
         Vec3 rb[2] = {{-0.004585f, -0.05806f, -0.072865f}, {-0.004585f, -0.05806f, 0.02932f}};
 
-        /* REVIEW NOTE: the per-loop walkers and the matrix pointer set in the loop header are inferred from retail's
-         * registers. */
         if (car->unk_8C == 0 || car->unk_8C == 1) {
             p = car->unk_148[0].unk_8->unk_8;
             nodes2 = car->unk_E4[car->unk_8C];

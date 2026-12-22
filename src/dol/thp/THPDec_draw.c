@@ -144,8 +144,6 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
             if (count != 3) {
                 return 0;
             }
-            /* REVIEW NOTE: inferred. Retail's frame has room for these arrays; the contents follow the SOF component
-             * layout in THPDec.c fn_80039C40. */
             for (i = 0; i < count; i++) {
                 id[i] = *data++;
                 c = *data++;
@@ -180,8 +178,7 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
     return 1;
 }
 
-/* Aligns the work area and hands out the sixteen 0x80-byte coefficient blocks. REVIEW NOTE: inferred from
- * __THPSetupBuffers in the SDK's THPDec.c; the name is ours. */
+/* Aligns the work area and hands out the sixteen 0x80-byte coefficient blocks. */
 static inline void JpegSetupBuffers(JpegDec *dec) {
     u8 i;
     u8 *buf;

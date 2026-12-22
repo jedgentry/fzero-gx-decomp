@@ -344,7 +344,6 @@ void CFTFX_Ycc420ToRgba8Tile(CFTYcc420Planar *source, MovieDst *destination, u32
     u32 offset1;
     u32 offset0;
     u32 offset2;
-    /* REVIEW NOTE: the two named temporaries of the first pair are inferred from retail's registers. */
     u32 low_entry;
     u32 high_entry;
 
@@ -369,8 +368,6 @@ void CFTFX_Ycc420ToRgba8Tile(CFTYcc420Planar *source, MovieDst *destination, u32
                 offset2 = (pixels >> 6) & 0x3FC;
                 b = *(const u32 *)((const u8 *)table + offset0);
                 a = *(const u32 *)((const u8 *)table + offset1);
-                /* REVIEW NOTE: building each word in b before the store is inferred from the load order of the last
-                 * pair. */
                 b = (b & 0xFFFF0000) | (a >> 16);
                 output0[0] = b;
                 low_entry = *(const u32 *)((const u8 *)table + offset3);

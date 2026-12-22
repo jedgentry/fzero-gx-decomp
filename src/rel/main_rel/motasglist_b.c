@@ -467,8 +467,6 @@ void fn_1_4247C(Object4247C *object, u8 *entries, u8 *data) {
     while (i < object->count) {
         *(u16 *)(object->entries + offset + 6) = ((MotJointHeader *)p)->unk_0;
         *(u16 *)(object->entries + offset + 4) = ((MotJointHeader *)p)->unk_2;
-        /* REVIEW NOTE: `quat = p += 4` is inferred: retail steps the cursor before the call; separate statements
-         * fold. */
         quat = p += 4;
         quat2 = p += 0x10;
         mathutil_mtxA_from_quat(quat);
@@ -487,8 +485,7 @@ void fn_1_4247C(Object4247C *object, u8 *entries, u8 *data) {
         *(u32 *)(object->entries + offset + 0xD0) = 0;
         fn_1_4247C_set((MotVec3 *)(object->entries + offset + 0xB8));
         lbl_8006D784(object->entries + offset + 0x88);
-        /* Record size: 1 for the NUL plus the name padded to 4. REVIEW NOTE: the spelling is inferred; `length + 1`
-         * folds into the cursor. */
+        /* Record size: 1 for the NUL plus the name padded to 4. */
         length = strlen((char *)p);
         length += 3 - (length & 3);
         size = 1;

@@ -150,8 +150,7 @@ extern void fn_80062654(u8);
 #endif
 extern void fn_80064E84(u8, u8);
 
-/* Pitch depth in cents (at most 1200) and volume depth (at most 120) of a note, scaled by the modulation wheel.
- * REVIEW NOTE: the two helpers are inferred from the code their two callers share. */
+/* Pitch depth in cents (at most 1200) and volume depth (at most 120) of a note, scaled by the modulation wheel. */
 static inline s32 PitchModDepth(SndHeader *hdr, SndNote *note, u8 slot) {
     s8 v;
     s32 t;

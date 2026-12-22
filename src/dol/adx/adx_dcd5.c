@@ -168,7 +168,6 @@ int ADX_DecodeSte4AsMono(const signed char *input, int num_samples, short *outpu
                 short delay_left[2], short *output_right, short delay_right[2],
                 short coefficient0, short coefficient1, short *random_state,
                 short random_multiplier, short random_increment) {
-    /* REVIEW NOTE: the three cursors are inferred from the entry block's schedule and registers. */
     const signed char *src = input;
     short *dst_left = output_left;
     short *dst_right = output_right;

@@ -470,8 +470,7 @@ struct AvTextureList *fn_80071678(s32 *file, struct AvTextureList *list) {
 }
 
 /* LOST CODE (docs/LOST_CODE.md): STRIPPED-FUNCTION STAND-IN, not original code. It keeps 0.0f and the unsigned
- * conversion constant first in the literal pool. REVIEW NOTE: a texture-list builder is inferred from Super Monkey
- * Ball's version of this library. */
+ * conversion constant first in the literal pool. */
 GXTexObj *AvTextureListCreateTexObjs(struct AvTextureList *list) {
     TexHeader *tex = list->entries;
     GXTexObj *objs = ((void *(*)(u32))lbl_801A6D0C)(list->count * sizeof(GXTexObj));

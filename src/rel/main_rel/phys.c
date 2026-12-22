@@ -2845,8 +2845,7 @@ void fn_1_E2DCC(void) {
 static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 0.5f, 0.5f, 0.5f};
 
 /* fzgx-tu: fn_1_E3324 */
-/* Gives every object its course attribute string and per-object init; mode 13 puts group 4 into state 3. REVIEW NOTE:
- * the helper's boundary and locals are inferred from register allocation. */
+/* Gives every object its course attribute string and per-object init; mode 13 puts group 4 into state 3. */
 static inline void phys_reset_objects(void) {
     s16 index;
     s16 group;

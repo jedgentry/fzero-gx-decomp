@@ -7,8 +7,6 @@
 #include "rel/main_rel/heap.h"
 #include "version.h"
 #include "game/flag_bit.h"
-/* REVIEW NOTE (owner ruling C87): FLAG_CLEAR is inferred. Retail reloads the work pointer before storing the cleared
- * bit 30, here and in F-Zero AX, which `&= ~` does not give. */
 #include "game/pad.h"
 #include "ppc_intrinsics.h"
 

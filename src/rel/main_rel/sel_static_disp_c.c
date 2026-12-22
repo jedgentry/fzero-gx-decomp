@@ -1100,8 +1100,6 @@ void fn_1_14BFD8(s16 port, u8 *sel, s32 arg2) {
     s32 next;
 
     blocked = PAD_BIT(lbl_1_bss_9F8[port].held.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[port].held.analog, 3) || PAD_BIT(lbl_1_bss_9F8[port].held.buttons, 2) || PAD_BIT(lbl_1_bss_9F8[port].held.analog, 2);
-    /* REVIEW NOTE: never read. F-Zero AX has a button handler here (bit 11) that GX dropped; retail keeps the read
-     * (C74). */
     next = PAD_BIT(lbl_1_bss_9F8[port].pressed.buttons, 11);
     left = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 0) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 0)) && !blocked;
     right = (PAD_BIT(lbl_1_bss_9F8[port].repeat.buttons, 1) || PAD_BIT(lbl_1_bss_9F8[port].repeat.analog, 1)) && !blocked;

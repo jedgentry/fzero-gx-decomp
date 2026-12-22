@@ -25,8 +25,6 @@ void timer_slot_start(u32 arg0) {
 }
 
 /* Microseconds elapsed since the tick stored in slot arg0 (the expression is the SDK's OSTicksToMicroseconds). */
-/* REVIEW NOTE: volatile is inferred. Retail stores the slot index before OSGetTick and reloads it after, as F-Zero AX
- * does (C76). */
 u32 timer_slot_elapsed_us(volatile s32 arg0) /* volatile: retail spills the slot index to the frame across OSGetTick */
 {
     return ((OSGetTick() - lbl_1_bss_D7C[arg0]) * 8) / (OS_TIMER_CLOCK / 125000);

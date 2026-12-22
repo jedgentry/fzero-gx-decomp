@@ -288,7 +288,6 @@ s16 ADXB_DecodeHeaderWav(AdxBasicDecoder *arg0, u8 *arg1, s32 arg2) {
 
 #define WAV_SWAP16(x) ((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8))
 
-/* REVIEW NOTE: a macro, as CRI's own SWAP32 in adx_bau.c is (C78). */
 #define WAV_SWAP32(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 
 /* MISSING CRI COMPILER BEHAVIOUR (not a device, docs/CRI_COMPILER.md): keeps the dead address compares below alive

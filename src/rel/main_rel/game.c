@@ -1946,7 +1946,7 @@ extern u8 lbl_1_bss_6F31A;
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
 /* volatile: the handles are written by callbacks queued through fn_1_46B44 and run by fn_1_451E4 (C79). */
-extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see the REVIEW NOTE above */
+extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 written by callbacks (C79) */
 extern u8 lbl_1_bss_8E51D;
 #include "game/mode.h"
 
@@ -2809,8 +2809,6 @@ void fn_1_2CBAC(void) {
     }
     row = lbl_1_rodata_DCDC[cup];
     p = &lbl_1_bss_5138;
-    /* REVIEW NOTE: the one-pass row loop is inferred. Retail keeps its two traces: a second compare of found, and the
-     * order of the pointer set-up. */
     for (i = 0; i < 1; i++) {
         for (count = n; count > 0; count--) {
             id = row[diff + i][count - 1];

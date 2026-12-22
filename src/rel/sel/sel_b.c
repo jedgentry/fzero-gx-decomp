@@ -8351,8 +8351,7 @@ void fn_10_22998(u32 * arg0) {
      * it by dx (needle: (346.0f + ...) - dx, emblem: 166.0f - dx). Here the
      * panel stays in place. */
     f32 dx = 0.0f;
-    /* Panel origin; the machine data row is placed relative to it, as in F-Zero AX. REVIEW NOTE: the values are
-     * inferred from the offsets; the names are ours. */
+    /* Panel origin; the machine data row is placed relative to it, as in F-Zero AX. */
     f32 x0 = 38.0f;
     f32 y0 = 214.0f;
     

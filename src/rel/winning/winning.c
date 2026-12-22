@@ -1386,8 +1386,6 @@ void fn_15_236C(u32 arg0, u32 arg1) {
 /* fzgx:end fn_15_236C */
 
 /* fzgx:begin fn_15_2458 */
-/* REVIEW NOTE: the `bit` local is inferred: retail calls this function, so it was over MWCC's 30-statement
- * automatic-inlining limit. */
 void fn_15_2458(s16 id, s16 slot, s16 index, u32 kind) {
     u32 color;
     WinRob *rob;

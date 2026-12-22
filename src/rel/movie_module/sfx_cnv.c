@@ -1199,7 +1199,6 @@ static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFra
         destination.plane.pitch = handle->output_pitch;
     }
 
-    /* REVIEW NOTE: retail compares a constant 0 with 1 before each converter call; an error code is inferred. */
     err = 0;
     if (use_table == 1) {
         table = (const CFTArgbTable *)handle->work_buffers[0];
@@ -1232,9 +1231,7 @@ static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFra
 
 // 0x00001F84..0x000023CC
 
-/* The first half is the normal conversion without a table, the second half converts the alpha plane.
- * REVIEW NOTE: the call of the inline is inferred: retail's first half is that inline's code with use_table 0,
- * instruction for instruction (the CC0 MK Deception decomp's alpha converter repeats the same set-up). */
+/* The first half is the normal conversion without a table, the second half converts the alpha plane. */
 void sfxcnv_CnvNormalYcc420ToArgb8888(SFXHandle *handle, SFXFrameInfo *frame, void *output)
 {
     CFTYcc420Planar second_source;

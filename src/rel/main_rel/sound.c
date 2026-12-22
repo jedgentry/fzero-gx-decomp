@@ -2872,8 +2872,6 @@ void sound_stream_fade(u32 arg0, s32 arg1) {
     s32 v0_2;
     f32 v1;
     s32 v0;
-    /* REVIEW NOTE (C90): volatile is inferred. Retail stores the converted value and reloads it at once; MWCC
-     * forwards the store for every unqualified form. */
     volatile s32 loc_8;  /* fzgx-allow: S2 retail round-trips the float through a stack slot */
     u8 *v11;
     s32 i;

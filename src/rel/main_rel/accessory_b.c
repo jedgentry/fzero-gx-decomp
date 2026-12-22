@@ -140,8 +140,6 @@ void Check(void) {
     inner_count = fn_1_86624();
     outer_count = fn_1_58C4();
     for (i = 0; i < outer_count; i++) {
-        /* REVIEW NOTE: the assignment inside the test is inferred from retail's register allocation (item in
-         * r29, between outer_count and the two array walkers); a separate `item = ...;` statement gives 32 rows. */
         if ((item = fn_1_6B48(i)) == 0xFFFFFFFF) {
             ((f32 *)&lbl_1_bss_89770)[i] = 0.0f;
             ((u32 *)&lbl_1_bss_89760)[i] = 0;

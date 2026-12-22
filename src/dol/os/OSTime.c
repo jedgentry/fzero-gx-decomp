@@ -71,8 +71,7 @@ static inline s32 GetLeapDays(s32 year) {
     return (year + 3) / 4 - (year - 1) / 100 + (year - 1) / 400;
 }
 
-/* The SDK's assertion on days (from the tp and ac copies) is empty here but keeps GetDates out of line. REVIEW NOTE:
- * this revision's exact text is not known. */
+/* The SDK's assertion on days (from the tp and ac copies) is empty here but keeps GetDates out of line. */
 void GetDates(s32 days, OSCalendarTime *cal) {
     s32 year;
     s32 totalDays;

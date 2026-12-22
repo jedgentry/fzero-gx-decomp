@@ -2628,8 +2628,6 @@ s16 fn_10_3D64(void) {
 /* fzgx:end fn_10_3D64 */
 
 /* fzgx:begin fn_10_3DE0 */
-/* REVIEW NOTE: three separate guards are inferred: retail calls this function, so it was over MWCC's 30-statement
- * automatic-inlining limit. */
 void fn_10_3DE0(u8 index, MachineRecord *entries, s16 slot) {
     u32 i = index & 0xff;
     MachineRecord *entry = &entries[i];
@@ -5450,7 +5448,7 @@ void fn_10_A25C(SelObjA25C *obj) {
 /* fzgx:begin fn_10_A480 */
 
 /* Number of ports with a controller. F-Zero AX calls such a function here and never reads the result; only the loop
- * is left. REVIEW NOTE: the pointer walk is inferred. */
+ * is left. */
 static inline s32 sel_count_pads(void) {
     s32 n = 0;
     s16 i;

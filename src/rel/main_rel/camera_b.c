@@ -608,8 +608,7 @@ return (*(u32 *)&x & 0x7F800000) == 0x7F800000;
 }
 #define CLAMPV90(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 static inline f32 scale_clamp90(f32 v, f32 k, f32 lo, f32 hi) { return CLAMPV90(v * k, lo, hi); }
-/* Courses 0x21 and 0x57 use the special side offsets. REVIEW NOTE: the inline is inferred; GX and F-Zero AX both
- * build its 0/1 result here (C81). */
+/* Courses 0x21 and 0x57 use the special side offsets. */
 static inline s32 special_course90(void) {
 s16 c = fn_1_7B054();
 return c == 0x21 || c == 0x57;

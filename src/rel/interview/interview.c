@@ -49,8 +49,7 @@ extern s32 fn_80008E30(u32);
 #define IV_CUP(n) VERSION_SELECT(lbl_4_data_628E8[lbl_17_bss_54][(n) + 1], lbl_4_data_628E8[lbl_17_bss_54][(n) + 1], lbl_4_data_628E8[n])
 #define IV_CLASS(n) VERSION_SELECT(lbl_4_data_629B8[lbl_17_bss_54][n], lbl_4_data_629B8[lbl_17_bss_54][n], lbl_4_data_629B8[n])
 #define IV_UNPACK(x) VERSION_SELECT((x), fn_80008E30(x), (x))
-/* One time of the interview timeline (60 Hz frame numbers) in the display's frames. REVIEW NOTE: the accessor is
- * inferred from PAL's stack frame. */
+/* One time of the interview timeline (60 Hz frame numbers) in the display's frames. */
 static inline s32 iv_time(const s32 *time) {
     return IV_UNPACK(*time);
 }
