@@ -1421,10 +1421,18 @@ the one that sees physical registers, runs only where something changed after th
 - A bare expression statement without effect never reaches the back end. A dead inline-assembly result does.
 - Sign in retail: two instructions in an order that the first schedule cannot give (both values are loaded before
   either is used, so they have different registers, and the final order still interleaves them), or the reverse.
-  car.c `fn_1_8A1B4` is the first case: retail scheduled the block of the first distance twice. The dead `d = 0.0f`
-  only supplies the deleted instruction. Which statement did that in the original is not known.
+  car.c `fn_1_8A1B4` is the first case: retail scheduled the block of the first distance twice. Its distance helper
+  supplies the deleted instruction: `if (!out_pos) return 0.0f;` with the address of a local (next rule).
 - Forcing the second schedule in the instrumented build shows at once whether this is the cause; it is not a way to
   find the statement.
+
+### `!p` on an inlined pointer parameter folds late
+
+If a static function is inlined and the argument is the address of a local, MWCC (GC/2.5) folds `if (!p)` only after
+its dead-code passes. The branch goes, but it leaves a trace: an instruction that only the first schedule sees, or an
+empty arm (`bge +8; b`) that is not turned round. `p == NULL`, `p != NULL` and `if (p)` keep the compare in the code. A
+float parameter tested for truth (`if (f)`) with a constant argument also folds late. Many bodies leave the same trace,
+so the trace shows that something was folded, not what.
 
 ### One more copy propagation, if constant propagation changed anything
 

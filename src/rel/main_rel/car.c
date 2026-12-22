@@ -8905,9 +8905,14 @@ static inline void fn_1_8A1B4_add(CarTime *dst, CarTime *a, CarTime *b) {
     }
 }
 
-/* COMPILER STAND-IN, not original code (C74): the pragma and the unread `d = 0.0f` below make MWCC schedule this
- * block twice, as retail's order shows. */
-#pragma opt_dead_assignments off
+/* distance (squared) to the point fn_1_210A8 reports; the point is optional there */
+
+static inline f32 fn_1_8A1B4_point_dist_sq(Vec3 *pos, Vec3 *out_pos) {
+    if (!out_pos) {
+        return 0.0f;
+    }
+    return mathutil_vec_distance_sq(pos, out_pos);
+}
 
 void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
     f32 w;
@@ -9054,9 +9059,8 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
                 p->unk_90[i] = r;
                 p->unk_94[i] = frac;
                 {
-                    f32 d = 0.0f;
+                    f32 d = fn_1_8A1B4_point_dist_sq(&car->pos, &pt);
 
-                    d = mathutil_vec_distance_sq(&car->pos, &pt);
                     if (best <= 0 || bestDist >= d) {
                         best = i;
                         bestDist = d;
@@ -9083,7 +9087,7 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
                 p->unk_B8[i] = r;
                 p->unk_C8[i] = frac2;
                 {
-                    f32 d = mathutil_vec_distance_sq(&car->pos, &pt2);
+                    f32 d = fn_1_8A1B4_point_dist_sq(&car->pos, &pt2);
 
                     if (best <= 0 || bestDist2 >= d) {
                         best = i;
@@ -9334,7 +9338,6 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
     }
 }
 
-#pragma opt_dead_assignments reset
 /* fzgx:end fn_1_8A1B4 */
 
 /* fzgx:begin fn_1_8B880 */
