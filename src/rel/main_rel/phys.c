@@ -35,9 +35,6 @@
 #include "mathutil_sum_of_sq_2.h"
 #include "mathutil_dot_3.h"
 #include "mathutil_mtxA_get_translate_vec.h"
-/* WARNING: compiler-diff device, not original code: a fitted inline limit. Retail inlines push_apart and phys_move,
- * which exceed MWCC's default of 512 as written here; 715 to 820 all match (C85). */
-#pragma inline_max_size(800)
 
 
 typedef float f32;
@@ -754,17 +751,10 @@ static inline void phys_deflect(Vec3 *src, Vec3 *up, Vec3 *c, f32 len, f32 side)
     psvec_scale(c, len * side, c);
 }
 
-/* The movement step of fn_1_E3C38 and fn_1_E5CC4, for an object on a surface with normal up. It is a plain static
- * function at this place: retail pools the gravity constant here (0x67C8), long before the two callers, which
- * hold inlined copies. The out-of-line copy is stripped (strip_allow.txt). */
-static void phys_move(PhysObj *e, Vec3 *up) {
-    f32 len;
-    f32 dot;
-    f32 push;
-    f32 side;
-    f32 k;
-    Vec3 tmp;
-    Vec3 c;
+/* The movement step of fn_1_E3C38 and fn_1_E5CC4: phys_accelerate, fn_1_DE4B0, phys_slide, phys_advance. These are plain
+ * static functions at this place: retail pools the gravity constant here (0x67C8), long before the two callers, which
+ * hold inlined copies. The out-of-line copies are stripped (strip_allow.txt). */
+static void phys_accelerate(PhysObj *e) {
     Vec3 f;
     Vec3 s;
     Vec3 g;
@@ -779,7 +769,18 @@ static void phys_move(PhysObj *e, Vec3 *up) {
         psvec_scale(&e->unk_6C, -phys_min1(e->unk_28 / e->unk_1C), &s);
         psvec_add(&e->unk_6C, &s, &e->unk_6C);
     }
-    fn_1_DE4B0(e, up);
+}
+
+/* friction and deflection along a surface with normal up */
+static void phys_slide(PhysObj *e, Vec3 *up) {
+    f32 len;
+    f32 dot;
+    f32 push;
+    f32 side;
+    f32 k;
+    Vec3 tmp;
+    Vec3 c;
+
     if ((e->unk_138 & 0x8000) != 0) {
         len = lbl_8006D0B4(phys_vec_sq_len(&e->unk_2C));
         if ((e->unk_138 & 0x10000000) == 0 || 0.0f != len) {
@@ -799,6 +800,9 @@ static void phys_move(PhysObj *e, Vec3 *up) {
             }
         }
     }
+}
+
+static void phys_advance(PhysObj *e) {
     if ((e->unk_138 & 0x2000) == 0) {
         psvec_scale(&e->unk_2C, 1.0f / e->unk_1C, &e->unk_38);
         psvec_add(&e->unk_44, &e->unk_38, &e->unk_44);
@@ -833,88 +837,59 @@ void fn_1_DDF80(Vec3 *a, Vec3 *b, Vec3 *along, Vec3 *side, f32 along_scale, f32 
 }
 
 /* fzgx-tu: fn_1_DE180 */
-typedef struct fn_1_DE180_Obj {
-    u8 pad_0[0x18];
-    f32 unk_18;
-    u8 pad_1C[0x4];
-    f32 unk_20;
-    u8 pad_24[0x20];
+/* splits a into its parts along and across b, scaled; c and s are the cosine and sine of the angle between them */
+static inline void phys_split(Vec3 *a, Vec3 *b, Vec3 *along, Vec3 *side, f32 along_scale, f32 side_scale, f32 c, f32 s) {
     Vec3 pos;
-    f32 unk_50;
-    u8 pad_54[0x18];
-    Vec3 vel;
-    u8 pad_78[0xC0];
-    u64 flags;
-} fn_1_DE180_Obj;
 
-
-static inline void fn_1_DE180_perp(Vec3 *a, Vec3 *b, Vec3 *out) {
-    Vec3 *n = out;
-    mathutil_vec_cross_prod(a, b, out);
-    mathutil_vec_cross_prod(out, b, out);
-    if (phys_vec_sq_len((Vec3 *)out) > 0.0f) {
-        lbl_8006D668( (void *)((Vec3 *)(n)));
+    fn_80008BA8(along, b, sizeof(Vec3));
+    lbl_8006D5F0(along_scale * c, along, along);
+    fn_80008BA8(&pos, a, sizeof(Vec3));
+    phys_perp(&pos, b, side);
+    if (!(mathutil_vec_dot_prod(&pos, side) > 0.0f)) {
+        phys_vec_flip(side);
     }
+    psvec_scale(side, side_scale * s, side);
 }
 
-static inline BOOL fn_1_DE180_clamp(Vec3 *v, f32 r) {
+/* zeroes v if it is no longer than r; tells whether it did */
+static inline BOOL phys_vec_stop(Vec3 *v, f32 r) {
     Vec3 *p;
     if (r < 0.0f) {
         return FALSE;
     }
     p = v;
-    if (phys_vec_sq_len((Vec3 *)v) <= r * r) {
+    if (phys_vec_sq_len(v) <= r * r) {
         fn_80008BEC(p, 0, sizeof(Vec3));
         return TRUE;
     }
     return FALSE;
 }
 
-static inline void fn_1_DE180_flip(Vec3 *v) {
-    psvec_scale(v, -1.0f, v);
-}
-
-/* the side half of fn_1_DFBBC's split(): perpendicular of pos in the plane of dir, facing pos, scaled */
-static inline void fn_1_DE180_side(Vec3 *pos, Vec3 *dir, Vec3 *side, f32 side_scale, f32 s) {
-    fn_1_DE180_perp(pos, dir, side);
-    if (!(mathutil_vec_dot_prod(pos, side) > 0.0f)) {
-        fn_1_DE180_flip(side);
-    }
-    psvec_scale(side, side_scale * s, side);
-}
-
-void fn_1_DE180(fn_1_DE180_Obj *obj, Vec3 *dir, f32 radius) {
-    f32 scale;
+void fn_1_DE180(PhysObj *obj, Vec3 *dir, f32 radius) {
     Vec3 push;
     Vec3 side;
-    Vec3 pos;
     f32 s;
     f32 k;
     f32 dist;
 
-    if ((obj->flags & 0x8000) != 0) {
+    if ((obj->unk_138 & 0x8000) != 0) {
         return;
     }
-    dist = lbl_8006D534( ((Vec3 *)(&obj->pos)), ((Vec3 *)(dir)));
+    dist = lbl_8006D534(&obj->unk_44, dir);
     if (dist > 0.0f) {
         return;
     }
     s = lbl_8006D0B4(1.0f - dist * dist);
     k = obj->unk_50;
-    scale = k * -obj->unk_18;
-    fn_80008BA8(&push, dir, sizeof(Vec3));
-    lbl_8006D5F0(scale * dist, ((Vec3 *)(&push)), ((Vec3 *)(&push)));
-    fn_80008BA8(&pos, &obj->pos, sizeof(Vec3));
-
-    fn_1_DE180_side(&pos, dir, &side, k, s);
-    if (fn_1_DE180_clamp(&push, radius) == TRUE) {
-        obj->flags |= 0x8000;
-        if ((obj->flags & 0x8000000) == 0) {
-            obj->flags |= 0x100000000ULL;
+    phys_split(&obj->unk_44, dir, &push, &side, k * -obj->unk_18, k, dist, s);
+    if (phys_vec_stop(&push, radius) == TRUE) {
+        obj->unk_138 |= 0x8000;
+        if ((obj->unk_138 & 0x8000000) == 0) {
+            obj->unk_138 |= 0x100000000ULL;
         }
     }
-    psvec_add(&push, &side, &obj->pos);
-    psvec_scale(&obj->vel, 1.0f - obj->unk_20, &obj->vel);
+    psvec_add(&push, &side, &obj->unk_44);
+    psvec_scale(&obj->unk_6C, 1.0f - obj->unk_20, &obj->unk_6C);
 }
 
 /* fzgx-tu: fn_1_DE4B0 */
@@ -1302,40 +1277,6 @@ s16 fn_1_DF2A4(Vec3 *pos, Vec3 *prev, void *mtx, Vec3 *point, Vec3 *normal,
 }
 
 /* fzgx-tu: fn_1_DF6AC */
-/* retail sets up the normalise argument before the test */
-static inline void perp(Vec3 *a, Vec3 *b, Vec3 *out) {
-    Vec3 *n = out;
-
-    mathutil_vec_cross_prod(a, b, out);
-    mathutil_vec_cross_prod(out, b, out);
-    if (phys_vec_sq_len(out) > 0.0f) {
-        lbl_8006D668( (void *)(Vec3 *)(n));
-    }
-}
-
-/* a helper of its own gives the -1.0 retail's register order (fn_1_DDF80) */
-static inline void fn_1_DF6AC_flip(Vec3 *v) {
-    psvec_scale(v, -1.0f, v);
-}
-
-/* fn_1_DDF80's body; retail inlines it twice, which needs a larger inline size limit */
-static inline void fn_1_DF6AC_split(Vec3 *a, Vec3 *b, Vec3 *along, Vec3 *side, f32 along_scale, f32 side_scale) {
-    Vec3 pos;
-    f32 c;
-    f32 s;
-
-    c = lbl_8006D534( (Vec3 *)(a), (Vec3 *)(b));
-    s = lbl_8006D0B4(1.0f - c * c);
-    fn_80008BA8(along, b, sizeof(Vec3));
-    lbl_8006D5F0(along_scale * c, (Vec3 *)(along), (Vec3 *)(along));
-    fn_80008BA8(&pos, a, sizeof(Vec3));
-    perp(&pos, b, side);
-    if (!(mathutil_vec_dot_prod(&pos, side) > 0.0f)) {
-        fn_1_DF6AC_flip(side);
-    }
-    psvec_scale(side, side_scale * s, side);
-}
-
 void fn_1_DF6AC(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *out_b, Vec3 *out_c, f32 scale_b, f32 scale_c, f32 k0, f32 k1, f32 k2, f32 unused) {
     Vec3 along_b;
     Vec3 along_c;
@@ -1349,8 +1290,8 @@ void fn_1_DF6AC(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *out_b, Vec3 *out_c, f32 scale_b
     f32 weight;
     Vec3 *src;
 
-    fn_1_DF6AC_split(b, a, &along_b, &side_b, scale_b, scale_b);
-    fn_1_DF6AC_split(c, a, &along_c, &side_c, scale_c, scale_c);
+    fn_1_DDF80(b, a, &along_b, &side_b, scale_b, scale_b);
+    fn_1_DDF80(c, a, &along_c, &side_c, scale_c, scale_c);
     len_b = lbl_8006D0B4(phys_vec_sq_len(&along_b));
     len_c = lbl_8006D0B4(phys_vec_sq_len(&along_c));
     weight = 1.0f + k2;
@@ -1380,27 +1321,6 @@ void fn_1_DF6AC(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *out_b, Vec3 *out_c, f32 scale_b
 /* fzgx-tu: fn_1_DFBBC */
 /* local view of one physics object */
 
-
-static inline void flip(Vec3 *v) {
-    psvec_scale(v, -1.0f, v);
-}
-
-static inline void split(Vec3 *a, Vec3 *b, Vec3 *along, Vec3 *side, f32 along_scale, f32 side_scale) {
-    Vec3 pos;
-    f32 c;
-    f32 s;
-
-    c = lbl_8006D534( (Vec3 *)(a), (Vec3 *)(b));
-    s = lbl_8006D0B4(1.0f - c * c);
-    fn_80008BA8(along, b, sizeof(Vec3));
-    lbl_8006D5F0(along_scale * c, (Vec3 *)(along), (Vec3 *)(along));
-    fn_80008BA8(&pos, a, sizeof(Vec3));
-    perp(&pos, b, side);
-    if (!(mathutil_vec_dot_prod(&pos, side) > 0.0f)) {
-        flip(side);
-    }
-    psvec_scale(side, side_scale * s, side);
-}
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
 
@@ -1444,77 +1364,34 @@ static inline BOOL sweep(Vec3 *start, Vec3 *move, f32 radius, f32 *t) {
     return TRUE;
 }
 
-/* to = from + dir * dist */
-static inline void place(Vec3 *dir, Vec3 *from, Vec3 *to, f32 dist) {
-    Vec3 ofs;
-    lbl_8006D5F0(dist, (Vec3 *)(dir), (Vec3 *)(&ofs));
-    psvec_add(from, &ofs, to);
-}
+/* Moves the one whose flags (0x40000, 0x80000) make it give way out of the other along n, or both a little. A machine has no
+ * such flags: fn_1_DFBBC passes a constant for it. */
+static inline void push_apart(Vec3 *a, Vec3 *b, u32 fa, u32 fb, Vec3 *n, f32 r) {
+    Vec3 t8;
+    Vec3 t14;
+    Vec3 t20;
+    u32 pushA;
+    u32 pushB;
 
-/* moves a by dir * dist and b the opposite way */
-static inline void separate(Vec3 *dir, Vec3 *a, Vec3 *b, f32 dist, f32 *back) {
-    Vec3 ofs;
-    lbl_8006D5F0(dist, (Vec3 *)(dir), (Vec3 *)(&ofs));
-    psvec_add(a, &ofs, a);
-    *back = -1.0f;
-    psvec_scale(&ofs, *back, &ofs);
-    psvec_add(b, &ofs, b);
-}
-
-/* Whether `me` may push `other` out of the way (the rule of bg_for.c's E1408_pushes). */
-static inline void DFBBC_pushes(u64 me, u64 other, u32 *fixed) {
-    if (((me & 0x80000) && !(other & 0x80000)) || (!(me & 0x40000) && (other & 0x40000))) {
-        *fixed = 1;
+    pushA = 0;
+    pushB = 0;
+    if (((fa & 0x80000ULL) && !(fb & 0x80000ULL)) || (!(fa & 0x40000ULL) && (fb & 0x40000ULL))) {
+        pushA = 1;
     }
-}
-
-static inline void push_apart(CarBody *car, PhysObj *obj, Vec3 *d, Vec3 *obj_hit, Vec3 *car_hit, f32 radius) {
-    f32 neg;
-    u32 car_side;
-
-    if ((obj->unk_138 & 0x40000) != 0) {
-        car_side = ((u32)obj->unk_138 & 0x80000ULL) == 0 || ((u32)obj->unk_138 & 0x40000ULL) != 0;
-        if (car_side == 1) {
-            place(d, &obj->unk_54, &car->pos, 1.5f * radius);
-        } else {
-            separate(d, &obj->unk_54, &car->pos, -(0.01f * radius), &neg);
-        }
-        fn_80008BA8(d, d, sizeof(Vec3));
-    } else if ((obj->unk_138 & 0x80000) != 0) {
-        car_side = ((u32)obj->unk_138 & 0x80000ULL) != 0 || ((u32)obj->unk_138 & 0x40000ULL) == 0;
-        if (car_side == 1) {
-            place(d, &car->pos, &obj->unk_54, -(1.5f * radius));
-        } else {
-            separate(d, &obj->unk_54, &car->pos, -(0.01f * radius), &neg);
-        }
-        psvec_sub(&car->pos, &obj->unk_54, d);
+    if (((fb & 0x80000ULL) && !(fa & 0x80000ULL)) || (!(fb & 0x40000ULL) && (fa & 0x40000ULL))) {
+        pushB = 1;
+    }
+    if (pushB == 1) {
+        lbl_8006D5F0(1.5f * r, n, &t20);
+        psvec_add(a, &t20, b);
+    } else if (pushA == 1) {
+        lbl_8006D5F0(-(1.5f * r), n, &t14);
+        psvec_add(b, &t14, a);
     } else {
-        fn_80008BA8(&obj->unk_54, obj_hit, sizeof(Vec3));
-        fn_80008BA8(&car->pos, car_hit, sizeof(Vec3));
-        {
-            u64 lo3;
-            u32 obj_fixed;
-            u32 car_fixed;
-
-            obj_fixed = 0;
-            car_fixed = 0;
-            lo3 = (u32)obj->unk_138;
-            DFBBC_pushes(lo3, 0, &obj_fixed);
-            DFBBC_pushes(0, lo3, &car_fixed);
-            if (car_fixed == 1) {
-                place(d, &obj->unk_54, &car->pos, 1.5f * radius);
-            } else if (obj_fixed == 1) {
-                place(d, &car->pos, &obj->unk_54, -(1.5f * radius));
-            } else {
-                separate(d, &obj->unk_54, &car->pos, -(0.01f * radius), &neg);
-            }
-        }
-    }
-}
-
-static inline void push_out(CarBody *car, PhysObj *obj, Vec3 *d, Vec3 *obj_hit, Vec3 *car_hit, f32 radius) {
-    if ((obj->unk_138 & 0x400) == 0) {
-        push_apart(car, obj, d, obj_hit, car_hit, radius);
+        lbl_8006D5F0(-(0.01f * r), n, &t8);
+        psvec_add(a, &t8, a);
+        psvec_scale(&t8, -1.0f, &t8);
+        psvec_add(b, &t8, b);
     }
 }
 
@@ -1530,11 +1407,11 @@ s32 fn_1_DFBBC(CarBody *car, PhysObj *obj) {
     Vec3 local;
     Vec3 move;
     Vec3 start;
-    f32 t;
     f32 side_len;
     f32 len;
     f32 radius;
     f32 mass;
+    f32 t;
     f32 spin;
     s32 boost;
     u64 flags;
@@ -1567,12 +1444,24 @@ s32 fn_1_DFBBC(CarBody *car, PhysObj *obj) {
     lbl_8006D5A4(&obj->unk_60, &obj->unk_54, &obj_hit, t);
     lbl_8006D5A4(&car->unk_88, &car->pos, &car_hit, t);
     psvec_sub(&car_hit, &obj_hit, &d);
-    split(&d, (Vec3 *)&car->unk_1BC, &along, &side, radius, radius);
+    fn_1_DDF80(&d, (Vec3 *)&car->unk_1BC, &along, &side, radius, radius);
     len = lbl_8006D0B4(phys_vec_sq_len(&along));
     side_len = lbl_8006D0B4(phys_vec_sq_len(&side));
     psvec_scale(&side, (len + side_len) / side_len, &push);
 
-    push_out(car, obj, &d, &obj_hit, &car_hit, radius);
+    if ((obj->unk_138 & 0x400) == 0) {
+        if ((obj->unk_138 & 0x40000) != 0) {
+            push_apart(&obj->unk_54, &car->pos, obj->unk_138, 0x80000, &d, radius);
+            fn_80008BA8(&d, &d, sizeof(Vec3));
+        } else if ((obj->unk_138 & 0x80000) != 0) {
+            push_apart(&obj->unk_54, &car->pos, obj->unk_138, 0x40000, &d, radius);
+            psvec_sub(&car->pos, &obj->unk_54, &d);
+        } else {
+            fn_80008BA8(&obj->unk_54, &obj_hit, sizeof(Vec3));
+            fn_80008BA8(&car->pos, &car_hit, sizeof(Vec3));
+            push_apart(&obj->unk_54, &car->pos, obj->unk_138, 0, &d, radius);
+        }
+    }
 
     obj->unk_138 |= 0x80000000;
     obj->unk_144 = car;
@@ -1648,75 +1537,6 @@ typedef struct {
 
 
 
-static inline void fn_1_E07B8_perp(Vec3 *a, Vec3 *b, Vec3 *out) {
-    Vec3 *n = out;
-    mathutil_vec_cross_prod(a, b, out);
-    mathutil_vec_cross_prod(out, b, out);
-    if (phys_vec_sq_len(out) > 0.0f) {
-        lbl_8006D668( (void *)(Vec3 *)(n));
-    }
-}
-
-static inline BOOL clamp(Vec3 *v, f32 r) {
-    Vec3 *p;
-    if (r < 0.0f) {
-        return FALSE;
-    }
-    p = v;
-    if (phys_vec_sq_len(v) <= r * r) {
-        fn_80008BEC(p, 0, sizeof(Vec3));
-        return TRUE;
-    }
-    return FALSE;
-}
-
-/* a helper of its own for the -1.0 fn_1_E07B8_flip, as in fn_1_DDF80 / fn_1_DF6AC */
-static inline void fn_1_E07B8_flip(Vec3 *v) {
-    psvec_scale(v, -1.0f, v);
-}
-
-static inline void fn_1_E07B8_split(Vec3 *a, Vec3 *b, Vec3 *along, Vec3 *side, f32 along_scale, f32 side_scale, f32 c, f32 s) {
-    Vec3 pos;
-
-    fn_80008BA8(along, b, sizeof(Vec3));
-    lbl_8006D5F0(along_scale * c, (Vec3 *)(along), (Vec3 *)(along));
-    fn_80008BA8(&pos, a, sizeof(Vec3));
-    fn_1_E07B8_perp(&pos, b, side);
-    if (!(mathutil_vec_dot_prod(&pos, side) > 0.0f)) {
-        fn_1_E07B8_flip(side);
-    }
-    psvec_scale(side, side_scale * s, side);
-}
-
-/* fn_1_DE180's body, which retail inlines here three times; fn_1_E07B8_split is fn_1_DDF80's body (as in fn_1_DF6AC)
- * taking the precomputed fn_1_E07B8_dot and sqrt */
-static inline void slide(PhysObj *obj, Vec3 *dir, f32 radius) {
-    Vec3 push;
-    Vec3 side;
-    f32 s;
-    f32 k;
-    f32 dist;
-
-    if ((obj->unk_138 & 0x8000) != 0) {
-        return;
-    }
-    dist = lbl_8006D534( (Vec3 *)(&obj->unk_44), (Vec3 *)(dir));
-    if (dist > 0.0f) {
-        return;
-    }
-    s = lbl_8006D0B4(1.0f - dist * dist);
-    k = obj->unk_50;
-    fn_1_E07B8_split(&obj->unk_44, dir, &push, &side, k * -obj->unk_18, k, dist, s);
-    if (clamp(&push, radius) == TRUE) {
-        obj->unk_138 |= 0x8000;
-        if ((obj->unk_138 & 0x8000000) == 0) {
-            obj->unk_138 |= 0x100000000ULL;
-        }
-    }
-    psvec_add(&push, &side, &obj->unk_44);
-    psvec_scale(&obj->unk_6C, 1.0f - obj->unk_20, &obj->unk_6C);
-}
-
 s32 fn_1_E07B8(PhysObj *obj) {
     Vec3 cur;
     Vec3 prev;
@@ -1769,7 +1589,7 @@ s32 fn_1_E07B8(PhysObj *obj) {
                 obj->unk_138 |= 0x8000000;
             }
             psvec_add(&obj->unk_54, &push, &obj->unk_54);
-            slide(obj, &obj->unk_11C, 0.05000000074505806f * obj->unk_18);
+            fn_1_DE180(obj, &obj->unk_11C, 0.05000000074505806f * obj->unk_18);
         }
         break;
     case 0:
@@ -1778,7 +1598,7 @@ s32 fn_1_E07B8(PhysObj *obj) {
             fn_1_15578(&cur, &prev, &t, &hit, 5, &obj->unk_100[0],
                        ((Entry *)lbl_1_bss_3BE0->unk_C)[obj->unk_100[0]].unk_0, 0, 0, 0) != 0) {
             if ((((struct { u8 pad_0[0x118]; u32 unk_118; } *)p)->unk_118 & 4) != 0) {
-                slide(obj, (Vec3 *)&hit, 0.05000000074505806f * obj->unk_18);
+                fn_1_DE180(obj, (Vec3 *)&hit, 0.05000000074505806f * obj->unk_18);
             }
             ret = 1;
             obj->unk_138 |= 0x40000000;
@@ -1789,7 +1609,7 @@ s32 fn_1_E07B8(PhysObj *obj) {
             psvec_scale(&ofs, 1.0010000467300415f, &ofs);
             psvec_sub(&cur, &ofs, &cur);
             fn_80008BA8(&obj->unk_54, &cur, sizeof(Vec3));
-            slide(obj, &obj->unk_11C, 0.05000000074505806f * obj->unk_18);
+            fn_1_DE180(obj, &obj->unk_11C, 0.05000000074505806f * obj->unk_18);
         }
         break;
     }
@@ -1815,47 +1635,6 @@ s32 fn_1_E07B8(PhysObj *obj) {
 
 
 /* fzgx-tu: fn_1_E1408 */
-/* Whether `me` may push `other` out of the way. */
-
-static inline u64 E1408_flags(u32 pb, u32 pa, u32 fb, u32 fa) {
-    if (((fa & 0x80000ULL) != 0 && (fb & 0x80000ULL) == 0) || ((fa & 0x40000ULL) == 0 && (fb & 0x40000ULL) != 0)) {
-        pa = 1;
-    }
-    if (((fb & 0x80000ULL) != 0 && (fa & 0x80000ULL) == 0) || ((fb & 0x40000ULL) == 0 && (fa & 0x40000ULL) != 0)) {
-        pb = 1;
-    }
-    return pb | ((u64)pa << 32);
-}
-
-static inline void E1408_separate(Vec3 *a, Vec3 *b, Vec3 *delta, f32 scale) {
-    psvec_add(a, delta, a);
-    psvec_scale(delta, scale, delta);
-    psvec_add(b, delta, b);
-}
-static inline void E1408_push_apart(PhysObj *a, PhysObj *b, Vec3 *n, f32 r) {
-    Vec3 t8;
-    Vec3 t14;
-    Vec3 t20;
-    u32 pushA;
-    u32 pushB;
-    u64 fa;
-
-    fa = E1408_flags(0, 0, b->unk_138, a->unk_138);
-    pushA = (fa >> 32);
-    pushB = fa;
-
-    if (pushB == 1) {
-        lbl_8006D5F0(1.5f * r, ((Vec3 *)(n)), ((Vec3 *)(&t20)));
-        psvec_add(&a->unk_54, &t20, &b->unk_54);
-    } else if (pushA == 1) {
-        lbl_8006D5F0(-(1.5f * r), ((Vec3 *)(n)), ((Vec3 *)(&t14)));
-        psvec_add(&b->unk_54, &t14, &a->unk_54);
-    } else {
-        lbl_8006D5F0(-(0.01f * r), ((Vec3 *)(n)), ((Vec3 *)(&t8)));
-        E1408_separate(&a->unk_54, &b->unk_54, &t8, -1.0f);
-    }
-}
-
 s32 fn_1_E1408(PhysObj *a, PhysObj *b) {
     Vec3 n;
     Vec3 dp;
@@ -1882,7 +1661,7 @@ s32 fn_1_E1408(PhysObj *a, PhysObj *b) {
     lbl_8006D5A4( (Vec3 *)(void *)(&b->unk_60), (Vec3 *)(void *)(&b->unk_54), (Vec3 *)(void *)(&b->unk_54), t);
     psvec_sub(&b->unk_54, &a->unk_54, &n);
 
-    E1408_push_apart(a, b, &n, r);
+    push_apart(&a->unk_54, &b->unk_54, a->unk_138, b->unk_138, &n, r);
 
     if ((a->unk_138 & 0x800000) != 0 || (b->unk_138 & 0x800000) != 0) {
         return 0;
@@ -3229,7 +3008,10 @@ void fn_1_E3C38(PhysObj *objs, s16 count) {
         } else if (cur->unk_54.y < -10000.0f) {
             cur->unk_138 |= 3;
         } else {
-            phys_move(cur, &cur->unk_11C);
+            phys_accelerate(cur);
+            fn_1_DE4B0(cur, &cur->unk_11C);
+            phys_slide(cur, &cur->unk_11C);
+            phys_advance(cur);
         }
     }
 
@@ -3939,20 +3721,6 @@ static inline void E5CC4_place(PhysObj *e, f32 scale, s32 n) {
 }
 
 
-static inline s32 E5CC4_stop(Vec3 *v, f32 lim) {
-    Vec3 *p;
-
-    if (lim < 0.0f) {
-        return 0;
-    }
-    p = v;
-    if (phys_vec_sq_len(v) <= lim * lim) {
-        fn_80008BEC(p, 0, 12);
-        return 1;
-    }
-    return 0;
-}
-
 /* signed distance of p above the plane through o with normal n */
 static inline void E5CC4_plane_dist(Vec3 *p, Vec3 *o, Vec3 *n, f32 *dist) {
     Vec3 d;
@@ -3964,38 +3732,6 @@ static inline void E5CC4_plane_dist(Vec3 *p, Vec3 *o, Vec3 *n, f32 *dist) {
 /* height of the object above the floor plane */
 static inline void E5CC4_floor_dist(PhysObj *e, Vec3 *n, f32 *dist) {
     E5CC4_plane_dist(&e->unk_54, (Vec3 *)&lbl_1_data_3E184, n, dist);
-}
-
-static inline void E5CC4_land(PhysObj *e, Vec3 *up, Vec3 *push) {
-    f32 lim;
-    f32 dot;
-    f32 side;
-    f32 k;
-    f32 len;
-    Vec3 n;
-    Vec3 c;
-
-    psvec_add(&e->unk_54, push, &e->unk_54);
-    lim = 0.05f * e->unk_18;
-    if ((e->unk_138 & 0x8000) == 0) {
-        dot = lbl_8006D534(&e->unk_44, up);
-        if (!(dot > 0.0f)) {
-            side = lbl_8006D0B4(1.0f - dot * dot);
-            len = e->unk_50;
-            k = len * -e->unk_18;
-            fn_80008BA8(&n, up, 12);
-            lbl_8006D5F0(k * dot, &n, &n);
-            phys_deflect(&e->unk_44, up, &c, len, side);
-            if (E5CC4_stop(&n, lim) == 1) {
-                e->unk_138 |= 0x8000;
-                if ((e->unk_138 & 0x8000000) == 0) {
-                    e->unk_138 |= 0x100000000ULL;
-                }
-            }
-            psvec_add(&n, &c, &e->unk_44);
-            psvec_scale(&e->unk_6C, 1.0f - e->unk_20, &e->unk_6C);
-        }
-    }
 }
 
 
@@ -4079,7 +3815,10 @@ void fn_1_E5CC4(PhysObj *objs, s16 count) {
         if ((mover->unk_138 & 2) != 0) {
             continue;
         }
-        phys_move(mover, &lbl_1_bss_7B150);
+        phys_accelerate(mover);
+        fn_1_DE4B0(mover, &lbl_1_bss_7B150);
+        phys_slide(mover, &lbl_1_bss_7B150);
+        phys_advance(mover);
     }
 
     if (lbl_1_bss_7B14E == 0) {
@@ -4118,7 +3857,8 @@ void fn_1_E5CC4(PhysObj *objs, s16 count) {
                 touch = 1;
             }
             if (touch == 1) {
-                E5CC4_land(lander, &lbl_1_bss_7B150, &hit2);
+                psvec_add(&lander->unk_54, &hit2, &lander->unk_54);
+                fn_1_DE180(lander, &lbl_1_bss_7B150, 0.05f * lander->unk_18);
                 lander->unk_138 |= 0x40000000;
             }
         } else {
@@ -4129,7 +3869,8 @@ void fn_1_E5CC4(PhysObj *objs, s16 count) {
                 if (res != 3) {
                     lander->unk_138 |= 0x8000000;
                 }
-                E5CC4_land(lander, &lbl_1_bss_7B150, &hit);
+                psvec_add(&lander->unk_54, &hit, &lander->unk_54);
+                fn_1_DE180(lander, &lbl_1_bss_7B150, 0.05f * lander->unk_18);
             }
         }
     }
