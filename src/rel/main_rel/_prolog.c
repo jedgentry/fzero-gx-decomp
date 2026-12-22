@@ -805,7 +805,9 @@ void fn_1_95C(void) {
 
         /* the custom parts from 0x1F04: 25 bodies, 25 cockpits, 25 boosters, all named 0x238053C0 */
         name = (char *)(calc_linear_offset(458, 0x140000, 0x645892, 0x1C5892) + 0x53C0);
-        size = (u32)data + 0x1F04; /* size is free again: it holds the parts base (retail register order) */
+        /* size is free again and holds the parts base. REVIEW NOTE: the reuse is inferred from retail's register
+         * order (C82). */
+        size = (u32)data + 0x1F04;
         for (j = 0; j < 3; j++) {
             group = (u8 *)size + j * calc_linear_offset(6, 2, j + 7, j + 20) * 0xB4;
             for (i = 0; i < calc_linear_offset(2, 6, 7, 20); i++) {

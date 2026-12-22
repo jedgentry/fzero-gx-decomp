@@ -160,6 +160,7 @@ void *fn_1_D35D4(void *name, void *user) {
 // Loads, prepares, and submits the owner's model payload.
 void *fn_1_D3768(void *name, void *user) {
     u8 buffer[0x58];
+    u32 value0;
     u32 data_size;
     AvModelArchive *result;
     u32 aligned_size;
@@ -172,7 +173,10 @@ void *fn_1_D3768(void *name, void *user) {
         return 0;
     }
 
-    (void)PPC_LWBRX(lbl_1_bss_3BC0, 0);
+    /* REVIEW NOTE: inferred. Retail reads the header's first word and never uses it, as fn_1_D3A4C in this file does
+     * with its unread value0; fn_1_D35D4 and fn_1_D38C4 read the same word and size a second buffer with it. The two
+     * functions that dropped the second buffer and kept the read look like copy-and-trim of those siblings. */
+    value0 = PPC_LWBRX(lbl_1_bss_3BC0, 0);
     data_size = PPC_LWBRX(lbl_1_bss_3BC0, 4);
     aligned_size = (data_size + 0x1f) & ~0x1f;
     data = fn_1_45D0(__OSCurrHeap, ((aligned_size + 0x1f) & ~0x1f) + 0x20, "mdlload.c", 0x7a);

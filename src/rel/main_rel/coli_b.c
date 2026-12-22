@@ -3579,16 +3579,14 @@ s32 fn_1_251F8(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *d, f32 *out, s32 *flag, f32 p, f
         *out = 0.0f;
         return 1;
     }
-    if (0.0f >= (cterm + (dt + (len2 + dt)))) {
-        goto compute; /* Keep the verified branch to compute. */
+    if (!(0.0f >= (cterm + (dt + (len2 + dt))))) {
+        if (0.0f <= dt) {
+            return 0;
+        }
+        if (-dt >= len2) {
+            return 0;
+        }
     }
-    if (0.0f <= dt) {
-        return 0;
-    }
-    if (-dt >= len2) {
-        return 0;
-    }
-compute:
     *out = -(dt + lbl_8006D0B4(disc)) / len2;
     return 1;
 }
@@ -6270,8 +6268,7 @@ static inline f32 fn_1_2B684_square(f32 t) {
 
 
 void fn_1_2B684(Fn2B684Obj *obj) {
-    f32 dirv[3];
-#define dir (*(Vec3 *)dirv)
+    Vec3 dir;
     Vec3 push;
     Vec3 spin;
     Vec3 torque;
@@ -6346,7 +6343,6 @@ void fn_1_2B684(Fn2B684Obj *obj) {
 
 #undef GAME_MAIN_REL_STCOLI_TYPES_H
 #undef GAME_VEC3_H
-#undef dir
 /* fzgx:end fn_1_2B684 */
 
 /* fzgx:begin fn_1_2BA48 */

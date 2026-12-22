@@ -1616,10 +1616,8 @@ void fn_1_727C(void) {
             case 0x25:
                 return;
             default:
-                goto ok; /* Keep the verified branch to ok. */
+                break;
         }
-        return;
-    ok:
         status = lbl_1_bss_F68->unk_48;
         switch (status) {
         case 0: case 1: case 2: case 3: case 4:

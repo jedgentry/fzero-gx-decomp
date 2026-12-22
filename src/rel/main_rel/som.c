@@ -8,21 +8,26 @@
 #include "ppc_intrinsics.h"
 #include "rel/main_rel/globals.h"
 
-volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 retail reloads it at every use, with no call or store between the loads */
-volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 retail reloads it at every use, with no call or store between the loads */
+/* REVIEW NOTE (C90): volatile is inferred. Retail keeps the loads of both sizes in order with the volatile stream
+ * state below, which MWCC does only between two qualified accesses. */
+volatile u32 lbl_1_data_5180 = 0x10000;  /* fzgx-allow: S2 see the note above */
+volatile u32 lbl_1_data_5184 = 0x8000;  /* fzgx-allow: S2 see the note above */
 char lbl_1_data_5188[] = "som.c";
 
-extern u32 lbl_1_bss_3BBC;
 
 
 typedef void (*SomCallback)(u32);
+
+/* The decoder's argument block and thread (OSThread and a 0x2000-byte stack). The stream state is separate objects,
+ * defined here to give retail's .bss addressing. */
+u8 lbl_1_bss_1800[0x10] __attribute__((aligned(32)));
+u8 lbl_1_bss_1810[8984] __attribute__((aligned(16)));
 
 /* A file request of the stream decoder: a file name, where to decode to, and a callback that gets the size. */
 typedef struct SomSource {
     char name[0x80];
     u8 *dst;
     SomCallback callback;
-    u8 pad_88[0x4];
 } SomSource;
 
 // REVIEW NOTE: inferred. The request object is volatile because retail keeps the three stores of som_decode_image_async in source
@@ -33,15 +38,19 @@ typedef struct SomSource {
 // toggle, ready flag) is volatile in retail too. A pointer to volatile inside som_decode_image_async gives the same bytes; they
 // cannot tell which of the two the original had. som_decode_lzss_stream reads through a plain pointer (a volatile one is 2 rows
 // off).
-extern volatile SomSource lbl_1_bss_3B30; /* fzgx-allow: S2 see the REVIEW NOTE above */
+volatile SomSource lbl_1_bss_3B30; /* fzgx-allow: S2 see the REVIEW NOTE above */
 
 extern u8 som_read_byte_async(void *file, void *buffers);
-extern u8 lbl_1_bss_1800[];
-/* The stream reader's byte index and file position (som_read_byte_sync) are volatile like the rest of this file's streaming
- * state: retail reloads the index after each access, with no store in between. */
-extern volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it at every access */
-extern volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 retail reloads it at every access */
-extern u8 lbl_1_bss_1810[8984];
+/* The stream reader's byte index. volatile: retail stores and reloads it with no call in between (C80). */
+volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 retail reloads it after its own store (C80) */
+/* The stream reader's file position. REVIEW NOTE (C90): volatile is inferred from its load order, as for the two
+ * sizes above. */
+volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see the note above */
+/* The stream reader's buffer toggle. volatile: retail stores and reloads it with no call in between (C80). */
+volatile u8 lbl_1_bss_3BB8; /* fzgx-allow: S2 retail reloads it after its own store */
+/* The streaming reader's DMA-ready flag: cleared before each read, set by the completion callback som_dma_callback and
+ * polled in som_read_byte_async's wait loop (plain: 64 rows in som_read_byte_async). */
+volatile s32 lbl_1_bss_3BBC; /* fzgx-allow: S2 set by the DMA completion callback */
 extern void fn_8000659C(void);
 extern u32 OSIsThreadTerminated(u8 *);
 
@@ -58,6 +67,11 @@ u32 som_decode_mem(u32 arg0, u32 arg1) {
     state[2] = 0;
     return som_decode_lzss_mem(state)[0];
 }
+
+/* LOST CODE (docs/LOST_CODE.md): STRIPPED-FUNCTION STAND-IN, not original code. It keeps the thread object's place in
+ * .bss; the lost function probably started the decoder thread. */
+static void som_probe_1810(void) { lbl_1_bss_1810[0] = 0; }
+
 
 typedef struct SomLzssArgs {
     u8 *src;
@@ -271,20 +285,12 @@ u32 *som_decode_lzss_stream(SomSource *source, void *image) {
     long i;
     u8 c;
 
-    typedef struct {
-        u8 pad_00[0x2328];
-        u32 unk_2328;
-        u32 unk_232C;
-        u8 pad_2330[0x88];
-        u8 unk_23B8;
-    } SomState;
-    SomState *som_state = (SomState *)lbl_1_bss_1800;
 
     dst = source->dst;
     callback = source->callback;
-    som_state->unk_2328 = 0;
-    som_state->unk_232C = 0;
-    som_state->unk_23B8 = 0;
+    lbl_1_bss_3B28 = 0;
+    lbl_1_bss_3B2C = 0;
+    lbl_1_bss_3BB8 = 0;
     if (image != 0) {
         fn_80008BA8(file, image, 0x5c);
     } else if (fn_1_45730(source, file) == 0) {
@@ -395,62 +401,51 @@ extern void som_dma_callback(void);
 extern void fn_8000659C(void);
 extern void pad_update_connections(void);
 extern void reset_exec(void);
-typedef struct {
-    u8 _0[0x2328];
-    volatile u32 w2328;   // 0x2328  read cursor (active buffer)
-    u32 w232c;   // 0x232c  write offset
-    u8 _pad1[0x23b8 - 0x232c - 4];
-    volatile u8 b23b8;    // 0x23b8  buffer toggle
-    u8 _pad2[3];
-    volatile s32 w23bc;   // 0x23bc  DMA-ready flag
-} SomRing;
-
 
 u8 som_read_byte_async(void *a, void *b_ptr) {
     u32 *b = (u32 *)b_ptr;
-    SomRing *s = (SomRing *)lbl_1_bss_1800;
     int n;
 
-    if (s->w232c == 0) {
+    if (lbl_1_bss_3B2C == 0) {
         n = lbl_1_data_5184;
-        s->b23b8 = 0;
-        if (s->w232c + lbl_1_data_5184 > fn_1_45B2C(a)) {
-            n = ((fn_1_45B2C(a) - s->w232c) + 0x1f) & ~0x1f;
+        lbl_1_bss_3BB8 = 0;
+        if (lbl_1_bss_3B2C + lbl_1_data_5184 > fn_1_45B2C(a)) {
+            n = ((fn_1_45B2C(a) - lbl_1_bss_3B2C) + 0x1f) & ~0x1f;
         }
         if (n > 0) {
-            DCInvalidateRange((void *)b[s->b23b8], lbl_1_data_5184);
-            s->w23bc = 0;
-            fn_1_45964(a, (void *)b[s->b23b8], n, s->w232c, som_dma_callback);
+            DCInvalidateRange((void *)b[lbl_1_bss_3BB8], lbl_1_data_5184);
+            lbl_1_bss_3BBC = 0;
+            fn_1_45964(a, (void *)b[lbl_1_bss_3BB8], n, lbl_1_bss_3B2C, som_dma_callback);
         }
-        s->w232c += lbl_1_data_5184;
-        s->b23b8 = 1 - s->b23b8;
+        lbl_1_bss_3B2C += lbl_1_data_5184;
+        lbl_1_bss_3BB8 = 1 - lbl_1_bss_3BB8;
     }
 
-    if (s->w2328 == 0) {
+    if (lbl_1_bss_3B28 == 0) {
         n = lbl_1_data_5184;
-        if (s->w232c + lbl_1_data_5184 > fn_1_45B2C(a)) {
-            n = ((fn_1_45B2C(a) - s->w232c) + 0x1f) & ~0x1f;
+        if (lbl_1_bss_3B2C + lbl_1_data_5184 > fn_1_45B2C(a)) {
+            n = ((fn_1_45B2C(a) - lbl_1_bss_3B2C) + 0x1f) & ~0x1f;
         }
-        while (s->w23bc == 0) {
+        while (lbl_1_bss_3BBC == 0) {
             fn_8000659C();
             pad_update_connections();
             reset_exec();
             VIWaitForRetrace();
         }
         if (n > 0) {
-            DCInvalidateRange((void *)b[s->b23b8], lbl_1_data_5184);
-            s->w23bc = 0;
-            fn_1_45964(a, (void *)b[s->b23b8], n, s->w232c, som_dma_callback);
+            DCInvalidateRange((void *)b[lbl_1_bss_3BB8], lbl_1_data_5184);
+            lbl_1_bss_3BBC = 0;
+            fn_1_45964(a, (void *)b[lbl_1_bss_3BB8], n, lbl_1_bss_3B2C, som_dma_callback);
         }
-        s->w232c += lbl_1_data_5184;
-        s->b23b8 = 1 - s->b23b8;
+        lbl_1_bss_3B2C += lbl_1_data_5184;
+        lbl_1_bss_3BB8 = 1 - lbl_1_bss_3BB8;
     }
 
     {
-        u8 *buf = (u8 *)b[s->b23b8];
-        u8 ret = buf[s->w2328];
-        s->w2328 = s->w2328 + 1;
-        if (s->w2328 >= lbl_1_data_5184) s->w2328 = 0;
+        u8 *buf = (u8 *)b[lbl_1_bss_3BB8];
+        u8 ret = buf[lbl_1_bss_3B28];
+        lbl_1_bss_3B28 = lbl_1_bss_3B28 + 1;
+        if (lbl_1_bss_3B28 >= lbl_1_data_5184) lbl_1_bss_3B28 = 0;
         return ret;
     }
 }
@@ -461,9 +456,3 @@ void som_dma_callback(void) {
 
 /* MWCC emits .bss objects defined after code in reverse definition order. */
 u8 lbl_1_bss_3BC0[0x20] __attribute__((aligned(32)));
-u32 lbl_1_bss_3BBC __attribute__((aligned(4)));
-volatile SomSource lbl_1_bss_3B30 __attribute__((aligned(16))); /* fzgx-allow: S2 see its declaration */
-volatile u32 lbl_1_bss_3B2C; /* fzgx-allow: S2 see its declaration */
-volatile u32 lbl_1_bss_3B28; /* fzgx-allow: S2 see its declaration */
-u8 lbl_1_bss_1810[8984] __attribute__((aligned(16)));
-u8 lbl_1_bss_1800[0x10] __attribute__((aligned(32)));

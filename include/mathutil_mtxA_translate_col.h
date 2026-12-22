@@ -29,7 +29,7 @@ static inline void mathutil_mtxA_translate_z(register f32 d) {
     register f32 x, y, z;
     register f32 tx, ty, tz;
     asm {
-        lis mtxA, 0xE000  /* fzgx-allow: A2 locked matrix */
+        lis mtxA, 0xE000  /* locked matrix */
         lfs x, 0x08(mtxA)
         lfs tx, 0x0C(mtxA)
         lfs y, 0x18(mtxA)
@@ -52,7 +52,7 @@ static inline void mathutil_mtxA_translate_x(register f32 d) {
     register f32 x, y, z;
     register f32 tx, ty, tz;
     asm {
-        lis mtxA, 0xE000  /* fzgx-allow: A2 locked matrix */
+        lis mtxA, 0xE000  /* locked matrix */
         lfs x, 0x00(mtxA)
         lfs tx, 0x0C(mtxA)
         lfs y, 0x10(mtxA)

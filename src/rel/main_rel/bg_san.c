@@ -237,7 +237,7 @@ void fn_1_D76EC(void) {
 }
 
 // Copies a three-component float vector into the indexed light buffer entry.
-void fn_1_D76F0(const f32 *src, s16 index) {
+void fn_1_D76F0(f32 *src, s16 index) {
     f32 *dst = (f32 *)lbl_1_data_2A7E0.unk_3C;
 
     dst[index * 3] = src[0];

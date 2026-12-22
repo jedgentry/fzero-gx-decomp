@@ -199,7 +199,7 @@ u8 lbl_1_bss_8B5F1;
 
 /* Shared with the selection and profile RELs, which load independently. */
 struct ProfileState lbl_1_bss_8B614;
-u32 lbl_1_bss_8B5F4[8];
+volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 handle slots written by queued callbacks (C79, note in game.c) */
 
 #define LD (fn_1_36AD0()[i].parts[k].colors[l])
 

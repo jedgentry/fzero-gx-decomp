@@ -24,7 +24,7 @@ static inline void mathutil_mtxA_point_z(register f32 scale, register Vec3 *v) {
     register f32 *mtxA;
     register f32 x, cx, y, cy, z, cz;
     asm {
-        lis mtxA, 0xE000  /* fzgx-allow: A2 locked matrix */
+        lis mtxA, 0xE000  /* locked matrix */
         lfs x, 0x08(mtxA)
         lfs cx, 0x0C(mtxA)
         lfs y, 0x18(mtxA)

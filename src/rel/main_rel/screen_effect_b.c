@@ -535,7 +535,7 @@ typedef struct StageDispGroup {
 void StageDisp(void) {
     Obj_1_bss_3BE0_Target **v0;
     u32 v4;
-    u32 v3;
+    Obj_1_bss_3BE4_Target *v3;
     StageDispGroup *v1;
     u32 v11;
     Sig_fn_1_79C88_EffectManager **v10;
@@ -547,12 +547,12 @@ void StageDisp(void) {
         v0=&lbl_1_bss_3BE0;
         if(*v0) {
             v1=(StageDispGroup *)(*v0)->unk_1C;
-            v3=*(u32 *)&lbl_1_bss_3BE4;
+            v3=lbl_1_bss_3BE4;
             v2=&lbl_1_data_2A7E0;
             v4=0;
             while(v4 < (*v0)->unk_18) {
                 if(v4==0) lbl_8006DCA4();
-                else lbl_8006DFE8((void *)(v3+44));
+                else lbl_8006DFE8(v3->pad_2C);
                 fn_80072558();
                 v10=v1->effects;
                 v11=0;
@@ -597,7 +597,7 @@ void StageDisp(void) {
                     v11++; v18++;
                 }
                 lbl_8006DC20();
-                v4++; v3+=160; v1++;
+                v4++; v3++; v1++;
             }
         }
     }
@@ -835,11 +835,11 @@ typedef struct {
 
 void fn_1_79810(void) {
     u32 source_flags;
-    Obj_1_bss_3BE4 *dst;
+    Obj_1_bss_3BE4_Target *dst;
     ScreenEffectSource *src;
     s32 i;
 
-    dst = *(Obj_1_bss_3BE4 **)&lbl_1_bss_3BE4;
+    dst = lbl_1_bss_3BE4;
     src = (ScreenEffectSource *)lbl_1_bss_3BE0->unk_1C;
     for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_18; i++, src = (ScreenEffectSource *)((u8 *)src + 0x4b0), dst++) {
         source_flags = dst->unk_9C;
@@ -1387,7 +1387,7 @@ typedef struct fn_1_7A6B4_Source {
 
 void fn_1_7A6B4(void) {
     Obj_1_bss_3BE0_Target **manager;
-    Obj_1_bss_3BE4 *dst;
+    Obj_1_bss_3BE4_Target *dst;
     fn_1_7A6B4_Source *src;
     s32 i;
     fn_1_7A6B4_Anim *anim;
@@ -1396,7 +1396,7 @@ void fn_1_7A6B4(void) {
 
 
     manager = &lbl_1_bss_3BE0;
-    dst = (Obj_1_bss_3BE4 *)lbl_1_bss_3BE4.unk_0;
+    dst = lbl_1_bss_3BE4;
     i = 0;
     src = (fn_1_7A6B4_Source *)(*manager)->unk_1C;
     while (i < (s32)(*manager)->unk_18) {
@@ -1475,7 +1475,7 @@ void fn_1_7A9B8(void) {
     s32 i;
 
     i = 0;
-    entry = (fn_1_7A9B8_ScreenEffectEntry *)lbl_1_bss_3BE4.unk_0;
+    entry = (fn_1_7A9B8_ScreenEffectEntry *)lbl_1_bss_3BE4;
     effect = (fn_1_7A9B8_ScreenEffect *)lbl_1_bss_3BE0->unk_1C;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
         if (effect->resource != 0) {
@@ -1577,27 +1577,6 @@ typedef struct {
 // lbl_1_data_1DAC0: .data size 0x44, 6 refs from screen_effect.c (own data block)
 
 // lbl_1_data_1DCF0: .data size 0x4, 5 refs from screen_effect.c (own data block)
-
-// lbl_1_bss_3BE4: .bss size 0x1C, 5 refs from screen_effect.c
-typedef struct {
-    u32 unk_0;  // 12 loads, 4 stores
-    u8 pad_4[0x4];
-    f32 unk_8;  // 1 loads, 3 stores
-    f32 unk_C;  // 1 loads, 3 stores
-    f32 unk_10;  // 1 loads, 3 stores
-    f32 unk_14;  // 0 loads, 3 stores
-    f32 unk_18;  // 0 loads, 3 stores
-    f32 unk_1C;  // 0 loads, 3 stores
-    s16 unk_20;  // 2 loads, 3 stores
-    s16 unk_22;  // 2 loads, 3 stores
-    s16 unk_24;  // 2 loads, 3 stores
-    s16 unk_26;  // 1 loads, 3 stores
-    s16 unk_28;  // 1 loads, 3 stores
-    s16 unk_2A;  // 1 loads, 3 stores
-    u8 pad_2C[0x6C];
-    f32 unk_98;  // 0 loads, 2 stores
-    u32 unk_9C;  // 2 loads, 2 stores
-} Obj_1_bss_3BE4;
 
 // lbl_1_bss_6D7A8: .bss size 0x18, 5 refs from screen_effect.c
 

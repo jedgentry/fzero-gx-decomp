@@ -143,11 +143,8 @@ static inline f32 progress_ratio(Progress *self) {
     return position / self->unk_68;
 }
 
-#pragma opt_propagation off
-/* WARNING: compiler-diff device, not original code: keeps the dead pedal compare in the case 5-8 header
- * (see there) until register allocation. Removing this pragma, removing the dead compare, or removing
- * both leaves 27 aligned word errors with the current source and recorded compiler settings. */
-#pragma opt_dead_assignments off
+/* Built with -opt nopropagation,nodeadstore (units.json, C76). REVIEW NOTE: the flag is inferred from the code of
+ * enemy_ctrl_d_update_mode. */
 void enemy_ctrl_d_update_mode(Machine *m) {
     CpuBlock *ai;
     Progress *self;
@@ -185,8 +182,8 @@ void enemy_ctrl_d_update_mode(Machine *m) {
     Vec3 pt;
     Vec3 diff;
     Vec3 cross;
-    f32 lookScale; /* compiler-diff device locals, see the case 5-8 header */
-    s32 pedalCmp;
+    f32 lookScale; /* look-ahead constant held in a local, see the case 5-8 header */
+    s32 pedalCmp; /* stand-in, see the note in case 5-8 */
 
     level = lbl_1_bss_9C.difficulty;
     self = fn_1_8627C(m->id);
@@ -231,25 +228,14 @@ void enemy_ctrl_d_update_mode(Machine *m) {
     case 7:
     case 8:
         found = 0;
-        /* WARNING: compiler-diff device, not original code: the look-ahead constant remains in a local
-         * to preserve the early-load register order. The identity helper and speed copy are gone;
-         * prediction and the progress ratio now use real arithmetic helpers. Passing the literal
-         * directly or moving it into predict_base still changes the retail register allocation. A file-level
-         * `static const f32`, a `#define`, or `1.0f / 43.2f` assigned to the local compile the same as the literal
-         * (4 lines of relocation names); the same three passed straight to predict_base leave 46. */
+        /* Held in a local: passing the literal changes the registers. */
         lookScale = 0.023148148f;
         predict_base(m, self, lookScale, &scaled, &base);
         selfRatio = progress_ratio(self);
         leaderRatio = leader->lateralPosition / leader->unk_68;
         ai->unk_10 = 0.0f;
-        /* WARNING: compiler-diff device, not original code: a dead float compare between the two pedal stores.
-         * Kept alive by `#pragma opt_dead_assignments off`, its mfcr is a scheduling barrier during the first
-         * schedule (retail loads the 1.0 for throttle only after the look-ahead point is stored); the compare
-         * is deleted after register allocation, which also forces the second schedule retail shows. Nothing of
-         * it reaches the object code. The honest form is `cpu_pedals(ai, 0.0f, 1.0f);`, which without the pragma and
-         * the compare leaves 44 lines (retail stores both pedals later, between the loads of the look-ahead
-         * code); a clamp of the throttle or brake argument inside cpu_pedals folds away or breaks the other
-         * callers (about 600 lines). */
+        /* COMPILER STAND-IN, not original code (C75): a dead float compare between the two pedal stores. It fixes the
+         * schedule and emits nothing. The honest form is `cpu_pedals(ai, 0.0f, 1.0f);`. */
         pedalCmp = ai->unk_10 < ai->throttle;
         ai->throttle = 1.0f;
         ai->unk_24 = 0.0f;
@@ -658,8 +644,6 @@ void enemy_ctrl_d_update_mode(Machine *m) {
     }
     }
 }
-#pragma opt_dead_assignments reset
-#pragma opt_propagation reset
 /* fzgx:end enemy_ctrl_d_update_mode */
 
 /* fzgx:begin enemy_ctrl_d_update_steering */
@@ -667,7 +651,7 @@ void enemy_ctrl_d_update_steering(CpuBlock *ai, Progress *progress) {
     f32 v;
     u16 t;
 
-    ai->lateralInput = 10.0f * (ai->lateral - progress_ratio(progress));
+    ai->lateralInput = 10.0f * (ai->lateral - progress->lateralPosition / progress->unk_68);
     ai->lateralInput = CLAMP(ai->lateralInput, -1.0f, 1.0f);
     t = progress->angle;
     if (t <= 0x8000) {
@@ -691,7 +675,7 @@ void enemy_ctrl_d_update_formation(Machine *machine) {
     Progress *player;
     CpuBlock *ai;
     f32 offset;
-    f32 spacing = 4.0f;
+    f32 spacing;
 
     racer = fn_1_8627C(machine->id);
     player = fn_1_8627C(0);
@@ -699,8 +683,8 @@ void enemy_ctrl_d_update_formation(Machine *machine) {
     ai->lateral = 0.0f;
     switch (ai->mode) {
     case 0x22: offset = 0.0f; break;
-    case 0x23: offset = spacing / racer->scale; break;
-    case 0x24: offset = -spacing / racer->scale; break;
+    case 0x23: spacing = 4.0f; offset = spacing / racer->scale; break;
+    case 0x24: spacing = 4.0f; offset = -spacing / racer->scale; break;
     }
     ai->lateral += offset;
     cpu_pedals(ai, 0.0f, 0.5f);

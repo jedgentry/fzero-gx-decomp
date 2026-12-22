@@ -1546,9 +1546,7 @@ void fn_1_156C08(void *arg0_p) {
     Sig_fn_1_156C08_Entry *arg0 = (Sig_fn_1_156C08_Entry *)arg0_p;
     f32 v1; f32 v3; s32 v13_2; f32 v7; s32 negative;
     Request_6C08 loc_8;
-    v1 = -1.899999976158142f;
-    (void)v1; (void)v1;
-    v1 = (f32)(v1 * arg0->delta);
+    v1 = -1.9f * arg0->delta;
     if (v1 > 25.0f) v1 = 25.0f;
     else if (v1 < -25.0f) v1 = -25.0f;
     v1 += arg0->value;

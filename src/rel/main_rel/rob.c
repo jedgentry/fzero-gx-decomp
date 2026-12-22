@@ -3026,7 +3026,7 @@ void* fn_1_7F518(s16 car_type, void* car, s32 initialize);
 void *fn_1_7F58C(s16 car_type, void *car, u8 suffix, s32 initialize);
 void fn_1_7F658(Sig_fn_1_7F658_Car *arg0);
 void fn_1_7F934(void *arg0);
-void fn_1_7F954(u32 arg0, u32 arg1);
+void fn_1_7F954(Car *cars, s8 count);
 void fn_1_7FA04(u32 arg0);
 s32 fn_1_7FAA8(CarListEntry *list, s32 count);
 void fn_1_7FD7C(Fn7FD7CArg *arg0);
@@ -3046,7 +3046,7 @@ void fn_1_80F80(u32 *p, s16 idx, s16 mask);
 void fn_1_810E4(u32 arg0);
 void fn_1_81164(Fn81164Car *car, s16 from, s16 to);
 void fn_1_81408(Fn81164Car *car, u8 fromMask, u8 toMask);
-s8 fn_1_816E8(u32 base, s8 index);
+s8 fn_1_816E8(Car *car, s8 lod);
 s32 fn_1_8171C(s32 value);
 void fn_1_8176C(u32 value);
 void fn_1_81778(void);
@@ -5631,9 +5631,9 @@ void RobDispClip(void *arg0) {
 
 /* fzgx:begin fn_1_92554 */
 #include "mathutil_lc.h"
+#include "mathutil_mtxA_get_translate_vec.h"
 f32 lbl_1_data_27AB0[2] = {0};
 f32 lbl_1_data_27AB8[2] = {0};
-/* fzgx-allow: S2 pool primer sink */
 
 /* the model a slot points at: its data block at unk_8 */
 
@@ -5673,14 +5673,6 @@ static inline void fn_1_92554_items(AvModel *node, Car92554 *car) {
     }
 }
 
-/* Points *mtx at the locked-cache current matrix.
- * Accepted shortcut (owner 2026-11-24): setting base through this helper keeps it a declared
- * local in its own register (retail r21) instead of a folded constant; no natural form found
- * (cardev/r3_92554: ~40 variants at 12 words). Replaces #pragma opt_dead_assignments off. */
-static inline void fn_1_92554_mtxA(u8 **mtx) {
-    *mtx = (u8 *)mathutilData;
-}
-
 void fn_1_92554(Car92554 *car, s32 arg1) {
     u32 *o;
     s32 i;
@@ -5695,6 +5687,7 @@ void fn_1_92554(Car92554 *car, s32 arg1) {
     Model92554 *b;
     u32 *out;
     u8 *p;
+    f32 *mtx;
     u8 *base;
     s32 slot_part;
     s32 found;
@@ -5930,41 +5923,49 @@ void fn_1_92554(Car92554 *car, s32 arg1) {
         Vec3 ra[2] = {{0.004585f, -0.05806f, -0.072865f}, {0.004585f, -0.05806f, 0.02932f}};
         Vec3 rb[2] = {{-0.004585f, -0.05806f, -0.072865f}, {-0.004585f, -0.05806f, 0.02932f}};
 
+        /* REVIEW NOTE: the per-loop walkers and the matrix pointer set in the loop header are inferred from retail's
+         * registers. */
         if (car->unk_8C == 0 || car->unk_8C == 1) {
-            Vec3 *r;
-            f32 *prev;
-            s32 w;
-
             p = car->unk_148[0].unk_8->unk_8;
             nodes2 = car->unk_E4[car->unk_8C];
-            for (r = ra, prev = lbl_1_data_27AB0, w = 0,
-                 fn_1_92554_mtxA(&base);
-                 w < 2; w++, r++, prev++) {
-                lbl_8006D9D8(&car->unk_A8);
-                lbl_8006DFC4(p + 0x2104);
-                psvec_set(&v, *(f32 *)(base + 0x2C), *(f32 *)(base + 0x1C), *(f32 *)(base + 0x0C));
-                lbl_8006E0A4((void *)r);
-                mathutil_mtxA_rotate_x(lbl_1_bss_6E988);
-                fn_80072558();
-                t = v.z - *prev;
-                *prev = v.z;
-                lbl_1_bss_6E988 -= (s16)(65535.0f * t);
-                fn_1_556B8((void *)(((AvModel *)fn_80071268(nodes2, (void *)("SYARIN_R_F")))));
+            {
+                Vec3 *r;
+                f32 *prev;
+                s32 w;
+
+                for (r = ra, prev = lbl_1_data_27AB0, w = 0, mtx = &mathutilData->mtxA[0][0];
+                     w < 2; w++, r++, prev++) {
+                    lbl_8006D9D8(&car->unk_A8);
+                    lbl_8006DFC4(p + 0x2104);
+                    mathutil_mtxA_get_translate_vec(mtx, &v);
+                    lbl_8006E0A4((void *)r);
+                    mathutil_mtxA_rotate_x(lbl_1_bss_6E988);
+                    fn_80072558();
+                    t = v.z - *prev;
+                    *prev = v.z;
+                    lbl_1_bss_6E988 -= (s16)(65535.0f * t);
+                    fn_1_556B8((void *)(((AvModel *)fn_80071268(nodes2, (void *)("SYARIN_R_F")))));
+                }
             }
             p = car->unk_148[0].unk_8->unk_8;
-            for (r = rb, prev = lbl_1_data_27AB8, w = 0,
-                 fn_1_92554_mtxA(&base);
-                 w < 2; w++, r++, prev++) {
-                lbl_8006D9D8(&car->unk_A8);
-                lbl_8006DFC4(p + 0x28C0);
-                psvec_set(&v, *(f32 *)(base + 0x2C), *(f32 *)(base + 0x1C), *(f32 *)(base + 0x0C));
-                lbl_8006E0A4((void *)r);
-                mathutil_mtxA_rotate_x(lbl_1_bss_6E988);
-                fn_80072558();
-                t = v.z - *prev;
-                *prev = v.z;
-                lbl_1_bss_6E988 -= (s16)(65535.0f * t);
-                fn_1_556B8((void *)(((AvModel *)fn_80071268(nodes2, (void *)("SYARIN_R_F")))));
+            {
+                Vec3 *r;
+                f32 *prev;
+                s32 w;
+
+                for (r = rb, prev = lbl_1_data_27AB8, w = 0, mtx = &mathutilData->mtxA[0][0];
+                     w < 2; w++, r++, prev++) {
+                    lbl_8006D9D8(&car->unk_A8);
+                    lbl_8006DFC4(p + 0x28C0);
+                    mathutil_mtxA_get_translate_vec(mtx, &v);
+                    lbl_8006E0A4((void *)r);
+                    mathutil_mtxA_rotate_x(lbl_1_bss_6E988);
+                    fn_80072558();
+                    t = v.z - *prev;
+                    *prev = v.z;
+                    lbl_1_bss_6E988 -= (s16)(65535.0f * t);
+                    fn_1_556B8((void *)(((AvModel *)fn_80071268(nodes2, (void *)("SYARIN_R_F")))));
+                }
             }
         }
     }

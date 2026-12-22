@@ -791,7 +791,7 @@ extern void fn_1_520CC(void);
 extern void fn_1_527B4(void);
 extern u32 fn_1_52968(u32, u32, const char *, f32, ...);
 extern u8 fn_1_5348(void);
-extern void fn_1_53830(u32, f32, u8, GXColor *, GXColor *);  /* fzgx-allow: S2 prototype matches the definition in font.c */
+extern void fn_1_53830(u32, f32, u8, GXColor *, GXColor *);  /* prototype matches the definition in font.c */
 extern u32 fn_1_584AC(void);
 extern s16 fn_1_7B054(void);
 extern int fn_1_8623C(void);
@@ -3524,7 +3524,6 @@ void fn_1_CFA4C(u32 arg0, u32 arg1) {
 /* The first parameter is not used here. fn_1_D0428 passes the frame count in r3 (extsh), so it is a parameter. */
 void fn_1_CFB28(s16 unused, f32 value) {
     s32 index;
-    f64 cur;
     f64 d;
     FontDrawPacket packet;
 
@@ -3581,15 +3580,12 @@ void fn_1_CFB28(s16 unused, f32 value) {
     fn_1_51678(&packet, packet.image, 0, (36 * index), fn_1_48690(packet.image), 36);
 
     d = (232.0f - lbl_1_data_3D554) * 0.04;
-    cur = lbl_1_data_3D554 + d;
-    /* byte-offset stores, in this order: named members (y, alpha, z, flags, x) reschedule the
-     * fadd ahead of the stores and cost a register swap */
-    *(f32 *)((u8 *)&packet + 0x8) = 188.0f;
-    *(f32 *)((u8 *)&packet + 0x2C) = value;
-    *(f32 *)((u8 *)&packet + 0xC) = 1.0f;
-    *(u32 *)((u8 *)&packet + 0x30) = 10;
-    lbl_1_data_3D554 = cur;
-    *(f32 *)((u8 *)&packet + 0x4) = lbl_1_data_3D554;
+    lbl_1_data_3D554 = lbl_1_data_3D554 + d;
+    packet.y = 188.0f;
+    packet.alpha = value;
+    packet.z = 1.0f;
+    packet.flags = 10;
+    packet.x = lbl_1_data_3D554;
     fn_1_4F734(&packet);
 }
 

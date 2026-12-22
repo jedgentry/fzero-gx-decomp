@@ -1,7 +1,5 @@
 /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
-/* Compile settings (units.json): GC/2.5 with -fp_contract off. With contraction on, fn_1_492F0, fn_1_4A0D8,
- * fn_1_4B6D4, fn_1_4B788 and fn_1_4C16C fuse multiply-adds that retail does not have (57, 646, 36, 36 and
- * 709 words off), and no function of the TU needs it on. sprite.c shows the same (fn_1_530C8, fn_1_539CC). */
+/* Built with GC/2.5 and -fp_contract off (units.json): retail has no fused multiply-adds here. */
 #include "types.h"
 #include "rel/main_rel/bitmap_api.h"
 #include "dolphin/gx/GXFunc.h"
@@ -2122,16 +2120,8 @@ void fn_1_4A0D8(const char *s) {
 #endif
 
         if ((s32)pkt.image < 0) {
-            /* WARNING: compiler-diff device, not original code (owner-approved 2026-11-09, narrowed 2026-12-14).
-             * No glyph drawn: x and y keep the previous glyph's position, which the ruby anchor reads on the next
-             * pass. Retail keeps an empty arm here (bge +8; b); with the arm really empty MWCC emits one branch
-             * (blt) and the function is 87 lines off, and the only difference is that missing `b`. A copy that
-             * coalesces away keeps it: `x = x;` (the earlier form carried the anchor through two extra locals, lastX and lastY, which
-             * are gone). What the original had in this arm is not known.
-             * Measured with the arm empty (all 87 lines off, GFZE01): swapped arms (`if (image >= 0) {..} else {}`), a nested
-             * empty `if` or an `else if` in the else, `!(image < 0)`, a shared inline predicate used as the test, a predicate
-             * call with unused result in the arm, and a jump over the body. `else if (image >= 0)` after the empty arm gives
-             * `blt; blt` (8 lines), not `bge +8; b`. Only a statement that survives the IR and emits nothing keeps the pair. */
+            /* No glyph drawn: x and y keep the previous glyph's position for the ruby anchor. COMPILER STAND-IN, not
+             * original code (C74): `x = x;` keeps the empty arm's branch; what the arm held is unknown. */
             x = x;
         } else {
             if (pkt.flags & 0x400000) {

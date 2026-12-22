@@ -2270,13 +2270,10 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
 
 #define ALIGN32(n) (((n) + 0x1F) & ~0x1F)
 
-/* Retail rematerialises the __FILE__ string address (dat + 0x68) at each
- * allocation; keep MWCC from hoisting it into a saved register. */
 /* Load the three live-camera data files into freshly allocated buffers. */
 void fn_1_F6A8(void) {
     s32 size;
     s32 mode;
-    u32 n;
     char path[128];
     Sig_fn_1_45730_LoadResult file;
 
@@ -2328,8 +2325,7 @@ void fn_1_F6A8(void) {
     }
 
     lbl_1_data_44F4 = fn_1_45B2C(&file) / 84;
-    n = ALIGN32(fn_1_45B2C(&file));
-    size = n;
+    size = ALIGN32(fn_1_45B2C(&file));
     lbl_1_bss_17C4 = (Obj_1_bss_17C4_At0 *)fn_1_4630(__OSCurrHeap, size, (const char *)lbl_1_data_4420, LIVECAM_SRC_LINE(0x58D));
     fn_1_458A0(&file, (void *)lbl_1_bss_17C4, size, 0);
     fn_1_45850(&file);
@@ -2345,8 +2341,7 @@ void fn_1_F6A8(void) {
         fn_1_45730(path, &file);
     }
     lbl_1_data_44F8 = fn_1_45B2C(&file) / 40;
-    n = ALIGN32(fn_1_45B2C(&file));
-    size = n;
+    size = ALIGN32(fn_1_45B2C(&file));
     lbl_1_bss_17C8 = (LiveCamRecord *)fn_1_4630(__OSCurrHeap, size, (const char *)lbl_1_data_4420, LIVECAM_SRC_LINE(0x5A5));
     fn_1_458A0(&file, (void *)lbl_1_bss_17C8, size, 0);
     fn_1_45850(&file);
@@ -2357,8 +2352,7 @@ void fn_1_F6A8(void) {
         fn_1_45730(path, &file);
     }
     lbl_1_data_44FC = fn_1_45B2C(&file) / 12;
-    n = ALIGN32(fn_1_45B2C(&file));
-    size = n;
+    size = ALIGN32(fn_1_45B2C(&file));
     lbl_1_bss_17CC = (Vec3 *)fn_1_4630(__OSCurrHeap, size, (const char *)lbl_1_data_4420, LIVECAM_SRC_LINE(0x5B6));
     fn_1_458A0(&file, (void *)lbl_1_bss_17CC, size, 0);
     fn_1_45850(&file);

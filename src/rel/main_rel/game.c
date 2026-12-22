@@ -1690,7 +1690,7 @@ extern s32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
 extern void fn_1_46A60(void);
 extern u32 fn_1_46A8C(u32);
-extern u32 fn_1_46B44(void *, void *);
+extern u32 fn_1_46B44(void *, volatile void *); /* fzgx-allow: S2 the handle slots, see lbl_1_bss_8B5F4 */
 extern u32 fn_1_46C60(void);
 extern void fn_1_46EA8(u32);
 extern void fn_1_46EE8(void);
@@ -1945,7 +1945,8 @@ extern u8 lbl_1_bss_6F317;
 extern u8 lbl_1_bss_6F31A;
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
-extern u32 lbl_1_bss_8B5F4[8];
+/* volatile: the handles are written by callbacks queued through fn_1_46B44 and run by fn_1_451E4 (C79). */
+extern volatile u32 lbl_1_bss_8B5F4[8]; /* fzgx-allow: S2 see the REVIEW NOTE above */
 extern u8 lbl_1_bss_8E51D;
 #include "game/mode.h"
 
@@ -1974,7 +1975,6 @@ extern u32 lbl_801A63C0;
 /* The current heap handle of the DOL's allocator (a locked copy of the SDK's OSAlloc.c: OSInitAlloc = OSInitAlloc sets it
    to -1, OSSetCurrentHeap = OSSetCurrentHeap). The SDK declares its __OSCurrHeap with the same qualifier. Every real use is
    the load `lis; addi; lwz 0(rX)`. */
-/* fzgx-allow: S2 the SDK's OSAlloc.c declares the current heap handle volatile */
 /* REVIEW NOTE: retail loads the current heap handle at 21 places in this file, each after a loading step, and never uses
    the value. The handle is volatile, so each load stands for a real expression in the source: most likely a heap report
    that the release build compiled out. The reads are retail's; only this function and its name are inferred. */
@@ -2489,17 +2489,8 @@ u8 lbl_1_bss_38218[0x238];
 
 /* fzgx:begin dummy_count_up */
 /* Built with -fp_contract off (TU-wide build setting, MWCC's default; SMB1's game code from the same engine builds this way). */
-/* LOST CODE (docs/LOST_CODE.md): a debug print function is gone. Only its four strings and its place at the top of
- * the file are left.
- * STRIPPED-FUNCTION STAND-IN, not original code (NEW, not on main, owner accepted 2026-11-23).
- * A function that no retail code calls. It holds four debug strings and it must be the first function of the file.
- * Retail evidence: (1) .data 0x5F0C..0x5F5B holds these four strings before the first string of fn_1_2C97C, and no
- * retail code reads them. (2) MWCC numbers the pool base registers of a function by the order in which the file first
- * used each pool with base addressing (three or more objects of the section in one function). Retail's order is
- * .data, .bss, .rodata, so a function before replay_exit_gap used the .data pool. Without it fn_1_2D524 is 16 words off
- * and every function with two pool bases has them in the wrong registers.
- * The retail linker removed that function, so its body is not known. An `if (0)` print, an empty inline stub with
- * fixed arguments and a bare string statement emit no string. Only a real call keeps the strings. */
+/* LOST CODE (docs/LOST_CODE.md): STRIPPED-FUNCTION STAND-IN, not original code. A debug print that no code calls. It
+ * keeps four strings in .data and the .data pool first in the file. */
 static void game_debug_scenario(s32 cup) {
     OSReport("Clear Scenario8\n");
     OSReport("Not get Scenario9 yet\n");
@@ -2787,12 +2778,8 @@ static inline void fn_1_2CBAC_unlock(void) {
 #endif
 }
 
-/* WARNING: compiler-diff device, not original code (carried from main): opt_dead_assignments off keeps the two
-   dead stores marked below until allocation (174 words without it). Measured: without the pragma and both dead
-   stores only two real differences remain (the order and registers of the loop set-up, and retail's second compare of
-   found); an empty `if (found)` or one with a second operand (`found && rank == 0`, a nested test) is removed by the
-   optimizer and does not restore the compare; looping with `i` instead of `count`, a pointer walk over the row and a
-   flat index do not change the set-up. */
+/* COMPILER STAND-IN, not original code (C75): opt_dead_assignments off keeps the two dead stores marked below until
+ * register allocation. */
 #pragma opt_dead_assignments off
 
 void fn_1_2CBAC(void) {
@@ -2828,9 +2815,7 @@ void fn_1_2CBAC(void) {
     p = &lbl_1_bss_5138;
     for (count = n; count > 0; count--) {
         id = row[diff][count - 1];
-        /* WARNING: compiler-diff device, not original code: dead store. i is overwritten before any read. It keeps an unused n * 2
-         * alive until register allocation (opt_dead_assignments off), whose deletion of it
-         * makes MWCC reschedule the loop setup into retail's order (n * 2 before diff * 4). */
+        /* COMPILER STAND-IN, not original code (C74): dead store. It gives retail's order of the loop setup. */
         i = (s16)((u32)n * 2);
         if (id == 0xFFFE) {
             found = fn_1_2CBAC_pick(p);
@@ -2846,8 +2831,7 @@ void fn_1_2CBAC(void) {
             }
         }
     }
-    /* WARNING: compiler-diff device, not original code: dead store. i = 0 is never read; it survives until register allocation and
-     * its deletion there leaves retail's second compare of found in place. */
+    /* COMPILER STAND-IN, not original code (C74): dead store. It keeps retail's second compare of found. */
     if (found) {
         i = 0;
     }
@@ -4405,14 +4389,6 @@ static inline void *fn_1_30054_name(u8 id)
     return lbl_1_data_2A8D8[lbl_1_data_2B0D4[id]];
 }
 
-/* The work block arrives as a void pointer. With a typed `&lbl_1_bss_8B5F4` argument, MWCC keeps the address in r27
-   across the call; retail builds it again. */
-static inline void fn_1_30054_prepare(void *arg)
-{
-    u32 *work = arg;
-    fn_1_46A8C(work[1]);
-}
-
 void fn_1_30054(void)
 {
     s16 a;
@@ -4436,7 +4412,7 @@ void fn_1_30054(void)
     lbl_1_bss_25CC4 = fn_1_3F8C("BackGroundDisp", BackGroundDisp, NULL, 0xa);
 
     if (lbl_1_bss_960 != 10 && lbl_1_bss_960 != 12) {
-        fn_1_30054_prepare(lbl_1_bss_8B5F4);
+        fn_1_46A8C(lbl_1_bss_8B5F4[1]);
         lbl_1_bss_8B5F4[4] = lbl_1_bss_8B5F4[1];
         fn_1_3F75C();
         if (lbl_1_bss_25CC8 != 0 && lbl_1_data_5B7C != 2) {
@@ -7812,8 +7788,6 @@ void fn_1_39420(void)
 /* fn_1_395CC: block-private types (p0b) */
 /* GamePlayer: see GamePlayer */
 /* Obj3C30: see Obj3C30 */
-
-/* fzgx-allow: S2 retail reads this word before fn_1_435C and discards it */
 
 void fn_1_395CC(void)
 {

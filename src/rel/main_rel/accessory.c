@@ -95,7 +95,8 @@ struct BgEntry {
     u8 pad_0[0x8];
     u32 unk_8;
     BgOwner *unk_C;
-    u8 pad_10[0x24];
+    struct BgObjUnk10 *unk_10;
+    u8 pad_14[0x20];
     Vec3 unk_34;
     u8 pad_40[0x28];
 };
@@ -130,19 +131,11 @@ typedef struct {
 } Fn107E90Context;
 
 /* fn_1_107F74 */
-typedef struct {
+typedef struct BgObjUnk10 {
     u8 pad_0[0x8];
     u8 unk_8[0xC];
     f32 unk_14;
 } BgObjUnk10;
-
-typedef struct {
-    u8 pad_0[0x8];
-    u32 unk_8;  // 7 loads, 0 stores
-    u32 unk_C;  // 4 loads, 0 stores
-    BgObjUnk10 *unk_10;  // 3 loads, 0 stores
-    u8 pad_14[0x1C5C];
-} Obj_1_bss_86ED0_L;
 
 /* fn_1_107F74 */
 typedef struct {
@@ -2492,8 +2485,6 @@ void fn_1_107F50(void *arg0) {
     fn_1_107F74((void *)arg0, 1);
 }
 
-/* VIEWS */
-#define lbl_1_bss_86ED0 (*(Obj_1_bss_86ED0_L *)&lbl_1_bss_86ED0)
 // offsets and widths are facts, names are not. Regenerate rather than hand-edit padding.
 
 // lbl_1_bss_960: .bss size 0x2, referenced by 110 functions, shape {'object': 231}
@@ -2513,7 +2504,7 @@ void fn_1_107F50(void *arg0) {
 
 void fn_1_107F74(BgObj *obj, int flag) {
     u32 i;
-    Obj_1_bss_86ED0_L *e;
+    BgEntry *e;
     u8 *ent;
     s32 r;
     u32 *ids;
@@ -2521,9 +2512,9 @@ void fn_1_107F74(BgObj *obj, int flag) {
     char **names2;
     BgObjModel *model;
     if (obj == NULL) return;
-    e = &lbl_1_bss_86ED0;
-    for (i = 0; i < 0x46; i++, e = (Obj_1_bss_86ED0_L *)((u8 *)e + 0x68)) {
-        if (e == NULL || e->unk_C != (u32)obj) continue;
+    e = lbl_1_bss_86ED0;
+    for (i = 0; i < 70; i++, e++) {
+        if (e == NULL || e->unk_C != (BgOwner *)obj) continue;
         ids = lbl_1_data_3FFBC;
         model = obj->unk_150;
         ent = model->unk_08 + ids[e->unk_8] * 0x18c;
@@ -2559,7 +2550,6 @@ void fn_1_107F74(BgObj *obj, int flag) {
     }
 }
 
-#undef lbl_1_bss_86ED0
 #undef REL_MAIN_REL_GLOBALS_H
 #undef REL_MAIN_REL_BG_COMMON_H
 #undef FZGX_TYPES_LBL_1_BSS_86ED0
@@ -2620,7 +2610,6 @@ void fn_1_108128(Fn108128Context *context, u32 stride) {
 #undef FACE_NORMAL
 }
 
-/* VIEWS */
 #define REL_MAIN_REL_GLOBALS_H
 
 #define REL_MAIN_REL_ACCESSORY_H
@@ -2765,7 +2754,6 @@ void fn_1_1088B8(void *arg) {
     }
 }
 
-/* VIEWS */
 typedef struct {
     u8 pad_0[0x10];
     void *resource;
@@ -3698,7 +3686,6 @@ void fn_1_10A6A0(fn_1_10A6A0_Object *self)
     fn_1_10A6A0_attach_parts(self, tbl);
 }
 
-/* VIEWS */
 void fn_1_10A8D0(Graph_10A8D0 *g) {
     u32 k;
     Node_10A8D0 *b;
@@ -3800,7 +3787,6 @@ void fn_1_10A8D0(Graph_10A8D0 *g) {
     }
 }
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -3859,7 +3845,7 @@ void fn_1_10AD18(Work *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -4182,8 +4168,6 @@ void fn_1_10B800(struct Accessory *acc) {
     }
 }
 
-/* fzgx-allow: S2 pool primer sink */
-
 #define LINK(e, p, q)                                                              \
     obj->edges[e].a = p;                                                         \
     obj->edges[e].b = q;                                                         \
@@ -4273,7 +4257,6 @@ void fn_1_10BA00(Obj10BA00 *obj) {
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 #undef LINK
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -4322,7 +4305,7 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -4438,8 +4421,6 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
 #undef INDEX
 #undef dif
 #undef delta
-
-/* fzgx-allow: S2 pool primer sink */
 
 void fn_1_10C4E4(Graph10C4E4 *g) {
     u32 a;
@@ -4672,7 +4653,6 @@ void fn_1_10C9B0(Fn10C9B0List *list) {
     list->entries[groups * 3].unk_40 = -1.0f;
 }
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -4709,7 +4689,7 @@ void fn_1_10CC38(Rope *arg0) {
  f32 dx,dy,dz;
  f32 limit;
  if (arg0 && arg0->handle) {
- ((s32)fn_80077B14((void *)arg0->handle));
+ fn_80077B14((void *)arg0->handle);
  if (arg0->flags & 2) {
  arg0->flags &= ~2;
  SETMAT(BASE(arg0));
@@ -4820,7 +4800,6 @@ void fn_1_10CC38(Rope *arg0) {
 #undef SETMAT
 #undef TRANS
 
-/* VIEWS */
 void fn_1_10D2F0(Ctx *arg0) {
     u32 i, j, k, pairs, q;
     Elem *p, *e, *a, *b, *c, *last;
@@ -4950,7 +4929,6 @@ void fn_1_10D2F0(Ctx *arg0) {
     }
 }
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -4994,7 +4972,7 @@ void fn_1_10D7D4(Work_10D7D4 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -6227,7 +6205,6 @@ void fn_1_111980(Work_111980 *arg0) {
 #undef LINKFIX
 #undef delta
 
-/* VIEWS */
 #define lbl_1_bss_3C00 ((u8 *)&lbl_1_bss_3C00)
 
 
@@ -6334,7 +6311,6 @@ void fn_1_112F40(fn_1_10D2F0_Obj *obj) {
 #undef GAME_MAIN_REL_CAR_TEST_TYPES_H
 #undef REL_MAIN_REL_CAR_TEST_H
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -6377,7 +6353,7 @@ void fn_1_1132E4(Work_1132E4 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -6474,7 +6450,6 @@ void fn_1_1132E4(Work_1132E4 *arg0) {
 #undef dif
 #undef delta
 
-/* VIEWS */
 void fn_1_1137E4(Rope_1137E4 *rope) {
     u32 i;
     u32 c;
@@ -6566,7 +6541,6 @@ void fn_1_1137E4(Rope_1137E4 *rope) {
     }
 }
 
-/* VIEWS */
 #define REL_MAIN_REL_ACCESSORY_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -6677,7 +6651,7 @@ void fn_1_113C58(AccessoryObjectLocal *arg0) {
     u32 j;
     if (obj != 0) {
     if (obj->unk_10 != 0) {
-    ((s32)fn_80077B14(obj->unk_10));
+    fn_80077B14(obj->unk_10);
     if (obj->unk_0 & 2) {
         obj->unk_0 &= ~2;
         lbl_8006DBAC(((u8 (*)[0x18C])obj->unk_C->unk_150->unk_8)[lbl_1_data_3FFBC[obj->unk_8]] + 0x88);
@@ -7183,7 +7157,6 @@ void fn_1_1154D0(Fn1154D0Object *obj) {
     }
 }
 
-/* VIEWS */
 static inline void integrate(Particle_115560 *p) {
 p->old=p->pos;
 p->pos.x+=p->vel.x;
@@ -7510,7 +7483,6 @@ void fn_1_1166EC(Fn1154D0Object *obj) {
     }
 }
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -7523,6 +7495,7 @@ void fn_1_1166EC(Fn1154D0Object *obj) {
 void fn_1_11677C(void *arg0) {
     struct fn_1_11677C_Part { u8 pad_0[0x88]; Vec3 matrix; u8 pad_94[0xF8]; };
     struct fn_1_11677C_Rig { u8 pad_0[0x150]; RopeModel *model; };
+    u32 i;
     u32 v16;
     RopeNode *v2;
     RopeNode *v3;
@@ -7554,7 +7527,7 @@ void fn_1_11677C(void *arg0) {
     if (lbl_1_bss_962 != ACCESSORY_IDLE_MODE && ((Obj1091D4 *)arg0) != 0) {
     v0 = ((Obj1091D4 *)arg0)->obj_10;
     if (v0 != 0) {
-    ((s32)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0)));
+    fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0));
     v5 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
     v6 = v5;
     v7 = 0;
@@ -7596,9 +7569,8 @@ void fn_1_11677C(void *arg0) {
     Vec3 loc_84 = {0.0f, 0.0f, 0.0f};
     f32 loc_74[4];
     Vec3 loc_68;
-    /* Keep the displacement in memory across the math-library call. */
-    struct { f32 a[3]; } loc_5C;
-    void *displacement_ref = &loc_5C;
+    Vec3 loc_5C;
+    Vec3 *d = &loc_5C;
     struct { f32 a[3]; } loc_50;
     struct { f32 a[3]; } loc_44;
     struct { f32 a[3]; } loc_38;
@@ -7606,14 +7578,14 @@ void fn_1_11677C(void *arg0) {
     struct { f32 a[3]; } loc_20;
     struct { f32 a[3]; } loc_14;
     struct { f32 a[3]; } loc_8;
-    v2 = (RopeNode *)0;
+    i = 0;
     loc_90 = loc_84;
     lbl_8006DBAC((void *)(Vec3 *)&loc_9C);
     v4 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
     v20 = 0;
     while (v20 < ((Obj1091D4 *)arg0)->group_count) {
     if ((v4->flags & 1) == 0) {
-    v2 = (RopeNode *)((u32)v2 + 1);
+    i++;
     loc_90.x += v4->pos.x;
     loc_90.y += v4->pos.y;
     loc_90.z += v4->pos.z;
@@ -7625,15 +7597,15 @@ void fn_1_11677C(void *arg0) {
     v20++;
     v4++;
     }
-    loc_90.x /= (u32)v2;
-    loc_90.y /= (u32)v2;
-    loc_90.z /= (u32)v2;
+    loc_90.x /= i;
+    loc_90.y /= i;
+    loc_90.z /= i;
     loc_90.x -= v3->pos.x;
     loc_90.y -= v3->pos.y;
     loc_90.z -= v3->pos.z;
-    loc_84.x /= (u32)v2;
-    loc_84.y /= (u32)v2;
-    loc_84.z /= (u32)v2;
+    loc_84.x /= i;
+    loc_84.y /= i;
+    loc_84.z /= i;
     loc_84.x -= v3->pos.x;
     loc_84.y -= v3->pos.y;
     loc_84.z -= v3->pos.z;
@@ -7686,15 +7658,15 @@ void fn_1_11677C(void *arg0) {
     while (v9 < ((Obj1091D4 *)arg0)->group_count) {
     lbl_8006DBAC((void *)((Vec3 *)(v46 + 136)));
     lbl_8006E1B0((void *)&v3->local, (void *)((Vec3 *)&loc_50));
-    loc_5C.a[0] = v3->pos.x - loc_50.a[0];
-    loc_5C.a[1] = v3->pos.y - loc_50.a[1];
-    loc_5C.a[2] = v3->pos.z - loc_50.a[2];
-    v50 = mathutil_sum_of_sq_3(loc_5C.a[0], loc_5C.a[1], loc_5C.a[2]);
+    d->x = v3->pos.x - loc_50.a[0];
+    d->y = v3->pos.y - loc_50.a[1];
+    d->z = v3->pos.z - loc_50.a[2];
+    v50 = mathutil_sum_of_sq_3(d->x, d->y, d->z);
     if (v50 > v45) {
     v1 = lbl_8006D0B4(v45 / v50);
-    v3->pos.x = loc_50.a[0] + loc_5C.a[0] * v1;
-    v3->pos.y = loc_50.a[1] + loc_5C.a[1] * v1;
-    v3->pos.z = loc_5C.a[2] * v1 + loc_50.a[2];
+    v3->pos.x = loc_50.a[0] + d->x * v1;
+    v3->pos.y = loc_50.a[1] + d->y * v1;
+    v3->pos.z = d->z * v1 + loc_50.a[2];
     v3->prev = v3->pos;
     }
     v9++;
@@ -7709,8 +7681,8 @@ void fn_1_11677C(void *arg0) {
     lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
     lbl_8006E1B0((void *)((Vec3 *)&loc_38), (void *)((Vec3 *)&loc_38));
     v2 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
-    v3 = (RopeNode *)0;
-    while ((u32)v3 < ((Obj1091D4 *)arg0)->group_count) {
+    i = 0;
+    while (i < ((Obj1091D4 *)arg0)->group_count) {
     if ((v2->flags & 1) == 0) {
     v1 = mathutil_vec_distance_sq(&v2->pos, (Vec3 *)&loc_38);
     if (v1 < 0.00774399982765317f) {
@@ -7718,7 +7690,7 @@ void fn_1_11677C(void *arg0) {
     psvec_sub_scale_add(&v2->pos, &loc_38, 0.08799999952316284f * v1, &loc_44, &v2->pos);
     }
     }
-    v3 = (RopeNode *)((u32)v3 + 1);
+    i++;
     v2++;
     }
     v1 = 0.0f;
@@ -7729,8 +7701,8 @@ void fn_1_11677C(void *arg0) {
     lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
     lbl_8006E1B0((void *)((Vec3 *)&loc_20), (void *)((Vec3 *)&loc_20));
     v2 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
-    v4 = (RopeNode *)0;
-    while ((u32)v4 < ((Obj1091D4 *)arg0)->group_count) {
+    i = 0;
+    while (i < ((Obj1091D4 *)arg0)->group_count) {
     if ((v2->flags & 1) == 0) {
     v1 = mathutil_vec_distance_sq(&v2->pos, (Vec3 *)&loc_20);
     if (v1 < 0.006888999603688717f) {
@@ -7738,7 +7710,7 @@ void fn_1_11677C(void *arg0) {
     psvec_sub_scale_add(&v2->pos, &loc_20, 0.08299999684095383f * v1, &loc_2C, &v2->pos);
     }
     }
-    v4 = (RopeNode *)((u32)v4 + 1);
+    i++;
     v2++;
     }
     v1 = 0.0f;
@@ -7749,8 +7721,8 @@ void fn_1_11677C(void *arg0) {
     lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
     lbl_8006E1B0((void *)((Vec3 *)&loc_8), (void *)((Vec3 *)&loc_8));
     v2 = (RopeNode *)((Obj1091D4 *)arg0)->groups;
-    v3 = (RopeNode *)0;
-    while ((u32)v3 < ((Obj1091D4 *)arg0)->group_count) {
+    i = 0;
+    while (i < ((Obj1091D4 *)arg0)->group_count) {
     if ((v2->flags & 1) == 0) {
     v1 = mathutil_vec_distance_sq(&v2->pos, (Vec3 *)&loc_8);
     if (v1 < 0.00608400022611022f) {
@@ -7758,7 +7730,7 @@ void fn_1_11677C(void *arg0) {
     psvec_sub_scale_add(&v2->pos, &loc_8, 0.07800000160932541f * v1, &loc_14, &v2->pos);
     }
     }
-    v3 = (RopeNode *)((u32)v3 + 1);
+    i++;
     v2++;
     }
     v61 = 0.0f;
@@ -7801,11 +7773,11 @@ void fn_1_11677C(void *arg0) {
     v77 = 0;
     while (v77 < ((Obj1091D4 *)arg0)->group_count) {
     v76 = (u32)v2;
-    v4 = (RopeNode *)0;
-    while ((s32)v4 < (s32)v2->count) {
+    i = 0;
+    while ((s32)i < (s32)v2->count) {
     fn_8006E250((void *)&v2->pos, (void *)((Vec3f *)((u32)v3 + (((RopeNode *)v76)->links[0] << 6))));
     v76 += 2;
-    v4 = (RopeNode *)((u32)v4 + 1);
+    i++;
     }
     v77++;
     v2++;
@@ -8012,8 +7984,6 @@ void fn_1_117424(Rope_117424 *rope) {
 #undef ROPE_MODELS
 #undef ROPE_INDEX
 
-/* VIEWS */
-/* fzgx-allow: S2 pool primer sink */
 
 /* (a - b) . (a - b): Super Monkey Ball's mathutil_vec_distance kernel without the sqrt. */
 
@@ -8437,7 +8407,6 @@ void fn_1_1185B4(Obj1185B4 *obj) {
     }
 }
 
-/* VIEWS */
 
 #define REL_MAIN_REL_ACCESSORY_H
 
@@ -8502,7 +8471,7 @@ void fn_1_1188CC(Rope_1188CC *rope) {
     Vec3 tmp;
 
     if (rope != NULL && rope->skin != NULL) {
-    ((s32)fn_80077B14((void *)rope->skin));
+    fn_80077B14((void *)rope->skin);
     if (rope->flags & 2) {
         rope->flags &= ~2;
         rope_reset_nodes_1188CC(rope);
@@ -8678,7 +8647,6 @@ void fn_1_118D90(Rope_10DDE4 *rope) {
 #undef GAME_MAIN_REL_ACCESSORY_TYPES_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -8807,7 +8775,7 @@ void fn_1_1192D0(Work_1192D0 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -8893,7 +8861,6 @@ void fn_1_1192D0(Work_1192D0 *arg0) {
 #undef SPHERE
 #undef delta
 
-/* VIEWS */
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -9029,7 +8996,6 @@ void fn_1_11A158(fn_1_10D2F0_Obj *obj) {
 #undef REL_MAIN_REL_CLOTH_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -9135,7 +9101,7 @@ void fn_1_11A774(Work_11A774 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -9222,7 +9188,6 @@ void fn_1_11A774(Work_11A774 *arg0) {
 #undef LINKFIX
 #undef delta
 
-/* VIEWS */
 void fn_1_11B4E4(Obj11B4E4 *obj) {
     u32 c0;
     Node11B4E4 *e4;
@@ -9343,7 +9308,6 @@ void fn_1_11B4E4(Obj11B4E4 *obj) {
     }
 }
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -9392,7 +9356,7 @@ void fn_1_11B958(Work_11B958 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -9514,7 +9478,6 @@ void fn_1_11B958(Work_11B958 *arg0) {
 #undef delta
 #undef SS
 
-/* VIEWS */
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -9529,11 +9492,9 @@ void fn_1_11B958(Work_11B958 *arg0) {
 /* rel/main_rel/accessory.h: inlined above */
 
 void fn_1_11BFCC(Obj11BFCC *obj) {
-    s32 i1;
-    Node11BFCC *a1;
-    struct { u32 v; } g;
+    u32 g;
+    Node11BFCC *front;
     Node11BFCC *back;
-    struct { Node11BFCC *v; } front;
     Row11BFCC tmp;
     Node11BFCC *b1;
     u32 i4;
@@ -9579,8 +9540,7 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
         }
     }
 
-    row = obj->nodes;
-    for (g.v = 0; g.v < (obj->count >> 3); g.v++, row += 8) {
+    for (g = 0, row = obj->nodes; g < (obj->count >> 3); g++, row += 8) {
         for (i2 = 0, a2 = row; i2 < 8; i2++, a2++) {
             for (j2 = i2 + 1, b2 = a2 + 1; j2 < 8; j2++, b2++) {
                 if (a2->unk_14 < b2->unk_14) {
@@ -9588,15 +9548,15 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
                 }
             }
         }
-        front.v = tmp.n;
-        back = front.v;
+        front = tmp.n;
+        back = front;
         *back = row[0];
         scan = row + 1;
-        front.v = (back += 7) - 6;
+        front = (back += 7) - 6;
         for (part_i = 1; part_i < 8; part_i++, scan++) {
             if (scan->unk_18 > 0.0f) {
-                *front.v = *scan;
-                front.v++;
+                *front = *scan;
+                front++;
             } else {
                 *back = *scan;
                 back--;
@@ -9604,10 +9564,10 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
         }
         for (copy_i = 0, dest = row, src = tmp.n; copy_i < 8; copy_i++, src++, dest++) {
             *dest = *src;
-            if (g.v == (obj->count >> 3) - 1) {
+            if (g == (obj->count >> 3) - 1) {
                 dest->unk_40 = 0.0f;
             } else {
-                dest->unk_40 = -(f32)g.v / ((obj->count >> 3) - 1);
+                dest->unk_40 = -(f32)g / ((obj->count >> 3) - 1);
             }
         }
     }
@@ -9616,8 +9576,7 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
     obj->edges = fn_1_4630(__OSCurrHeap, obj->edgeCount * sizeof(Edge11BFCC), "accessory.c", 0x1f83);
 
     e = 0;
-    row = obj->nodes;
-    for (g.v = 0; g.v < (obj->count >> 3) - 1; g.v++, row += 8) {
+    for (g = 0, row = obj->nodes; g < (obj->count >> 3) - 1; g++, row += 8) {
         for (i4 = 0, a4 = row; i4 < 7; i4++, a4++) {
             obj->edges[e].a = a4;
             obj->edges[e].b = a4 + 1;
@@ -9646,7 +9605,6 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
 #undef REL_MAIN_REL_CLOTH_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -9695,7 +9653,7 @@ void fn_1_11C440(Work_11C440 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -9895,7 +9853,6 @@ void fn_1_11CAB4(NodeSet *set) {
     }
 }
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -9933,7 +9890,7 @@ void fn_1_11CD3C(Work_11CD3C *arg0) {
  Vec3 *qp = &diff;
 #define dif (*qp)
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -10018,7 +9975,6 @@ void fn_1_11CD3C(Work_11CD3C *arg0) {
 #undef dif
 #undef KK
 
-/* VIEWS */
 void fn_1_11D1FC(Obj_11D1FC *obj) {
     u32 i;
     u32 j;
@@ -10270,7 +10226,6 @@ void fn_1_11D1FC(Obj_11D1FC *obj) {
     obj->links[15].length = fn_1_1289BC((void *)&nodes[11], (void *)&nodes[12]);
 }
 
-/* VIEWS */
 
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
@@ -10400,7 +10355,7 @@ void fn_1_11DE2C(Work_11DE2C *arg0) {
     f32 len;
 
     if (arg0 && arg0->obj) {
-        ((s32)fn_80077B14((void *)arg0->obj));
+        fn_80077B14((void *)arg0->obj);
         if (arg0->flags & 2) {
             arg0->flags &= ~2;
             model1 = arg0->owner->model->base + INDEX(arg0->index) * 396;
@@ -10617,7 +10572,6 @@ void fn_1_11ED0C(fn_1_10D2F0_Obj *obj) {
 #undef GAME_MAIN_REL_ACCESSORY_TYPES_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -10746,7 +10700,7 @@ void fn_1_11F250(Work_11F250 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -11558,7 +11512,6 @@ void fn_1_12295C(Rope_10DDE4 *rope) {
     }
 }
 
-/* VIEWS */
 #define REL_MAIN_REL_ACCESSORY_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -11675,7 +11628,7 @@ void fn_1_123050(SimRope *r) {
 
     solve_iterations = 4;
     if (r && r->mesh) {
-    ((s32)fn_80077B14(r->mesh));
+    fn_80077B14(r->mesh);
     if (r->flags & 2) {
         r->flags &= ~2;
         lbl_8006DBAC(BONE(r, BONEID(r)));
@@ -11829,7 +11782,6 @@ void fn_1_123050(SimRope *r) {
 #undef MODELROOT
 #undef BONEID
 
-/* VIEWS */
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -11976,7 +11928,6 @@ void fn_1_1244F0(Obj1244F0 *obj) {
 #undef REL_MAIN_REL_CLOTH_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -12019,7 +11970,7 @@ void fn_1_124AD4(Work_124AD4 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -12124,7 +12075,6 @@ void fn_1_124AD4(Work_124AD4 *arg0) {
 #undef INDEX
 #undef delta
 
-/* VIEWS */
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -12260,7 +12210,6 @@ void fn_1_1250D0(fn_1_10D2F0_Obj *obj) {
 #undef REL_MAIN_REL_CLOTH_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -12303,7 +12252,7 @@ void fn_1_1256EC(Work_1256EC *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -12464,7 +12413,6 @@ void fn_1_125CE8(fn_1_125CE8_AccessoryData *data) {
     }
 }
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -12501,7 +12449,7 @@ void fn_1_125DF0(Work_125DF0 *arg0) {
  Vec3 *qp = &diff;
 #define dif (*qp)
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -12579,7 +12527,6 @@ void fn_1_125DF0(Work_125DF0 *arg0) {
 #undef INDEX
 #undef dif
 
-/* VIEWS */
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -12728,7 +12675,6 @@ void fn_1_1262A4(ClothObj1262A4 *obj) {
 #undef REL_MAIN_REL_CLOTH_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -12777,7 +12723,7 @@ void fn_1_126774(Work_126774 *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -12899,7 +12845,6 @@ void fn_1_126774(Work_126774 *arg0) {
 #undef delta
 #undef SS
 
-/* VIEWS */
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -13018,7 +12963,6 @@ void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj) {
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 #undef nn
 
-/* VIEWS */
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -13089,7 +13033,7 @@ void fn_1_12744C(Work_12744C *arg0) {
 #define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
- ((s32)fn_80077B14((void *)arg0->obj));
+ fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
  arg0->flags &= ~2;
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
@@ -13187,7 +13131,6 @@ void fn_1_12744C(Work_12744C *arg0) {
 #undef SPHERE
 #undef delta
 
-/* VIEWS */
 void fn_1_127FB8(Fn127FB8Object *obj) {
     f32 value;
     u32 i;
@@ -13385,7 +13328,6 @@ void fn_1_1286F4(Vec3 *out) {
     *out = lbl_1_bss_88B40;
 }
 
-/* VIEWS */
 void fn_1_128884(void *arg0, void *arg1, int type) {
     u8 tmp1[0x44];
     u8 tmp2[0x0c];

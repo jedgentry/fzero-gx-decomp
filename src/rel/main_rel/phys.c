@@ -35,8 +35,8 @@
 #include "mathutil_sum_of_sq_2.h"
 #include "mathutil_dot_3.h"
 #include "mathutil_mtxA_get_translate_vec.h"
-/* TU setting: retail inlines the helpers of fn_1_DFBBC, fn_1_E3C38 and fn_1_E5CC4, which needs an inline size limit
- * above the default 512. Every value from 740 to 820 gives retail's code. At 840 and above fn_1_DF6AC is inlined too. */
+/* WARNING: compiler-diff device, not original code: a fitted inline limit. Retail inlines push_apart and phys_move,
+ * which exceed MWCC's default of 512 as written here; 715 to 820 all match (C85). */
 #pragma inline_max_size(800)
 
 
@@ -2845,18 +2845,42 @@ void fn_1_E2DCC(void) {
 static const f32 lbl_1_rodata_6970[9] = {-3.0f, 3.0f, -3.0f, 3.0f, 10.0f, 0.5f, 0.5f, 0.5f, 0.5f};
 
 /* fzgx-tu: fn_1_E3324 */
-/* Calls fn_1_E252C(group, index, object) for every object of the six groups. */
-static inline void phys_init_each_object(void) {
+/* Gives every object its course attribute string and per-object init; mode 13 puts group 4 into state 3. REVIEW NOTE:
+ * the helper's boundary and locals are inferred from register allocation. */
+static inline void phys_reset_objects(void) {
+    s16 index;
+    s16 group;
+    void *obj;
+    s16 count;
+    u8 *name = lbl_1_data_3DDA8;
+    s16 k;
     s16 j;
     s16 n;
     void *p;
     s16 i;
+
+    for (group = 0; group < 6; group++) {
+        count = fn_1_E5430(group);
+        obj = fn_1_E54A8(group, 0);
+        for (index = 0; index < count; index++, obj = ((u8 *)obj + 0x1a8)) {
+            fn_1_E1A00(obj, name);
+        }
+    }
+    fn_1_E2DCC();
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
         p = fn_1_E54A8(i, 0);
         for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
             fn_1_E252C(i, j, p);
         }
+    }
+    fn_1_E2AE8();
+    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
+    case 13:
+        for (k = 0; k < fn_1_E5430(4); k++) {
+            fn_1_E5930(fn_1_E54A8(4, k), 3);
+        }
+        break;
     }
 }
 
@@ -2901,12 +2925,6 @@ static inline s32 fn_1_E3324_count_story_triggers(void) {
 }
 
 void fn_1_E3324(void) {
-    s16 n;
-    void *p;
-    s16 i;
-    struct { u8 *value; } name;
-    s16 j;
-
     switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
     case 13:
         lbl_1_bss_7AEAC = bg_cas_get_state()->unk_A;
@@ -2921,24 +2939,7 @@ void fn_1_E3324(void) {
         lbl_1_bss_7AE9C = lbl_1_bss_3BE0->unk_B4;
     }
     fn_1_E1C10();
-    name.value = lbl_1_data_3DDA8;
-    for (i = 0; i < 6; i++) {
-        n = fn_1_E5430(i);
-        p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
-            fn_1_E1A00(p, name.value);
-        }
-    }
-    fn_1_E2DCC();
-    phys_init_each_object();
-    fn_1_E2AE8();
-    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
-    case 13:
-        for (i = 0; i < fn_1_E5430(4); i++) {
-            fn_1_E5930(fn_1_E54A8(4, i), 3);
-        }
-        break;
-    }
+    phys_reset_objects();
     if (fn_1_E5430(2) != 0) {
         fn_1_E87A4(320.0f, 224.0f);
         lbl_1_bss_7AEB8.flags |= 0x80000000;
@@ -3006,30 +3007,7 @@ void fn_1_E35F0(void) {
 
 
 void fn_1_E3778(void) {
-    s16 n;
-    struct { u8 *value; } name;
-    void *p;
-    s16 i;
-    s16 j;
-
-    name.value = lbl_1_data_3DDA8;
-    for (i = 0; i < 6; i++) {
-        n = fn_1_E5430(i);
-        p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
-            fn_1_E1A00(p, name.value);
-        }
-    }
-    fn_1_E2DCC();
-    phys_init_each_object();
-    fn_1_E2AE8();
-    switch (lbl_1_data_2B0D4[(s16)fn_1_7B054()]) {
-    case 13:
-        for (j = 0; j < fn_1_E5430(4); j++) {
-            fn_1_E5930(fn_1_E54A8(4, j), 3);
-        }
-        break;
-    }
+    phys_reset_objects();
 }
 
 /* fzgx-tu: PhysObjDisp */
@@ -4351,6 +4329,8 @@ typedef struct {
 } E7764Entry;
 
 
+/* WARNING: compiler-diff device, not original code: a one-caller inline with a constant in a local, kept for
+ * fn_1_E7764's registers. */
 static inline void E7764Place(E7764Entry *e, f32 scale) {
     f32 k = 5.0f;
 
@@ -4360,6 +4340,8 @@ static inline void E7764Place(E7764Entry *e, f32 scale) {
     fn_80008BA8(e->unk_60, &e->unk_54, 0xC);
 }
 
+/* WARNING: compiler-diff device, not original code: a one-caller inline holding fn_1_E7764's copy of the attribute
+ * loop, kept for its registers. */
 static inline void E7764Loop1(void) {
     s16 count;
     s16 j;
