@@ -111,7 +111,8 @@ extern u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 m
 int fn_8003BE1C(u8 *data, JpegInfo *info) {
     u8 hsamp[4];
     u8 vsamp[4];
-    u8 quant[8];
+    u8 id[4];
+    u8 tq[4];
     u8 count;
     u8 i;
     u8 c;
@@ -143,12 +144,14 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
             if (count != 3) {
                 return 0;
             }
+            /* REVIEW NOTE: inferred. Retail's frame has room for these arrays; the contents follow the SOF component
+             * layout in THPDec.c fn_80039C40. */
             for (i = 0; i < count; i++) {
-                data++;
+                id[i] = *data++;
                 c = *data++;
-                data++;
                 hsamp[i] = c >> 4;
                 vsamp[i] = c & 0xF;
+                tq[i] = *data++;
             }
             if (hsamp[0] / hsamp[1] == 2 && hsamp[0] / hsamp[2] == 2) {
                 if (vsamp[0] / vsamp[1] == 2 && vsamp[0] / vsamp[2] == 2) {
@@ -177,23 +180,12 @@ int fn_8003BE1C(u8 *data, JpegInfo *info) {
     return 1;
 }
 
-static inline void JpegDecInit(JpegDec *dec) {
+/* Aligns the work area and hands out the sixteen 0x80-byte coefficient blocks. REVIEW NOTE: inferred from
+ * __THPSetupBuffers in the SDK's THPDec.c; the name is ours. */
+static inline void JpegSetupBuffers(JpegDec *dec) {
     u8 i;
     u8 *buf;
 
-    memset(dec, 0, sizeof(JpegDec));
-    dec->heap = (u8 *)dec;
-    dec->heap += 0x7E0;
-    dec->ptr = dec->scan;
-    dec->unk_414 = 0x21;
-    dec->unk_7AA = 0;
-    dec->unk_7AC = 0;
-    dec->unk_7A6 = 0;
-    dec->unk_41D = 0;
-    dec->unk_40C = 0;
-    dec->unk_40E = 0;
-    dec->unk_418 = 0;
-    dec->unk_419 = 0;
     buf = (u8 *)(((u32)dec->heap + 0x1F) & ~0x1F);
     dec->heap = buf + 0x800;
     for (i = 0; i < 16; i++) {
@@ -201,8 +193,20 @@ static inline void JpegDecInit(JpegDec *dec) {
     }
 }
 
+/* APPn marker segment: skipped.
+ * WARNING: compiler-diff device, not original code: a one-caller status handler that gives retail's frame size. */
+static inline u8 SkipAppSegment(JpegDec *dec) {
+    u32 j;
+    u16 len;
+
+    len = (dec->ptr[0] << 8) | dec->ptr[1];
+    for (j = 0; j < len; j++) {
+        dec->ptr++;
+    }
+    return 0;
+}
+
 int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *info) {
-    struct { u16 value; } len;
     u8 found;
     u8 marker;
     u8 r;
@@ -211,7 +215,6 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
     u32 seglen;
     u32 k;
     JpegDec *dec = work;
-    struct { u32 value; } j;
 
     bad = 0;
     switch (info->format) {
@@ -236,7 +239,20 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
     if (dec == NULL) {
         goto no_buffer; /* shared error tail */
     }
-    JpegDecInit(dec);
+    memset(dec, 0, sizeof(JpegDec));
+    dec->heap = (u8 *)dec;
+    dec->heap += 0x7E0;
+    dec->ptr = dec->scan;
+    dec->unk_414 = 0x21;
+    dec->unk_7AA = 0;
+    dec->unk_7AC = 0;
+    dec->unk_7A6 = 0;
+    dec->unk_41D = 0;
+    dec->unk_40C = 0;
+    dec->unk_40E = 0;
+    dec->unk_418 = 0;
+    dec->unk_419 = 0;
+    JpegSetupBuffers(dec);
     dec->ptr = ctx->data;
     found = 0;
     do {
@@ -288,9 +304,9 @@ int fn_8003C1A4(JpegCtx *ctx, u8 *status, JpegDec *work, u8 *data, JpegInfoWH *i
             }
         } else if (marker < 0xE0) {
         } else if (marker >= 0xE0 && marker <= 0xEF) {
-            len.value = (dec->ptr[0] << 8) | dec->ptr[1];
-            for (j.value = 0; j.value < len.value; j.value++) {
-                dec->ptr++;
+            r = SkipAppSegment(dec);
+            if (r != 0) {
+                goto failed; /* shared error tail */
             }
         } else if (marker == 0xFE) {
             seglen = (dec->ptr[0] << 8) | dec->ptr[1];
