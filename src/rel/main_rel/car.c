@@ -10242,17 +10242,11 @@ void fn_1_8CED0(RenderView *view, u16 arg1, u16 arg2) {
 /* fzgx:end fn_1_8CED0 */
 
 /* fzgx:begin fn_1_8D0A4 */
-static inline u32 abs_value(u32 value) {
-    u32 sign = value >> 31;
-    u32 low = value & 1;
-    return (low ^ sign) - sign;
-}
-
 void fn_1_8D0A4(RenderView *view) {
     if (view->copy_width == 0 && view->copy_height == 0) {
         view->image = NULL;
     } else {
-        if (abs_value(view->copy_width) != 0 || abs_value(view->copy_height) != 0) {
+        if (view->copy_width % 2 != 0 || view->copy_height % 2 != 0) {
             view->copy_width = 0x280;
             view->copy_height = 0x1e0;
         }
