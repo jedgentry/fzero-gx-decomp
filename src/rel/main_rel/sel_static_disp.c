@@ -2614,8 +2614,7 @@ void fn_1_134EE4(s32 arg0, s32 arg1, s32 arg2, f32 farg0) {
             fn_1_4F734(&packet);
             packet = lbl_1_rodata_26F8;
             packet.image = 0x9B01;
-            arg0 = (s16)((fn_1_48690(packet.image) >> 1) & 0x7FFF);
-            fn_1_51678(&packet, packet.image, (fn_1_48690(packet.image) >> 1) & 0x7FFF, sp20[var_r26], arg0, sp8[var_r26]);
+            fn_1_51678(&packet, packet.image, (fn_1_48690(packet.image) >> 1) & 0x7FFF, sp20[var_r26], ((fn_1_48690(packet.image) >> 1) & 0x7FFF), sp8[var_r26]);
             packet.x = 747.0f;
             packet.y = var_r25;
             packet.z = 2.2e2f;
