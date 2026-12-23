@@ -2655,24 +2655,6 @@ void fn_14_600C(void) {
 /* fzgx:begin fn_14_6044 */
 /* A pilot entry is highlighted unless its time limit (15000/20000 frames) is exceeded. */
 
-static inline s32 fn_14_6044_visible(u32 flags) {
-    s16 t;
-    if (flags & 4) {
-        return 1;
-    }
-    if (flags & 8) {
-        t = 15000;
-    } else if (flags & 0x10) {
-        t = 20000;
-    } else {
-        t = -1;
-    }
-    if (t > 99900) {
-        return 0;
-    }
-    return 1;
-}
-
 void fn_14_6044(s16 arg0, s16 arg1) {
     s16 cnt0;
     s16 cnt1;
@@ -2705,7 +2687,7 @@ void fn_14_6044(s16 arg0, s16 arg1) {
             GXColor white = {255, 255, 255, 255};
             spr.color = white;
         }
-        if ((flags & 1) || !fn_14_6044_visible(flags)) {
+        if ((flags & 1) || !available34(flags)) {
             GXColor gray = {63, 63, 63, 63};
             spr.color = gray;
         }
@@ -2850,45 +2832,6 @@ void fn_14_6494(void) {
 
 /* fzgx:begin fn_14_6758 */
 #include "rel/main_rel/selection_text.h"
-static inline void fn_14_6758_GetSelected(s16 *pa, s16 *pb, s16 *pc) {
-    s16 quot;
-    s16 slot;
-    s32 div;
-    u32 flags;
-    s16 i;
-    s16 count;
-    s16 selected;
-
-    *pa = *pb = *pc = 0;
-    count = 0;
-    selected = lbl_14_bss_110.unk_4;
-    i = 0;
-
-    while ((u32)i < 8) {
-        flags = lbl_14_bss_110.unk_8[i].unk_4;
-        if ((flags & 0x8) != 0) {
-            if ((flags & 0x40) != 0 || i == selected) {
-                div = count / lbl_14_bss_160;
-                quot = div;
-                slot = count % lbl_14_bss_160 + 1;
-                switch (quot) {
-                case 0:
-                    *pa = slot;
-                    break;
-                case 1:
-                    *pb = slot;
-                    break;
-                case 2:
-                    *pc = slot;
-                    break;
-                }
-            }
-            count++;
-        }
-        i++;
-    }
-}
-
 static inline void fn_14_6758_GetActive(s16 *pa, s16 *pb, s16 *pc) {
     s16 quot;
     s16 slot;
@@ -2984,7 +2927,7 @@ void fn_14_6758(s16 x, s16 y) {
     s16 a0, b0, c0;
     s16 a1, b1, c1;
 
-    fn_14_6758_GetSelected(&a0, &b0, &c0);
+    fn_14_316C(&a0, &b0, &c0);
     a0 = pilotpoint_records()[a0].part[0].id;
     b0 = pilotpoint_records()[b0].part[1].id;
     c0 = pilotpoint_records()[c0].part[2].id;
