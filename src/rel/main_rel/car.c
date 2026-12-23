@@ -5527,11 +5527,8 @@ static char *const lbl_1_rodata_3B30[14] = {
     lbl_1_data_20790, lbl_1_data_207A0,
 };
 
-/* .rodata 3B68 / 3B6C: the two black tints fn_1_84860 copies before its fn_1_5631C calls */
-static const GXColor burner_tint_clear = {0, 0, 0, 0};
-static const GXColor burner_tint_reset = {0, 0, 0, 0};
 
-static f64 clamp_01(f32 x) {
+static inline f64 clamp_01(f32 x) {
     if (x < 0.0) {
         return 0.0;
     }
@@ -5687,7 +5684,7 @@ void fn_1_84860(Car *car) {
             fn_1_151BDC(model == -1 ? NULL : &fn_1_36AD0()[model]);
             fn_1_86E08(car->body);
             if (car->unk_390 & 0x40000) {
-                GXColor c1 = burner_tint_clear;
+                GXColor c1 = {0, 0, 0, 0};
                 fn_1_5631C(&c1);
             }
             if (car->unk_390 & 0x200000) {
@@ -5700,7 +5697,7 @@ void fn_1_84860(Car *car) {
                 fn_1_870BC((void *)car, idx, (intptr_t)car, 1, car->cv, scale);
             }
             {
-                GXColor c2 = burner_tint_reset;
+                GXColor c2 = {0, 0, 0, 0};
                 fn_1_5631C(&c2);
             }
             fn_1_566EC(0, 0);

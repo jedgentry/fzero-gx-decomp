@@ -39,7 +39,6 @@ SprBufUnChg  # not GFZP01: sprite.c, the other half of SprBufChg
 sprite_scale_80_60  # sprite.c, placeholder for a stripped retail function (its trace: .rodata 283C/2840 80.0f 60.0f)
 depth_fade_far  # car.c, removed helper inferred from the unread .rodata 3528 f64 0.1 (body inferred), before fn_1_7EB8C
 fn_1_80294_share  # car.c, auto-inlined in fn_1_80294 (out-of-line copy stripped)
-clamp_01  # car.c, auto-inlined two times in fn_1_84860 (out-of-line copy stripped)
 fn_1_8A1B4_clear  # car.c, auto-inlined two times in fn_1_8A1B4 (out-of-line copy stripped)
 sign_of  # car.c, auto-inlined in fn_1_8B9B8 (out-of-line copy stripped)
 rob_open_lip  # rob.c, inlined in RobExec
