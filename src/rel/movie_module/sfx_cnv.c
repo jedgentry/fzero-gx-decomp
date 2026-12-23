@@ -232,7 +232,7 @@ extern void sfxcnv_CnvNormalYcc420ToArgb8888(SFXHandle *handle, SFXFrameInfo *fr
 extern void sfxcnv_CnvToArgb8888(SFXHandle *handle, SFXFrameInfo *frame, void *output);
 extern void sfxcnv_CnvToArgb8888Legacy(MovieState *state, MovieData *data, int arg);
 extern void CFTFX_NoopD();
-extern void fn_12_2F04();
+extern void fn_12_2F04(MovieState *state, MovieData *data, int arg);
 
 /* Dead-stripped CRI Sofdec SFX library functions whose literals remain in retail .rodata 0x60..0x194 */
 void SFX_CnvFrmRgb888(void) {
@@ -1368,11 +1368,7 @@ void sfxcnv_CnvToArgb8888(SFXHandle *handle, SFXFrameInfo *frame, void *output)
     }
 }
 
-void fn_12_2F04(state, data, arg)
-MovieState *state;
-MovieData *data;
-int arg;
-{
+void fn_12_2F04(MovieState *state, MovieData *data, int arg) {
     int value;
     MovieArgs local1;
     MovieArgs local0;
@@ -1421,6 +1417,6 @@ int arg;
 /* --- rel/movie_module/sfxcnv_Cleanup.c --- */
 /* --- rel/movie_module/sfxcnv_Cleanup.c --- */
 
-void sfxcnv_Cleanup(void) {
-    fn_12_2F04();
+void sfxcnv_Cleanup(MovieState *state, MovieData *data, int arg) {
+    fn_12_2F04(state, data, arg);
 }
