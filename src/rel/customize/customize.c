@@ -4015,11 +4015,6 @@ s16 fn_3_83CC(void) {
 
 /* ==== fn_3_8A90 ==== */
 
-/* nonzero when the edited save entry differs from the stored one */
-static inline s32 customize_save_differs(MachineRecord *save) {
-    return memcmp(&lbl_3_bss_243C0, save, sizeof(MachineRecord)) != 0;
-}
-
 void fn_3_8A90(void) {
     s16 idx = lbl_3_bss_F0.index;
     s16 ctrl = lbl_3_bss_F0.controller;
@@ -4128,9 +4123,8 @@ void fn_3_8A90(void) {
             }
         }
         if (result == -1) {
-            MachineRecord *save = &lbl_3_bss_140[idx];
-            if (customize_save_differs(save) == 1) {
-                fn_3_B984(save, &lbl_3_bss_243C0);
+            if (fn_3_837C(idx) == 1) {
+                fn_3_B984(&lbl_3_bss_140[idx], &lbl_3_bss_243C0);
                 lbl_3_bss_0 = 1;
             }
             fn_1_FDFF4();
@@ -4357,13 +4351,13 @@ s32 fn_3_9CA8(void) {
     }
     if (PAD_BIT(lbl_1_bss_9F8[index].pressed.buttons, 11)) {
         result = 12;
-        if (customize_save_differs(save) == 1) {
+        if (fn_3_837C(slot) == 1) {
             sound_se_play(0xA9010100);
         }
     }
     if (PAD_BIT(lbl_1_bss_9F8[index].pressed.buttons, 12) || PAD_BIT(lbl_1_bss_9F8[index].pressed.buttons, 8)) {
         result = 11;
-        if (customize_save_differs(save) == 1) {
+        if (fn_3_837C(slot) == 1) {
             sound_se_play(0xA9010100);
         } else {
             sound_se_play(0xA9010200);
