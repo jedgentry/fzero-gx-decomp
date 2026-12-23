@@ -4508,50 +4508,16 @@ return &((E8938Entry *)((fn_1_E8938_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk
 }
 return 0;
 }
-static inline E8938Phys *E8938_get_impl(PhysTables *groups,s16 group,s16 index) {
-switch(group) {
-case 0: return &((E8938Phys *)lbl_1_bss_7AE88)[index];
-case 1: return &((E8938Phys *)lbl_1_bss_7AE90)[index];
-case 2: return &((E8938Phys *)lbl_1_bss_7AE98)[index];
-case 3: return &((E8938Phys *)lbl_1_bss_7AEA0)[index];
-case 4: return &((E8938Phys *)lbl_1_bss_7AEA8)[index];
-case 5: return &((E8938Phys *)lbl_1_bss_7AEB0)[index];
-}
-return 0;
-}
-static inline s16 E8938_count_impl(PhysTables *groups,s16 group) {
-switch(group) {
-case 0: return lbl_1_bss_7AE8C;
-case 1: return lbl_1_bss_7AE94;
-case 2: return lbl_1_bss_7AE9C;
-case 3: return lbl_1_bss_7AEA4;
-case 4: return lbl_1_bss_7AEAC;
-case 5: return lbl_1_bss_7AEB4;
-}
-return -1;
-}
-static inline f32 E8938_lensq(Vec3 *v) {
-f32 mag;
-f32 x;
-f32 y;
-f32 z;
-x=v->x;
-y=v->y;
-z=v->z;
-mag = mathutil_sum_of_sq_3(x, y, z);
-return mag;
-}
 static inline s32 E8938_overlap(E8938Phys *a, E8938Phys *b) {
 Vec3 d;
 f32 r;
 psvec_sub(&a->pos, &b->pos, &d);
 d.y=0.0f;
 r=a->scale*a->sx;
-if ((r+b->scale*b->sx)*(r+b->scale*b->sx) >= E8938_lensq(&d)) return 1;
+if ((r+b->scale*b->sx)*(r+b->scale*b->sx) >= phys_vec_sq_len(&d)) return 1;
 return 0;
 }
 s32 fn_1_E8938(u32 arg0, u32 arg1) {
-PhysTables *p_lbl_1_bss_7AE88;
 s32 v0;
 s32 v1;
 Sig_fn_1_24F10_Fn_1_24F10 *v2;
@@ -4582,7 +4548,6 @@ f32 factor2;
 f32 size;
 f32 depth;
 f32 f;
-p_lbl_1_bss_7AE88=(PhysTables *)&lbl_1_bss_7AE88;
 
 t0=((Sig_fn_1_24F10_Fn_1_24F10 *)fn_1_86254(lbl_1_bss_8B3A0.port));
 v0=0;
@@ -4617,9 +4582,9 @@ f=1.0f;
 fn_1_5621C(f,f,f,f);
 fn_80074918(1,1,0);
 for(i=0;i<6;i++) {
-for(k=0;k<E8938_count_impl(p_lbl_1_bss_7AE88,i) ;k++) {
+for(k=0;k<fn_1_E5430(i);k++) {
 visible=0; near=0; middle=0;
-p=E8938_get_impl(p_lbl_1_bss_7AE88,i,k) ;
+p=fn_1_E54A8(i,k);
 lbl_8006DFE8(&p->matrix);
 if(test_scaled_sphere_in_frustum(&p->render->center,p->render->radius,(((p->sx>p->sy?p->sx:p->sy))>p->sz?((p->sx>p->sy?p->sx:p->sy)):p->sz) )) visible=1;
 difference=p->sector-*v2->field49c->current;
@@ -4639,7 +4604,7 @@ fn_1_681C(v2->field475, (u32 *)(void *)(&delta));
 psvec_sub(&p->pos,&delta,&delta);
 delta.y=0.0f;
 mathutil_mtxA_rotate_x(0x4000);
-f=E8938_lensq(&delta);
+f=phys_vec_sq_len(&delta);
 if((2.0f+size)*(2.0f+size)>=f) {
 if(((struct { u8 pad_0[0xa4]; s16 unk_a4; } *)game_camera_get())->unk_a4==0) continue;
 fn_80008BA8(&facing,&v2->field1bc,12);
