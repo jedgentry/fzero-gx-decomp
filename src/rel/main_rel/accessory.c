@@ -2419,6 +2419,56 @@ void fn_1_109114(Work *self) {
     }
 }
 
+/* Push the free nodes out of a sphere in the space of a bone; `radius_sq` is the square of `radius`.
+ * The vec_set_xyz call is inferred: AX (GFZJ8P main.dol 80137ef8) has the three stores in a row, which fits plain stores too. */
+static inline void fn_1_10E3B4_sphere(Work *w, u32 bone, f32 x, f32 y, f32 z, f32 radius_sq, f32 radius) {
+    Vec3 center;
+    Vec3 diff;
+    u32 i;
+    Node *n;
+
+    vec_set_xyz(&center, x, y, z);
+    lbl_8006DBAC(w->owner->model->base + bone);
+    lbl_8006E1B0(&center, &center);
+    for (i = 0, n = w->nodes; i < w->count; i++, n++) {
+        if (!(n->flags & 1)) {
+            f32 dist_sq;
+            f32 scale;
+
+            dist_sq = mathutil_vec_distance_sq(&n->pos, &center);
+            if (dist_sq < radius_sq) {
+                scale = radius * lbl_8006D0E8(dist_sq);
+                psvec_sub_scale_add(&n->pos, &center, scale, &diff, &n->pos);
+            }
+        }
+    }
+}
+
+/* fn_1_10E3B4_sphere without the first quarter of the nodes. */
+static inline void fn_1_10E3B4_sphere4(Work *w, u32 bone, f32 x, f32 y, f32 z, f32 radius_sq, f32 radius) {
+    u32 count = w->count;
+    Vec3 center;
+    Vec3 diff;
+    u32 i;
+    Node *n;
+
+    vec_set_xyz(&center, x, y, z);
+    lbl_8006DBAC(w->owner->model->base + bone);
+    lbl_8006E1B0(&center, &center);
+    for (i = count / 4, n = w->nodes; i < count; i++, n++) {
+        if (!(n->flags & 1)) {
+            f32 dist_sq;
+            f32 scale;
+
+            dist_sq = mathutil_vec_distance_sq(&n->pos, &center);
+            if (dist_sq < radius_sq) {
+                scale = radius * lbl_8006D0E8(dist_sq);
+                psvec_sub_scale_add(&n->pos, &center, scale, &diff, &n->pos);
+            }
+        }
+    }
+}
+
 /* Copy the position of every free node into lbl_1_bss_88B50. */
 static inline void rope_save_pos(Work *w) {
     Node *n;
@@ -4559,66 +4609,6 @@ void fn_1_10DDE4(Rope_10DDE4 *rope) {
 
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
-/* REVIEW NOTE: the vec_set_xyz calls of these helpers are inferred. F-Zero AX (disc GFZJ8P Rev C, main.dol, 80137ef8, and its siblings
- * 80134b98 and 801367ec) has the three stores in a row before each sphere, but the values are in registers already, so
- * its code fits plain stores as well. With plain stores the registers of the constants change here. */
-static inline void fn_1_10E3B4_sphere(Work *arg0, u32 base, f32 cx, f32 cy, f32 cz, f32 radius, f32 strength) {
- Vec3 center;
- Vec3 diff;
- u32 ki;
- Node *kn;
- vec_set_xyz(&center, cx, cy, cz);
- lbl_8006DBAC(arg0->owner->model->base + base);
- lbl_8006E1B0(&center, &center);
- for (ki = 0, kn = arg0->nodes; ki < arg0->count; ki++, kn++) {
-  if (!(kn->flags & 1)) {
-   f32 r;
-   r = mathutil_vec_distance_sq(&kn->pos, &center);
-   if (r < radius) {
-    psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
-   }
-  }
- }
-}
-
-static inline void fn_1_10E3B4_spherec(Work *arg0, u32 *count, u32 base, f32 cx, f32 cy, f32 cz, f32 radius, f32 strength) {
- Vec3 center;
- Vec3 diff;
- u32 ki;
- Node *kn;
- vec_set_xyz(&center, cx, cy, cz);
- lbl_8006DBAC(arg0->owner->model->base + base);
- lbl_8006E1B0(&center, &center);
- for (ki = 0, kn = arg0->nodes; ki < (*count = arg0->count); ki++, kn++) {
-  if (!(kn->flags & 1)) {
-   f32 r;
-   r = mathutil_vec_distance_sq(&kn->pos, &center);
-   if (r < radius) {
-    psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
-   }
-  }
- }
-}
-
-static inline void fn_1_10E3B4_sphere4(Work *arg0, u32 count, u32 base, f32 cx, f32 cy, f32 cz, f32 radius, f32 strength) {
- Vec3 center;
- Vec3 diff;
- u32 ki;
- Node *kn;
- vec_set_xyz(&center, cx, cy, cz);
- lbl_8006DBAC(arg0->owner->model->base + base);
- lbl_8006E1B0(&center, &center);
- for (ki = count / 4, kn = arg0->nodes; ki < count; ki++, kn++) {
-  if (!(kn->flags & 1)) {
-   f32 r;
-   r = mathutil_vec_distance_sq(&kn->pos, &center);
-   if (r < radius) {
-    psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
-   }
-  }
- }
-}
-
 #define LINKFIX { \
  f32 inv; \
  f32 r; \
@@ -4646,7 +4636,6 @@ void fn_1_10E3B4(Work *arg0) {
  u32 li;
  f32 w1;
  u32 i6;
- s32 lim;
  Vec3 delta;
  Node *fn;
  u32 vi;
@@ -4656,7 +4645,6 @@ void fn_1_10E3B4(Work *arg0) {
  Link *l;
  u32 fj;
  u32 fi;
- u32 count;
  Node *vn;
  s32 kmax;
  u8 *fmodel;
@@ -4712,7 +4700,6 @@ void fn_1_10E3B4(Work *arg0) {
    lbl_8006DC20();
   }
   kmax = (arg0->owner->kind == 2) ? 2 : 4;
-  lim = (n - 1) * 2;
   for (k = 0; k < kmax; k++) {
    for (li = 0, l = arg0->links; li < arg0->linkCount; li++, l++) {
     a = l->a; b = l->b;
@@ -4721,7 +4708,7 @@ void fn_1_10E3B4(Work *arg0) {
      psvec_sub(&a->pos, &b->pos, &delta);
      len = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
      if (len - 0.0001f > l->length) LINKFIX
-     if (len + 0.001f < l->length && (s32)li < lim) LINKFIX
+     if (len + 0.001f < l->length && (s32)li < (n - 1) * 2) LINKFIX
      if ((y = a->pos.y) < 0.01f || b->pos.y < 0.01f) {
       if (y < 0.01f) a->pos.y = 0.01f;
       if (b->pos.y < 0.01f) b->pos.y = 0.01f;
@@ -4732,14 +4719,14 @@ void fn_1_10E3B4(Work *arg0) {
     }
    }
    fn_1_10E3B4_sphere(arg0, 0x214, 0.115f, 0.0f, 0.0f, 0.020164002f, 0.142f);
-   fn_1_10E3B4_spherec(arg0, &count, 0x1948, 0.0f, 0.0f, 0.0f, 0.017160999f, 0.131f);
+   fn_1_10E3B4_sphere(arg0, 0x1948, 0.0f, 0.0f, 0.0f, 0.017160999f, 0.131f);
    if (arg0->owner->kind == 2) {
-    fn_1_10E3B4_sphere4(arg0, count, 0x1c60, 0.08f, 0.0f, 0.0f, 0.0225f, 0.15f);
-    fn_1_10E3B4_sphere4(arg0, arg0->count, 0x241c, 0.08f, 0.0f, 0.0f, 0.0225f, 0.15f);
-    fn_1_10E3B4_sphere4(arg0, arg0->count, 0x1dec, 0.08f, 0.0f, 0.0f, 0.0225f, 0.15f);
-    fn_1_10E3B4_sphere4(arg0, arg0->count, 0x1dec, 0.2f, 0.0f, 0.0f, 0.040000003f, 0.2f);
-    fn_1_10E3B4_sphere4(arg0, arg0->count, 0x25a8, 0.08f, 0.0f, 0.0f, 0.0225f, 0.15f);
-    fn_1_10E3B4_sphere4(arg0, arg0->count, 0x25a8, 0.2f, 0.0f, 0.0f, 0.040000003f, 0.2f);
+    fn_1_10E3B4_sphere4(arg0, 0x1c60, 0.08f, 0.0f, 0.0f, 0.0225f, 0.15f);
+    fn_1_10E3B4_sphere4(arg0, 0x241c, 0.08f, 0.0f, 0.0f, 0.0225f, 0.15f);
+    fn_1_10E3B4_sphere4(arg0, 0x1dec, 0.08f, 0.0f, 0.0f, 0.0225f, 0.15f);
+    fn_1_10E3B4_sphere4(arg0, 0x1dec, 0.2f, 0.0f, 0.0f, 0.040000003f, 0.2f);
+    fn_1_10E3B4_sphere4(arg0, 0x25a8, 0.08f, 0.0f, 0.0f, 0.0225f, 0.15f);
+    fn_1_10E3B4_sphere4(arg0, 0x25a8, 0.2f, 0.0f, 0.0f, 0.040000003f, 0.2f);
    } else {
     fn_1_10E3B4_sphere(arg0, 0x1c60, 0.027f, 0.0f, 0.0f, 0.016384002f, 0.128f);
     fn_1_10E3B4_sphere(arg0, 0x1c60, 0.141f, 0.0f, 0.0f, 0.0169f, 0.13f);
@@ -4935,30 +4922,7 @@ void fn_1_110008(fn_1_10D2F0_Obj *obj) {
 
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
-/* REVIEW NOTE: the vec_set_xyz call is inferred. F-Zero AX (disc GFZJ8P Rev C, main.dol, 801367ec) has the three stores in a row before
- * each sphere, but the values are in registers already, so its code fits plain stores as well. With plain stores the
- * registers of the constants change here. */
-static inline void fn_1_110478_sphere(Work *arg0, u32 base, f32 cx, f32 cy, f32 cz, f32 radius, f32 strength) {
- Vec3 center;
- Vec3 diff;
- u32 ki;
- Node *kn;
- vec_set_xyz(&center, cx, cy, cz);
- lbl_8006DBAC((Vec3 *)(arg0->owner->model->base+base));
- lbl_8006E1B0(&center,&center);
- for(ki=0,kn=arg0->nodes;ki<arg0->count;ki++,kn++) {
- if(!(kn->flags&1)) {
- f32 r; f32 scale;
- r = mathutil_vec_distance_sq(&kn->pos, &center);
- if(r<radius) {
- scale=strength*lbl_8006D0E8(r);
- psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos);
- }
- }
- }
-}
-
-#define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) fn_1_110478_sphere(arg0, BASE, CX, CY, CZ, RADIUS, STRENGTH);
+#define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) fn_1_10E3B4_sphere(arg0, BASE, CX, CY, CZ, RADIUS, STRENGTH);
 
 static inline f32 fn_1_110478_measure(Node *a, Node *b, Vec3 *dp) {
  f32 x;
@@ -5285,30 +5249,7 @@ void fn_1_111510(fn_1_10D2F0_Obj *obj) {
 
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
-/* REVIEW NOTE: the vec_set_xyz call is inferred. F-Zero AX (disc GFZJ8P Rev C, main.dol, 80134b98) has the three stores in a row before
- * each sphere, but the values are in registers already, so its code fits plain stores as well. With plain stores the
- * registers of the constants change here. */
-static inline void fn_1_111980_sphere(Work *arg0, u32 base, f32 cx, f32 cy, f32 cz, f32 radius, f32 strength) {
- Vec3 center;
- Vec3 diff;
- u32 ki;
- Node *kn;
- vec_set_xyz(&center, cx, cy, cz);
- lbl_8006DBAC((Vec3 *)(arg0->owner->model->base+base));
- lbl_8006E1B0(&center,&center);
- for(ki=0,kn=arg0->nodes;ki<arg0->count;ki++,kn++) {
- if(!(kn->flags&1)) {
- f32 r; f32 scale;
- r = mathutil_vec_distance_sq(&kn->pos, &center);
- if(r<radius) {
- scale=strength*lbl_8006D0E8(r);
- psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos);
- }
- }
- }
-}
-
-#define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) fn_1_111980_sphere(arg0, BASE, CX, CY, CZ, RADIUS, STRENGTH);
+#define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) fn_1_10E3B4_sphere(arg0, BASE, CX, CY, CZ, RADIUS, STRENGTH);
 
 #define delta (*dp)
 
@@ -6527,27 +6468,6 @@ void fn_1_115B58(Fn1154D0Object *obj) {
 
 /* FILE-SCOPE */ typedef f32 Mtx_115B58[3][4];
 
-/* fn_1_109114 (accessory.c), which retail inlines here. */
-
-static inline void fn_1_115BE8_sphere(Work *arg0, f32 cx, f32 radius) {
- Vec3 center;
- Vec3 diff;
- u32 ki;
- Node *kn;
- center.y = 0.0f; center.x = cx; center.z = 0.0f;
- lbl_8006DBAC(arg0->owner->model->base + 0x214);
- lbl_8006E1B0(&center, &center);
- for (ki = 0, kn = arg0->nodes; ki < arg0->count; ki++, kn++) {
-  if (!(kn->flags & 1)) {
-   f32 r;
-   r = mathutil_vec_distance_sq(&kn->pos, &center);
-   if (r < radius * radius) {
-    psvec_sub_scale_add(&kn->pos, &center, radius * lbl_8006D0E8(r), &diff, &kn->pos);
-   }
-  }
- }
-}
-
 #if VERSION == VERSION_PAL
 #define ACCESSORY_IDLE_MODE 185
 #else
@@ -6667,9 +6587,9 @@ void fn_1_115BE8(Work *arg0) {
     n->prev = n->pos;
    }
   }
-  fn_1_115BE8_sphere(arg0, 0.124f, 0.088f);
-  fn_1_115BE8_sphere(arg0, 0.064f, 0.083f);
-  fn_1_115BE8_sphere(arg0, 0.016f, 0.078f);
+  fn_1_10E3B4_sphere(arg0, 0x214, 0.124f, 0.0f, 0.0f, 0.088f * 0.088f, 0.088f);
+  fn_1_10E3B4_sphere(arg0, 0x214, 0.064f, 0.0f, 0.0f, 0.083f * 0.083f, 0.083f);
+  fn_1_10E3B4_sphere(arg0, 0x214, 0.016f, 0.0f, 0.0f, 0.078f * 0.078f, 0.078f);
   fn_1_108BD0((void *)arg0, 7, 0.045f, 0.0f, 0.0f, 0.0f);
   fn_1_108BD0((void *)arg0, 7, 0.037f, 0.03f, 0.0f, 0.0f);
   fn_1_108BD0((void *)arg0, 7, 0.037f, 0.06f, 0.0f, 0.0f);
@@ -7775,28 +7695,7 @@ void fn_1_118D90(Rope_10DDE4 *rope) {
 
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
-static inline void fn_1_1192D0_sphere(Work *arg0, s32 base, f32 cx, f32 cy, f32 cz, f32 ro, f32 so) {
- Vec3 center;
- Vec3 diff;
- u32 ki;
- Node *kn;
- f32 scale;
- center.y = cy; center.x = cx; center.z = cz;
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+base)));
- lbl_8006E1B0((void *)&center,(void *)&center);
- for(ki=0,kn=arg0->nodes;ki<arg0->count;ki++,kn++) {
- if(!(kn->flags&1)) {
- f32 r;
- r = mathutil_vec_distance_sq(&kn->pos, &center);
- if(r<ro) {
- scale=so*lbl_8006D0E8(r);
- psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos);
- }
- }
- }
-}
-
-#define SPHERE(BASE, CX, CY, CZ, RO, SO) fn_1_1192D0_sphere(arg0, BASE, CX, CY, CZ, RO, SO);
+#define SPHERE(BASE, CX, CY, CZ, RO, SO) fn_1_10E3B4_sphere(arg0, BASE, CX, CY, CZ, RO, SO);
 
 #define delta (*dp)
 
@@ -9858,46 +9757,6 @@ void fn_1_1201E4(Rope_10DDE4 *rope) {
         psvec_scale_add(&b->pos, &delta, fb, &b->pos);           \
     }
 
-static inline void fn_1_120804_sphere(Work *arg0, u32 base, f32 cx, f32 cy, f32 cz, f32 radius, f32 strength) {
-    Vec3 center;
-    Vec3 diff;
-    u32 ki;
-    Node *kn;
-    center.y = cy;
-    center.x = cx;
-    center.z = cz;
-    lbl_8006DBAC(arg0->owner->model->base + base);
-    lbl_8006E1B0(&center, &center);
-    for (ki = 0, kn = arg0->nodes; ki < arg0->count; ki++, kn++) {
-        if (!(kn->flags & 1)) {
-            f32 r;
-            r = mathutil_vec_distance_sq(&kn->pos, &center);
-            if (r < radius) {
-                psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
-            }
-        }
-    }
-}
-
-static inline void fn_1_120804_sphere0(Work *arg0, u32 base, f32 radius, f32 strength) {
-    Vec3 center;
-    Vec3 diff;
-    u32 ki;
-    Node *kn;
-    center.z = center.y = center.x = 0.0f;
-    lbl_8006DBAC(arg0->owner->model->base + base);
-    lbl_8006E1B0(&center, &center);
-    for (ki = 0, kn = arg0->nodes; ki < arg0->count; ki++, kn++) {
-        if (!(kn->flags & 1)) {
-            f32 r;
-            r = mathutil_vec_distance_sq(&kn->pos, &center);
-            if (r < radius) {
-                psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
-            }
-        }
-    }
-}
-
 static inline void fn_1_120804_drift(Node *n, Vec3 *d, Vec3 *random) {
     psvec_scale(&n->vel, 0.8f, &n->vel);
     psvec_sub(&n->pos, &n->prev, d);
@@ -9905,7 +9764,7 @@ static inline void fn_1_120804_drift(Node *n, Vec3 *d, Vec3 *random) {
     psvec_scale_add(&n->vel, random, 0.5f, &n->vel);
 }
 
-#define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) fn_1_120804_sphere(arg0, BASE, CX, CY, CZ, RADIUS, STRENGTH);
+#define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) fn_1_10E3B4_sphere(arg0, BASE, CX, CY, CZ, RADIUS, STRENGTH);
 
 void fn_1_120804(Work *arg0) {
 
@@ -9980,7 +9839,7 @@ void fn_1_120804(Work *arg0) {
         }
         if (mode == 0) {
             SPHERE(0x214, 0.115f, 0.0f, 0.0f, 0.02016400173306465f, 0.142f)
-            fn_1_120804_sphere0(arg0, 0x1948, 0.017160998657345772f, 0.131f);
+            fn_1_10E3B4_sphere(arg0, 0x1948, 0.0f, 0.0f, 0.0f, 0.017160998657345772f, 0.131f);
             SPHERE(0x1c60, 0.141f, 0.0f, 0.0f, 0.0169f, 0.13f)
             SPHERE(0x241c, 0.141f, 0.0f, 0.0f, 0.0169f, 0.13f)
             if (strcmp((void *)(fn_1_950E8(arg0->owner->unk148)), (void *)("SEL_DEC")) == 0) {
@@ -10396,27 +10255,6 @@ static inline f32 sim_dot(const Vec3 *v) {
     return result;
 }
 
-static inline void sim_sphere(Work *r, s32 bone, f32 x, f32 y, f32 z,
-                             f32 radius2, f32 radius) {
-    Vec3 center, delta;
-    u32 i;
-    Node *n;
-    vec_set_xyz(&center, x, y, z);
-    lbl_8006DBAC(BONE(r, bone));
-    lbl_8006E1B0(&center, &center);
-    n = r->nodes;
-    for (i = 0; i < r->count; i++, n++) {
-        if (!(n->flags & 1)) {
-            f32 len;
-            len = mathutil_vec_distance_sq(&n->pos, &center);
-            if (len < radius2) {
-                f32 s = radius * lbl_8006D0E8(len);
-                psvec_sub_scale_add(&n->pos, &center, s, &delta, &n->pos);
-            }
-        }
-    }
-}
-
 
 
 static inline void sim_pull(Work *r, Vec3 *anchor, Vec3 *diff) {
@@ -10544,24 +10382,24 @@ void fn_1_123050(Work *r) {
                 }
             }
         }
-        sim_sphere(r, 16, headx, heady, zero, 0.010404f, 0.102f);
-        sim_sphere(r, 18, leftx, zero, zero, 0.0036f, 0.06f);
-        sim_sphere(r, 18, rightx, zero, zero, 0.005625f, 0.075f);
-        sim_sphere(r, 19, zero, chesty, zero, 0.005625f, 0.075f);
+        fn_1_10E3B4_sphere(r, 16 * 0x18c + 0x88, headx, heady, zero, 0.010404f, 0.102f);
+        fn_1_10E3B4_sphere(r, 18 * 0x18c + 0x88, leftx, zero, zero, 0.0036f, 0.06f);
+        fn_1_10E3B4_sphere(r, 18 * 0x18c + 0x88, rightx, zero, zero, 0.005625f, 0.075f);
+        fn_1_10E3B4_sphere(r, 19 * 0x18c + 0x88, zero, chesty, zero, 0.005625f, 0.075f);
         arm_y = -0.028f;
         arm_x = 0.265f;
-        sim_sphere(r, 19, arm_x, arm_y, zero, 0.0121f, 0.11f);
-        sim_sphere(r, 23, leftx, zero, zero, 0.0036f, 0.06f);
-        sim_sphere(r, 23, rightx, zero, zero, 0.005625f, 0.075f);
-        sim_sphere(r, 24, zero, chesty, zero, 0.005625f, 0.075f);
-        sim_sphere(r, 24, arm_x, arm_y, zero, 0.0121f, 0.11f);
+        fn_1_10E3B4_sphere(r, 19 * 0x18c + 0x88, arm_x, arm_y, zero, 0.0121f, 0.11f);
+        fn_1_10E3B4_sphere(r, 23 * 0x18c + 0x88, leftx, zero, zero, 0.0036f, 0.06f);
+        fn_1_10E3B4_sphere(r, 23 * 0x18c + 0x88, rightx, zero, zero, 0.005625f, 0.075f);
+        fn_1_10E3B4_sphere(r, 24 * 0x18c + 0x88, zero, chesty, zero, 0.005625f, 0.075f);
+        fn_1_10E3B4_sphere(r, 24 * 0x18c + 0x88, arm_x, arm_y, zero, 0.0121f, 0.11f);
         outerx = 0.08f;
-        sim_sphere(r, 18, outerx, zero, zero, 0.0064f, 0.08f);
+        fn_1_10E3B4_sphere(r, 18 * 0x18c + 0x88, outerx, zero, zero, 0.0064f, 0.08f);
         lowy = -0.025f;
         lowx = 0.138f;
-        sim_sphere(r, 19, lowx, lowy, zero, 0.011024999f, 0.105f);
-        sim_sphere(r, 23, outerx, zero, zero, 0.0064f, 0.08f);
-        sim_sphere(r, 24, lowx, lowy, zero, 0.011024999f, 0.105f);
+        fn_1_10E3B4_sphere(r, 19 * 0x18c + 0x88, lowx, lowy, zero, 0.011024999f, 0.105f);
+        fn_1_10E3B4_sphere(r, 23 * 0x18c + 0x88, outerx, zero, zero, 0.0064f, 0.08f);
+        fn_1_10E3B4_sphere(r, 24 * 0x18c + 0x88, lowx, lowy, zero, 0.011024999f, 0.105f);
     }
     if (r->timer < 35) {
         sim_pull(r, &anchor, &diff);
