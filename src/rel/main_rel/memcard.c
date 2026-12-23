@@ -2019,12 +2019,12 @@ void fn_1_B6B28(void);
 u8 fn_1_B7C00(void);
 u32 fn_1_B7C5C(void);
 s32 fn_1_B7C6C(u32 arg0);
-u8 fn_1_B7CD4(void);
+s32 fn_1_B7CD4(void);
 void fn_1_B7CE4(s32 arg0, char *arg1);
 void fn_1_B7E14(void *memory_card_state);
 int fn_1_B7E48(void);
 int fn_1_B7E98(int index);
-int fn_1_B7EC4(int index);
+s32 fn_1_B7EC4(s32 index);
 s32 fn_1_B7EF8(void);
 u32 fn_1_B7F08(void);
 void fn_1_B7F24(void);
@@ -10478,7 +10478,7 @@ s32 fn_1_B7C6C(u32 arg0) {
 }
 
 /* VIEWS */
-u8 fn_1_B7CD4(void) {
+s32 fn_1_B7CD4(void) {
     return lbl_1_bss_718B8;
 }
 
@@ -10543,11 +10543,10 @@ int fn_1_B7E98(int index) {
     return lbl_1_bss_716C8[index].unk_1 != -3;
 }
 
-int fn_1_B7EC4(int index) {
-    int result = 0;
-    s8 value = lbl_1_bss_716C8[index].unk_1;
+s32 fn_1_B7EC4(s32 index) {
+    s32 result = 0;
 
-    if (value != -1 && value != -3) {
+    if (lbl_1_bss_716C8[index].unk_1 != -1 && lbl_1_bss_716C8[index].unk_1 != -3) {
         result = 1;
     }
     return result;
@@ -10736,15 +10735,6 @@ static inline s32 fileBlocks(fn_1_AAB98_Entry *c, s32 i)
     return -n;
 }
 
-static inline BOOL card_ready(s32 chan) {
-    BOOL ok = FALSE;
-
-    if (lbl_1_bss_716C8[chan].unk_1 != -1 && lbl_1_bss_716C8[chan].unk_1 != -3) {
-        ok = TRUE;
-    }
-    return ok;
-}
-
 s32 fn_1_B8338(s32 chan)
 {
     fn_1_AAB98_Entry *c;
@@ -10753,7 +10743,7 @@ s32 fn_1_B8338(s32 chan)
     lbl_1_bss_77334 = 0;
     lbl_1_bss_77338 = 1;
     lbl_1_bss_77339 = chan;
-    if (!card_ready(chan)) {
+    if (!fn_1_B7EC4(chan)) {
         return 0;
     }
     c = &lbl_1_bss_716C8[chan];
@@ -10807,7 +10797,7 @@ int fn_1_B88C4(void) {
 
     lbl_1_bss_77334 = 0;
     lbl_1_bss_77338 = 1;
-    if (!card_ready(0) && !card_ready(1)) {
+    if (!fn_1_B7EC4(0) && !fn_1_B7EC4(1)) {
         return 0;
     }
     chan = card_active_chan();
@@ -11158,21 +11148,17 @@ void fn_1_B9C0C(void) {
 // Saves populated slots before resetting each slot for reuse.
 
 void fn_1_B9C38(s32 index) {
-    McFile *slot;
-    s32 slot_index;
+    s32 i;
 
-    slot = lbl_1_bss_77380[index];
-    for (slot_index = 0; slot_index < 0x7f; slot_index++) {
-        if (slot->info != 0) {
-            fn_1_46B4(__OSCurrHeap, slot->info, "memcard.c", MC_LINE(0x2776));
+    for (i = 0; i < 127; i++) {
+        if (lbl_1_bss_77380[index][i].info != 0) {
+            fn_1_46B4(__OSCurrHeap, lbl_1_bss_77380[index][i].info, "memcard.c", MC_LINE(0x2776));
         }
-
-        slot->type = 0;
-        slot->name[0] = 0;
-        slot->size = 0;
-        slot->time = 0;
-        slot->info = 0;
-        slot++;
+        lbl_1_bss_77380[index][i].type = 0;
+        lbl_1_bss_77380[index][i].name[0] = 0;
+        lbl_1_bss_77380[index][i].size = 0;
+        lbl_1_bss_77380[index][i].time = 0;
+        lbl_1_bss_77380[index][i].info = 0;
     }
 }
 
@@ -11309,29 +11295,6 @@ static inline s8 BA_status(s32 chan) {
 return lbl_1_bss_716C8[chan].unk_1;
 }
 
-static inline s32 BA_busy(void) {
-return lbl_1_bss_718B8;
-}
-
-static inline s32 BA_available(s32 chan) {
-s32 result = 0;
-if ((s8)lbl_1_bss_716C8[chan].unk_1 != -1 && (s8)lbl_1_bss_716C8[chan].unk_1 != -3) result = 1;
-return result;
-}
-
-static inline void BA_clear(s32 chan) {
-s32 i;
-for (i = 0; i < 127; i++) {
-if (lbl_1_bss_77380[chan][i].info)
-fn_1_46B4(__OSCurrHeap, lbl_1_bss_77380[chan][i].info, "memcard.c", MC_LINE(0x2776));
-lbl_1_bss_77380[chan][i].type = 0;
-lbl_1_bss_77380[chan][i].name[0] = 0;
-lbl_1_bss_77380[chan][i].size = 0;
-lbl_1_bss_77380[chan][i].time = 0;
-lbl_1_bss_77380[chan][i].info = 0;
-}
-}
-
 #if VERSION == VERSION_PAL
 static inline void BA_mount_into(u64_L **serialp, s32 chan, s32 line_a, s32 line_b) {
 s32 result;
@@ -11362,7 +11325,7 @@ static inline void BA_request_flags(s32 chan, u32 *flagsp) {
 s32 flags = *flagsp;
 s32 count;
 MemcardRequest request;
-if (BA_available(chan)) {
+if (fn_1_B7EC4(chan)) {
 #if VERSION != VERSION_JPN
 count = 0;
 if (flags & 0x10) count = 1;
@@ -11397,7 +11360,7 @@ u64_L *serial;
 #if VERSION == VERSION_PAL
 if (fn_1_B7C00()) {
 if ((s8)lbl_1_bss_716C8[0].unk_1 == -3) {
-BA_clear(0);
+fn_1_B9C38(0);
 st->unk_5 &= ~1;
 st->unk_40[0] = 0;
 st->unk_1E[0] = 0;
@@ -11407,7 +11370,7 @@ lbl_1_bss_7A388[0] = 0;
 }
 if (fn_1_B7C00()) {
 if ((s8)lbl_1_bss_716C8[1].unk_1 == -3) {
-BA_clear(1);
+fn_1_B9C38(1);
 st->unk_5 &= ~2;
 st->unk_40[1] = 0;
 st->unk_1E[1] = 0;
@@ -11425,9 +11388,9 @@ else st->unk_1E[1] = 0;
 #endif
 if (fn_1_B7C00()) return 2;
 #if VERSION != VERSION_JPN
-if (BA_available(0) && lbl_1_bss_716C8[0].unk_98 != lbl_1_bss_7A388[0]) {
+if (fn_1_B7EC4(0) && lbl_1_bss_716C8[0].unk_98 != lbl_1_bss_7A388[0]) {
 lbl_1_bss_7A388[0] = lbl_1_bss_716C8[0].unk_98;
-BA_clear(0);
+fn_1_B9C38(0);
 st->unk_5 &= ~1;
 st->unk_40[0] = 0;
 st->unk_1E[0] = 0;
@@ -11438,9 +11401,9 @@ return 2;
 }
 #endif
 #if VERSION != VERSION_JPN
-if (BA_available(1) && lbl_1_bss_716C8[1].unk_98 != lbl_1_bss_7A388[1]) {
+if (fn_1_B7EC4(1) && lbl_1_bss_716C8[1].unk_98 != lbl_1_bss_7A388[1]) {
 lbl_1_bss_7A388[1] = lbl_1_bss_716C8[1].unk_98;
-BA_clear(1);
+fn_1_B9C38(1);
 st->unk_5 &= ~2;
 st->unk_40[1] = 0;
 st->unk_1E[1] = 0;
@@ -11450,17 +11413,17 @@ st->unk_3E &= ~1;
 return 2;
 }
 #endif
-if (BA_available(st->unk_16) &&
+if (fn_1_B7EC4(st->unk_16) &&
 lbl_1_bss_716C8[st->unk_16].unk_3C == -1 &&
 lbl_1_bss_716C8[st->unk_16].unk_40 == -1) fn_1_B8338(st->unk_16);
 if (st->unk_3E & 1) {
-if (BA_busy() && (st->unk_3E & 1)) {
+if (fn_1_B7CD4() && (st->unk_3E & 1)) {
 if (st->unk_16 == 0) st->unk_1E[0] = 1;
 else st->unk_1E[1] = 1;
 }
 st->unk_40[st->unk_16] = lbl_1_bss_718B4;
 if (lbl_1_bss_718B4 == -123) {
-BA_clear(st->unk_16);
+fn_1_B9C38(st->unk_16);
 st->unk_5 &= ~(1 << st->unk_16);
 if (st->unk_16 == 0) st->unk_1E[0] = 0;
 if (st->unk_16 == 1) st->unk_1E[1] = 0;
@@ -11469,9 +11432,9 @@ return 2;
 }
 }
 #if VERSION == VERSION_PAL
-if (!BA_busy() && (st->unk_3E & 1)) {
+if (!fn_1_B7CD4() && (st->unk_3E & 1)) {
 if (st->unk_5 & (1 << st->unk_16)) {
-BA_clear(st->unk_16);
+fn_1_B9C38(st->unk_16);
 st->unk_5 &= ~(1 << st->unk_16);
 st->unk_3E &= ~1;
 if (lbl_1_bss_718B4 == -121) {
@@ -11483,9 +11446,9 @@ return 2;
 st->unk_3E &= ~1;
 }
 #else
-if (!BA_busy() && (st->unk_3E & 1) &&
+if (!fn_1_B7CD4() && (st->unk_3E & 1) &&
 (st->unk_5 & (1 << st->unk_16))) {
-BA_clear(st->unk_16);
+fn_1_B9C38(st->unk_16);
 st->unk_5 &= ~(1 << st->unk_16);
 st->unk_3E &= ~1;
 if (lbl_1_bss_718B4 == -121) {
@@ -11497,11 +11460,11 @@ return 2;
 #endif
 if ((s8)st->unk_22 != 1 && (s8)st->unk_22 != 2) {
 st->unk_20[0] = st->unk_1E[0];
-if (BA_available(0)) st->unk_1E[0] = 1;
+if (fn_1_B7EC4(0)) st->unk_1E[0] = 1;
 else st->unk_1E[0] = 0;
 if (st->unk_20[0] != 0 || st->unk_1E[0] != 0) {
 if (st->unk_20[0] == 0 && st->unk_1E[0] == 1) {
-BA_clear(0);
+fn_1_B9C38(0);
 #if VERSION == VERSION_PAL
 BA_mount_into(&serial, 0, 10470, 10474);
 #elif VERSION == VERSION_USA
@@ -11516,7 +11479,7 @@ st->unk_22 = 1;
 st->unk_3E |= 1;
 return 2;
 } else if (st->unk_20[0] == 1 && st->unk_1E[0] == 0) {
-BA_clear(0);
+fn_1_B9C38(0);
 st->unk_5 &= ~1;
 st->unk_40[0] = 0;
 st->unk_20[0] = 0;
@@ -11525,7 +11488,7 @@ return 2;
 } else if (st->unk_20[0] == 1 && st->unk_1E[0] == 1) st->unk_3E &= ~1;
 }
 } else if (st->unk_1E[0] == 1 && BA_status(0) == -3) {
-BA_clear(0);
+fn_1_B9C38(0);
 st->unk_5 &= ~1;
 st->unk_40[0] = 0;
 st->unk_1E[0] = 0;
@@ -11536,11 +11499,11 @@ return 2;
 }
 if ((s8)st->unk_22 != 1 && (s8)st->unk_22 != 2) {
 st->unk_20[1] = st->unk_1E[1];
-if (BA_available(1)) st->unk_1E[1] = 1;
+if (fn_1_B7EC4(1)) st->unk_1E[1] = 1;
 else st->unk_1E[1] = 0;
 if (st->unk_20[1] != 0 || st->unk_1E[1] != 0) {
 if (st->unk_20[1] == 0 && st->unk_1E[1] == 1) {
-BA_clear(1);
+fn_1_B9C38(1);
 #if VERSION == VERSION_PAL
 BA_mount_into(&serial, 1, 10536, 10540);
 #elif VERSION == VERSION_USA
@@ -11555,7 +11518,7 @@ st->unk_22 = 1;
 st->unk_3E |= 1;
 return 2;
 } else if (st->unk_20[1] == 1 && st->unk_1E[1] == 0) {
-BA_clear(1);
+fn_1_B9C38(1);
 st->unk_5 &= ~2;
 st->unk_40[1] = 0;
 st->unk_20[1] = 0;
@@ -11564,7 +11527,7 @@ return 2;
 } else if (st->unk_20[1] == 1 && st->unk_1E[1] == 1) st->unk_3E &= ~1;
 }
 } else if (st->unk_1E[1] == 1 && BA_status(1) == -3) {
-BA_clear(1);
+fn_1_B9C38(1);
 st->unk_5 &= ~2;
 st->unk_40[1] = 0;
 st->unk_1E[1] = 0;
