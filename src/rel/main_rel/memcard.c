@@ -11245,42 +11245,10 @@ static inline void card_read_serial(s32 chan, u64 *serial) {
 
 #endif
 
-static inline s32 fn_1_B9DE8_mount(void *data, s32 chan) {
-    s32 result;
-    MemcardSlot_B9DE8 *slot = (MemcardSlot_B9DE8 *)&lbl_1_bss_716C8 + chan;
-    slot->unk_C = fn_1_45D0(__OSCurrHeap, 0xA000, FILE_STR, 0x256D);
-    do {
-        result = CARDMount(chan, slot->unk_C, 0);
-    } while (result == -1);
-    if (result != 0 && result != -6) {
-        if (slot->unk_C != 0) {
-            fn_1_46B4(__OSCurrHeap, slot->unk_C, FILE_STR, 0x2573);
-            slot->unk_C = 0;
-        }
-    } else {
-        s32 tmp;
-        do {
-            tmp = CARDCheck(chan);
-        } while (tmp == -1);
-        result = tmp;
-    }
-    return result;
-}
-
-static inline void fn_1_B9DE8_unmount(void *data, s32 chan) {
-    MemcardSlot_B9DE8 *slot = (MemcardSlot_B9DE8 *)&lbl_1_bss_716C8 + chan;
-    do {
-    } while (CARDUnmount(chan) == -1);
-    if ((slot->unk_C) != 0) {
-        fn_1_46B4(__OSCurrHeap, slot->unk_C, FILE_STR, 0x258C);
-        slot->unk_C = 0;
-    }
-}
-
 /* expanded in place: both slots share the caller's serial pointer */
 
-#define fn_1_B9DE8_slot(data, chan) do { \
-    if (fn_1_B9DE8_mount(data, chan) == 0) { \
+#define fn_1_B9DE8_slot(chan) do { \
+    if (fn_1_B800C(chan) == 0) { \
         serial = &((MemcardSlot_B9DE8 *)&lbl_1_bss_716C8)[chan].unk_98; \
         if (CARDGetSerialNo(chan, (u64 *)serial) != 0) { \
             *serial = 0; \
@@ -11289,7 +11257,7 @@ static inline void fn_1_B9DE8_unmount(void *data, s32 chan) {
     } else { \
         ((u64 *)lbl_1_bss_7A388)[chan] = 0; \
     } \
-    fn_1_B9DE8_unmount(data, chan); \
+    fn_1_B80F0(chan); \
 } while (0)
 
 void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
@@ -11336,8 +11304,8 @@ void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
         ((u64 *)lbl_1_bss_7A388)[1] = *serial;
     }
 #elif VERSION == VERSION_USA
-    fn_1_B9DE8_slot(data, 0);
-    fn_1_B9DE8_slot(data, 1);
+    fn_1_B9DE8_slot(0);
+    fn_1_B9DE8_slot(1);
 #endif
 }
 #undef FILE_STR
@@ -11382,33 +11350,6 @@ lbl_1_bss_77380[chan][i].info = 0;
 }
 }
 
-static inline s32 BA_start_mount(s32 chan) {
-s32 result;
-fn_1_AAB98_Entry *port = &lbl_1_bss_716C8[chan];
-port->unk_C = fn_1_45D0(__OSCurrHeap, 0xA000, "memcard.c", MC_LINE(0x256D));
-do { result = CARDMount(chan, port->unk_C, 0); } while (result == -1);
-if (result != 0 && result != -6) {
-if (port->unk_C) {
-fn_1_46B4(__OSCurrHeap, port->unk_C, "memcard.c", MC_LINE(0x2573));
-port->unk_C = 0;
-}
-} else {
-s32 check;
-do { check = ((s32)CARDCheck(chan)); } while (check == -1);
-result = check;
-}
-return result;
-}
-
-static inline void BA_finish_mount(s32 chan) {
-fn_1_AAB98_Entry *port = &lbl_1_bss_716C8[chan];
-while (CARDUnmount(chan) == -1) {}
-if (port->unk_C) {
-fn_1_46B4(__OSCurrHeap, port->unk_C, "memcard.c", MC_LINE(0x258C));
-port->unk_C = 0;
-}
-}
-
 #if VERSION == VERSION_PAL
 static inline void BA_mount_into(u64_L **serialp, s32 chan, s32 line_a, s32 line_b) {
 s32 result;
@@ -11421,17 +11362,17 @@ do { result = CARDUnmount(chan); } while (result == -1);
 fn_1_46B4(__OSCurrHeap, lbl_1_bss_716C8[chan].unk_C, "memcard.c", line_b);
 lbl_1_bss_716C8[chan].unk_C = 0;
 lbl_1_bss_7A388[chan] = *s;
-BA_finish_mount(chan);
+fn_1_B80F0(chan);
 }
 #elif VERSION == VERSION_USA
 static inline void BA_mount_into(u64_L **serialp, s32 chan) {
-s32 result = BA_start_mount(chan);
+s32 result = fn_1_B800C(chan);
 if (result == 0) {
 *serialp = (u64_L *)((u8 *)lbl_1_bss_716C8 + (0x98 + chan * sizeof(fn_1_AAB98_Entry)));
 if (((s32)CARDGetSerialNo(chan, (u64 *)((void *)(*serialp)))) != 0) **serialp = 0;
 lbl_1_bss_7A388[chan] = **serialp;
 } else lbl_1_bss_7A388[chan] = 0;
-BA_finish_mount(chan);
+fn_1_B80F0(chan);
 }
 #endif
 
