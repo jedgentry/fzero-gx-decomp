@@ -7153,6 +7153,11 @@ void fn_1_37E98(void) {
 /* fzgx:end fn_1_37E98 */
 
 /* fzgx:begin fn_1_382C4 */
+static inline s8 game_one_player(void)
+{
+    return lbl_1_bss_3C30.unk_8 == 1;
+}
+
 /* fn_1_382C4: block-private types (p0b) */
 /* Racer: see struct Racer */
 
@@ -7197,7 +7202,7 @@ void fn_1_382C4(void) {
     fn_1_3F75C();
     saved = OSSetCurrentHeap(lbl_1_bss_25CCC);
     fn_1_47F74(0x9A);
-    if (lbl_1_bss_3C30.unk_8 == 1) {
+    if (game_one_player()) {
         fn_1_47F74(0x9B);
     } else {
         fn_1_47F74(0x9D);
@@ -7250,7 +7255,7 @@ void fn_1_385A4(void)
     game_b_free_extra(1);
     fn_1_48140(0xa1);
     fn_1_48140(fn_1_402A4(lbl_1_bss_3C30.unk_6));
-    if (lbl_1_bss_3C30.unk_8 == 1) {
+    if (game_one_player()) {
         fn_1_48140(0x9b);
     } else {
         fn_1_48140(0x9d);
@@ -9319,11 +9324,6 @@ void fn_1_3F4FC(void) {
 /* fzgx:end fn_1_3F4FC */
 
 /* fzgx:begin fn_1_3F5F8 */
-static inline s8 game_one_player(void)
-{
-    return lbl_1_bss_3C30.unk_8 == 1;
-}
-
 static inline s32 game_car_lod_base(void)
 {
     s32 lod = 4;
