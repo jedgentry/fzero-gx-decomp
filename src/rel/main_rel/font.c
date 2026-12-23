@@ -803,15 +803,9 @@ char lbl_1_data_1BCF4[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq
  * the vertices because `sprite` points to const: the scheduler moves a load from a const object past volatile stores. */
 void fn_1_48D80(const fn_1_48D80_Sprite *sprite) {
     /* the font data block also holds the texture table and the assert strings */
-    Vec3 *p2;
-    Vec3 *p3;
-    Vec3 *p1;
     u32 texId;
     u32 mode = sprite->flags;
-    Vec3 v3;
-    Vec3 v2;
-    Vec3 v1;
-    Vec3 v0;
+    Vec3 v[4];
     static const Vec3 initialV0 = {0.0f, 0.0f, 0.0f};
     static const Vec3 initialV1 = {0.0f, 0.0f, 0.0f};
     static const Vec3 initialV2 = {0.0f, 0.0f, 0.0f};
@@ -830,13 +824,10 @@ void fn_1_48D80(const fn_1_48D80_Sprite *sprite) {
     f32 t1;
     f64 half;
 
-    v0 = initialV0;
-    v1 = initialV1;
-    v2 = initialV2;
-    v3 = initialV3;
-    p1 = &v1;
-    p2 = &v2;
-    p3 = &v3;
+    v[0] = initialV0;
+    v[1] = initialV1;
+    v[2] = initialV2;
+    v[3] = initialV3;
     fn_1_4E638(mode & 0x40000);
     id = sprite->id;
     z = -sprite->z;
@@ -853,42 +844,34 @@ void fn_1_48D80(const fn_1_48D80_Sprite *sprite) {
     switch (sprite->flags & 3) {
     case 1:
     default:
-        v3.x = width;
-        v2.x = 0.0f;
-        v0.x = 0.0f;
-        v1.x = width;
+        v[0].x = v[2].x = 0.0f;
+        v[1].x = v[3].x = width;
         break;
     case 2:
         half = 0.5;
-        v0.x = v2.x = -width * half;
-        v1.x = v3.x = width * half;
+        v[0].x = v[2].x = -width * half;
+        v[1].x = v[3].x = width * half;
         break;
     case 3:
-        v3.x = 0.0f;
-        v2.x = -width;
-        v0.x = -width;
-        v1.x = 0.0f;
+        v[0].x = v[2].x = -width;
+        v[1].x = v[3].x = 0.0f;
         break;
     }
 
     switch ((sprite->flags >> 2) & 3) {
     case 1:
     default:
-        v3.y = height;
-        v1.y = 0.0f;
-        v0.y = 0.0f;
-        v2.y = height;
+        v[0].y = v[1].y = 0.0f;
+        v[2].y = v[3].y = height;
         break;
     case 2:
         half = 0.5;
-        v0.y = v1.y = -height * half;
-        v2.y = v3.y = height * half;
+        v[0].y = v[1].y = -height * half;
+        v[2].y = v[3].y = height * half;
         break;
     case 3:
-        v3.y = 0.0f;
-        v1.y = -height;
-        v0.y = -height;
-        v2.y = 0.0f;
+        v[0].y = v[1].y = -height;
+        v[2].y = v[3].y = 0.0f;
         break;
     }
 
@@ -902,11 +885,11 @@ void fn_1_48D80(const fn_1_48D80_Sprite *sprite) {
     }
     mathutil_mtxA_rotate_z(-sprite->rot);
     lbl_8006E15C(sprite->scaleX, sprite->scaleY, 1.0f);
-    lbl_8006E1B0(&v0, &v0);
-    lbl_8006E1B0(p1, p1);
-    lbl_8006E1B0(p2, p2);
-    lbl_8006E1B0(p3, p3);
-    fn_1_492F0((void *)sprite, (void *)&v0);
+    lbl_8006E1B0(&v[0], &v[0]);
+    lbl_8006E1B0(&v[1], &v[1]);
+    lbl_8006E1B0(&v[2], &v[2]);
+    lbl_8006E1B0(&v[3], &v[3]);
+    fn_1_492F0((void *)sprite, (void *)v);
     fn_80073778(&lbl_1_bss_40C6C[texId], 0);
 
     if (sprite->flags & 0x10000000) {
@@ -935,20 +918,20 @@ void fn_1_48D80(const fn_1_48D80_Sprite *sprite) {
     t1 = sprite->v1;
     if (sprite->flags & 0x4000000) {
         if (sprite->draw != NULL) {
-            sprite->draw(sprite, &v0);
+            sprite->draw(sprite, v);
         } else {
             OSPanic("font.c", FONT_LINE(740, 739, 815), "TEXSprPut_Sub : No registration of CALL_BACK.\n");
         }
     }
 
     GXBegin(0x80, 7, 4);
-    GXPosition3f32(v0.x, v0.y, z);
+    GXPosition3f32(v[0].x, v[0].y, z);
     GXTexCoord2f32(u0, t0);
-    GXPosition3f32(v1.x, v1.y, z);
+    GXPosition3f32(v[1].x, v[1].y, z);
     GXTexCoord2f32(u1, t0);
-    GXPosition3f32(v3.x, v3.y, z);
+    GXPosition3f32(v[3].x, v[3].y, z);
     GXTexCoord2f32(u1, t1);
-    GXPosition3f32(v2.x, v2.y, z);
+    GXPosition3f32(v[2].x, v[2].y, z);
     GXTexCoord2f32(u0, t1);
 
     if (sprite->flags & 0x4000000) {
