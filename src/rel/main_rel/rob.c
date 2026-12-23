@@ -4169,21 +4169,18 @@ void fn_1_8E728(struct Unk_1_8E728 *p, u8 idx) {
 
 /* fzgx:begin fn_1_8E7D0 */
 /* VIEWS */
-static inline s32 fn_1_8E7D0_handle(Fn8E7D0Car *car) {
-    s32 *entry;
-    s32 handle;
+/* The first archive slot in use, or -1. */
+static inline s32 rob_first_slot(s32 *slots) {
+    s32 value = -1;
     s32 i;
 
-    handle = -1;
-    entry = &car->unk_0;
     for (i = 0; i < 5; i++) {
-        if (entry[1] != -1) {
-            handle = car->unk_4[i];
+        if (slots[i] != -1) {
+            value = slots[i];
             break;
         }
-        entry++;
     }
-    return handle;
+    return value;
 }
 
 void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2) {
@@ -4198,7 +4195,7 @@ void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2) {
 
     name = lbl_1_data_20D1C[idx];
     car->unk_0 = 1;
-    handle = fn_1_8E7D0_handle(car);
+    handle = rob_first_slot(car->unk_4);
     if (handle != -1) {
         fn_1_12A2B8(1);
         fn_1_12A2D0(handle);
@@ -4492,20 +4489,6 @@ void fn_1_8F45C(Fn1_8F45C_Object *obj, s32 idx, u32 mask, u32 mask2) {
 /* fzgx:end fn_1_8F45C */
 
 /* fzgx:begin fn_1_8F494 */
-/* The first archive slot in use, or -1. */
-static inline s32 rob_first_slot(Fn9012CCar *obj) {
-    s32 value = -1;
-    s32 i;
-
-    for (i = 0; i < 5; i++) {
-        if (obj->unk_4[i] != -1) {
-            value = obj->unk_4[i];
-            break;
-        }
-    }
-    return value;
-}
-
 static inline void rob_free_slot(s32 *slot) {
     if (*slot != -1) {
         fn_1_12A734(*slot);
@@ -4523,7 +4506,7 @@ void fn_1_8F494(Fn9012CCar *obj) {
     s32 k;
 
     if (obj->unk_0 != 0) {
-        value = rob_first_slot(obj);
+        value = rob_first_slot(obj->unk_4);
         if (value != -1) {
             fn_1_12A2B8(1);
             fn_1_12A2D0(value);
