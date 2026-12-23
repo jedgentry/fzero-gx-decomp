@@ -679,10 +679,6 @@ extern void fn_1_78950(void);
 extern void fn_1_7899C(void);
 extern void fn_1_F43F0(u8 *, u32 *, u32, u32, u32);
 extern void fn_1_F444C(u8 *, u32 *, u32, f32);
-static inline void ReplayWriteGhostByte_F3BC0(u32 value, u8 *buffer, u32 *bits) {
-    fn_1_F43F0(buffer, bits, value, 8, 0x8C000);
-}
-
 void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     u32 v2;
     u32 v3;
@@ -735,7 +731,7 @@ void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     do {
     t20 = (u8 *)fn_1_36AD0();
     ghostOffset = v12 + v9;
-    ReplayWriteGhostByte_F3BC0(t20[ghostOffset], v0, loc_8);
+    fn_1_F43F0(v0, loc_8, t20[ghostOffset], 8, 0x8C000);
     } while (++v9 < sizeof(MachineRecord));
     }
     v3++;
