@@ -4085,11 +4085,6 @@ static inline f32 clamp_value(f32 x, f32 hi, f32 lo)
     return x;
 }
 
-static inline f32 fn_1_A5594_level(f32 d, f32 range)
-{
-    f32 one = 1.0f;
-    return clamp_value(one - d / range, one, 0.0f);
-}
 void fn_1_A5594(u32 arg0, Fn183D28Vec3 *pos)
 {
     Fn183D28Vec3 rel;
@@ -4120,7 +4115,7 @@ void fn_1_A5594(u32 arg0, Fn183D28Vec3 *pos)
     lbl_8006DCA4();
     lbl_8006E1B0(pos, &rel);
     fn_8006EF10(&rel, &dist, &angle);
-    t = fn_1_A5594_level(distance, 250000.0f);
+    t = clamp_value(1.0f - distance / 250000.0f, 1.0f, 0.0f);
     /* retail: OSFastCast __OSf32tou8 (psq_st ..., 1, qr2; lbz) */
     scaled = 127.0f * t;
     vol = __OSf32tou8(scaled);
