@@ -1825,11 +1825,6 @@ void sound_system_restart(void) {
 
 
 
-/* fn_1_A2DF4 passes its second argument, a sound command code, on as a pointer */
-static inline void sound_send_command(s32 channel, u32 command, s32 value) {
-    fn_1_A2DF4(channel, command, value);
-}
-
 /* volatile: the wait loop's start tick and flag; the flag is cleared by the sound_ax_frame_callback callback (sound_system_restart registers it) */
 
 
@@ -1884,15 +1879,15 @@ void sound_scene_begin(void) {
         fn_1_A2E24(0x10, 0xA0010000, 0x7F);
     }
     fn_1_A2E24(0x10, 0xA0100000, 0x7F);
-    sound_send_command(0x10, 0xA5100000, 0);
-    sound_send_command(0, 0xA6000000, 0);
-    sound_send_command(1, 0xA6000000, 0);
-    sound_send_command(2, 0xA6000000, 0);
-    sound_send_command(3, 0xA6000000, 0);
-    sound_send_command(6, 0xA6000000, 0);
-    sound_send_command(7, 0xA6000000, 0);
-    sound_send_command(5, 0xA6000000, 0);
-    sound_send_command(4, 0xA6000000, 0);
+    fn_1_A2DF4(0x10, 0xA5100000, 0);
+    fn_1_A2DF4(0, 0xA6000000, 0);
+    fn_1_A2DF4(1, 0xA6000000, 0);
+    fn_1_A2DF4(2, 0xA6000000, 0);
+    fn_1_A2DF4(3, 0xA6000000, 0);
+    fn_1_A2DF4(6, 0xA6000000, 0);
+    fn_1_A2DF4(7, 0xA6000000, 0);
+    fn_1_A2DF4(5, 0xA6000000, 0);
+    fn_1_A2DF4(4, 0xA6000000, 0);
     for (i = 0; i < SOUND_SLOTS; i++) {
         lbl_1_bss_6F248[i] = 9;
     }
@@ -1958,8 +1953,8 @@ void sound_scene_end(void) {
     }
 #endif
     if (lbl_1_bss_6EAC6 != 0) {
-        sound_send_command(0x10, 0xA6000000, 0);
-        sound_send_command(0x10, 0xA5100000, 0);
+        fn_1_A2DF4(0x10, 0xA6000000, 0);
+        fn_1_A2DF4(0x10, 0xA5100000, 0);
         fn_1_A2E24(0x10, 0xA0000300, 0);
         fn_1_A2E24(0x10, 0xA0000400, 0);
         fn_1_A2E24(0x10, 0xA0000100, 0);
@@ -2247,10 +2242,10 @@ void fn_1_A11EC(void) {
     lbl_1_bss_6F243 = 0;
     lbl_1_bss_6F244 = 1;
     fn_1_A2E24(0x10, 0xA0000300, 0);
-    sound_send_command(6, 0xA6000000, 0);
-    sound_send_command(7, 0xA6000000, 0);
-    sound_send_command(5, 0xA6000000, 0);
-    sound_send_command(4, 0xA6000000, 0);
+    fn_1_A2DF4(6, 0xA6000000, 0);
+    fn_1_A2DF4(7, 0xA6000000, 0);
+    fn_1_A2DF4(5, 0xA6000000, 0);
+    fn_1_A2DF4(4, 0xA6000000, 0);
     fn_1_A2E24(0x10, 0xA0100000, 0x7F);
     for (i = 0; i < SOUND_SLOTS; i++) {
         lbl_1_bss_6F248[i] = 9;
@@ -2273,8 +2268,8 @@ void fn_1_A1364(void) {
     }
 #endif
     if (lbl_1_bss_6EAC6 != 0) {
-        sound_send_command(0x10, 0xA6000000, 0);
-        sound_send_command(0x10, 0xA5100000, 0);
+        fn_1_A2DF4(0x10, 0xA6000000, 0);
+        fn_1_A2DF4(0x10, 0xA5100000, 0);
         fn_1_A2E24(0x10, 0xA0000300, 0);
         fn_1_A2E24(0x10, 0xA0000400, 0);
         fn_1_A2E24(0x10, 0xA0000100, 0);
