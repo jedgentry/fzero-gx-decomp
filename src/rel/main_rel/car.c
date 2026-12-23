@@ -10570,18 +10570,24 @@ static inline Car *get_car(s8 index) {
     return NULL;
 }
 
-static inline s8 next_lod(Car *car, s8 lod) {
-    s8 i = lod;
+#define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
-    if (i == 5) {
-        return i;
+// Slot to move to from `n` (the slot after the current one): 5 stays 5, out of
+
+// range clamps, otherwise the first usable slot at or after n, -1 when none.
+
+static inline s8 advance_slot(Car *car, s32 n) {
+    s8 next;
+
+    if ((s8)n == 5) {
+        return n;
     }
-    if (lod < 0 || i > 5) {
-        return (lod < 0) ? 0 : ((lod > 5) ? 5 : lod);
+    if ((s8)n < 0 || (s8)n > 5) {
+        return CLAMP((s8)n, 0, 5);
     }
-    for (; i < 5; i++) {
-        if (car->lod_mask & (1 << i)) {
-            return i;
+    for (next = n; next < 5; next++) {
+        if (car->lod_mask & (1 << next)) {
+            return next;
         }
     }
     return -1;
@@ -10607,7 +10613,7 @@ void fn_1_8DBB0(void) {
             lbl_8006DD7C();
             lbl_8006E0B4(0.0f, 0.0f, -10.0f);
             lbl_8006DB74(car->body->mtx);
-            got = next_lod(car, lod);
+            got = advance_slot(car, lod);
             if (got == -1) {
                 break;
             }
@@ -10630,13 +10636,6 @@ void fn_1_8DBB0(void) {
 /* fzgx:end fn_1_8DBB0 */
 
 /* fzgx:begin SetAllCarLOD */
-static inline Car *get_car_8DD54(s32 index) {
-if ((s8)index < lbl_1_bss_6D84A && lbl_1_bss_6D83C != NULL) {
-return &lbl_1_bss_6D83C[(s8)index];
-}
-return NULL;
-}
-
 void SetAllCarLOD(void) {
 s32 i;
 u32 limit;
@@ -10674,7 +10673,7 @@ lbl_1_data_1FFE0 = 8.0f;
 lbl_1_data_1FFE0 = 5.0f;
 }
 for (i = 0; i < info.unk_9; i++) {
-car = get_car_8DD54(i);
+car = fn_1_868C0(i);
 car->lod = fn_1_84408((void *)car);
 state = car->lod;
 if (state != 5 && lbl_1_bss_6D838[i].unk_50D >= 0xf0) {
@@ -10686,7 +10685,7 @@ total += lbl_1_bss_6E82C[i][state];
 }
 if (total > limit || lbl_1_bss_6D854) {
 for (i = 0; i < info.unk_9; i++) {
-car = get_car_8DD54(i);
+car = fn_1_868C0(i);
 if (lbl_1_bss_6D980[i]) {
 total -= lbl_1_bss_6E82C[i][car->lod];
 car->lod = 5;
@@ -10694,14 +10693,14 @@ car->lod = 5;
 }
 if (total > limit) {
 for (i = 0; i < info.unk_9; i++) {
-car = get_car_8DD54(i);
+car = fn_1_868C0(i);
 if (car->lod > 0 && car->lod < 3) {
 fn_1_8E084((void *)car, (void *)&total, i);
 }
 }
 if (total > limit) {
 for (i = 0; i < info.unk_9; i++) {
-car = get_car_8DD54(i);
+car = fn_1_868C0(i);
 if (car->lod == 0) {
 fn_1_8E084((void *)car, (void *)&total, i);
 }
@@ -10713,29 +10712,6 @@ fn_1_8E084((void *)car, (void *)&total, i);
 /* fzgx:end SetAllCarLOD */
 
 /* fzgx:begin fn_1_8E084 */
-#define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
-
-// Slot to move to from `n` (the slot after the current one): 5 stays 5, out of
-
-// range clamps, otherwise the first usable slot at or after n, -1 when none.
-
-static inline s8 advance_slot(Car *car, s32 n) {
-    s8 next;
-
-    if ((s8)n == 5) {
-        return n;
-    }
-    if ((s8)n < 0 || (s8)n > 5) {
-        return CLAMP((s8)n, 0, 5);
-    }
-    for (next = n; next < 5; next++) {
-        if (car->lod_mask & (1 << next)) {
-            return next;
-        }
-    }
-    return -1;
-}
-
 void fn_1_8E084(Car *car, s32 *value, s32 row) {
     s8 cur = car->lod;
     s32 slot;
