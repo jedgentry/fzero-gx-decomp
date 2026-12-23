@@ -183,7 +183,8 @@
         block->sign = (s32)((bits_) & 1);                                   \
     } while (0)
 
-/* Align raw AC lookahead to the escape decoder's bit window. */
+/* WARNING: compiler-diff device, not original code: without this helper around the shift, two
+ * registers swap in the intra decoder. */
 static inline u32 mpvabdec_AlignEscapeLookahead(u32 lookahead)
 {
     return lookahead << 1;

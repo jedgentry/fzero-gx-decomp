@@ -172,6 +172,8 @@ void fn_12_78C0(MPVContext *context, s32 count) {
 }
 
 /* Gathers an 8x8 block of 8-byte rows from the reference (row pitch block_stride). */
+/* WARNING: compiler-diff device, not original code: only the schedule around the fifth block needs
+ * this one-line helper. */
 static inline const u8 *read_block_read_pointer(MPVContext *owner) { return owner->mc.reference0; }
 static inline void read_block(MPVContext *m, f64 *b) {
     const u8 *s;
