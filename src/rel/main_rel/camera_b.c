@@ -619,7 +619,6 @@ static inline f64 rate_clamp90(f64 v) { f32 lo = 0.01f; return CLAMPV90(v, lo, 0
 #define CLAMP90(cur, hi) ((RATE90(cur) < 0.08) ? 0.08 : (RATE90(cur) > (hi)) ? (hi) : RATE90(cur))
 /* speed-dependent fov blend rate, clamped to [0.01, 0.05] */
 #define FOVRATE90(speed) (0.05 - 4e-5f * (speed))
-static inline void fn_1_90E0_call_lbl_8006E0B4(f32 a0, f32 a1, f32 a2) { lbl_8006E0B4(a0, a1, a2); }
 /* The four vec_set_xyz calls in the NaN reset block at the end: F-Zero AX (disc GFZJ8P Rev C, main.dol, 80069720) has all its values in
  * registers before the first store of each vector, as the setter does; where it stores members one by one, earlier in
  * the function, each store follows its own load. With plain stores 30 rows differ here, all register numbers of the
@@ -966,7 +965,7 @@ loc_68 = v;
 }
 fn_80008C20(&loc_D4, &loc_C8, &t4->unk_50);
 if (!(t4->unk_7C & 0x1000000))
-fn_1_90E0_call_lbl_8006E0B4(-t4->unk_108, 0.0f , 0.0f );
+lbl_8006E0B4(-t4->unk_108, 0.0f , 0.0f );
 lbl_8006E1B0(&loc_68, &loc_BC);
 lbl_8006DC6C(&loc_134);
 mathutil_mtxA_set_translate((Vec3 *)&loc_D4);
