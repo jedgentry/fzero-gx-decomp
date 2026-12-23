@@ -964,7 +964,6 @@ typedef struct {
 
 
 
-static inline f32 fn_1_79C88_operand(f32 left, f32 right) { return left * right; }
 intptr_t fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
     EffectData *data;
     f32 *rodata = (((f32 *)&lbl_1_rodata_3278));
@@ -972,7 +971,6 @@ intptr_t fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
     EffectResult result;
     f32 phase;
     f32 limit;
-    f32 inv;
     f32 factor;
     f32 tmp;
     s32 index;
@@ -1007,10 +1005,9 @@ intptr_t fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
             tmp = 2.0f * data->scale;
             value = tmp * value;
             factor = phase * get_perspective_tan();
-            inv = 240.0f;
             index = 0;
             while (index < manager->count) {
-                if (value > fn_1_79C88_operand((node->threshold / inv), factor)) {
+                if (value > node->threshold / 240.0f * factor) {
                     break;
                 }
                 index++;
