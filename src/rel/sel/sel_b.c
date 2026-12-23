@@ -1451,10 +1451,6 @@ void fn_10_D044(void) {
 
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
-static inline s32 SelLastRowVisible(void) {
-    return fn_1_F9FEC() != 0;
-}
-
 
 void fn_10_D5D4(void) {
     /* Unused initialized local: retail keeps its initializer (.rodata 0x98..0xA8, the values of fn_10_E034's options). */
@@ -1471,7 +1467,7 @@ void fn_10_D5D4(void) {
     static const GXColor clear = {0x00, 0x00, 0x00, 0x00};
     static const GXColor cyan = {0x00, 0xF0, 0xF0, 0xFF};
 
-    show_last = SelLastRowVisible();
+    show_last = fn_1_F9FEC() ? 1 : 0;
     flags = lbl_1_bss_8B3A0.flags_140;
     alpha = 1.0f;
     if ((flags & 0x80000000u) && (flags & 4)) {

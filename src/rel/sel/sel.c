@@ -3377,11 +3377,6 @@ void fn_10_5780(RaceSelect *obj) {
 /* fzgx:begin fn_10_578C */
 #include "game/pad.h"
 
-/* Same predicate as sel_b.c's SelLastRowVisible. */
-static inline s32 SelLastRowVisible(void) {
-    return fn_1_F9FEC() != 0;
-}
-
 s16 fn_10_578C(RaceSelect *state) {
     s32 v26;
     s16 v30;
@@ -3406,7 +3401,7 @@ s16 fn_10_578C(RaceSelect *state) {
     s16 v45;
 
     /* Controller state is sampled separately for each test. */
-    last_row_visible = SelLastRowVisible();
+    last_row_visible = fn_1_F9FEC() ? 1 : 0;
     for (v1 = 0; v1 < 4; v1++) {
         if (lbl_1_bss_9C8[v1].err != -1 && PPC_RLWNM(lbl_1_bss_8B3A0.player_bits, (v1 + 1) & 31, 31, 31)) {
             if (PAD_BIT(lbl_1_bss_9F8[v1].repeat.buttons, 3) || PAD_BIT(lbl_1_bss_9F8[v1].repeat.analog, 3)) v2--;
@@ -5497,7 +5492,7 @@ s16 v1;
 s32 out;
 s32 v8;
 s32 v9;
-v0 = SelLastRowVisible();
+v0 = fn_1_F9FEC() ? 1 : 0;
 v2 = 0;
 for (v1 = 0; v1 < 4; v1++) {
 if (lbl_1_bss_9C8[v1].err != -1 &&
