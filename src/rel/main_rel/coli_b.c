@@ -4292,10 +4292,6 @@ void fn_1_266A8(CollisionObject *obj)
 
 #define K_268 1600.0f
 
-/* squared ratio: the argument is evaluated once and its square taken in place */
-
-static inline f32 sq_f32(f32 x) { return x * x; }
-
 typedef struct Fn_1_26F34Arg0 {
     u8 pad_0[0x474];
     s8 unk_474;
@@ -4429,7 +4425,8 @@ f32 fn_1_26F34(uintptr_t arg0, f32 arg1, f32 arg2, f32 arg3) {
   else if(v2<K(C)) v2=(v2*(K(1C)*v60));
  }
  if(B(0x241)) {
-  F(0x224)=(F(0x224)*(K(14)-(K(38)*sq_f32((B(0x240)/(K(25C)*B(0x241)))))));
+  f32 ratio=B(0x240)/(K(25C)*B(0x241));
+  F(0x224)=(F(0x224)*(K(14)-(K(38)*(ratio*ratio))));
   if(B(0x240)>B(0x241) || F(0x224)<=K(C)) { B(0x240)=0; B(0x241)=0; }
   else B(0x240)++;
  }
