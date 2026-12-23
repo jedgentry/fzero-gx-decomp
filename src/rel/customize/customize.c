@@ -3361,13 +3361,6 @@ void fn_3_6D2C(void) {
 
 /* ==== fn_3_6E14 ==== */
 
-static inline void free_machines(void) {
-    s16 i;
-    for (i = 0; i < 41; i++) {
-        fn_1_7F934(&lbl_3_bss_20854[i]);
-    }
-}
-
 void fn_3_6E14(void) {
     if (lbl_3_bss_7E084[lbl_3_bss_20.index].unk_2 == 1) {
         fn_1_7B4C0();
