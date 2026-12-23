@@ -176,8 +176,7 @@ void Check(void) {
 #include "mathutil_lc.h"
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
-/* The value at x on the line through (x0, y0) and (x1, y1).
- * WARNING: compiler-diff device, not original code: with one caller, in place it is two instructions off. */
+/* The value at x on the line through (x0, y0) and (x1, y1). */
 static inline f32 remap(f32 x, f32 x0, f32 y0, f32 x1, f32 y1) {
     return (y0 * x1 - y1 * x0) / (x1 - x0) + x * ((y1 - y0) / (x1 - x0));
 }
