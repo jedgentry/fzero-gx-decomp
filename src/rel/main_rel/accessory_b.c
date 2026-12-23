@@ -176,10 +176,9 @@ void Check(void) {
 #include "mathutil_lc.h"
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
-/* base + x * rate, kept unfused. */
-
-static inline f32 remap(f32 x, f32 base, f32 rate) {
-    return base + x * rate;
+/* The value at x on the line through (x0, y0) and (x1, y1). */
+static inline f32 remap(f32 x, f32 x0, f32 y0, f32 x1, f32 y1) {
+    return (y0 * x1 - y1 * x0) / (x1 - x0) + x * ((y1 - y0) / (x1 - x0));
 }
 
 void CheckDisp(void) {
@@ -449,7 +448,7 @@ void CheckDisp(void) {
     }
     if ((s32)packet.image != 0) {
         static const GXColor color = {0xFF, 0x88, 0x33, 0x88};
-        size = CLAMP(remap(-dist, 1.0504202f, -0.010504202f), 0.5f, 1.0f);
+        size = CLAMP(remap(-dist, 4.8f, 1.0f, 100.0f, 0.0f), 0.5f, 1.0f);
         size *= scale;
         packet.x = x;
         packet.y = y;
