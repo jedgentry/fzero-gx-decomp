@@ -1900,11 +1900,6 @@ typedef struct Fn1_2A500Self {
 } Fn1_2A500Self;
 
 /* fn_1_2A694 */
-typedef struct Fn1_2A694Actor {
-    u8 pad_000[0x390];
-    u32 flags_390;
-} Fn1_2A694Actor;
-
 typedef struct O {
     u32 flags;
     s16 id;
