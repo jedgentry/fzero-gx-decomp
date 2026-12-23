@@ -2549,10 +2549,6 @@ void fn_1_107F74(BgObj *obj, int flag) {
 #undef REL_MAIN_REL_BG_COMMON_H
 #undef FZGX_TYPES_LBL_1_BSS_86ED0
 
-static inline void fn_1_108128_cross(Vec3 *a, Vec3 *b, Vec3 *axb) {
-    mathutil_vec_cross_prod(a, b, axb);
-}
-
 // Compute a face normal for every (alternating) strip entry and copy it to its vertices.
 
 void fn_1_108128(Fn108128Context *context, u32 stride) {
@@ -2571,7 +2567,7 @@ void fn_1_108128(Fn108128Context *context, u32 stride) {
     psvec_sub(p1, center, &b);                                      \
     lbl_8006D668((void *)&a);                                               \
     lbl_8006D668((void *)&b);                                               \
-    fn_1_108128_cross(&a, &b, &n)
+    mathutil_vec_cross_prod(&a, &b, &n)
 
     if (context != NULL && context->model != NULL) {
         base = ((intptr_t)fn_80077B14(context->model));
