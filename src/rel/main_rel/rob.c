@@ -4169,17 +4169,6 @@ void fn_1_8E728(struct Unk_1_8E728 *p, u8 idx) {
 
 /* fzgx:begin fn_1_8E7D0 */
 /* VIEWS */
-static inline char *fn_1_8E7D0_motion(u32 id, u32 slot) {
-    u32 k;
-
-    for (k = 0; k < lbl_1_data_277EC; k++) {
-        if (id == lbl_1_data_274D4[k].id && slot == lbl_1_data_274D4[k].index) {
-            return lbl_1_data_274D4[k].name;
-        }
-    }
-    return NULL;
-}
-
 static inline s32 fn_1_8E7D0_handle(Fn8E7D0Car *car) {
     s32 *entry;
     s32 handle;
@@ -4358,7 +4347,7 @@ void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2) {
     if ((mask & ((1U << 31) | (1U << 30) | (1U << 29))) && (lbl_1_data_26674[idx] & 0x04000000)) {
         for (j = 0; j < 20; j++) {
             if (car->unk_208[j].unk_8 != NULL) {
-                sprintf(buf, "%s.mta", fn_1_8E7D0_motion(car->unk_88, j));
+                sprintf(buf, "%s.mta", findPart(car->unk_88, j));
                 if (strcmp(buf, ".mta")) {
                     fn_1_9617C((void *)&car->unk_208[j], (void *)buf);
                 }
@@ -6501,17 +6490,6 @@ void fn_1_956B8(struct Fn1956B8Data *data) {
 /* fzgx:begin fn_1_956EC */
 /* Retail layout of the car.c .data section (lbl_1_data_209C0). */
 
-static inline char *fn_1_956EC_lookup(u32 id, u32 index) {
-    u32 i;
-
-    for (i = 0; i < lbl_1_data_277EC; i++) {
-        if (id == lbl_1_data_274D4[i].id && index == lbl_1_data_274D4[i].index) {
-            return lbl_1_data_274D4[i].name;
-        }
-    }
-    return NULL;
-}
-
 void fn_1_956EC(s32 id, u32 mask) {
     u32 off;
     char *name;
@@ -6526,7 +6504,7 @@ void fn_1_956EC(s32 id, u32 mask) {
     sprintf(buf, "%s.skl", name);
     fn_1_465D0(buf, 1);
 
-    special = id == 0x15 || id == 0x29 || id == 0x21 || id == 0x2a || id == 0x2b;
+    special = isSpecial(id);
     if ((mask & (special ? (7u << 29) : (3u << 30))) &&
         (*(u32 *)((u8 *)lbl_1_data_26674 + off) & 0x40000000)) {
         sprintf(buf, "%s_handr.skl", name);
@@ -6549,7 +6527,7 @@ void fn_1_956EC(s32 id, u32 mask) {
     }
     if ((mask & (7u << 29)) && (*(u32 *)((u8 *)lbl_1_data_26674 + off) & 0x04000000)) {
         for (i = 0; i < 20; i++) {
-            sprintf(buf, "%s.skl", fn_1_956EC_lookup(id, i));
+            sprintf(buf, "%s.skl", findPart(id, i));
             if (strcmp(buf, ".skl")) {
                 fn_1_465D0(buf, 1);
             }
