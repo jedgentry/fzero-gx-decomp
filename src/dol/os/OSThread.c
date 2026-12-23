@@ -71,10 +71,6 @@ static inline void OSSetCurrentThread(OSThread *thread) {
     __OSCurrentThread = thread;
 }
 
-static inline OSThread *OSGetCurrentThread(void) {
-    return __OSCurrentThread;
-}
-
 static inline void __OSSwitchThread(OSThread *nextThread) {
     OSSetCurrentThread(nextThread);
     OSSetCurrentContext(&nextThread->context);
@@ -178,8 +174,8 @@ void OSInitThreadQueue(OSThreadQueue *queue) {
     queue->head = queue->tail = 0;
 }
 
-u32 fn_800102AC(void) {
-    return *(u32 *)0x800000E4;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+OSThread *fn_800102AC(void) {
+    return __OSCurrentThread;
 }
 
 BOOL OSIsThreadTerminated(OSThread *thread) {
@@ -319,7 +315,7 @@ OSThread *SelectThread(BOOL yield) {
         return 0;
     }
     currentContext = OSGetCurrentContext();
-    currentThread = OSGetCurrentThread();
+    currentThread = fn_800102AC();
     if (currentContext != &currentThread->context) {
         return 0;
     }
@@ -671,7 +667,7 @@ void OSSleepThread(OSThreadQueue *queue) {
     BOOL enabled;
     OSThread *currentThread;
     enabled = OSDisableInterrupts();
-    currentThread = OSGetCurrentThread();
+    currentThread = fn_800102AC();
     currentThread->state = OS_THREAD_STATE_WAITING;
     currentThread->queue = queue;
     do {
