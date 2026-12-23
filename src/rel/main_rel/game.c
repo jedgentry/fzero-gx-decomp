@@ -4210,12 +4210,6 @@ void fn_1_2FAA0(void) {
 /* fzgx:end fn_1_2FAA0 */
 
 /* fzgx:begin car_status_check */
-#if VERSION != VERSION_JPN
-static inline void fn_1_2FDBC_set(RaceState *f) {
-    f->unk_5 = 6;
-}
-#endif
-
 void car_status_check(struct fn_1_2FDBC_arg *arg0) {
     s32 sum;
     s32 flag;
@@ -4285,7 +4279,7 @@ void car_status_check(struct fn_1_2FDBC_arg *arg0) {
 #if VERSION != VERSION_JPN
     /* the Japanese executable makes the same checks and does nothing with the result */
     if (flag != 0) {
-        fn_1_2FDBC_set(&lbl_1_bss_3C30);
+        lbl_1_bss_3C30.unk_5 = 6;
     }
 #endif
 }
