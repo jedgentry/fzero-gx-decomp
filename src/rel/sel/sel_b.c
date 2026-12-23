@@ -5654,11 +5654,6 @@ void fn_10_19F70(s16 arg0, u8 arg1) {
 /* fzgx:end fn_10_19F70 */
 
 /* fzgx:begin fn_10_1A458 */
-static inline s16 fn_10_1A458_kind(s16 id) {
-    s16 t = fn_1_12C7B8(id);
-    return t;
-}
-
 void fn_10_1A458(void) {
     s16 i;
     s16 a;
@@ -5674,7 +5669,7 @@ void fn_10_1A458(void) {
             s16 v;
             u8 r;
             id = lbl_1_bss_8B3A0.players[i].car;
-            v = fn_10_1A458_kind(id);
+            v = fn_1_12C7B8(id);
             r = fn_1_141F94(i);
             if (id != -1) {
                 if (id >= 0x36) {
@@ -6334,8 +6329,6 @@ void fn_10_1BCD0(void) {
 
 /* fzgx:begin fn_10_1BFC4 */
 
-static inline const char * fn_10_1BFC4_read_pointer(const struct fn_10_1BFC4_arg2 * owner) { return owner->unk_4; }
-
 void fn_10_1BFC4(u32 arg0, u32 arg1, const struct fn_10_1BFC4_arg2 *arg2, ...) {
     char loc_D0[512];
     FontDrawPacket loc_78;
@@ -6345,8 +6338,8 @@ void fn_10_1BFC4(u32 arg0, u32 arg1, const struct fn_10_1BFC4_arg2 *arg2, ...) {
     static const GXColor color = {0xA0, 0xFF, 0x00, 0xFF};
     s32 r30 = (s32)arg2->unk_0;
     f32 f;
+    const char *label = arg2->unk_4;
     const char *format = arg2->unk_8;
-    const char *label = fn_10_1BFC4_read_pointer(arg2);
     __builtin_va_info(&loc_6C);
     vsprintf(loc_D0, format, &loc_6C);
 #else
@@ -6355,8 +6348,8 @@ void fn_10_1BFC4(u32 arg0, u32 arg1, const struct fn_10_1BFC4_arg2 *arg2, ...) {
     static const GXColor color = {0xA0, 0xFF, 0x00, 0xFF};
     s32 r30 = (s32)arg2->unk_0;
     f32 f;
+    const char *label = arg2->unk_4;
     const char *format = arg2->unk_8;
-    const char *label = fn_10_1BFC4_read_pointer(arg2);
     va_start(loc_6C, arg2);
     vsprintf(loc_D0, format, loc_6C);
     va_end(loc_6C);
