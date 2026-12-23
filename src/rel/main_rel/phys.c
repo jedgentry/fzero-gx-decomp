@@ -807,11 +807,6 @@ static void phys_advance(PhysObj *e) {
 }
 
 /* fzgx-tu: fn_1_DDF80 */
-/* a helper of its own gives the -1.0 and the final scale retail's register order */
-static inline void fn_1_DDF80_flip(Vec3 *v) {
-    psvec_scale(v, -1.0f, v);
-}
-
 void fn_1_DDF80(Vec3 *a, Vec3 *b, Vec3 *along, Vec3 *side, f32 along_scale, f32 side_scale) {
     Vec3 pos;
     f32 c;
@@ -828,7 +823,7 @@ void fn_1_DDF80(Vec3 *a, Vec3 *b, Vec3 *along, Vec3 *side, f32 along_scale, f32 
         lbl_8006D668( (void *)(Vec3 *)(side));
     }
     if (!(mathutil_vec_dot_prod(&pos, side) > 0.0f)) {
-        fn_1_DDF80_flip(side);
+        phys_vec_flip(side);
     }
     psvec_scale(side, side_scale * s, side);
 }
@@ -890,11 +885,6 @@ void fn_1_DE180(PhysObj *obj, Vec3 *dir, f32 radius) {
 }
 
 /* fzgx-tu: fn_1_DE4B0 */
-/* a helper of its own gives the -1.0 and the final scale retail's register order (as in fn_1_DDF80) */
-static inline void DE4B0_flip(Vec3 *v) {
-    psvec_scale(v, -1.0f, v);
-}
-
 static inline s16 DE4B0_sign(f32 v) {
     if (v < -1.1920929e-07f) {
         return -1;
@@ -977,7 +967,7 @@ void fn_1_DE4B0(PhysObj *obj, Vec3 *dir) {
                 lbl_8006D668( (void *)((Vec3 *)(&out)));
             }
             if (mathutil_vec_dot_prod(dir, &out) < 0.0f) {
-                DE4B0_flip(&out);
+                phys_vec_flip(&out);
             }
             fn_8006E978( (f32 *)(DE4B0Quat *)(&quat), (Vec3 *)(&out), (Vec3 *)(dir));
             mathutil_mtxA_from_quat( (void *)(DE4B0Quat *)(&quat));
