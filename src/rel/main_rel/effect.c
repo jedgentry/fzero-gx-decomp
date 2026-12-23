@@ -3189,23 +3189,6 @@ fn_1_5B7F8_Wave lbl_1_data_1D6C0[14] = {
 
 #define FN_1_5B7F8_WAVE lbl_1_data_1D6C0
 
-static inline void fn_1_5B7F8_transform(void *mtx, Vec3 *out, Vec3 *t, Vec3 *in) {
-    f32 x;
-    f32 y;
-    f32 z;
-    Vec3 *dest;
-    Vec3 *source;
-    lbl_8006DC6C(mtx);
-    (dest = out);
-    (source = in);
-    x = dest->x;
-    y = dest->y;
-    z = dest->z;
-    mtx_set_translate((void *)LC_BASE, x, y, z);
-    lbl_8006E1B0(source, dest);
-}
-
-
 void fn_1_5B7F8(EffectObject *e) {
     fn_1_5B7F8_Wave *wave;
     fn_1_5B7F8_Point pts[14];
@@ -3228,16 +3211,13 @@ void fn_1_5B7F8(EffectObject *e) {
     fn_1_862D4(e->id, &origin);
     fn_1_8636C(e->id, mtx);
     {
-    union {
-        Vec3 pos;
-        f32 xyz[3];
-    } position;
-    position.pos = origin;
+    Vec3 position;
+    position = origin;
     {
     Vec3 dir = { 0.0f, 0.1f, -2.4f };
-    {
-        fn_1_5B7F8_transform(mtx, (Vec3 *)position.xyz, &position.pos, &dir);
-    }
+    lbl_8006DC6C(mtx);
+    mathutil_mtxA_set_translate(&position);
+    lbl_8006E1B0(&dir, &position);
 
     t = 0.05f * e->timer;
     if (t > 1.0f) {
@@ -3261,7 +3241,7 @@ void fn_1_5B7F8(EffectObject *e) {
         wave = FN_1_5B7F8_WAVE;
         ++wave;
         /* The table base is kept separate from the current row. */
-        pts[0].pos = position.pos;
+        pts[0].pos = position;
         pts[0].color = color;
         dir.x = e->unk_94.x;
         p = pts;
@@ -3277,7 +3257,7 @@ void fn_1_5B7F8(EffectObject *e) {
                 off.z += (f64)(3.0 * (fn_1_584AC() / 32767.0f));
             }
             lbl_8006DC6C(mtx);
-            mathutil_mtxA_set_translate((Vec3 *)&position.pos);
+            mathutil_mtxA_set_translate((Vec3 *)&position);
             lbl_8006E1B0(&off, &p->pos);
             p->color = color;
             ++wave;
@@ -3369,17 +3349,6 @@ f32 lbl_1_data_1D730[15][2] = {
 
 
 
-static inline void fn5C058TransformVector(Vec3 *out, Vec3 *in) {
-    Vec3 *translated = out;
-    f32 x, y, z;
-    x = translated->x;
-    y = translated->y;
-    z = translated->z;
-    mtx_set_translate((void *)LC_BASE, x, y, z);
-    lbl_8006E1B0(in, translated);
-}
-
-
 #define fn5C058Random() ((f32)fn_1_584AC() / 32767.0f)
 
 void fn_1_5C058(EffectObject *arg0) {
@@ -3406,7 +3375,8 @@ void fn_1_5C058(EffectObject *arg0) {
     loc_24 = *(Vec3 *)&loc_3C;
     loc_18 = lbl_1_rodata_2A50;
     lbl_8006DC6C(&loc_68);
-    fn5C058TransformVector(&loc_24, &loc_18);
+    mathutil_mtxA_set_translate(&loc_24);
+    lbl_8006E1B0(&loc_18, &loc_24);
     v4 = 0.05f * arg0->timer;
     if (v4 > 1.0f) {
         v13 = (5.0f * (fn5C058Random() - 0.5f)) + (255.0f * arg0->color.x);
