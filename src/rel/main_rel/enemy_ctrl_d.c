@@ -133,6 +133,8 @@ static inline void cpu_pedals(CpuBlock *ai, f32 brake, f32 accel) {
     ai->throttle = accel;
 }
 
+/* WARNING: compiler-diff device, not original code: predict_base, progress_ratio and the local
+ * lookScale together fix the scratch registers f0-f3. */
 static inline void predict_base(Machine *m, Progress *self, f32 factor, Vec3 *scaled, Vec3 *out) {
     psvec_scale(&self->front, factor * m->unk_17C, scaled);
     psvec_add(&m->pos, scaled, out);
