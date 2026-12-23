@@ -1772,32 +1772,6 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
     return ret;
 }
 
-static inline void fn_80065F34_unload(u32 arg0) {
-    u32 i;
-
-    if (arg0 >= 16) {
-    } else if (lbl_801A6C80->chan[arg0].unk_0 + 0x10000 != 65535) {
-        fn_8006060C(arg0);
-        fn_80064D4C(arg0, 0);
-        fn_80064D4C(arg0, 1);
-        lbl_801A6C80->unk_460 -= lbl_801A6C80->chan[arg0].unk_C;
-        lbl_801A6C80->chan[arg0].unk_0 = -1;
-        lbl_801A6C80->chan[arg0].unk_E = 0xFF;
-        lbl_801A6C80->chan[arg0].id = 0xFF;
-        lbl_801A6C80->chan[arg0].unk_C = 0;
-        for (i = 0; i < 16; i++) {
-            if (lbl_801A6C80->unk_104[i] == (uintptr_t)lbl_801A6C80->chan[arg0].bank) {
-                lbl_801A6C80->unk_184[i] = 0;
-                lbl_801A6C80->chan[arg0].bank = NULL;
-            }
-            if (lbl_801A6C80->unk_1AC[i] == lbl_801A6C80->chan[arg0].base) {
-                lbl_801A6C80->unk_22C[i] = 0;
-                lbl_801A6C80->chan[arg0].base = 0;
-            }
-        }
-    }
-}
-
 #define SND_ALLOC(dst, sz) { BOOL en = OSDisableInterrupts(); dst = OSAllocFromHeap(__OSCurrHeap, sz); OSRestoreInterrupts(en); }
 s32 fn_80065F34(char *name, u32 slot) {
     u32 i;
@@ -2002,18 +1976,18 @@ s32 fn_80065F34(char *name, u32 slot) {
                                             }
                                         }
                                     } else {
-                                        fn_80065F34_unload(slot);
+                                        inline_fn_80065D70(slot);
                                         ret = -8;
                                     }
                                 }
                             }
                         }
                     } else {
-                        fn_80065F34_unload(slot);
+                        inline_fn_80065D70(slot);
                         ret = -7;
                     }
                 } else {
-                    fn_80065F34_unload(slot);
+                    inline_fn_80065D70(slot);
                     ret = -2;
                 }
             }
