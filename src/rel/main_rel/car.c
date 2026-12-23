@@ -2298,7 +2298,7 @@ u8 fn_1_86810(int index);
 u8 fn_1_8682C(int index);
 s16 fn_1_8683C(int index);
 Car *fn_1_86854(int id);
-void *fn_1_868C0(s8 index);
+Car *fn_1_868C0(s8 index);
 void *fn_1_86900(s32 arg0);
 void fn_1_869B0(int index, u32 *out);
 void fn_1_869E0(int index, u32 *out);
@@ -6228,7 +6228,7 @@ Car *fn_1_86854(int id) {
 /* fzgx:end fn_1_86854 */
 
 /* fzgx:begin fn_1_868C0 */
-void *fn_1_868C0(s8 index) {
+Car *fn_1_868C0(s8 index) {
     if (index < lbl_1_bss_6D84A) {
         if (lbl_1_bss_6D83C != 0) {
             return &lbl_1_bss_6D83C[index];
@@ -10108,13 +10108,6 @@ void fn_1_8DBA4(u8 value) {
 /* fzgx:end fn_1_8DBA4 */
 
 /* fzgx:begin fn_1_8DBB0 */
-static inline Car *get_car(s8 index) {
-    if (index < lbl_1_bss_6D84A && lbl_1_bss_6D83C != NULL) {
-        return &lbl_1_bss_6D83C[index];
-    }
-    return NULL;
-}
-
 void fn_1_8DBB0(void) {
     s16 *row;
     RaceState setup;
@@ -10131,7 +10124,7 @@ void fn_1_8DBB0(void) {
     row = (s16 *)lbl_1_bss_6E82C[0];
     for (i = 0; i < setup.unk_9; i++) {
         for (lod = 0; lod < 5; lod++) {
-            car = get_car(i);
+            car = fn_1_868C0(i);
             lbl_8006DCA4();
             lbl_8006DD7C();
             lbl_8006E0B4(0.0f, 0.0f, -10.0f);
