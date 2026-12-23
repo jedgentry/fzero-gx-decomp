@@ -1222,30 +1222,6 @@ typedef struct {
 } fn_1_24A4C_Course;
 
 /* fn_1_24A4C */
-struct fn_1_24A4C_lbl_1_rodata_840 {
-    u8 pad_0[0xC];
-    f32 unk_C;
-    u8 pad_10[0x10];
-    f64 unk_20;
-    u8 pad_28[0x28];
-    f64 unk_50;
-    u8 pad_58[0x98];
-    f32 unk_F0;
-    u8 pad_F4[0x28];
-    f32 unk_11C;
-    u8 pad_120[0x28];
-    f32 unk_148;
-    f32 unk_14C;
-    f64 unk_150;
-    f32 unk_158;
-    f32 unk_15C;
-    f32 unk_160;
-    f32 unk_164;
-    f32 unk_168;
-    f32 unk_16C;
-    f32 unk_170;
-    f32 unk_174;
-};
 
 /* fn_1_24F10 */
 typedef struct Fn_1_24F10 {
@@ -3315,12 +3291,6 @@ static void stcoli_damage_timer(fn_1_24A4C_Car *car, s32 contact)
         }
     }
 }
-
-static inline f32 fn_1_24A4C_speed(f64 scale, f32 magnitude, f32 mass) { return scale * (magnitude / mass); }
-
-static inline f64 fn_1_24A4C_read_pointer(struct fn_1_24A4C_lbl_1_rodata_840 * owner) { return owner->unk_20; }
-
-
 
 void fn_1_24A4C(fn_1_24A4C_Car *car) {
     s32 i;
