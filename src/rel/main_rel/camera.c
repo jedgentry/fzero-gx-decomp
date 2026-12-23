@@ -800,19 +800,12 @@ extern void fn_1_E174(void);
 extern void fn_1_F3D0(LiveCamera *);
 s32 fn_1_3FC28(void);
 
-// Camera mode byte, read as the signed mode number.
-static inline s8 camera_mode(Obj_1_bss_F68_Target *camera) {
-    return camera->unk_48;
-}
-
 void fn_1_627C(void) {
     f32 width;
     f32 height;
-    s8 signedMode;
-    Obj_1_bss_F68_Target *obj = lbl_1_bss_F68;
-    u8 mode = obj->unk_48;
-    signedMode = camera_mode(obj);
-    if (signedMode == 11 || (obj->unk_0 & 0x80000000) || (s8)mode == 0 || signedMode == 9) {
+    s8 mode = CAM_MODE;
+
+    if (mode == 11 || (lbl_1_bss_F68->unk_0 & 0x80000000) || mode == 0 || mode == 9) {
         return;
     }
     width = fn_1_A5D88();
