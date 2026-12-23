@@ -472,7 +472,6 @@ struct fn_10_13ECC_Entry {
 };
 /* fn_10_13ECC */
 /* fn_10_13ECC */
-struct fn_10_13ECC_Position { s32 x; u32 y; };
 /* fn_10_14C84 */
 /* fn_10_14FDC */
 /* fn_10_1615C */
@@ -3686,16 +3685,6 @@ static void sel_draw_panel(s16 x, s16 y, s16 z, s16 w, s16 h) {
 
 
 
-static inline f32 fn_10_13ECC_SetPositionXY(s32 y, s32 offset, s16 x, FontDrawPacket *packet) {
-    struct fn_10_13ECC_Position position;
-    position.x = x + 3;
-    position.y = ((u32)((s32)(y) + (s32)(offset))) + (u32)(position.x - x);
-    packet->x = (f32)position.x;
-    return (f32)(s32)position.y;
-}
-
-#define fn_10_13ECC_SetPosition(packet, yy, xx, offset) ((packet)->y = fn_10_13ECC_SetPositionXY(yy, offset, xx, packet))
-
 static inline f32 fn_10_13ECC_Clamp(f32 value) {
     if (value < 0.0f) return 0.0f;
     if (value > 1.0f) return 1.0f;
@@ -3926,7 +3915,6 @@ void fn_10_13ECC(void) {
         v24++;
     }
 }
-#undef fn_10_13ECC_SetPosition
 #undef loc_8
 #undef loc_10
 #undef v27
