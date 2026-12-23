@@ -1578,15 +1578,6 @@ typedef struct {
 
 
 
-/* fn_1_B9BE0 */
-typedef struct {
-    u8 pad_0[0x1];
-    s8 unk_1;
-    u8 pad_2[0x9E];
-} MemcardEntry_B9BE0;
-
-/* fn_1_B9BE0 */
-
 /* fn_1_B9DE8 */
 typedef struct {
     u8 pad_0[0xC];
