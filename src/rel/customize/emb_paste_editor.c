@@ -1811,19 +1811,6 @@ void fn_3_10CB8(void) {
 
 #define SLOT_SIZE sizeof(MachineRecord)
 
-static inline s16 fn_3_113AC_CountUsed(MachineRecord *slot) {
-    s16 count;
-    s16 i;
-
-    count = 0;
-    for (i = 0; i < 4; i++) {
-        if (slot->emblems[i].flags & 0x80000000) {
-            count++;
-        }
-    }
-    return count;
-}
-
 
 void fn_3_113AC(void) {
     s32 idx;
@@ -1897,7 +1884,7 @@ void fn_3_113AC(void) {
         }
     } else if (lbl_3_bss_7EDD4 == 0) {
         fn_80008BA8(&lbl_3_bss_87040, &lbl_3_bss_7EDC0[lbl_3_bss_7EDD8.unk_46], SLOT_SIZE);
-        count = fn_3_113AC_CountUsed(&lbl_3_bss_7EE40);
+        count = count_used(&lbl_3_bss_7EE40);
         lbl_3_bss_7EDC0[lbl_3_bss_7EDD8.unk_46].entrant.emblem_count = count;
         lbl_3_bss_7EE40.entrant.emblem_count = count;
         for (j = 0; j < 4; j++) {
