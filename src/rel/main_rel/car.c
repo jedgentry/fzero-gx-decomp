@@ -4112,27 +4112,10 @@ void fn_1_81164(Car *car, s16 from, s16 to) {
 /* fzgx:end fn_1_81164 */
 
 /* fzgx:begin fn_1_81408 */
-static inline void fn81408Finish(Car *car, s16 from, s16 toSlot, s16 to, char *buf) {
-    CarTexList *model;
-    uintptr_t a;
-        model = fn_1_D3884(buf);
-        fn_80006E10((char *)(((u8 *)lbl_1_data_20654)));
-        car->unk_3A8 = fn_80077D40((void *)model);
-        a = fn_80071470(model->unk_8, 0);
-        fn_80008BA8((void *)(fn_80071470(car->tex[from]->unk_8, 0)), (void *)a, car->unk_3A8);
-        fn_80071718(model);
-        car->tex[toSlot] = car->tex[from];
-        car->tex[from] = NULL;
-        car->cv = to;
-}
-
 void fn_1_81408(Car *car, u8 fromMask, u8 toMask) {
     s16 i;
     s16 from;
     s16 to;
-    char buf[0x28];
-    s32 flag;
-    s16 toSlot;
 
     for (i = 0; i < 8; i++) {
         u8 bit = 1 << i;
@@ -4143,78 +4126,7 @@ void fn_1_81408(Car *car, u8 fromMask, u8 toMask) {
             to = i;
         }
     }
-
-    if (car->unk_390 & 0x04000000) {
-        car->cv = to;
-        return;
-    }
-    if (from == to) {
-        return;
-    }
-    {
-        s16 fromSlot = from % 4;
-        toSlot = to % 4;
-        if (from / 4 != to / 4) {
-            return;
-        }
-        from = fromSlot;
-        if (car->tex[from] == NULL) {
-            return;
-        }
-        if (car->tex[toSlot] != NULL) {
-            return;
-        }
-        flag = 0;
-        fn_80006E10((char *)(((u8 *)lbl_1_data_1FFE4)));
-        if (car->unk_390 & 0x100000) {
-            flag = 1;
-        }
-        {
-        s32 kindFrom = car->kind;
-        strcpy(buf, ((char **)(((u8 *)lbl_1_data_1F4FC)))[kindFrom]);
-        if (flag == 1) {
-            switch (kindFrom) {
-            case 6:
-                strcpy(buf, (char *)(((u8 *)lbl_1_data_205BC)));
-                break;
-            case 0:
-                strcpy(buf, (char *)(((u8 *)lbl_1_data_205C4)));
-                break;
-            case 1:
-                strcpy(buf, (char *)(((u8 *)lbl_1_data_205CC)));
-                break;
-            }
-        }
-        }
-        fn_80006E10(buf);
-        {
-        s32 kindTo = car->kind;
-        strcpy(buf, ((char **)(((u8 *)lbl_1_data_1F4FC)))[kindTo]);
-        if (flag == 1) {
-            switch (kindTo) {
-            case 6:
-                strcpy(buf, (char *)(((u8 *)lbl_1_data_205BC)));
-                break;
-            case 0:
-                strcpy(buf, (char *)(((u8 *)lbl_1_data_205C4)));
-                break;
-            case 1:
-                strcpy(buf, (char *)(((u8 *)lbl_1_data_205CC)));
-                break;
-            }
-        }
-        }
-        if ((u8)to != 0) {
-            if ((u8)to >= 4) {
-                sprintf(buf, (char *)(((u8 *)lbl_1_data_20530)), buf, (u8)to - 4);
-            } else {
-                sprintf(buf, (char *)(((u8 *)lbl_1_data_2053C)), buf);
-            }
-        } else {
-            sprintf(buf, (char *)(((u8 *)lbl_1_data_20548)), buf);
-        }
-        fn81408Finish(car, from, toSlot, to, buf);
-    }
+    fn_1_81164(car, from, to);
 }
 /* fzgx:end fn_1_81408 */
 
