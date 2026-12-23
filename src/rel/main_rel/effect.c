@@ -3647,8 +3647,6 @@ static inline void load_car_matrix(EffectObject *car) {
  lbl_8006E0A4(&car->pos);
 }
 
-static inline f32 draw_max(f32 a, f32 b) { a = (a > b) ? a : b; return a; }
-
 #define CLAMP255(v) ((v) < 0.0 ? 0.0 : (v) > 255.0 ? 255.0 : (v))
 
 #define COLORS(R) { d.color[0]=(u8)CLAMP255(1.5*(u32)(R)); d.color[1]=(u8)CLAMP255(1.5*(u32)d.color[1]); d.color[2]=(u8)CLAMP255(1.5*(u32)d.color[2]); }
@@ -3709,7 +3707,7 @@ void fn_1_5CA00(EffectObject *arg0) {
  fn_8006E294(&diff);mathutil_mtxA_rotate_y(lbl_8006D24C(diff.x,diff.z));
  }
  lbl_8006DB74(draw_mtx);
- d.height=draw_max(length*half,d.width);
+ d.height=(length*half>d.width)?length*half:d.width;
  ptclput_add_pair(&d,model);
  }
 }
