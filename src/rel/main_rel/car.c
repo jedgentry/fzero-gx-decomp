@@ -4070,7 +4070,7 @@ void fn_1_810E4(uintptr_t arg0) {
 
 /* fzgx:begin fn_1_81164 */
 void fn_1_81164(Car *car, s16 from, s16 to) {
-    char buf[0x28];
+    char buf[0x20];
     s16 fromSlot;
     s16 toSlot;
     s32 flag;
@@ -4234,21 +4234,6 @@ s32 fn_1_818AC(Car *a, Car *b) {
 /* fzgx:begin fn_1_818BC */
 /* fn_1_801F8: the part-name suffix */
 
-static inline void fn_1_818BC_suffix(s16 kind, char *name) {
-
-    switch (kind) {
-    case 6:
-        strcpy(name, (const char *)(lbl_1_data_205BC));
-        break;
-    case 0:
-        strcpy(name, (const char *)(lbl_1_data_205C4));
-        break;
-    case 1:
-        strcpy(name, (const char *)(lbl_1_data_205CC));
-        break;
-    }
-}
-
 /* fn_1_80C18 */
 
 static inline void fn_1_818BC_load(Car *car, Entry818BC **entry, s8 count) {
@@ -4271,93 +4256,11 @@ static inline void fn_1_818BC_load(Car *car, Entry818BC **entry, s8 count) {
 
 /* fn_1_81164 */
 
-static inline void fn_1_818BC_move(Car *car, s16 from, s16 to) {
-    char buf[0x20];
-    s16 fromSlot;
-    s16 toSlot;
-    s32 kindFrom;
-    s32 kindTo;
-    s32 flag;
-    uintptr_t a;
-    CarTexList *model;
-    CarTexList *resource;
-
-    if (car->unk_390 & 0x04000000) {
-        car->cv = to;
-        return;
-    }
-    if (from == to) {
-        return;
-    }
-    fromSlot = from % 4;
-    toSlot = to % 4;
-    if (from / 4 != to / 4) {
-        return;
-    }
-    from = fromSlot;
-    if (car->tex[from] == NULL || car->tex[toSlot] != NULL) {
-        return;
-    }
-    flag = 0;
-    fn_80006E10((char *)(lbl_1_data_1FFE4));
-    if (car->unk_390 & 0x100000) {
-        flag = 1;
-    }
-    kindFrom = car->kind;
-    strcpy(buf, lbl_1_data_1F4FC[kindFrom]);
-    if (flag == 1) {
-        fn_1_818BC_suffix(kindFrom, buf);
-    }
-    fn_80006E10(buf);
-    kindTo = car->kind;
-    strcpy(buf, lbl_1_data_1F4FC[kindTo]);
-    if (flag == 1) {
-        fn_1_818BC_suffix(kindTo, buf);
-    }
-    if ((u8)to != 0) {
-        if ((u8)to >= 4) {
-            sprintf(buf, (char *)(lbl_1_data_20530), buf, (u8)to - 4);
-        } else {
-            sprintf(buf, (char *)(lbl_1_data_2053C), buf);
-        }
-    } else {
-        sprintf(buf, (char *)(lbl_1_data_20548), buf);
-    }
-    model = resource = fn_1_D3884(buf);
-    fn_80006E10((char *)(lbl_1_data_20654));
-    car->unk_3A8 = fn_80077D40((void *)model);
-    a = fn_80071470(model->unk_8, 0);
-    fn_80008BA8((void *)fn_80071470(car->tex[from]->unk_8, 0), (void *)a, car->unk_3A8);
-    fn_80071718(resource);
-    car->tex[toSlot] = car->tex[from];
-    car->tex[from] = NULL;
-    car->cv = to;
-}
-
 /* the part name of a seat entry, with its suffix */
 
 /* the slot numbers of the first bit and of the selected bit */
 
-static inline void fn_1_818BC_slots(u32 sel, u32 first, s16 *from, s16 *to) {
-    s16 b;
-
-    for (b = 0; b < 8; b++) {
-        u32 bit = (u8)(1 << b);
-        if (bit == first) {
-            *from = b;
-        }
-        if (bit == sel) {
-            *to = b;
-        }
-    }
-}
-
 /* moves a car's part from its first slot to the selected one */
-
-static inline void fn_1_818BC_place(Car *car, u32 sel, u32 first, s16 *from, s16 *to) {
-    fn_1_818BC_slots(sel, first, from, to);
-    fn_1_818BC_move(car, *from, *to);
-}
 
 void fn_1_818BC(Entry818BC *entries, u32 count, s32 mode) {
     s16 from1;
@@ -4456,7 +4359,7 @@ void fn_1_818BC(Entry818BC *entries, u32 count, s32 mode) {
     for (i = 0; i < racing; i++) {
         u8 sel = sorted[i].unk_8;
         if (sel != 0x10) {
-            fn_1_818BC_place(&lbl_1_bss_6D83C[i], sel, 0x10, &from, &to);
+            fn_1_81408(&lbl_1_bss_6D83C[i], 0x10, sel);
         }
     }
 
@@ -4495,9 +4398,9 @@ void fn_1_818BC(Entry818BC *entries, u32 count, s32 mode) {
     for (i = racing; i < count; i++) {
         u32 sel = sorted[i].unk_8;
         if (sel & 0xE) {
-            fn_1_818BC_place(&lbl_1_bss_6D83C[i], sel, 1, &from1, &to2);
+            fn_1_81408(&lbl_1_bss_6D83C[i], 1, sel);
         } else if (sel & 0xE0) {
-            fn_1_818BC_place(&lbl_1_bss_6D83C[i], sel, 0x10, &from2, &to3);
+            fn_1_81408(&lbl_1_bss_6D83C[i], 0x10, sel);
         }
     }
 }
