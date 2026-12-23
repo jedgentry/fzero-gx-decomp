@@ -3686,25 +3686,14 @@ void fn_1_5D374(void) {
 /* fzgx:end fn_1_5D374 */
 
 /* fzgx:begin fn_1_5D378 */
-static inline f32 rnd_unit(void)
-{
-    u32 r;
-
-    lbl_1_data_1D628 = lbl_1_data_1D628 * 0x41c64e6d + 0x3039;
-    r = (lbl_1_data_1D628 >> 16) & 0x7fff;
-    return r / 32767.0f;
-}
 
 void fn_1_5D378(EffectObject *self)
 {
-    f32 a;
     f32 b;
     u32 v;
 
     if (self->timer == 0) {
-        a = rnd_unit();
-        a = 0.1f * a;
-        self->timer = ((0.4f + a) * 60.0f);
+        self->timer = (0.4f + 0.1f * (effect_rand_step() / 32767.0f)) * 60.0f;
     }
 
     v = fn_1_86634(self->id);
@@ -3714,9 +3703,7 @@ void fn_1_5D378(EffectObject *self)
         self->color.y = 0.0f;
         self->color.z = 0.0f;
     } else {
-        b = rnd_unit();
-        a = 0.2f * b;
-        b = 0.5f + a;
+        b = 0.5f + 0.2f * (effect_rand_step() / 32767.0f);
         self->color.x = (204.0f * (0.5f * (1.0f + b))) / 255.0f;
         self->color.y = (85.0f * b) / 255.0f;
         self->color.z = 0.0f;
