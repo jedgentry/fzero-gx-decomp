@@ -4263,19 +4263,13 @@ static inline void fn_1_818BC_load(Car *car, Entry818BC **entry, s8 count) {
 /* moves a car's part from its first slot to the selected one */
 
 void fn_1_818BC(Entry818BC *entries, u32 count, s32 mode) {
-    s16 from1;
     Entry818BC sorted[41];
     Entry818BC *list;
-    s16 to;
-    s16 to2;
-    s16 from2;
     Entry818BC work[41];
     s16 parts = 0;
     s16 racing;
     s16 i;
     s16 n;
-    s16 from;
-    s16 to3;
     s32 flag;
     char path[0x20];
     char name[0x20];
