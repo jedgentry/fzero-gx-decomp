@@ -11179,22 +11179,12 @@ void fn_1_B9C38(s32 index) {
 void fn_1_B9CCC(s32 index, u32 flags) {
     u8 *table;
     MemcardRequest request;
-    s32 valid;
     s32 bit_27;
     s32 bit_29;
     s32 bit_26;
     s32 count;
-    u32 offset;
-    MemcardEntry_B9BE0 *entry;
 
-    valid = 0;
-    offset = index * VERSION_SELECT(0xA0, 0xA0, 0x98);
-    entry = (MemcardEntry_B9BE0 *)&lbl_1_bss_716C8;
-    entry = (MemcardEntry_B9BE0 *)((u8 *)entry + offset);
-    if (entry->unk_1 != -1 && entry->unk_1 != -3) {
-        valid = 1;
-    }
-    if (valid) {
+    if (fn_1_B7EC4(index)) {
 #if VERSION != VERSION_JPN
         count = 0;
         bit_27 = flags & 0x10;
@@ -11315,14 +11305,6 @@ void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
 /* VIEWS */
 
 
-static inline u8 BA_pending(void) {
-u8 bits = 0;
-if (lbl_1_bss_716C8[0].unk_2 != 255) bits |= 1;
-if (lbl_1_bss_716C8[1].unk_2 != 255) bits |= 2;
-if (lbl_1_bss_71810.unk_2 != 255) bits |= 4;
-return bits;
-}
-
 static inline s8 BA_status(s32 chan) {
 return lbl_1_bss_716C8[chan].unk_1;
 }
@@ -11413,7 +11395,7 @@ u8 out13, out12, out11, out10;
 s16 n;
 u64_L *serial;
 #if VERSION == VERSION_PAL
-if (BA_pending()) {
+if (fn_1_B7C00()) {
 if ((s8)lbl_1_bss_716C8[0].unk_1 == -3) {
 BA_clear(0);
 st->unk_5 &= ~1;
@@ -11423,7 +11405,7 @@ st->unk_20[0] = 0;
 lbl_1_bss_7A388[0] = 0;
 }
 }
-if (BA_pending()) {
+if (fn_1_B7C00()) {
 if ((s8)lbl_1_bss_716C8[1].unk_1 == -3) {
 BA_clear(1);
 st->unk_5 &= ~2;
@@ -11434,14 +11416,14 @@ lbl_1_bss_7A388[1] = 0;
 }
 }
 #else
-if (BA_pending()) {
+if (fn_1_B7C00()) {
 if ((s8)lbl_1_bss_716C8[st->unk_16].unk_1 == -3) {
 if (st->unk_16 == 0) st->unk_1E[0] = 0;
 else st->unk_1E[1] = 0;
 }
 }
 #endif
-if (BA_pending()) return 2;
+if (fn_1_B7C00()) return 2;
 #if VERSION != VERSION_JPN
 if (BA_available(0) && lbl_1_bss_716C8[0].unk_98 != lbl_1_bss_7A388[0]) {
 lbl_1_bss_7A388[0] = lbl_1_bss_716C8[0].unk_98;
@@ -13835,21 +13817,6 @@ static inline void SortEntries(McFile *entries, McName *names) {
     }
 }
 
-static inline void ClearEntries(McFile *entries) {
-    s32 i;
-
-    for (i = 0; i < 127; i++) {
-        if (entries[i].info != 0) {
-            fn_1_46B4(__OSCurrHeap, entries[i].info, "memcard.c", MC_LINE(0x2776));
-        }
-        entries[i].type = 0;
-        entries[i].name[0] = 0;
-        entries[i].size = 0;
-        entries[i].time = 0;
-        entries[i].info = 0;
-    }
-}
-
 void fn_1_C1394(McState *state) {
     McFile *src;
     McFile *dst;
@@ -13879,7 +13846,7 @@ void fn_1_C1394(McState *state) {
     if ((s32)lbl_1_bss_718B8 == 0) {
         OSReport("result_code: %d\n", lbl_1_bss_718B4);
         if (lbl_1_bss_718B4 == -123) {
-            ClearEntries(lbl_1_bss_77380[state->unk_16]);
+            fn_1_B9C38(state->unk_16);
             state->unk_5 &= ~(1 << state->unk_16);
             if (state->unk_16 == 0) {
                 state->unk_1E = 0;
@@ -14148,39 +14115,6 @@ static inline const char *fn_1_C24A4_string(u32 off) {
 
 #define STR(off) fn_1_C24A4_string(VERSION_SELECT(off, (off) + 0x78, MC_ROW_JPN((off) / 0x18) * 0x18))
 
-/* nonzero when a card that is not busy can take a write (the per-card check of the save prompt) */
-static inline s32 card_writable(void) {
-    u8 slot1;
-    u8 slot0;
-    u8 mask;
-    s32 present;
-
-    slot0 = lbl_1_bss_716C8[0].unk_2;
-    present = 0;
-    mask = present;
-    if (slot0 != 0xFF) mask |= 1;
-    slot1 = lbl_1_bss_716C8[1].unk_2;
-    if (slot1 != 0xFF) mask |= 2;
-    if (lbl_1_bss_71810.unk_2 != 0xFF) mask |= 4;
-    if (mask & 1) {
-        if (slot0 == 2) {
-            if (!(lbl_1_bss_716C8[0].unk_2A & 8) &&
-                !(lbl_1_bss_716C8[0].unk_2A & 4)) present |= 1;
-        } else {
-            if (!(lbl_1_bss_716C8[0].unk_2A & 4)) present |= 1;
-        }
-    }
-    if (mask & 2) {
-        if (slot1 == 2) {
-            if (!(lbl_1_bss_716C8[1].unk_2A & 8) &&
-                !(lbl_1_bss_716C8[1].unk_2A & 4)) present |= 1;
-        } else {
-            if (!(lbl_1_bss_716C8[1].unk_2A & 4)) present |= 1;
-        }
-    }
-    return present;
-}
-
 s32 fn_1_C24A4(void) {
     static const GXColor color_608 = {0xFF, 0xFF, 0xFF, 0xFF};
     static const GXColor color_60C = {0x00, 0x00, 0xFF, 0x00};
@@ -14287,7 +14221,7 @@ s32 fn_1_C24A4(void) {
         lbl_1_bss_7ABBC[0] = 1;
         return 1;
     }
-    present = card_writable();
+    present = memcard_ready(lbl_1_bss_716C8);
     if (!present) {
         lbl_1_bss_7ABC8 = 3;
         return 0;
