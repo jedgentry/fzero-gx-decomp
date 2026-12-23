@@ -102,8 +102,6 @@ typedef struct BgEntry BgEntry;
 /* fn_1_107C74 */
 typedef void (*BgEntryFn)(struct BgEntry *);
 
-
-
 /* fn_1_107E90 */
 typedef struct {
     u8 unk_00[0x8];
@@ -149,8 +147,6 @@ typedef struct {
     u8 pad_bc[0x150 - 0xbc];
     BgObjModel *unk_150;
 } BgObj;
-
-
 
 /* fn_1_108128 */
 typedef struct {
@@ -528,9 +524,6 @@ struct Accessory {
     struct Rec *recs;
 };
 
-
-
-
 /* fn_1_10BA00 */
 typedef struct Edge10C4E4 {
     Node_10A8D0 *a;
@@ -576,13 +569,6 @@ typedef struct fn_1_10D2F0_Obj {
     fn_1_10D2F0_Entry *unk_24;
     fn_1_10D2F0_Link *unk_28;
 } fn_1_10D2F0_Obj;
-
-
-
-
-
-
-
 
 /* fn_1_10BA00 */
 typedef struct {
@@ -767,65 +753,6 @@ typedef struct Rope_10DDE4 {
     Link_10DDE4 *unk_28;
 } Rope_10DDE4;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* fn_1_1145C8 */
 typedef struct Accessory1145C8Node {
     u8 flag;
@@ -903,13 +830,6 @@ struct Sig_fn_1_129D9C_fn_1_129D9C_vec { f32 unk_0, unk_4, unk_8; };
 
 /* fn_1_11677C */
 struct fn_1_11677C_Copy12 { u32 a[3]; };
-
-
-
-
-
-
-
 
 /* fn_1_1171B8 */
 typedef struct {
@@ -998,9 +918,6 @@ typedef struct {
     u8 pad_1C[8];
     Elem1185B4 *unk_24;
 } Obj1185B4;
-
-
-
 
 /* fn_1_11A158 */
 typedef fn_1_10D2F0_Entry Entry_11A158;
@@ -1304,15 +1221,6 @@ typedef struct {
     u8 pad_16[2];
     u16 field_18;
 } FnData;
-
-
-
-
-
-
-
-
-
 
 /* CheckDisp */
 typedef struct {
@@ -2469,6 +2377,50 @@ static inline void fn_1_10E3B4_sphere4(Work *w, u32 bone, f32 x, f32 y, f32 z, f
     }
 }
 
+/* dif = a - b; returns its squared length. */
+static inline f32 fn_1_110478_measure(Vec3 *a, Vec3 *b, Vec3 *dif) {
+    f32 x;
+    f32 y;
+    f32 z;
+
+    x = a->x - b->x;
+    y = a->y - b->y;
+    z = a->z - b->z;
+    vec_set_xyz(dif, x, y, z);
+    return mathutil_sum_of_sq_3(x, y, z);
+}
+
+/* Bring the link back to its length: both ends move along `delta`, each by its weight. */
+static inline void fn_1_110478_constrain(Node *a, Node *b, Link *l, f32 *len, Vec3 *delta) {
+    f32 wb;
+    f32 inv;
+    f32 s;
+    f32 wa;
+    f32 fb;
+    f32 r;
+    f32 fa;
+    f32 cx;
+    f32 cy;
+    f32 cz;
+    f32 x;
+    inv = lbl_8006D118(*len,len);
+    r = lbl_8006D0B4(l->length);
+    s = inv * (*len - r);
+    *len = s;
+    cx = delta->x * s; cy = delta->y * s; cz = delta->z * s;
+    wa = a->weight; wb = b->weight;
+    x = a->pos.x;
+    vec_set_xyz(delta, cx, cy, cz);
+    r = 1.0f / (wa + wb);
+    fa = wa * r; fb = wb * r;
+    a->pos.x = x - cx * fa;
+    a->pos.y -= cy * fa;
+    a->pos.z -= cz * fa;
+    b->pos.x += cx * fb;
+    b->pos.y += cy * fb;
+    b->pos.z += cz * fb;
+}
+
 /* Copy the position of every free node into lbl_1_bss_88B50. */
 static inline void rope_save_pos(Work *w) {
     Node *n;
@@ -3249,9 +3201,6 @@ void fn_1_10A8D0(Graph_10A8D0 *g) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_10AD18(Work *arg0) {
@@ -3279,13 +3228,9 @@ void fn_1_10AD18(Work *arg0) {
  u32 i6;
  Node *n6;
  u8 *model6;
- Vec3 deltav;
- Vec3 diff;
+ Vec3 delta;
+ Vec3 dif;
  Vec3 target;
- Vec3 *dp = &deltav;
- Vec3 *qp = &diff;
-#define dif (*qp)
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -3319,29 +3264,9 @@ void fn_1_10AD18(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, d;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- d = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z); len=d;
- if(len-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ f32 x, d;
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  model6=arg0->owner->model->base+INDEX(arg0->index)*396;
@@ -3362,10 +3287,7 @@ void fn_1_10AD18(Work *arg0) {
  f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z); len=d;
+ len = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(len>0.0004f) {
  len=lbl_8006D0B4(0.0004f/len);
  n5->pos.x=target.x+dif.x*len;
@@ -3396,8 +3318,6 @@ void fn_1_10AD18(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
-#undef delta
 
 void fn_1_10B344(Doc *obj) {
     u32 i;
@@ -3676,9 +3596,6 @@ void fn_1_10BA00(Obj10BA00 *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_10BE3C(Work *arg0) {
@@ -3709,13 +3626,9 @@ void fn_1_10BE3C(Work *arg0) {
  u32 ci;
  Node *cn;
  Vec3 *dst;
- Vec3 deltav;
- Vec3 diff;
+ Vec3 delta;
+ Vec3 dif;
  Vec3 target;
- Vec3 *dp = &deltav;
- Vec3 *qp = &diff;
-#define dif (*qp)
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -3752,29 +3665,9 @@ void fn_1_10BE3C(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- len = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
- if(len-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ f32 x;
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  model6=arg0->owner->model->base+INDEX(arg0->index)*396;
@@ -3793,13 +3686,9 @@ void fn_1_10BE3C(Work *arg0) {
  }
  model5=arg0->owner->model->base+INDEX(arg0->index)*396;
  for(i5=0,n5=arg0->nodes;i5<arg0->count;i5++,n5++) {
- f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z); len=d;
+ len = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(len>0.0004f) {
  len=lbl_8006D0B4(0.0004f/len);
  n5->pos.x=target.x+dif.x*len;
@@ -3832,8 +3721,6 @@ void fn_1_10BE3C(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
-#undef delta
 
 void fn_1_10C4E4(Graph10C4E4 *g) {
     u32 a;
@@ -4071,9 +3958,6 @@ void fn_1_10C9B0(Fn10C9B0List *list) {
 #define REL_MAIN_REL_GLOBALS_H
 
 #define REL_MAIN_REL_CAR_TEST_H
-
-
-
 
 #define BASE(r) ((r)->owner->model->data + lbl_1_data_3FFBC[(r)->index] * 0x18c)
 
@@ -4348,9 +4232,6 @@ void fn_1_10D2F0(Ctx *arg0) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_10D7D4(Work *arg0) {
@@ -4375,14 +4256,10 @@ void fn_1_10D7D4(Work *arg0) {
  Node *b;
  u32 i2;
  Node *n2;
- Vec3 deltav;
- Vec3 diff;
+ Vec3 delta;
+ Vec3 dif;
  Vec3 target;
  Vec3 random;
- Vec3 *dp = &deltav;
- Vec3 *qp = &diff;
-#define dif (*qp)
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -4418,29 +4295,9 @@ void fn_1_10D7D4(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, d;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- d = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z); len=d;
- if(len-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ f32 x, d;
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  model5=arg0->owner->model->base+INDEX(arg0->index)*396;
@@ -4448,10 +4305,7 @@ void fn_1_10D7D4(Work *arg0) {
  f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z); len=d;
+ len = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(len>0.000225f) {
  len=lbl_8006D0B4(0.000225f/len);
  n5->pos.x=target.x+dif.x*len;
@@ -4484,8 +4338,6 @@ void fn_1_10D7D4(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
-#undef delta
 
 /* How many columns of nodes a rope or cloth has: 13, or fewer for an owner of kind 2.
  * REVIEW NOTE: inferred, no retail name shows it, but six functions make this choice (fn_1_10DDE4, fn_1_10E3B4,
@@ -4917,59 +4769,9 @@ void fn_1_110008(fn_1_10D2F0_Obj *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 #define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) fn_1_10E3B4_sphere(arg0, BASE, CX, CY, CZ, RADIUS, STRENGTH);
-
-static inline f32 fn_1_110478_measure(Node *a, Node *b, Vec3 *dp) {
- f32 x;
- f32 y;
- f32 z;
- x=a->pos.x-b->pos.x;
- y=a->pos.y-b->pos.y;
- z=a->pos.z-b->pos.z;
- (*dp).x=x; (*dp).y=y; (*dp).z=z;
- return mathutil_sum_of_sq_3(x, y, z);
-}
-
-#define delta (*dp)
-
-static inline void fn_1_110478_constrain(Node *a, Node *b, Link *l, f32 *len, Vec3 *dp) {
- f32 wb;
- f32 inv;
- f32 s;
- f32 wa;
- f32 fb;
- f32 r;
- f32 fa;
- f32 cx;
- f32 cy;
- f32 cz;
- f32 x;
- inv=lbl_8006D118(*len,len);
- r=lbl_8006D0B4(l->length);
- s=inv*(*len-r);
- *len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=(1.0f)/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
-}
-
-#define LINKFIX { fn_1_110478_constrain(a,b,l,&len,dp); }
-
-#undef delta
 
 void fn_1_110478(Work *arg0) {
  u32 wi;
@@ -4997,12 +4799,10 @@ void fn_1_110478(Work *arg0) {
  Node *b;
  Node *wn;
  RopeOwner *owner;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 push;
  Vec3 target;
- Vec3 *dp = &deltav;
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14(arg0->obj);
@@ -5037,26 +4837,14 @@ void fn_1_110478(Work *arg0) {
  a=l->a; b=l->b;
  if(a && b) {
  f32 y;
- f32 wa;
- f32 inv;
- f32 s;
- f32 cz;
- f32 cy;
  f32 r;
- f32 cx;
- f32 fa;
- f32 wb;
- f32 fb;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- len = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
- if(len-(0.0001f)>l->length) LINKFIX
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-(0.0001f)>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  if((y=a->pos.y)<(0.0f) || b->pos.y<(0.0f)) {
  if(y<(0.0f)) a->pos.y=(1e-05f);
  if(b->pos.y<(0.0f)) b->pos.y=(1e-05f);
- len=fn_1_110478_measure(a,b,dp);
- LINKFIX
+ len=fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  }
@@ -5129,8 +4917,6 @@ void fn_1_110478(Work *arg0) {
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
 #undef SPHERE
-#undef LINKFIX
-#undef delta
 
 
 void fn_1_111510(fn_1_10D2F0_Obj *obj) {
@@ -5244,18 +5030,9 @@ void fn_1_111510(fn_1_10D2F0_Obj *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 #define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) fn_1_10E3B4_sphere(arg0, BASE, CX, CY, CZ, RADIUS, STRENGTH);
-
-#define delta (*dp)
-
-#define LINKFIX { fn_1_110478_constrain(a,b,l,&len,dp); }
-
-#undef delta
 
 void fn_1_111980(Work *arg0) {
  u32 wi;
@@ -5283,12 +5060,10 @@ void fn_1_111980(Work *arg0) {
  Node *b;
  Node *wn;
  RopeOwner *owner;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 push;
  Vec3 target;
- Vec3 *dp = &deltav;
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14(arg0->obj);
@@ -5323,26 +5098,14 @@ void fn_1_111980(Work *arg0) {
  a=l->a; b=l->b;
  if(a && b) {
  f32 y;
- f32 wa;
- f32 inv;
- f32 s;
- f32 cz;
- f32 cy;
  f32 r;
- f32 cx;
- f32 fa;
- f32 wb;
- f32 fb;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- len = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
- if(len-(0.0001f)>l->length) LINKFIX
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-(0.0001f)>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  if((y=a->pos.y)<(0.0f) || b->pos.y<(0.0f)) {
  if(y<(0.0f)) a->pos.y=(1e-05f);
  if(b->pos.y<(0.0f)) b->pos.y=(1e-05f);
- len=fn_1_110478_measure(a,b,dp);
- LINKFIX
+ len=fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  }
@@ -5421,8 +5184,6 @@ void fn_1_111980(Work *arg0) {
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
 #undef SPHERE
-#undef LINKFIX
-#undef delta
 
 #define lbl_1_bss_3C00 ((u8 *)&lbl_1_bss_3C00)
 
@@ -5536,9 +5297,6 @@ void fn_1_112F40(fn_1_10D2F0_Obj *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_1132E4(Work *arg0) {
@@ -5563,13 +5321,9 @@ void fn_1_1132E4(Work *arg0) {
  Node *b;
  u32 i2;
  Node *n2;
- Vec3 deltav;
- Vec3 diff;
+ Vec3 delta;
+ Vec3 dif;
  Vec3 target;
- Vec3 *dp = &deltav;
- Vec3 *qp = &diff;
-#define dif (*qp)
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -5603,29 +5357,9 @@ void fn_1_1132E4(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, d;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- d = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z); len=d;
- if(len-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ f32 x, d;
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  model5=arg0->owner->model->base+INDEX(arg0->index)*396;
@@ -5633,10 +5367,7 @@ void fn_1_1132E4(Work *arg0) {
  f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z); len=d;
+ len = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(len>0.0004f) {
  len=lbl_8006D0B4(0.0004f/len);
  n5->pos.x=target.x+dif.x*len;
@@ -5666,8 +5397,6 @@ void fn_1_1132E4(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
-#undef delta
 
 void fn_1_1137E4(Work *rope) {
     u32 i;
@@ -7690,16 +7419,9 @@ void fn_1_118D90(Rope_10DDE4 *rope) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 #define SPHERE(BASE, CX, CY, CZ, RO, SO) fn_1_10E3B4_sphere(arg0, BASE, CX, CY, CZ, RO, SO);
-
-#define delta (*dp)
-
-#undef delta
 
 void fn_1_1192D0(Work *arg0) {
  u32 ki;
@@ -7717,11 +7439,9 @@ void fn_1_1192D0(Work *arg0) {
  Node *n6;
  u8 *model6;
  Node *b;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 target;
- Vec3 *dp = &deltav;
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -7744,12 +7464,8 @@ void fn_1_1192D0(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 d;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- d = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z); len=d;
- if(len-0.0001f>l->length) fn_1_110478_constrain(a,b,l,&len,dp);
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a,b,l,&len,&delta);
  }
  }
  }
@@ -7805,7 +7521,6 @@ void fn_1_1192D0(Work *arg0) {
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
 #undef SPHERE
-#undef delta
 
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
@@ -7948,9 +7663,6 @@ void fn_1_11A158(fn_1_10D2F0_Obj *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 #define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) { \
@@ -7976,12 +7688,6 @@ void fn_1_11A158(fn_1_10D2F0_Obj *obj) {
  } \
 }
 
-#define delta (*dp)
-
-#undef delta
-
-#define LINKFIX { fn_1_110478_constrain(a,b,l,&len,dp); }
-
 void fn_1_11A774(Work *arg0) {
  u8 *fmodel;
  u32 i3;
@@ -8002,10 +7708,8 @@ void fn_1_11A774(Work *arg0) {
  Node *b;
  Node *n2;
  u32 i2;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
- Vec3 *dp = &deltav;
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -8037,22 +7741,10 @@ void fn_1_11A774(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 wa;
- f32 inv;
- f32 s;
- f32 cz;
- f32 cy;
  f32 r;
- f32 cx;
- f32 fa;
- f32 wb;
- f32 fb;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- len = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
- if(len-0.0001f>l->length) LINKFIX
- if(0.001f+len<l->length) LINKFIX
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
+ if(0.001f+len<l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  SPHERE(532,0.591f,0.0f,0.0f,0.254016f,0.504f)
@@ -8089,8 +7781,6 @@ void fn_1_11A774(Work *arg0) {
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
 #undef SPHERE
-#undef LINKFIX
-#undef delta
 
 void fn_1_11B4E4(Obj11B4E4 *obj) {
     u32 c0;
@@ -8218,9 +7908,6 @@ void fn_1_11B4E4(Obj11B4E4 *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_11B958(Work *arg0) {
@@ -8247,17 +7934,13 @@ void fn_1_11B958(Work *arg0) {
  u32 i6;
  Node *n6;
  u8 *model6;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 target2;
- Vec3 diff;
+ Vec3 dif;
  Vec3 target;
  u32 k2;
  Node *b;
- Vec3 *dp = &deltav;
- Vec3 *qp = &diff;
-#define dif (*qp)
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -8299,29 +7982,9 @@ void fn_1_11B958(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, d;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- d = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z); len=d;
- if(len-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ f32 x, d;
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  }
@@ -8345,10 +8008,7 @@ void fn_1_11B958(Work *arg0) {
  f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z);
+ d = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
  n5->pos.x=target.x+dif.x*d;
@@ -8378,8 +8038,6 @@ void fn_1_11B958(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
-#undef delta
 #undef SS
 
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
@@ -8515,9 +8173,6 @@ void fn_1_11BFCC(Obj11BFCC *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_11C440(Work *arg0) {
@@ -8544,17 +8199,13 @@ void fn_1_11C440(Work *arg0) {
  u32 i6;
  Node *n6;
  u8 *model6;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 target2;
- Vec3 diff;
+ Vec3 dif;
  Vec3 target;
  u32 k2;
  Node *b;
- Vec3 *dp = &deltav;
- Vec3 *qp = &diff;
-#define dif (*qp)
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -8596,29 +8247,9 @@ void fn_1_11C440(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, d;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- d = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z); len=d;
- if(len-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ f32 x, d;
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  }
@@ -8642,10 +8273,7 @@ void fn_1_11C440(Work *arg0) {
  f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z);
+ d = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
  n5->pos.x=target.x+dif.x*d;
@@ -8675,8 +8303,6 @@ void fn_1_11C440(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
-#undef delta
 #undef SS
 
 static inline void nodeset_vec_sub(Vec3 *a, Vec3 *b, Vec3 *out) {
@@ -8763,9 +8389,6 @@ void fn_1_11CAB4(NodeSet *set) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_11CD3C(Work *arg0) {
@@ -8789,10 +8412,8 @@ void fn_1_11CD3C(Work *arg0) {
  u32 i6;
  Node *n6;
  u8 *model6;
- Vec3 diff;
+ Vec3 dif;
  Vec3 target;
- Vec3 *qp = &diff;
-#define dif (*qp)
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
@@ -8844,10 +8465,7 @@ void fn_1_11CD3C(Work *arg0) {
  f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z);
+ d = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
  n5->pos.x=target.x+dif.x*d;
@@ -8876,7 +8494,6 @@ void fn_1_11CD3C(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
 #undef KK
 
 void fn_1_11D1FC(Obj_11D1FC *obj) {
@@ -9133,12 +8750,6 @@ void fn_1_11D1FC(Obj_11D1FC *obj) {
 
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
-#define delta (*dp)
-
-#undef delta
-
-#define LINKFIX { fn_1_110478_constrain(a, b, l, &len, dp); }
-
 #define SPHERE(CX, CY, CZ, RADIUS, STRENGTH) { \
     Vec3 diffv; \
     Vec3 center; \
@@ -9211,9 +8822,7 @@ void fn_1_11DE2C(Work *arg0) {
     Node *nb;
     Link *l;
     u8 *model1;
-    Vec3 deltav;
-    Vec3 *dp = &deltav;
-#define delta (*dp)
+    Vec3 delta;
     Vec3 tmp;
     f32 len;
 
@@ -9252,16 +8861,13 @@ void fn_1_11DE2C(Work *arg0) {
             for (li = 0, l = arg0->links; li < arg0->linkCount; li++, l++) {
                 a = l->a; b = l->b;
                 if (a && b) {
-                    delta.x = a->pos.x - b->pos.x;
-                    delta.y = a->pos.y - b->pos.y;
-                    delta.z = a->pos.z - b->pos.z;
-                    len = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
-                    if (len - 0.0001f > l->length) LINKFIX
+                    len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+                    if (len - 0.0001f > l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
                     if (len - 0.001f < l->length && li >= 10) {
                         if (a->pos.y < 0.0f) a->pos.y = 0.00001f;
                         if (b->pos.y < 0.0f) b->pos.y = 0.00001f;
-                        len = fn_1_110478_measure(a, b, dp);
-                        LINKFIX
+                        len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+                        fn_1_110478_constrain(a, b, l, &len, &delta);
                     }
                 }
             }
@@ -9311,10 +8917,8 @@ void fn_1_11DE2C(Work *arg0) {
     }
 }
 #undef INDEX
-#undef LINKFIX
 #undef SPHERE
 #undef OFFSET
-#undef delta
 
 
 void fn_1_11ED0C(fn_1_10D2F0_Obj *obj) {
@@ -9441,9 +9045,6 @@ void fn_1_11ED0C(fn_1_10D2F0_Obj *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 #define SPHERE(BASE, CX, CY, CZ, RADIUS, STRENGTH) { \
@@ -9468,13 +9069,6 @@ void fn_1_11ED0C(fn_1_10D2F0_Obj *obj) {
  } \
  } \
 }
-
-#define delta (*dp)
-
-#define LINKFIX { fn_1_110478_constrain(a,b,l,&len,dp); }
-
-#undef delta
-
 
 void fn_1_11F250(Work *arg0) {
  u8 *fmodel;
@@ -9505,12 +9099,10 @@ void fn_1_11F250(Work *arg0) {
  Node *n6;
  u8 *model6;
  Node *b;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 push;
  Vec3 target;
- Vec3 *dp = &deltav;
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -9544,27 +9136,15 @@ void fn_1_11F250(Work *arg0) {
  a=l->a; b=l->b;
  if(a && b) {
  f32 y;
- f32 wa;
- f32 inv;
- f32 s;
- f32 cz;
- f32 cy;
  f32 r;
- f32 cx;
- f32 fa;
- f32 wb;
- f32 fb;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- len = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
- if(len-0.0001f>l->length) LINKFIX
- if(0.001f+len<(l->length) && li<20) LINKFIX
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
+ if(0.001f+len<(l->length) && li<20) fn_1_110478_constrain(a, b, l, &len, &delta);
  if((y=a->pos.y)<0.0f || b->pos.y<0.0f) {
  if(y<0.0f) a->pos.y=0.00001f;
  if(b->pos.y<0.0f) b->pos.y=0.00001f;
- len=fn_1_110478_measure(a,b,dp);
- LINKFIX
+ len=fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  }
@@ -9616,8 +9196,6 @@ void fn_1_11F250(Work *arg0) {
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
 #undef SPHERE
-#undef LINKFIX
-#undef delta
 
 void fn_1_1201E4(Rope_10DDE4 *rope) {
     u32 i;
@@ -10255,8 +9833,6 @@ static inline f32 sim_dot(const Vec3 *v) {
     return result;
 }
 
-
-
 static inline void sim_pull(Work *r, Vec3 *anchor, Vec3 *diff) {
     u8 *bone;
     Node *n;
@@ -10285,7 +9861,6 @@ void fn_1_123050(Work *r) {
     Node *a, *b, *n;
     u32 i;
     u8 *bone, *vertices;
-    s32 j;
     u32 solve_iterations;
     u32 compress_count, pass, ndiv;
     f32 headx, heady, zero, leftx, rightx, chesty, arm_x, arm_y, outerx, lowx, lowy;
@@ -10323,11 +9898,7 @@ void fn_1_123050(Work *r) {
         for (i = 0; i < r->linkCount; i++, link++) {
             a = link->a; b = link->b;
             if (a && b) {
-                f32 epsilon;
-                delta.x = a->pos.x - b->pos.x;
-                delta.y = a->pos.y - b->pos.y;
-                delta.z = a->pos.z - b->pos.z;
-                length = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
+                length = fn_1_110478_measure(&a->pos, &b->pos, &delta);
                 if (length - 0.0001f > link->length) {
                     f32 inv = lbl_8006D118(&length);
                     f32 rest = lbl_8006D0B4(link->length);
@@ -10589,9 +10160,6 @@ void fn_1_1244F0(Obj1244F0 *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 
@@ -10617,12 +10185,10 @@ void fn_1_124AD4(Work *arg0) {
  Node *b;
  Node *n2;
  u32 i2;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 diff;
  Vec3 center;
- Vec3 *dp = &deltav;
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -10662,31 +10228,13 @@ void fn_1_124AD4(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, dist2;
+ f32 x, r, dist2;
  delta.x = a->pos.x-b->pos.x;
  delta.y = a->pos.y-b->pos.y;
  delta.z = a->pos.z-b->pos.z;
  dist2 = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
  len=dist2;
- if(dist2-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- /* Read the original position before updating the correction vector. */
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ if(dist2-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  vec_set_xyz(&center,centerX,centerY,centerZ);
@@ -10728,7 +10276,6 @@ void fn_1_124AD4(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef delta
 
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
@@ -10871,9 +10418,6 @@ void fn_1_1250D0(fn_1_10D2F0_Obj *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 
@@ -10899,12 +10443,10 @@ void fn_1_1256EC(Work *arg0) {
  Node *b;
  Node *n2;
  u32 i2;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 diff;
  Vec3 center;
- Vec3 *dp = &deltav;
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -10944,31 +10486,13 @@ void fn_1_1256EC(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, dist2;
+ f32 x, r, dist2;
  delta.x = a->pos.x-b->pos.x;
  delta.y = a->pos.y-b->pos.y;
  delta.z = a->pos.z-b->pos.z;
  dist2 = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
  len=dist2;
- if(dist2-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- /* Read the original position before updating the correction vector. */
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ if(dist2-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  vec_set_xyz(&center,centerX,centerY,centerZ);
@@ -11010,7 +10534,6 @@ void fn_1_1256EC(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef delta
 
 void fn_1_125CE8(fn_1_125CE8_AccessoryData *data) {
     u32 i;
@@ -11074,9 +10597,6 @@ void fn_1_125CE8(fn_1_125CE8_AccessoryData *data) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_125DF0(Work *arg0) {
@@ -11099,10 +10619,8 @@ void fn_1_125DF0(Work *arg0) {
  u8 *model6;
  Vec3 random;
  Vec3 target2;
- Vec3 diff;
+ Vec3 dif;
  Vec3 target;
- Vec3 *qp = &diff;
-#define dif (*qp)
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
@@ -11147,10 +10665,7 @@ void fn_1_125DF0(Work *arg0) {
  f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z);
+ d = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
  n5->pos.x=target.x+dif.x*d;
@@ -11180,7 +10695,6 @@ void fn_1_125DF0(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
 
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
 
@@ -11336,9 +10850,6 @@ void fn_1_1262A4(ClothObj1262A4 *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 void fn_1_126774(Work *arg0) {
@@ -11365,17 +10876,13 @@ void fn_1_126774(Work *arg0) {
  u32 i6;
  Node *n6;
  u8 *model6;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
  Vec3 target2;
- Vec3 diff;
+ Vec3 dif;
  Vec3 target;
  u32 k2;
  Node *b;
- Vec3 *dp = &deltav;
- Vec3 *qp = &diff;
-#define dif (*qp)
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -11417,29 +10924,9 @@ void fn_1_126774(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, d;
- delta.x = a->pos.x-b->pos.x;
- delta.y = a->pos.y-b->pos.y;
- delta.z = a->pos.z-b->pos.z;
- d = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z); len=d;
- if(len-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ f32 x, d;
+ len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
+ if(len-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  }
@@ -11463,10 +10950,7 @@ void fn_1_126774(Work *arg0) {
  f32 d;
  lbl_8006DBAC((void *)((Vec3 *)(model5+136)));
  lbl_8006E1B0((void *)&n5->local,(void *)&target);
- dif.x = n5->pos.x-target.x;
- dif.y = n5->pos.y-target.y;
- dif.z = n5->pos.z-target.z;
- d = mathutil_sum_of_sq_3(dif.x, dif.y, dif.z);
+ d = fn_1_110478_measure(&n5->pos, &target, &dif);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
  n5->pos.x=target.x+dif.x*d;
@@ -11496,8 +10980,6 @@ void fn_1_126774(Work *arg0) {
 #undef GAME_VEC3_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
-#undef dif
-#undef delta
 #undef SS
 
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
@@ -11624,9 +11106,6 @@ void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj) {
 
 #define REL_MAIN_REL_CAR_TEST_H
 
-
-
-
 #define INDEX(i) (lbl_1_data_3FFBC[i])
 
 #define SPHERE(CX, CY, CZ, RADIUS, STRENGTH) { \
@@ -11673,10 +11152,8 @@ void fn_1_12744C(Work *arg0) {
  Node *b;
  Node *n2;
  u32 i2;
- Vec3 deltav;
+ Vec3 delta;
  Vec3 random;
- Vec3 *dp = &deltav;
-#define delta (*dp)
  f32 len;
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
@@ -11708,30 +11185,13 @@ void fn_1_12744C(Work *arg0) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
  if(a && b) {
- f32 x, inv, s, wa, wb, r, fa, cz, cy, cx, fb, dist2;
+ f32 x, dist2;
  delta.x = a->pos.x-b->pos.x;
  delta.y = a->pos.y-b->pos.y;
  delta.z = a->pos.z-b->pos.z;
  dist2 = mathutil_sum_of_sq_3(delta.x, delta.y, delta.z);
  len=dist2;
- if(dist2-0.0001f>l->length) {
- inv=lbl_8006D118(len,&len);
- r=lbl_8006D0B4(l->length);
- s=inv*(len-r);
- len=s;
- cx=delta.x*s; cy=delta.y*s; cz=delta.z*s;
- wa=a->weight; wb=b->weight;
- x=a->pos.x;
- delta.x=cx; delta.y=cy; delta.z=cz;
- r=1.0f/(wa+wb);
- fa=wa*r; fb=wb*r;
- a->pos.x=x-cx*fa;
- a->pos.y-=cy*fa;
- a->pos.z-=cz*fa;
- b->pos.x+=cx*fb;
- b->pos.y+=cy*fb;
- b->pos.z+=cz*fb;
- }
+ if(dist2-0.0001f>l->length) fn_1_110478_constrain(a, b, l, &len, &delta);
  }
  }
  if(arg0->owner->unk_88==0x1b) {
@@ -11772,7 +11232,6 @@ void fn_1_12744C(Work *arg0) {
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef INDEX
 #undef SPHERE
-#undef delta
 
 void fn_1_127FB8(Fn127FB8Object *obj) {
     f32 value;
