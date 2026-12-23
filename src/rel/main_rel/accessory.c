@@ -6839,7 +6839,6 @@ void fn_1_1177C4(Rope_1177C4 *rope) {
 
 void fn_1_117D5C(Work *rope) {
     Vec3 d;
-    Vec3 *dp = &d;
     Vec3 b2;
     Vec3 tmp;
     f32 len;
@@ -6873,16 +6872,7 @@ void fn_1_117D5C(Work *rope) {
     u8 *model1;
     Link *l;
     u32 i1;
-    f32 inv;
-    f32 r;
-    f32 wa;
-    f32 wb;
-    f32 sa;
-    f32 sb;
     f32 scale;
-    f32 dy;
-    f32 dx;
-    f32 dz;
 
     if (rope != NULL && rope->obj != NULL) {
         fn_80077B14(rope->obj);
@@ -6930,66 +6920,19 @@ void fn_1_117D5C(Work *rope) {
                 a = l->a;
                 b = l->b;
                 if (a != NULL && b != NULL) {
-                    dx = a->pos.x - b->pos.x;
-                    dy = a->pos.y - b->pos.y;
-                    dz = a->pos.z - b->pos.z;
-                    len = mathutil_sum_of_sq_3(dx, dy, dz);
-                    dp->x = dx;
-                    dp->y = dy;
-                    dp->z = dz;
+                    len = fn_1_110478_measure(&a->pos, &b->pos, &d);
                     if (len - 0.0001f > l->length) {
-                        inv = lbl_8006D118(len, &len);
-                        r = lbl_8006D0B4(l->length);
-                        len = inv * (len - r);
-                        dp->x *= len;
-                        dp->y *= len;
-                        dp->z *= len;
-                        wa = a->weight;
-                        wb = b->weight;
-                        r = 1.0f / (wa + wb);
-                        sa = wa * r;
-                        sb = wb * r;
-                        a->pos.x -= dp->x * sa;
-                        a->pos.y -= dp->y * sa;
-                        a->pos.z -= dp->z * sa;
-                        b->pos.x += dp->x * sb;
-                        b->pos.y += dp->y * sb;
-                        b->pos.z += dp->z * sb;
+                        fn_1_110478_constrain(a, b, l, &len, &d);
                     }
                     if (len - 0.001f < l->length) {
-                        f32 dy;
-                        f32 dx;
-                        f32 dz;
                         if (a->pos.y < 0.0f) {
                             a->pos.y = 1e-05f;
                         }
                         if (b->pos.y < 0.0f) {
                             b->pos.y = 1e-05f;
                         }
-                        dx = a->pos.x - b->pos.x;
-                        dy = a->pos.y - b->pos.y;
-                        dz = a->pos.z - b->pos.z;
-                        len = mathutil_sum_of_sq_3(dx, dy, dz);
-                        dp->x = dx;
-                        dp->y = dy;
-                        dp->z = dz;
-                        inv = lbl_8006D118(len, &len);
-                        r = lbl_8006D0B4(l->length);
-                        len = inv * (len - r);
-                        dp->x *= len;
-                        dp->y *= len;
-                        dp->z *= len;
-                        wa = a->weight;
-                        wb = b->weight;
-                        r = 1.0f / (wa + wb);
-                        sa = wa * r;
-                        sb = wb * r;
-                        a->pos.x -= dp->x * sa;
-                        a->pos.y -= dp->y * sa;
-                        a->pos.z -= dp->z * sa;
-                        b->pos.x += dp->x * sb;
-                        b->pos.y += dp->y * sb;
-                        b->pos.z += dp->z * sb;
+                        len = fn_1_110478_measure(&a->pos, &b->pos, &d);
+                        fn_1_110478_constrain(a, b, l, &len, &d);
                     }
                 }
             }
@@ -7023,15 +6966,15 @@ void fn_1_117D5C(Work *rope) {
         for (k8 = 0; k8 < 14; k8++, first += 6, n8++) {
             lbl_8006DBAC(model8 + 0x88);
             lbl_8006E1B0(&n8->local, &b2);
-            dp->x = n8->pos.x - b2.x;
-            dp->y = n8->pos.y - b2.y;
-            dp->z = n8->pos.z - b2.z;
+            d.x = n8->pos.x - b2.x;
+            d.y = n8->pos.y - b2.y;
+            d.z = n8->pos.z - b2.z;
             for (j8 = 0, p = first; j8 < 6; j8++, p++) {
                 lbl_8006DBAC(model8 + 0x88);
                 lbl_8006E1B0(&p->local, &b2);
-                p->pos.x = b2.x + dp->x;
-                p->pos.y = b2.y + dp->y;
-                p->pos.z = b2.z + dp->z;
+                p->pos.x = b2.x + d.x;
+                p->pos.y = b2.y + d.y;
+                p->pos.z = b2.z + d.z;
             }
         }
 
@@ -8616,23 +8559,19 @@ void fn_1_11D1FC(Obj_11D1FC *obj) {
 #define SPHERE(CX, CY, CZ, RADIUS, STRENGTH) { \
     Vec3 diffv; \
     Vec3 center; \
-    Vec3 *qp = &diffv; \
     u8 *mb = arg0->owner->model->base; \
     center.x = CX; center.y = CY; center.z = CZ; \
     lbl_8006DBAC(mb + 532); \
     lbl_8006E1B0((void *)&center, (void *)&center); \
     for (ki = 0, kn = arg0->nodes2; ki < arg0->count2; ki++, kn++) { \
         if (!(kn->flags & 1)) { \
-            f32 y, x, z, r, s; \
-            qp->x = kn->pos.x - center.x; \
-            qp->y = kn->pos.y - center.y; \
-            qp->z = kn->pos.z - center.z; \
-            r = mathutil_sum_of_sq_3(qp->x, qp->y, qp->z); \
+            f32 r, s; \
+            r = fn_1_110478_measure(&kn->pos, &center, &diffv); \
             if (r < RADIUS) { \
                 s = STRENGTH / lbl_8006D0B4(r); \
-                kn->pos.x = center.x + qp->x * s; \
-                kn->pos.y = center.y + qp->y * s; \
-                kn->pos.z = center.z + qp->z * s; \
+                kn->pos.x = center.x + diffv.x * s; \
+                kn->pos.y = center.y + diffv.y * s; \
+                kn->pos.z = center.z + diffv.z * s; \
             } \
         } \
     } \
