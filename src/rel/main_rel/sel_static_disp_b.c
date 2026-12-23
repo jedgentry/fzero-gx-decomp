@@ -2451,10 +2451,6 @@ static inline void fn_1_147508_setPacket(FontDrawPacket *p, u32 image, f32 x, f3
     p->z = 48.0f;
 }
 
-static inline void set_color_144F40(GXColor color) {
-    fn_1_49514((u32 *)&color);
-}
-
 void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
     u32 x;
     u32 y;
@@ -2503,7 +2499,7 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
         color.b = 255;
         color.r = 255;
         color.g = 255.0f * ((1.0f - lbl_8006D188((s32)(65536.0f * ((s32)lbl_801A66A4 % 60) / 60.0f))) / 2.0f);
-        set_color_144F40(color);
+        set_color(color);
     }
     if (lbl_1_bss_8E52C != 0) {
         if (fn_8006FC1C((void *)(lbl_1_data_212A8[fn_1_12C930(entry->unk_24)]), "GOMAR & SHIOH")) {
