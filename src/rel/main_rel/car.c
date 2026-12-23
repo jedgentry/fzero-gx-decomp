@@ -8105,8 +8105,8 @@ static s32 fn_1_8A1B4_clear(CarBody *car, s32 *cp, s32 count) {
 
 /* exponent all ones (inf or NaN); the negated != keeps a value-context result in its own register (retail r20) */
 
-static inline s32 fn_1_892FC_nonfinite(f32 x) {
-    return !((*(s32 *)&x & 0x7F800000) != 0x7F800000);
+static inline s32 is_finite(f32 x) {
+    return (*(s32 *)&x & 0x7F800000) != 0x7F800000;
 }
 
 void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
@@ -8363,14 +8363,15 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
                     psvec_sub(&v[q[2]], &v[q[3]], &e2);
                     mathutil_vec_cross_prod(&nrm, &e2, &nrm);
                     len = lbl_8006D668(&nrm);
-                    if (!fn_1_892FC_nonfinite(len)) {
+                    if (is_finite(len)) {
                         u.x = lbl_801A6D00->mtxA[0][2];
                         u.y = lbl_801A6D00->mtxA[1][2];
                         u.z = lbl_801A6D00->mtxA[2][2];
                         mathutil_vec_cross_prod(&nrm, &u, &w);
-                        bad = fn_1_892FC_nonfinite(lbl_8006D668(&w));
+                        bad = !is_finite(lbl_8006D668(&w));
                         mathutil_vec_cross_prod(&w, &nrm, &u);
-                        if (!(bad | fn_1_892FC_nonfinite(lbl_8006D668(&u)))) {
+                        bad |= !is_finite(lbl_8006D668(&u));
+                        if (!bad) {
                             m = lbl_801A6D00->mtxA[0];
                             m[0] = w.x;
                             m[1] = nrm.x;
@@ -8468,10 +8469,6 @@ void fn_1_8A190(void *arg0, void *arg1) {
 /* one 0xC-byte checkpoint entry of the course table */
 
 /* exponent all ones (inf or NaN) */
-
-static inline s32 fn_1_8A1B4_nonfinite(f32 x) {
-    return (*(s32 *)&x & 0x7F800000) == 0x7F800000;
-}
 
 static inline s32 fn_1_8A1B4_changed(CarProgress *p) {
     s32 changed;
@@ -8906,7 +8903,7 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
                     fa = PPC_FABS(za);
                     fb = PPC_FABS(zb);
                     t = fb / (fa + fb);
-                    if (fn_1_8A1B4_nonfinite(t)) {
+                    if (!is_finite(t)) {
                         t = 0.0f;
                     } else if (t < 0.0f) {
                         t = 0.0f;
