@@ -1130,36 +1130,6 @@ typedef struct ClothObj1262A4 {
     ClothLink1262A4 *links;
 } ClothObj1262A4;
 
-/* fn_1_126DE8 */
-typedef struct {
- u8 flags, unk_1, count, pad_3;
- u16 idx[4]; u8 pad_C[4];
- Sig_fn_1_1286F4_Vec3f p10,p1C,p28;
- Word3_10846C c34;
- f32 weight;
-} Sig_fn_1_10846C_Group10846C_126DE8;
-
-/* fn_1_126DE8 */
-typedef struct {
- u8 pad_0[0x88];
- s32 kind;
-} Sig_fn_1_10846C_Config_126DE8;
-
-/* fn_1_126DE8 */
-typedef struct {
- u8 pad_0[12]; Sig_fn_1_10846C_Config_126DE8 *config; void *model;
- u8 pad_14[4]; u32 groupCount,unk_1C;
- u8 pad_20[4]; Sig_fn_1_10846C_Group10846C_126DE8 *groups;
- void *unk_28; u8 pad_2C[4]; void *srcModel; u8 pad_34[0x30];
- Sig_fn_1_1286F4_Vec3f *positions;
-} Sig_fn_1_10846C_Obj10846C_126DE8;
-
-/* fn_1_126DE8 */
-typedef Sig_fn_1_10846C_Group10846C_126DE8 Group;
-
-/* fn_1_126DE8 */
-typedef struct { Group *a,*b; f32 distance; } Edge;
-
 /* fn_1_127FB8 */
 typedef struct {
     u8 active;
@@ -1333,7 +1303,7 @@ void fn_1_125CE8(fn_1_125CE8_AccessoryData *data);
 void fn_1_125DF0(Work *arg0);
 void fn_1_1262A4(ClothObj1262A4 *obj);
 void fn_1_126774(Work *arg0);
-void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj);
+void fn_1_126DE8(Work *obj);
 void fn_1_12744C(Work *arg0);
 void fn_1_127FB8(Fn127FB8Object *obj);
 void fn_1_128038(fn_1_128038_AccessoryObject *self);
@@ -10777,110 +10747,123 @@ void fn_1_126774(Work *arg0) {
 
 /* rel/main_rel/accessory.h: inlined above */
 
-void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj) {
- u32 h[1];
- u32 i,k,j,edgeCount,offset;
- Group *p;
- u32 width;
- Group *q,*row;
- u32 n;
- u32 j2;
- if (!obj) return;
- if (obj->config->kind==27) width=13;
- else if (obj->config->kind==4) width=15;
- else if (obj->config->kind==22) width=11;
- fn_1_10846C((void *)obj);
- for (i=0,p=obj->groups;i<obj->groupCount;i++,p++) {
-  if (p->flags&1) { p->flags=0; p->weight=-1.0f; }
-  else { p->flags=1; p->weight=0.0f; }
- }
- {
- u32 firstOff[1], firstI[1];
- Group *firstRow[1];
- firstOff[0]=0;
- for(firstI[0]=0,firstRow[0]=obj->groups,firstOff[0]=firstI[0];firstI[0]<obj->groupCount;firstOff[0]+=0x44,firstI[0]++,firstRow[0]++) {
-  row=firstRow[0];
-  for(j=firstI[0]+1,q=(Group *)((u8 *)obj->groups+firstOff[0]+0x44);j<obj->groupCount;j++,q++)
-   if(row->flags==0 && q->flags!=0) fn_1_128884((void *)row,(void *)q,0x44);
- }
- }
- {
- u32 secondOff[1], secondI[1];
- Group *secondRow[1];
- u32 secondJ[1];
- secondOff[0]=0;
- for(secondI[0]=0,secondRow[0]=obj->groups,secondOff[0]=secondI[0];secondI[0]<obj->groupCount;secondOff[0]+=0x44,secondI[0]++,secondRow[0]++) {
-  for(secondJ[0]=secondI[0]+1,p=(Group *)((u8 *)obj->groups+secondOff[0]+0x44);secondJ[0]<obj->groupCount;secondJ[0]++,p++)
-   if(secondRow[0]->flags==p->flags && secondRow[0]->p10.x<p->p10.x) fn_1_128884((void *)secondRow[0],(void *)p,0x44);
- }
- }
- {
- u32 kk[1];
- Group *bb[1];
- for(kk[0]=0,bb[0]=obj->groups;kk[0]<obj->groupCount/width;kk[0]++,bb[0]+=width) {
-  for(i=0,p=bb[0];i<width;i++,p++) {
-   Group *zQ;
-   for(j2=i+1,zQ=p+1;j2<width;j2++,zQ++)
-    if(p->p10.z<zQ->p10.z) fn_1_128884((void *)p,(void *)zQ,0x44);
-  }
- }
- }
- {
-#define nn (&n)
- u32 yzI[1];
- Group *yzRow[1];
- u32 yzJ[1];
- for(yzI[0]=0,yzRow[0]=obj->groups;yzI[0]<width;yzI[0]++,yzRow[0]++) {
-  for(yzJ[0]=yzI[0]+1,p=yzRow[0]+1;yzJ[0]<width;yzJ[0]++,p++) {
-   if(yzRow[0]->p10.z>0.0f && p->p10.z>0.0f && yzRow[0]->p10.y>p->p10.y)
-    fn_1_128884((void *)yzRow[0],(void *)p,0x44);
-   else if(yzRow[0]->p10.z<=0.0f && p->p10.z<=0.0f && yzRow[0]->p10.y<p->p10.y)
-    fn_1_128884((void *)yzRow[0],(void *)p,0x44);
-  }
- }
+void fn_1_126DE8(Work *obj) {
+    Node *r;
+    u32 k;
+    u32 edge;
+    u32 i;
+    u32 j;
+    u32 width;
+    Node *p;
+    u32 n;
+    Node *q;
+    Node *row;
 
- for(i=0,yzRow[0]=obj->groups;i<obj->groupCount;i++,yzRow[0]++)
-  if(yzRow[0]->flags!=0 && yzRow[0][1].flags==0) break;
- yzRow[0]++;
- nn[0]=(obj->groupCount-(yzRow[0]-obj->groups))/width;
- for(k=0;k<nn[0];k++,yzRow[0]+=width) {
-  for(i=0;i<width;i++) yzRow[0][i].weight=-(f32)(k+1)/(nn[0]+1);
-  for(h[0]=0,p=yzRow[0];h[0]<width;h[0]++,p++) {
-   for(j=h[0]+1,q=p+1;j<width;j++,q++) {
-    if(p->p10.z>0.0f && q->p10.z>0.0f && p->p10.y>q->p10.y)
-     fn_1_128884((void *)p,(void *)q,0x44);
-    else if(p->p10.z<=0.0f && q->p10.z<=0.0f && p->p10.y<q->p10.y)
-     fn_1_128884((void *)p,(void *)q,0x44);
-   }
-  }
- }
- nn[0]=obj->groupCount/width;
- obj->unk_1C=nn[0]*(width-1)+(nn[0]-1)*width;
- obj->unk_28=(void *)fn_1_4630(__OSCurrHeap,obj->unk_1C*12,"accessory.c",0x2f44);
- edgeCount=0;
- for(i=0,p=obj->groups;i<obj->groupCount-1;i++,p++) {
-  if((i+1)%width) {
-   ((Edge *)obj->unk_28)[edgeCount].a=p;
-   ((Edge *)obj->unk_28)[edgeCount].b=p+1;
-   ((Edge *)obj->unk_28)[edgeCount].distance=fn_1_1289BC((void *)((Point1024C4 *)p),(void *)((Point1024C4 *)(p+1)));
-   edgeCount++;
-  }
- }
- edgeCount*=12;
- for(i=0,p=obj->groups;i<obj->groupCount-width;i++,p++) {
-  ((Edge *)((u8 *)obj->unk_28+edgeCount))->a=p;
-  ((Edge *)((u8 *)obj->unk_28+edgeCount))->b=p+width;
-  ((Edge *)((u8 *)obj->unk_28+edgeCount))->distance=fn_1_1289BC((void *)((Point1024C4 *)p),(void *)((Point1024C4 *)(p+width)));
-  edgeCount+=12;
- }
- }
+    if (obj == NULL) {
+        return;
+    }
+    if (obj->owner->unk_88 == 27) {
+        width = 13;
+    } else if (obj->owner->unk_88 == 4) {
+        width = 15;
+    } else if (obj->owner->unk_88 == 22) {
+        width = 11;
+    }
+    fn_1_10846C((void *)obj);
+
+    for (i = 0, row = obj->nodes; i < obj->count; i++, row++) {
+        if (row->flags & 1) {
+            row->flags = 0;
+            row->weight = -1.0f;
+        } else {
+            row->flags = 1;
+            row->weight = 0.0f;
+        }
+    }
+
+    for (i = 0, row = obj->nodes; i < obj->count; i++, row++) {
+        for (j = i + 1, q = &obj->nodes[i] + 1; j < obj->count; j++, q++) {
+            if (row->flags == 0 && q->flags != 0) {
+                fn_1_128884(row, q, sizeof(Node));
+            }
+        }
+    }
+
+    for (i = 0, row = obj->nodes; i < obj->count; i++, row++) {
+        for (j = i + 1, q = &obj->nodes[i] + 1; j < obj->count; j++, q++) {
+            if (row->flags == q->flags && row->pos.x < q->pos.x) {
+                fn_1_128884(row, q, sizeof(Node));
+            }
+        }
+    }
+
+    for (i = 0, row = obj->nodes; i < obj->count / width; i++, row += width) {
+        for (j = 0, q = row; j < width; j++, q++) {
+            for (k = j + 1, p = q + 1; k < width; k++, p++) {
+                if (q->pos.z < p->pos.z) {
+                    fn_1_128884(q, p, sizeof(Node));
+                }
+            }
+        }
+    }
+
+    for (i = 0, row = obj->nodes; i < width; i++, row++) {
+        for (j = i + 1, q = row + 1; j < width; j++, q++) {
+            if (row->pos.z > 0.0f && q->pos.z > 0.0f && row->pos.y > q->pos.y) {
+                fn_1_128884(row, q, sizeof(Node));
+            } else if (row->pos.z <= 0.0f && q->pos.z <= 0.0f && row->pos.y < q->pos.y) {
+                fn_1_128884(row, q, sizeof(Node));
+            }
+        }
+    }
+
+    for (i = 0, p = obj->nodes; i < obj->count; i++, p++) {
+        if (p->flags != 0 && p[1].flags == 0) {
+            break;
+        }
+    }
+    p++;
+    n = (obj->count - (p - obj->nodes)) / width;
+    for (i = 0; i < n; i++, p += width) {
+        for (k = 0; k < width; k++) {
+            p[k].weight = -(f32)(i + 1) / (n + 1);
+        }
+        for (j = 0, q = p; j < width; j++, q++) {
+            for (k = j + 1, r = q + 1; k < width; k++, r++) {
+                if (q->pos.z > 0.0f && r->pos.z > 0.0f && q->pos.y > r->pos.y) {
+                    fn_1_128884(q, r, sizeof(Node));
+                } else if (q->pos.z <= 0.0f && r->pos.z <= 0.0f && q->pos.y < r->pos.y) {
+                    fn_1_128884(q, r, sizeof(Node));
+                }
+            }
+        }
+    }
+
+    k = obj->count / width;
+    obj->linkCount = k * (width - 1) + (k - 1) * width;
+    obj->links = fn_1_4630(__OSCurrHeap, obj->linkCount * sizeof(Link), "accessory.c", 0x2F44);
+
+    edge = 0;
+    for (i = 0, row = obj->nodes; i < obj->count - 1; i++, row++) {
+        if ((i + 1) % width != 0) {
+            obj->links[edge].a = row;
+            obj->links[edge].b = row + 1;
+            obj->links[edge].length = fn_1_1289BC((void *)row, (void *)(row + 1));
+            edge++;
+        }
+    }
+    for (i = 0, q = obj->nodes; i < obj->count - width; i++, q++) {
+        obj->links[edge].a = q;
+        obj->links[edge].b = q + width;
+        obj->links[edge].length = fn_1_1289BC((void *)q, (void *)(q + width));
+        edge++;
+    }
 }
 #undef GAME_MAIN_REL_ACCESSORY_TYPES_H
 #undef REL_MAIN_REL_GLOBALS_H
 #undef REL_MAIN_REL_ACCESSORY_H
 #undef REL_MAIN_REL_CLOTH_H
 #undef GAME_MAIN_REL_SHARED_TYPES_H
-#undef nn
 
 #define GAME_MAIN_REL_CAR_TEST_TYPES_H
 
