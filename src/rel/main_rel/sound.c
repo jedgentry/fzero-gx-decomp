@@ -3484,18 +3484,6 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
     if ((((CarBody *)(car))->unk_244[2].unk_0 & 0x4) != 0) { n++; }   \
     if ((((CarBody *)(car))->unk_244[3].unk_0 & 0x4) != 0) { n++; }
 
-static inline u8 fn_1_A4268_CountUnits(s32 id) {
-    u8 count = 0;
-    CarBody *car = (CarBody *)fn_1_86254(id);
-    u32 unit;
-    for (unit = 0; unit < 4; unit++) {
-        if ((car->unk_244[unit].unk_0 & 0x4) != 0) {
-            count++;
-        }
-    }
-    return count;
-}
-
 void fn_1_A4268(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
 #if VERSION == VERSION_JPN
     u8 v23;
