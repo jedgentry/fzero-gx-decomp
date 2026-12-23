@@ -1777,6 +1777,9 @@ u16 fn_1_584AC(void) {
 }
 /* fzgx:end fn_1_584AC */
 
+/* A random number from 0 to 1. */
+#define effect_random() ((f32)fn_1_584AC() / 32767.0f)
+
 /* fzgx:begin fn_1_584D4 */
 void fn_1_584D4(void) {
     s32 id;
@@ -3349,8 +3352,6 @@ f32 lbl_1_data_1D730[15][2] = {
 
 
 
-#define fn5C058Random() ((f32)fn_1_584AC() / 32767.0f)
-
 void fn_1_5C058(EffectObject *arg0) {
     f32 v13, v14, v16;
     u32 color;
@@ -3379,9 +3380,9 @@ void fn_1_5C058(EffectObject *arg0) {
     lbl_8006E1B0(&loc_18, &loc_24);
     v4 = 0.05f * arg0->timer;
     if (v4 > 1.0f) {
-        v13 = (5.0f * (fn5C058Random() - 0.5f)) + (255.0f * arg0->color.x);
-        v14 = (5.0f * (fn5C058Random() - 0.5f)) + (255.0f * arg0->color.y);
-        v16 = (5.0f * (fn5C058Random() - 0.5f)) + (255.0f * arg0->color.z);
+        v13 = (5.0f * (effect_random() - 0.5f)) + (255.0f * arg0->color.x);
+        v14 = (5.0f * (effect_random() - 0.5f)) + (255.0f * arg0->color.y);
+        v16 = (5.0f * (effect_random() - 0.5f)) + (255.0f * arg0->color.z);
     } else {
         v13 = 255.0f * (arg0->color.x * v4);
         v14 = 255.0f * (arg0->color.y * v4);
@@ -3399,20 +3400,20 @@ void fn_1_5C058(EffectObject *arg0) {
         loc_30.y = v25[0] * lbl_8006D188((s32)arg0->unk_94.y);
         loc_30.z = v25[1];
         if (v24 == 14) {
-            loc_30.z = loc_30.z + (f64)(3.0 * fn5C058Random());
+            loc_30.z = loc_30.z + (f64)(3.0 * effect_random());
         }
         lbl_8006DC6C(&loc_68);
         mathutil_mtxA_set_translate((Vec3 *)&loc_24);
         lbl_8006E1B0(&loc_30, &v23->pos);
         v23->color = *(u32 *)loc_14;
         v41 = 0.1 * v24;
-        v23->pos.x += (v41 * (fn5C058Random() - 0.5f));
-        v23->pos.y += (v41 * (fn5C058Random() - 0.5f));
-        v23->pos.z += (v41 * (fn5C058Random() - 0.5f));
+        v23->pos.x += (v41 * (effect_random() - 0.5f));
+        v23->pos.y += (v41 * (effect_random() - 0.5f));
+        v23->pos.z += (v41 * (effect_random() - 0.5f));
         loc_18.x += arg0->unk_94.x;
     }
     if (arg0->timer >= 10) {
-        v42 = (10.0f + (19.0f * (fn5C058Random() - 0.5f)));
+        v42 = (10.0f + (19.0f * (effect_random() - 0.5f)));
     } else {
         v42 = arg0->timer;
     }
@@ -3445,7 +3446,6 @@ void fn_1_5C058(EffectObject *arg0) {
 
 #undef GAME_MAIN_REL_CAR_TEST_TYPES_H
 #undef GAME_MAIN_REL_CAR_TYPES_H
-#undef fn5C058Random
 /* fzgx:end fn_1_5C058 */
 
 /* fzgx:begin fn_1_5C780 */
@@ -4161,8 +4161,6 @@ static BackgroundCurveKey lbl_1_data_1D7F8[2] = {{2, 0.0f, 0.0f, 0.0f, 0.0f}, {2
 
 
 
-static inline f32 Fn5EB98Length(const f32 *v) { return lbl_8006D0B4(effect_len_sq((Vec3 *)v)); }
-
 void fn_1_5EB98(struct fn_1_5EB98_Arg0 *arg0, u32 arg1, u32 arg2) {
 Fn5EB98Obj *v0;
 s32 v44;
@@ -4197,7 +4195,7 @@ loc_30 = v0->unk_3C;
 loc_24[0] = loc_30.x - loc_3C.x;
 loc_24[1] = loc_30.y - loc_3C.y;
 loc_24[2] = loc_30.z - loc_3C.z;
-t2 = Fn5EB98Length(loc_24);
+t2 = length((Vec3 *)loc_24);
 v14=(v0->unk_B4 *(0.45f*v0->unk_B4))*
 (0.2f+(0.8f*(effect_rand_step() / 32767.0f)));
 if(v14>1.0f) {
@@ -4281,7 +4279,7 @@ loc_54.a[20]=__OSf32tou8(colorR); loc_54.a[21]=__OSf32tou8(colorG); loc_54.a[22]
 lbl_8006D9D8((CamEntry *)&loc_30); lbl_8006D7B0();
 if(test_sphere_in_frustum(&v54->pos,v61)!=0) {
 psvec_set(loc_24,mathutilData->mtxA[2][3],mathutilData->mtxA[1][3],mathutilData->mtxA[0][3]);
-t33=Fn5EB98Length(loc_24);
+t33=length((Vec3 *)loc_24);
 if(t33>0.1f+v61) {
 lbl_8006DB74(&loc_AC); lbl_8006D848((t33-v61)/t33); lbl_8006DFC4(&loc_AC);
 }
@@ -4292,7 +4290,7 @@ bg_draw_sprite((struct Sig_fn_1_9EA94_fn_1_9EA94_Arg0 *)&loc_54);
 lbl_8006D9D8((CamEntry *)&loc_3C); lbl_8006D7B0();
 if(test_sphere_in_frustum(&v54->pos,v61)!=0) {
 psvec_set(loc_24,mathutilData->mtxA[2][3],mathutilData->mtxA[1][3],mathutilData->mtxA[0][3]);
-t41=Fn5EB98Length(loc_24);
+t41=length((Vec3 *)loc_24);
 if(t41>0.1f+v61) {
 lbl_8006DB74(&loc_AC); lbl_8006D848((t41-v61)/t41); lbl_8006DFC4(&loc_AC);
 }
@@ -4664,11 +4662,6 @@ static inline void beam_vec_sub(Vec3 *out, Vec3 *a, Vec3 *b)
     out->z = a->z - b->z;
 }
 
-static inline f32 beam_vec_length(Vec3 *v)
-{
-    return lbl_8006D0B4(effect_len_sq((Vec3 *)v));
-}
-
 /* orient the current matrix along the segment from start to end; returns its length */
 
 static inline f32 beam_orient(EffectObject *effect, Vec3 *startArg, Vec3 *endArg)
@@ -4728,7 +4721,7 @@ void fn_1_6028C(EffectObject *effect)
     end.x = start.x;
     end.z = start.z;
     beam_vec_sub(&delta, &start, &end);
-    beam_vec_length(&delta);
+    length(&delta);
 
     if (effect->unk_14 > 0) {
         if (!(effect->unk_14 & 1)) {
@@ -7183,8 +7176,6 @@ void fn_1_662D4(void) {
 
 /* fzgx:begin fn_1_662D8 */
 
-#define effect_random() ((f32)fn_1_584AC() / 32767.0f)
-
 #define effect_random2() ((f32)rand15() / 32767.0f)
 
 
@@ -7377,7 +7368,6 @@ void fn_1_662D8(EffectObject *arg0) {
 }
 #undef GAME_MAIN_REL_CAR_TEST_TYPES_H
 #undef GAME_MAIN_REL_CAR_TYPES_H
-#undef effect_random
 #undef effect_random2
 /* fzgx:end fn_1_662D8 */
 
@@ -7516,10 +7506,6 @@ void fn_1_6767C(void) {
 
 #define V(p,n) (*(Vec3 *)((u8 *)(p)+(n)))
 
-/* LCG random, 15 bits */
-
-#define frand() ((f32)fn_1_584AC() / 32767.0f)
-
 void fn_1_67680(void *arg0) {
 
     u8 loc_8[232];
@@ -7554,20 +7540,20 @@ void fn_1_67680(void *arg0) {
     for(v16=1;v16>0;v16--) {
         V(loc_8,60)=V(arg0,60);
         V(loc_8,72)=V(arg0,72);
-        I(loc_8,16)=(F(arg0,180)*(60.0f*(0.5f+(0.2f*frand()))));
+        I(loc_8,16)=(F(arg0,180)*(60.0f*(0.5f+(0.2f*effect_random()))));
         F(loc_8,72)*=0.9f;
         F(loc_8,76)*=0.9f;
         F(loc_8,80)*=0.9f;
         F(loc_8,60)-=F(loc_8,72);
         F(loc_8,64)-=F(loc_8,76);
         F(loc_8,68)-=F(loc_8,80);
-        F(loc_8,40)=F(arg0,40)*(F(arg0,180)*(0.3f+(0.2f*frand())));
-        F(loc_8,44)=F(arg0,40)*(F(arg0,180)*(10.0+(5.0f*frand())));
-        v42=0.8f+(0.2f*frand());
+        F(loc_8,40)=F(arg0,40)*(F(arg0,180)*(0.3f+(0.2f*effect_random())));
+        F(loc_8,44)=F(arg0,40)*(F(arg0,180)*(10.0+(5.0f*effect_random())));
+        v42=0.8f+(0.2f*effect_random());
         F(loc_8,28)=(255.0f*(0.5f*(1.0f+v42)))/255.0f;
         F(loc_8,32)=(224.0f*v42)/255.0f;
         F(loc_8,36)=(176.0f*v42)/255.0f;
-        F(loc_8,136)=0.003*frand();
+        F(loc_8,136)=0.003*effect_random();
         F(loc_8,140)=0.02f;
         S(loc_8,172)=364;
         if(B(t0,1141)!=-1) fn_1_59078((EffectObject *)loc_8);
@@ -7580,7 +7566,6 @@ void fn_1_67680(void *arg0) {
 #undef I
 #undef B
 #undef V
-#undef frand
 /* fzgx:end fn_1_67680 */
 
 /* fzgx:begin fn_1_67D0C */
