@@ -6983,18 +6983,13 @@ static inline void advance_particle654B0(EffectObject *p)
 
 }
 
-static inline f32 random_float654B0(f32 bits)
-{
-    return bits / 32767.0f;
-}
-
 void fn_1_654B0(EffectObject *p)
 {
     f32 v;
     f32 fade;
 
     advance_particle654B0(p);
-    v = 0.8f + (0.2f * random_float654B0(effect_rand_step()));
+    v = 0.8f + (0.2f * (effect_rand_step() / 32767.0f));
     p->color.x = 255.0f * (0.5f * (1.0f + v)) / 255.0f;
     p->color.y = 136.0f * v / 255.0f;
     p->color.z = 0.0f;
@@ -7345,11 +7340,6 @@ static inline f32 effect_scale(f32 v, f32 k) {
     return v * k;
 }
 
-static inline f32 effect_size_random(u32 sample) {
-    f32 z = sample / 32767.0f;
-    return z;
-}
-
 static inline s32 effect_slot(void) {
     s32 i;
     EffectObject *p = lbl_1_bss_6C848;
@@ -7541,7 +7531,7 @@ void fn_1_662D8(EffectObject *arg0) {
     {
         effect_aux_jitter(&effect.unk_A0.x);
         effect.unk_A0.z += (0.25f * (effect_random() - 0.5f));
-        v9 = effect_size_random(fn_1_584AC());
+        v9 = fn_1_584AC() / 32767.0f;
         size_factor = 0.8f + (0.2f * v9);
         effect.color.x = effect_scale((255.0f * (0.5f * (1.0f + size_factor))) / 255.0f, 1.0f);
         size_factor = (85.0f * size_factor) / 255.0f;
