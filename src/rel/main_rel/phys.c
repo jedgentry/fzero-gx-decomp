@@ -559,12 +559,6 @@ void fn_1_DD4DC(PhysObj *obj) {
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
 
 
-static inline f32 fn_1_DD890_clamp(f32 value, f32 lower, f32 upper) {
-    if (value < lower) return lower;
-    if (value > upper) return upper;
-    return value;
-}
-
 typedef struct DD890Entry {
     u32 unk_00;         /* 0x00 */
     u8 pad_04[0x28];
@@ -689,13 +683,12 @@ void fn_1_DD890(PhysObj *arg0) {
         v14 = 1.0f;
         fn_1_56298(0.0f, v14, v14, v14);
         length = lbl_8006D0B4(phys_vec_sq_len(&arg0->unk_128));
-        if (!(PPC_FABS(length) < 1.1920928955078125e-07)) {
+        if (!phys_dir_tiny(length)) {
             fn_8006EE70((const Vec3 *)&arg0->unk_128, angles);
             mathutil_mtxA_rotate_z(angles[2]);
             mathutil_mtxA_rotate_y(angles[1]);
             mathutil_mtxA_rotate_x(angles[0]);
-            v1 = 5.0f * length;
-            v14 = fn_1_DD890_clamp(v1, 0.0f, 5.0f);
+            v14 = phys_dir_scale(length);
             v1 = 1.0f;
             lbl_8006E15C(v1, v1, v14);
             fn_80072558();
