@@ -852,10 +852,6 @@ static inline f32 fn_1_FFE7C_clamp(f32 value, f32 minimum, f32 maximum) {
     return value;
 }
 
-static inline s32 fn_1_FFE7C_less_equal(s32 quota, s32 index) {
-    return quota <= index;
-}
-
 /* squared length of a vector */
 static inline f32 cas_vec_sq_len(const void *v) {
     f32 x = ((const Vec3 *)v)->x;
@@ -930,9 +926,8 @@ void fn_1_FFE7C(void *arg0) {
         v8 = (v6 * v12);
     }
     particle = field->particles;
-    v13 = 20;
-    do {
-        if (!fn_1_FFE7C_less_equal(v8, v13) && particle->life == 0) {
+    for (v13 = 20; v13 > 0; v13--) {
+        if (v8 > v13 && particle->life == 0) {
             particle->pos.x = 6.0f * ((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
             particle->pos.y = 6.0f * ((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
             particle->pos.z = 6.0f * ((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
@@ -996,7 +991,7 @@ void fn_1_FFE7C(void *arg0) {
             }
         }
         particle++;
-    } while (--v13 > 0);
+    }
     return;
 }
 
