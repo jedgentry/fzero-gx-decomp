@@ -2802,8 +2802,7 @@ static inline int check_input(b_fn_12_27884_MovieModule *movie, int *input, int 
     return result;
 }
 static inline int pic_state(b_fn_12_27884_MovieModule *movie) {
-    void *work = (void *)movie->unk_1B30;
-    return I(work, 0x74);
+    return I(movie->unk_1B30, 0x74);
 }
 static inline int check_state(b_fn_12_27884_MovieModule *movie, int mode) {
     int state = pic_state(movie);
@@ -2863,7 +2862,7 @@ static inline int check_time(b_fn_12_27884_MovieModule *movie, int mode) {
 static inline void update_pic_stat(b_fn_12_27884_MovieModule *movie, void *v0, int skip) {
     void *work = (void *)movie->unk_1B30;
     void *decoder = *(void **)work;
-    int state = I(work, 0x74);
+    int state = pic_state(movie);
     if (I(work, 0xe0) != 0) {
         int a;
         int b;
