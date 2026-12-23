@@ -1940,22 +1940,12 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
 /* fzgx:end fn_1_144F40 */
 
 /* fzgx:begin fn_1_145B58 */
-static inline s32 fn_1_145B58_test(s32 arg0, s32 range, s32 one) {
-    s32 d, c, b, a;
-    b = one; c = one; d = one; a = one;
-    if (range == 0) a = 0;
-    if (a == 0 && arg0 != 9) d = 0;
-    if (d == 0 && arg0 != 10) c = 0;
-    if (c == 0 && arg0 != 6) b = 0;
-    return b;
-}
-
 BOOL fn_1_145B58(s32 arg0, s32 *arg1) {
     u32 r;
     if (arg0 == 10 || arg0 == 6) {
         return arg1[8] == 0;
     }
-    if (fn_1_145B58_test(arg0, (u32)(arg0 - 4) <= 1, 1) != 0) {
+    if (in_4_5_6_9_10(arg0)) {
         r = 0;
         if ((s32)((u32)fn_1_155F7C()) != 0) {
             if (arg1[8] == (s32)((u32)fn_1_155F8C())) {
