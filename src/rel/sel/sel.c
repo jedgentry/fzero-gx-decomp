@@ -6197,7 +6197,7 @@ void fn_10_C084(RaceSelect *state) {
         state->unk_4 = 1;
         value = 30;
         if (state->flags & 0x2) {
-            value = *(signed char *)&(*(unsigned char *)(&lbl_10_bss_4938E));
+            value = lbl_10_bss_4938E;
         }
         state->unk_6 = value;
         break;
