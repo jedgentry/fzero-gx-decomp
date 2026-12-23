@@ -1049,11 +1049,14 @@ static inline F65Color F65AssignColor(F65Color *dst, F65Color src) {
     GXPosition3f32(0.0f, 0.0f, -10.0f);                                     \
     GXTexCoord2f32(0.0f, 0.0f)
 
+#define F65_CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
+
 /* Byte view of the current colour: indexed access keeps &cur.g/&cur.b live. */
 #define CUR(i) (((u8 *)&cur)[i])
 
-static inline f32 F65Scale(f32 factor, f32 age) {
-    return 1.0f - (age - 1.0f) * factor;
+/* fades from 1 by `rate` a frame once `age` passes 1, down to `low` */
+static inline f32 F65Fade(f32 age, f32 rate, f32 low) {
+    return F65_CLAMP(1.0f - (age - 1.0f) * rate, low, 1.0f);
 }
 
 void fn_1_10069C(void *obj_raw) {
@@ -1088,8 +1091,7 @@ void fn_1_10069C(void *obj_raw) {
     s32 i;
 
     effect = obj;
-    scale = F65Scale(0.049999997f, arg0->unk_8);
-    scale = scale < 0.8f ? 0.8f : scale > 1.0f ? 1.0f : scale;
+    scale = F65Fade(arg0->unk_8, 0.049999997f, 0.8f);
 
     fn_80073778(arg0->unk_0, 0);
     fn_800728A8(1, 1, 1, 0);
