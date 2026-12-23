@@ -430,9 +430,6 @@ static inline f32 effect_nearest_player_distance(const Vec3 *pos) {
     return min;
 }
 
-static inline void fn_1_68284_cross(const Vec3f *a, const Vec3f *b, f32 *out) {
-    mathutil_vec_cross_prod((Vec3 *)a, (Vec3 *)b, (Vec3 *)out);
-}
 void fn_1_68284(u32 arg0) {
     typedef struct {
         u8 pad_00[0x3C];
@@ -481,7 +478,7 @@ void fn_1_68284(u32 arg0) {
     lbl_8006DBAC((Vec3 *)(arg0+0xb8));
     lbl_8006E1F0(&loc_2C,0.0f,0.0f,-1.0f);
     fn_1_862A8(S16_AT(arg0,0x18),(Vec3 *)&loc_38);
-    fn_1_68284_cross(&loc_2C, &loc_38, loc_20);
+    mathutil_vec_cross_prod((Vec3 *)&loc_2C, (Vec3 *)&loc_38, (Vec3 *)loc_20);
     lbl_8006D668(loc_20);
     car->pos.triple = loc_5C;
     car->vel = loc_44;
