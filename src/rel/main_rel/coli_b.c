@@ -6133,6 +6133,7 @@ f32 fn_1_2B478(void *arg0) {
 /* fzgx:end fn_1_2B478 */
 
 /* fzgx:begin fn_1_2B524 */
+/* WARNING: compiler-diff device, not original code: an addition in a helper, one instruction off without it. */
 static inline f32 fn_1_2B524_add(f32 a, f32 b) {
     return a + b;
 }

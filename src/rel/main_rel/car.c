@@ -3475,6 +3475,8 @@ void fn_1_7FA04(Car *arg0) {
 /* fzgx:end fn_1_7FA04 */
 
 /* fzgx:begin fn_1_7FAA8 */
+/* WARNING: compiler-diff device, not original code: the wrapper with a zero parameter only makes the
+ * compiler copy one zero from another register. */
 static inline s32 fn_1_7FAA8_impl(CarListEntry *list, s32 count, s32 initial) {
     u8 *base = (u8 *)lbl_1_data_1F1D8;
     s32 total;
