@@ -17,8 +17,8 @@ typedef struct AhxBits {
 } AhxBits;
 
 extern u32 lbl_801309C0[];
-u32 lbl_80186FA8;
 AhxBits lbl_80186FAC[8];
+u32 lbl_80186FA8;
 extern u32 lbl_8012D9B8[];
 extern u8 lbl_8012D9BC[];
 
