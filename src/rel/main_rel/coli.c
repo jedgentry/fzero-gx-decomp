@@ -7319,50 +7319,12 @@ void fn_1_203E4(fn_1_203E4_Obj *obj, s32 noOut, Vec3 *out, f32 pos, f32 scale, f
 /* fzgx:end fn_1_203E4 */
 
 /* fzgx:begin fn_1_207DC */
-static inline void set_f32(f32 *dst, f32 v) {
-    if (dst) {
-        *dst = v;
-    }
-}
-
 void fn_1_207DC(struct fn_1_207DC_obj *obj, f32 x, void *out) {
-    u32 flags = obj->unk_7C;
-    u32 flags2;
-    f32 t;
-    f32 val;
-    f32 prod;
-    f64 d2;
-    f32 arg6;
+    f32 ratio;
+    f32 scale;
 
-    if (flags & 0x1C00000) {
-        t = obj->unk_34 / obj->unk_30;
-        if (t < 0.05) {
-            t = 0.0f;
-        }
-    } else if (flags & 0x2200000) {
-        t = 1.0f;
-    } else {
-        OSReport("ERROR in coli.c (0) m_search: %08x\n", flags);
-        OSPanic("coli.c", VERSION_SELECT(0x1650, 0x1650, 0x1611), "???");
-    }
-
-    flags2 = obj->unk_7C;
-    if ((flags2 & 0x2200000) || 0.0f == t) {
-        val = obj->unk_68;
-    } else if (flags2 & 0x1800000) {
-        prod = 2.1415927f * t;
-        val = (1.0f + prod) * (obj->unk_6C * obj->unk_68);
-    } else if (flags2 & 0x400000) {
-        prod = 2.1415927f * t;
-        d2 = 2.0 * obj->unk_3C;
-        val = d2 + (1.0f + prod) * (obj->unk_68 - obj->unk_3C);
-    } else {
-        OSReport("ERROR in coli.c (1) m_search: %08x\n", flags2);
-        OSPanic("coli.c", VERSION_SELECT(0x1661, 0x1661, 0x1622), "???\n");
-    }
-
-    set_f32(&arg6, t);
-    fn_1_203E4((void *)obj, 1, (void *)out, x, val, arg6);
+    scale = fn_1_20258((void *)obj, &ratio);
+    fn_1_203E4((void *)obj, 1, (void *)out, x, scale, ratio);
 }
 /* fzgx:end fn_1_207DC */
 
