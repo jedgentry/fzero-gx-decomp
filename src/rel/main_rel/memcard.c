@@ -13750,26 +13750,6 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
 }
 
 /* VIEWS */
-// Reads `len` uppercase hexadecimal digits, most significant first.
-
-static inline u32 parse_hex(u8 *text, s32 len) {
-    s32 i;
-    u32 c;
-    u32 value;
-
-    value = 0;
-    for (i = 0; i < len; i++, text++) {
-        c = *text;
-        if (c >= 'A' && c <= 'F') {
-            c -= 'A' - 10;
-        } else {
-            c -= '0';
-        }
-        value += c << ((len - 1 - i) << 2);
-    }
-    return value;
-}
-
 // Parses the entry's hexadecimal size field and reallocates the request buffer.
 
 void fn_1_C0B0C(MemcardRequest_C0B0C *req, void *unused1, void *unused2) {
@@ -13781,9 +13761,9 @@ void fn_1_C0B0C(MemcardRequest_C0B0C *req, void *unused1, void *unused2) {
     if (entry->type == 2) {
         req->unk_C = 0x3ea8;
     } else if (entry->type == 4) {
-        req->unk_C = parse_hex((u8 *)entry->name, 5);
+        req->unk_C = parseHex((u8 *)entry->name, 5);
     } else if (entry->type == 5) {
-        req->unk_C = parse_hex((u8 *)entry->name, 8);
+        req->unk_C = parseHex((u8 *)entry->name, 8);
     }
 
     if (req->unk_8 != 0) {
@@ -14002,43 +13982,6 @@ void fn_1_C1394(McState *state) {
 void fn_1_C17CC(void *unused0, void *unused1, void *unused2) {
 }
 
-static inline u32 fn_1_hexnum(u8 *s, u32 len) {
-	u32 i;
-	u32 c;
-	u32 v;
-
-	v = 0;
-	for (i = 0; i < len; i++) {
-		c = s[i];
-		if (c >= 0x41 && c <= 0x46) {
-			c -= 0x37;
-		} else {
-			c -= 0x30;
-		}
-		v += c << ((len - 1 - i) * 4);
-	}
-	return v;
-}
-
-static inline u32 fn_1_hexnum2(u8 *s, u32 len) {
-	u8 *p;
-	u32 i;
-	u32 c;
-	u32 v;
-
-	v = 0;
-	for (i = 0, p = s; i < len; i++, p++) {
-		c = *p;
-		if (c >= 0x41 && c <= 0x46) {
-			c -= 0x37;
-		} else {
-			c -= 0x30;
-		}
-		v += c << ((len - 1 - i) * 4);
-	}
-	return v;
-}
-
 void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 	u32 val;
 
@@ -14050,9 +13993,9 @@ void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 	if (file->type == 2) {
 		val = 0x3EA8;
 	} else if (4 == file->type) {
-		val = fn_1_hexnum((u8 *)file->name, 5);
+		val = parseHex((u8 *)file->name, 5);
 	} else if (file->type == 5) {
-		val = fn_1_hexnum2((u8 *)file->name, 8);
+		val = parseHex((u8 *)file->name, 8);
 	}
 
 	if ((file->info) != 0) {
