@@ -318,10 +318,6 @@ typedef struct F65Mtx { f32 m[3][4]; } F65Mtx;
 extern void fn_800736C0(u32, F65Color);
 extern s16 lbl_8006D24C(f32, f32);
 extern u32 mathutil_mtxA_rotate_z(s16);
-static inline F65Color F65AssignColor(F65Color *dst, F65Color src) {
-    *dst = src;
-    return src;
-}
 
 
 
@@ -529,7 +525,8 @@ void spline_b_draw_obj(struct fn_1_F65A0_Arg0 *obj) {
                     newColor.b = 25.5f * alpha;
                     if (CUR(0) != newColor.r || CUR(1) != newColor.g || CUR(2) != newColor.b) {
                         newColor.a = 255;
-                        fn_800736C0(0, F65AssignColor(&cur, newColor));
+                        cur = newColor;
+                        fn_800736C0(0, cur);
                         GXBegin(0x90, 0, 8);
                         F65_DUMMY_QUADS();
                     }
