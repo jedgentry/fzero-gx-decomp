@@ -2650,48 +2650,40 @@ void fn_1_1091D4(u32 arg0) {
 #undef GAME_MAIN_REL_SHARED_TYPES_H
 
 void fn_1_10976C(Work *arg0) {
-    Link *l5;
+    u32 i4;
+    u8 *fmodel;
     u32 i5;
-    Node *q5;
-    Link *l;
-    Node *n3;
-    u32 vi;
-    u32 fj;
+    Vec3 v;
     u8 *model4;
-    u8 *model3;
-    Node *a;
-    u32 fi;
-    u32 i3;
+    f32 inv;
+    u32 i2;
     Link *l6;
-    Node *fn;
-    Node *q6;
     u32 i6;
     u32 j6;
-    u32 li;
-    u8 *fmodel;
+    Link *l5;
     Node *n6;
-    u16 *lp;
-    u32 i4;
-    u32 i2;
-    u32 j5;
-    Node *b;
+    u32 li;
+    Link *l;
+    Node *a;
+    u32 vi;
+    Node *q5;
     Node *n2;
+    Node *b;
     Node *n5;
     Node *p5;
-    Node *n4;
     Node *p6;
+    Vec3 g;
+    u32 j5;
+    Node *n4;
+    f32 len;
     Node *vn;
-    Vec3 v;
     Vec3 dif;
     Vec3 t;
-    Vec3 g;
-    f32 len;
-    u8 *mb;
-    f32 inv;
     f32 r;
+    Node *q6;
     f32 fa;
+    u8 *mb;
     f32 fb;
-
     if (arg0 && arg0->obj) {
         fn_80077B14(arg0->obj);
         if (arg0->flags & 2) {
@@ -2711,17 +2703,7 @@ void fn_1_10976C(Work *arg0) {
                 n2->vel.y += g.y;
                 n2->vel.z += g.z;
             }
-        }
-        model3 = ROPE_BASE(arg0);
-        for (i3 = 0, n3 = arg0->nodes; i3 < arg0->count; i3++, n3++) {
-            lbl_8006DBAC(model3 + 0x88);
-            lbl_8006DAEC();
-            if (n3->flags & 1) {
-                lbl_8006DBE4();
-                lbl_8006E1B0(&n3->local, &n3->pos);
-            }
-            lbl_8006DC20();
-        }
+        }rope_pin_fixed_nodes(arg0);
         for (li = 0, l = arg0->links; li < arg0->linkCount; li++, l++) {
             a = l->a;
             b = l->b;
@@ -2944,11 +2926,7 @@ void fn_1_10976C(Work *arg0) {
         rope_save_pos(arg0);
         fmodel = fn_80077B14(arg0->obj);
         lbl_8006DBAC(ROPE_BASE(arg0) + 0x88);
-        for (fi = 0, fn = arg0->nodes; fi < arg0->count; fi++, fn++) {
-            for (fj = 0, lp = (u16 *)fn; (s32)fj < fn->count; lp++, fj++) {
-                fn_8006E250(&fn->pos, fmodel + (lp[2] << 6));
-            }
-        }
+        rope_skin(arg0, fmodel);
     }
 }
 
