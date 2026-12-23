@@ -2318,133 +2318,63 @@ void fn_1_A1364(void) {
 #define S_TARGET1 lbl_1_bss_6F324
 #define S_CYCLE lbl_1_bss_6F328
 
-void sound_bgm_play(void *h, u8 track) {
-    SoundStreams *handles;
-    u32 index;
+/* sets the volume of a track on its stream; `fade` is the voice stream's rate */
+static inline void sound_track_volume(void *h, u8 track, f32 fade) {
+    SoundStreams *handles = S_HANDLES;
     u32 flags;
-    if (S_DISABLED || !h || h == (void *)-1) return;
-    handles = S_HANDLES;
+
     if (h == handles->bgm) {
-        u32 flags = S_FLAGS;
+        flags = S_FLAGS;
         S_FLAGS = flags & ~4;
-        if (flags & 1) S_VOLUME = ((s16 *)&lbl_1_data_2D93C)[track];
-        else {
+        if (flags & 1) {
+            S_VOLUME = ((s16 *)&lbl_1_data_2D93C)[track];
+        } else {
             S_FADE0 = 26.666666f;
             S_TARGET0 = ((s16 *)&lbl_1_data_2D93C)[track];
         }
     }
     if (h == handles->voice) {
-        u32 flags = S_FLAGS;
+        flags = S_FLAGS;
         S_FLAGS = flags & ~8;
         if (flags & 2) {
             lbl_1_bss_6F31C[1] = ((s16 *)&lbl_1_data_2D93C)[track];
         } else {
-            S_FADE1 = 16.666666f;
+            S_FADE1 = fade;
             S_TARGET1 = ((s16 *)&lbl_1_data_2D93C)[track];
         }
     }
-    index = track;
+}
+
+/* starts a track; it stays silent while the volume is muted */
+static inline void sound_track_start(void *h, u8 track) {
+    u32 flags;
+
     ADXT_StartFname(h, ((const char **)&lbl_1_data_2D7B8)[track]);
     flags = S_FLAGS;
     if (flags & 3) {
         if (flags & 1) S_TARGET0 = -400.0f;
         if (flags & 2) S_TARGET1 = -400.0f;
-        ADXT_SetOutVol( (ADXTHandle *)(void *)(h), -400);
+        ADXT_SetOutVol(h, -400);
     } else {
-        ADXT_SetOutVol( (ADXTHandle *)(void *)(h), ((s16 *)&lbl_1_data_2D93C)[index]);
+        ADXT_SetOutVol(h, ((s16 *)&lbl_1_data_2D93C)[track]);
     }
-    S_TRACK = track;
 }
 
-#define S_FLAGS lbl_1_bss_6EAB4
-#define S_FADE0 lbl_1_bss_6EABC
-#define S_FADE1 lbl_1_bss_6EAC0
-#define S_TRACK lbl_1_bss_6EAC4
-#define S_HANDLES lbl_1_bss_6EAD0
-#define S_DISABLED lbl_1_bss_6F31A
-#define S_VOLUME lbl_1_bss_6F31C[0]
-#define S_TARGET0 lbl_1_bss_6F320
-#define S_TARGET1 lbl_1_bss_6F324
-#define S_CYCLE lbl_1_bss_6F328
+void sound_bgm_play(void *h, u8 track) {
+    if (S_DISABLED || !h || h == (void *)-1) return;
+    sound_track_volume(h, track, 16.666666f);
+    sound_track_start(h, track);
+    S_TRACK = track;
+}
 
 void sound_bgm_play_new(void *h, s32 track) {
-    SoundStreams *handles;
-    u32 index;
-    u32 flags;
     if (S_DISABLED || S_TRACK == (u8)track) return;
     if (!h || h == (void *)-1) return;
-    handles = S_HANDLES;
-    if (h == handles->bgm) {
-        u32 flags = S_FLAGS;
-        S_FLAGS = flags & ~4;
-        if (flags & 1) S_VOLUME = ((s16 *)&lbl_1_data_2D93C)[(u8)track];
-        else {
-            S_FADE0 = 26.666666f;
-            S_TARGET0 = ((s16 *)&lbl_1_data_2D93C)[(u8)track];
-        }
-    }
-    if (h == handles->voice) {
-        u32 flags = S_FLAGS;
-        S_FLAGS = flags & ~8;
-        if (flags & 2) {
-            lbl_1_bss_6F31C[1] = ((s16 *)&lbl_1_data_2D93C)[(u8)track];
-        } else {
-            S_FADE1 = 10.0f;
-            S_TARGET1 = ((s16 *)&lbl_1_data_2D93C)[(u8)track];
-        }
-    }
-    index = (u8)track;
-    ADXT_StartFname(h, ((const char **)&lbl_1_data_2D7B8)[(u8)track]);
-    flags = S_FLAGS;
-    if (flags & 3) {
-        if (flags & 1) S_TARGET0 = -400.0f;
-        if (flags & 2) S_TARGET1 = -400.0f;
-        ADXT_SetOutVol( (ADXTHandle *)(void *)(h), -400);
-    } else {
-        ADXT_SetOutVol( (ADXTHandle *)(void *)(h), ((s16 *)&lbl_1_data_2D93C)[index]);
-    }
+    sound_track_volume(h, track, 10.0f);
+    sound_track_start(h, track);
     S_TRACK = track;
 }
 
-#define S_FLAGS lbl_1_bss_6EAB4
-#define S_FADE0 lbl_1_bss_6EABC
-#define S_FADE1 lbl_1_bss_6EAC0
-#define S_TRACK lbl_1_bss_6EAC4
-#define S_HANDLES lbl_1_bss_6EAD0
-#define S_DISABLED lbl_1_bss_6F31A
-#define S_VOLUME lbl_1_bss_6F31C[0]
-#define S_TARGET0 lbl_1_bss_6F320
-#define S_TARGET1 lbl_1_bss_6F324
-
-
-static inline void sound_stream_start(void *h, u8 id) {
- SoundStreams *handles;
- u32 flags;
- if (S_DISABLED || !h || h == (void *)-1) return;
- handles = S_HANDLES;
- if (h == handles->bgm) {
-  flags = S_FLAGS; S_FLAGS = flags & ~4;
-  if (flags & 1) S_VOLUME = ((s16 *)&lbl_1_data_2D93C)[id];
-  else {
-   S_FADE0 = 26.666666f; S_TARGET0 = ((s16 *)&lbl_1_data_2D93C)[id];
-  }
- }
- if (h == handles->voice) {
-  flags = S_FLAGS; S_FLAGS = flags & ~8;
-  if (flags & 2) lbl_1_bss_6F31C[1] = ((s16 *)&lbl_1_data_2D93C)[id];
-  else {
-   S_FADE1 = 16.666666f; S_TARGET1 = ((s16 *)&lbl_1_data_2D93C)[id];
-  }
- }
- ADXT_StartFname(h, (char *)(u32)(((u32 *)&lbl_1_data_2D7B8)[id]));
- flags = S_FLAGS;
- if (flags & 3) {
-  if (flags & 1) S_TARGET0 = -400.0f;
-  if (flags & 2) S_TARGET1 = -400.0f;
-  ADXT_SetOutVol(h, -400);
- } else ADXT_SetOutVol(h, ((s16 *)&lbl_1_data_2D93C)[id]);
- S_TRACK = id;
-}
 const char lbl_1_rodata_42FC[42] __attribute__((aligned(4))) = "KO^<ZUBTJN>P`M\07798=Q;:L\\SA_IYC@FHGE]DWRVX[";
 void fn_1_A1964(u8 arg) {
  SoundStreams *handles = S_HANDLES;
@@ -2453,9 +2383,9 @@ void fn_1_A1964(u8 arg) {
  if (arg >= 41) id = -1;
  else id = lbl_1_rodata_42FC[arg];
  if (id == -1) {
-  sound_stream_start(handles->bgm, 66);
+  sound_bgm_play(handles->bgm, 66);
  } else {
-  sound_stream_start(handles->bgm, id);
+  sound_bgm_play(handles->bgm, id);
  }
 }
 
@@ -2484,54 +2414,6 @@ void fn_1_A1CE8(u32 arg0) {
     }
 }
 
-#define S_FLAGS lbl_1_bss_6EAB4
-#define S_FADE0 lbl_1_bss_6EABC
-#define S_FADE1 lbl_1_bss_6EAC0
-#define S_TRACK lbl_1_bss_6EAC4
-#define S_HANDLES lbl_1_bss_6EAD0
-#define S_DISABLED lbl_1_bss_6F31A
-#define S_VOLUME lbl_1_bss_6F31C[0]
-#define S_TARGET0 lbl_1_bss_6F320
-#define S_TARGET1 lbl_1_bss_6F324
-#define S_CYCLE lbl_1_bss_6F328
-
-static inline void play(u8 track) {
-    SoundStreams *handles = S_HANDLES;
-    void *h = handles->bgm;
-    u32 index;
-    u32 flags;
-    if (S_DISABLED || !h || h == (void *)-1) return;
-    if (h == handles->bgm) {
-        u32 flags = S_FLAGS;
-        S_FLAGS = flags & ~4;
-        if (flags & 1) S_VOLUME = ((s16 *)&lbl_1_data_2D93C)[track];
-        else {
-            S_FADE0 = 26.666666f;
-            S_TARGET0 = ((s16 *)&lbl_1_data_2D93C)[track];
-        }
-    }
-    if (h == handles->voice) {
-        u32 flags = S_FLAGS;
-        S_FLAGS = flags & ~8;
-        if (flags & 2) {
-            lbl_1_bss_6F31C[1] = ((s16 *)&lbl_1_data_2D93C)[track];
-        } else {
-            S_FADE1 = 16.666666f;
-            S_TARGET1 = ((s16 *)&lbl_1_data_2D93C)[track];
-        }
-    }
-    index = track;
-    ADXT_StartFname(h, ((const char **)&lbl_1_data_2D7B8)[track]);
-    flags = S_FLAGS;
-    if (flags & 3) {
-        if (flags & 1) S_TARGET0 = -400.0f;
-        if (flags & 2) S_TARGET1 = -400.0f;
-        ADXT_SetOutVol( (ADXTHandle *)(void *)(h), -400);
-    } else {
-        ADXT_SetOutVol( (ADXTHandle *)(void *)(h), ((s16 *)&lbl_1_data_2D93C)[index]);
-    }
-    S_TRACK = track;
-}
 const u8 lbl_1_rodata_437C[48] __attribute__((aligned(4))) = {
     0x29U, 0x19U, 0x19U, 0x19U, 0x19U, 0x32U, 0x21U, 0x21U, 0x14U, 0x14U, 0x0DU, 0x0DU, 0x14U, 0x21U, 0x1BU, 0x0BU, 0x04U, 0x0BU, 0x0BU, 0x16U, 0x16U, 0x32U, 0xFFU, 0x14U, 0x09U, 0x29U, 0x29U, 0x1BU, 0x23U, 0x04U, 0xFFU, 0x32U, 0x16U, 0x21U, 0x14U, 0x0DU, 0x19U, 0x19U, 0x25U, 0x04U, 0x02U, 0x14U, 0x2FU, 0x19U, 0x30U, 0x23U, 0x00U, 0x00U
 };
@@ -2549,9 +2431,9 @@ void fn_1_A1DCC(u8 arg0) {
     else track = ((lbl_1_rodata_437C)[arg0]);
     if (track == -1) {
         if (++S_CYCLE > 5) S_CYCLE = 0;
-        play(lbl_1_rodata_43AC[S_CYCLE]);
+        sound_bgm_play(S_HANDLES->bgm, lbl_1_rodata_43AC[S_CYCLE]);
     } else {
-        play(track);
+        sound_bgm_play(S_HANDLES->bgm, track);
     }
 end:
     return;
@@ -2573,10 +2455,8 @@ const u8 lbl_1_rodata_43B4[184] __attribute__((aligned(4))) = {
 };
 void fn_1_A2210(u8 cue)
 {
-    ADXTHandle *handle;
     s16 se;
     s8 id;
-    SoundStreams *handles;
     u32 flags;
     const CueEntry *entry;
 
@@ -2609,45 +2489,7 @@ void fn_1_A2210(u8 cue)
     }
 
     if (id != -1) {
-        handles = lbl_1_bss_6EAD0;
-        handle = handles->voice;
-        if (!lbl_1_bss_6F31A && handle != 0 && handle != (ADXTHandle *)ADDR_FFFFFFFF) {
-            if (handle == handles->bgm) {
-                flags = lbl_1_bss_6EAB4;
-                lbl_1_bss_6EAB4 = flags & ~4;
-                if (flags & 1) {
-                    lbl_1_bss_6F31C[0] = lbl_1_data_2D93C[(u8)id];
-                } else {
-                    s32 v = lbl_1_data_2D93C[(u8)id];
-                    lbl_1_bss_6EABC = 26.666666f;
-                    lbl_1_bss_6F320 = v;
-                }
-            }
-            if (handle == handles->voice) {
-                flags = lbl_1_bss_6EAB4;
-                lbl_1_bss_6EAB4 = flags & ~8;
-                if (flags & 2) {
-                    lbl_1_bss_6F31C[1] = lbl_1_data_2D93C[(u8)id];
-                } else {
-                    lbl_1_bss_6EAC0 = 16.666666f;
-                    lbl_1_bss_6F324 = lbl_1_data_2D93C[(u8)id];
-                }
-            }
-            ADXT_StartFname(handle, lbl_1_data_2D7B8[(u8)id]);
-            flags = lbl_1_bss_6EAB4;
-            if (flags & 3) {
-                if (flags & 1) {
-                    lbl_1_bss_6F320 = -400.0f;
-                }
-                if (flags & 2) {
-                    lbl_1_bss_6F324 = -400.0f;
-                }
-                ADXT_SetOutVol(handle, -400);
-            } else {
-                ADXT_SetOutVol(handle, lbl_1_data_2D93C[(u8)id]);
-            }
-            lbl_1_bss_6EAC4 = id;
-        }
+        sound_bgm_play(lbl_1_bss_6EAD0->voice, id);
         ADXT_Pause(lbl_1_bss_6EAD0->voice, 1);
         fn_80067898(se | 0xA8000000);
     }
