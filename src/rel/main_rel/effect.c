@@ -7370,10 +7370,6 @@ static inline void effect_emit(EffectObject *src) {
 }
 
 
-static inline f32 effect_sqnorm(const Vec3 *v) {
-    return effect_len_sq((Vec3 *)v);
-}
-
 void fn_1_662D8(EffectObject *arg0) {
     s16 angle_y;
     s16 v0;
@@ -7408,7 +7404,7 @@ void fn_1_662D8(EffectObject *arg0) {
     }
     v8 = arg0->scale;
     arg0->scale = v8 + (0.01f * (arg0->scale_target - v8));
-    t5 = lbl_8006D0B4(effect_sqnorm(&arg0->unk_94));
+    t5 = lbl_8006D0B4(effect_len_sq((Vec3 *)&arg0->unk_94));
     v2 = t5;
     if (v2 < 0.0f) v2 = 0.0f;
     else if (v2 > 0.7f) v2 = 0.7f;
