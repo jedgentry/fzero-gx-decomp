@@ -307,10 +307,6 @@ u32 MPVUMC_AddResidualBlocks(MPVMacroblockSources *src, MPVOutputBlocks *out, s3
 /* fzgx:end MPVUMC_AddResidualBlocks */
 
 /* fzgx:begin MPVUMC_DecodeMotionBlocks */
-static inline MPVMCFunction *mpvumc_ChromaRow(u32 mc_table, u32 vertical) {
-    return lbl_12_bss_6968[mc_table][vertical & 1];
-}
-
 void MPVUMC_DecodeMotionBlocks(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets,
                  MPVPlaneSet *planes, const MPVMotionInfo *motion) {
     s32 horizontal;
@@ -338,9 +334,11 @@ void MPVUMC_DecodeMotionBlocks(MPVContext *context, u8 *destination, MPVBlockOff
     luma_extra = horizontal & 1;
     luma_function = lbl_12_bss_6948[mc_table][vertical & 1][luma_extra];
     luma_extra &= mc_table;
-    chroma_offset = offsets->chroma + ((horizontal / 2) >> 1) + ((vertical / 2) >> 1) * chroma_stride;
-    chroma_extra = (horizontal / 2) & 1;
-    chroma_function = mpvumc_ChromaRow(mc_table, vertical / 2)[chroma_extra];
+    horizontal /= 2;
+    vertical /= 2;
+    chroma_offset = offsets->chroma + (horizontal >> 1) + (vertical >> 1) * chroma_stride;
+    chroma_extra = horizontal & 1;
+    chroma_function = lbl_12_bss_6968[mc_table][vertical & 1][chroma_extra];
     chroma_extra &= mc_table;
     mc->reference_stride = chroma_stride;
     mc->destination = destination;
