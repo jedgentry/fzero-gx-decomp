@@ -1363,29 +1363,13 @@ typedef struct SelectionCar {
 typedef struct Cars { SelectionCar *first; SelectionCar *extra; } Cars;
 
 int fn_1_12E468(struct fn_1_12E468_Arg0 *arg0, void *arg1) {
-    SelectionCar *v0;
-    s32 v1;
-    s32 v2;
-    u32 v3;
-    u32 v4;
-    u32 v5;
-    SelectionCar *v6;
-    u32 v7;
     Cars *cars = arg1;
     s16 i;
     int name;
     if ((lbl_1_bss_8B3A0.flags & ~0x7FFFFFFF) == 0) {
         arg0->unk_0 = 2;
         if (lbl_1_bss_960 == 2) {
-            v0 = cars->first;
-            v0->unk_18 = (v0->unk_18 | 0x80000000);
-            v1 = 0;
-            v2 = 0;
-            v3 = 0;
-            v4 = 0;
-            v5 = 0;
-            v6 = v0;
-            v7 = 0;
+            cars->first->unk_18 |= 0x80000000;
             for (i=0; i<fn_1_12CB04(fn_1_12C710(cars->first->unk_88)); i++) {
                 cars->extra[i].unk_18 |= 0x80000000;
             }
