@@ -2695,7 +2695,8 @@ void fn_1_10976C(Work *arg0) {
     if (arg0 && arg0->obj) {
         fn_80077B14(arg0->obj);
         if (arg0->flags & 2) {
-            arg0->flags &= ~2;rope_reset_nodes(arg0);
+            arg0->flags &= ~2;
+            rope_reset_nodes(arg0);
         }
         g.x = 0.0f;
         g.y = -9.8f / 3600.0f;
@@ -3187,7 +3188,8 @@ void fn_1_10AD18(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  if(!(n2->flags&1)) {
@@ -3237,7 +3239,8 @@ void fn_1_10AD18(Work *arg0) {
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  rope_save_pos(arg0);
  }
 }
@@ -3554,7 +3557,8 @@ void fn_1_10BE3C(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  if(!(n2->flags&1)) {
@@ -3611,7 +3615,8 @@ void fn_1_10BE3C(Work *arg0) {
  *dst=cn->pos;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 #undef GAME_MAIN_REL_CAR_TEST_TYPES_H
@@ -4154,7 +4159,8 @@ void fn_1_10D7D4(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  if(!(n2->flags&1)) {
@@ -4196,7 +4202,8 @@ void fn_1_10D7D4(Work *arg0) {
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -4401,7 +4408,8 @@ void fn_1_10E3B4(Work *arg0) {
     }
    }
   }
-  owner = arg0->owner;rope_pin_fixed_nodes(arg0);
+  owner = arg0->owner;
+  rope_pin_fixed_nodes(arg0);
   kmax = (arg0->owner->kind == 2) ? 2 : 4;
   for (k = 0; k < kmax; k++) {
    for (li = 0, l = arg0->links; li < arg0->linkCount; li++, l++) {
@@ -4495,7 +4503,8 @@ void fn_1_10E3B4(Work *arg0) {
   fn_1_108128((void *)arg0, n);
   fmodel = fn_80077B14(arg0->obj);
   owner = arg0->owner;
-  lbl_8006DBAC(owner->model->base + INDEX(arg0->index) * 396 + 136);rope_skin(arg0, fmodel);
+  lbl_8006DBAC(owner->model->base + INDEX(arg0->index) * 396 + 136);
+  rope_skin(arg0, fmodel);
  }
 }
 
@@ -4657,7 +4666,8 @@ void fn_1_110478(Work *arg0) {
  n2->vel.y-=(0.0027222224f);
  }
  }
- owner=arg0->owner;rope_pin_fixed_nodes(arg0);
+ owner=arg0->owner;
+ rope_pin_fixed_nodes(arg0);
  for(k=0;k<4;k++) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
@@ -4726,7 +4736,8 @@ void fn_1_110478(Work *arg0) {
  fn_1_108128((void *)arg0,9);
  fmodel=fn_80077B14(arg0->obj);
  owner=arg0->owner;
- lbl_8006DBAC((Vec3 *)(owner->model->base+INDEX(arg0->index)*396+136));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((Vec3 *)(owner->model->base+INDEX(arg0->index)*396+136));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -4891,7 +4902,8 @@ void fn_1_111980(Work *arg0) {
  n2->vel.y-=(0.0027222224f);
  }
  }
- owner=arg0->owner;rope_pin_fixed_nodes(arg0);
+ owner=arg0->owner;
+ rope_pin_fixed_nodes(arg0);
  for(k=0;k<4;k++) {
  for(li=0,l=arg0->links;li<arg0->linkCount;li++,l++) {
  a=l->a; b=l->b;
@@ -4966,7 +4978,8 @@ void fn_1_111980(Work *arg0) {
  fn_1_108128((void *)arg0,9);
  fmodel=fn_80077B14(arg0->obj);
  owner=arg0->owner;
- lbl_8006DBAC((Vec3 *)(owner->model->base+INDEX(arg0->index)*396+136));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((Vec3 *)(owner->model->base+INDEX(arg0->index)*396+136));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -5111,7 +5124,8 @@ void fn_1_1132E4(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  if(!(n2->flags&1)) {
@@ -5148,7 +5162,8 @@ void fn_1_1132E4(Work *arg0) {
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -5657,7 +5672,8 @@ void fn_1_11492C(Work *arg0) {
  if (arg0 && arg0->obj) {
   fn_80077B14(arg0->obj);
   if (arg0->flags & 2) {
-   arg0->flags &= ~2;rope_reset_nodes(arg0);
+   arg0->flags &= ~2;
+   rope_reset_nodes(arg0);
   }
   for (i2 = 0, n2 = arg0->nodes; i2 < arg0->count; i2++, n2++) {
    if (!(n2->flags & 1)) {
@@ -6993,7 +7009,8 @@ void fn_1_1188CC(Work *rope) {
     }
 
     skin = (u8 *)fn_80077B14((void *)rope->obj);
-    lbl_8006DBAC(ROPE_BASE(rope) + 0x88);rope_skin(rope, skin);
+    lbl_8006DBAC(ROPE_BASE(rope) + 0x88);
+    rope_skin(rope, skin);
     }
 }
 #undef GAME_VEC3_H
@@ -7406,7 +7423,8 @@ void fn_1_11A774(Work *arg0) {
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -7571,7 +7589,8 @@ void fn_1_11B958(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  if(!(n2->flags&1)) {
@@ -7632,7 +7651,8 @@ void fn_1_11B958(Work *arg0) {
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -7805,7 +7825,8 @@ void fn_1_11C440(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  if(!(n2->flags&1)) {
@@ -7866,7 +7887,8 @@ void fn_1_11C440(Work *arg0) {
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -7981,7 +8003,8 @@ void fn_1_11CD3C(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  if(!(n2->flags&1)) {
@@ -8027,7 +8050,8 @@ void fn_1_11CD3C(Work *arg0) {
  vn->vel.z=0.8f*(vn->pos.z-vn->prev.z);
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 #undef GAME_MAIN_REL_CAR_TEST_TYPES_H
@@ -8669,7 +8693,8 @@ void fn_1_11F250(Work *arg0) {
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -8849,7 +8874,8 @@ void fn_1_120804(Work *arg0) {
     fmodel = fn_80077B14(arg0->obj);
     cols = rope_columns(arg0->owner, 9);
     if (arg0->flags & 2) {
-        arg0->flags &= ~2;rope_reset_nodes(arg0);
+        arg0->flags &= ~2;
+        rope_reset_nodes(arg0);
     }
     for (i = 0, n = arg0->nodes; i < arg0->count; i++, n++) {
         if (!(n->flags & 1)) {
@@ -10090,7 +10116,8 @@ void fn_1_125DF0(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
@@ -10139,7 +10166,8 @@ void fn_1_125DF0(Work *arg0) {
  vn->vel.z=0.95f*(vn->pos.z-vn->prev.z);
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -10332,7 +10360,8 @@ void fn_1_126774(Work *arg0) {
  if(arg0 && arg0->obj) {
  fn_80077B14((void *)arg0->obj);
  if(arg0->flags & 2) {
- arg0->flags &= ~2;rope_reset_nodes(arg0);
+ arg0->flags &= ~2;
+ rope_reset_nodes(arg0);
  }
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  if(!(n2->flags&1)) {
@@ -10393,7 +10422,8 @@ void fn_1_126774(Work *arg0) {
  vn->vel.z=vn->pos.z-vn->prev.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
@@ -10608,7 +10638,8 @@ void fn_1_12744C(Work *arg0) {
  vn->vel.x+=0.5*random.x; vn->vel.y+=0.5*random.y; vn->vel.z+=0.5*random.z;
  }
  fmodel=(u8 *)fn_80077B14((void *)arg0->obj);
- lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));rope_skin(arg0, fmodel);
+ lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->base+INDEX(arg0->index)*396+136)));
+ rope_skin(arg0, fmodel);
  }
 }
 
