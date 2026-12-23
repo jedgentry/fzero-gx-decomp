@@ -9648,8 +9648,6 @@ void fn_1_3FCD4(u32 mask) {
 u32 fn_1_3FCF8(void) {
     u32 v0;
     RaceState *p;
-    u32 v1;
-    u32 t0;
     lbl_1_bss_3C30.unk_1480[0] = 0;
     lbl_1_bss_3C30.unk_1478[0] = 0;
     lbl_1_bss_3C30.unk_1480[1] = 0;
@@ -9680,10 +9678,7 @@ u32 fn_1_3FCF8(void) {
         p->unk_D4[5].unk_4 = 0;
         p = (RaceState *)((u8 *)p + 6 * sizeof(GamePlayer));
     }
-    v1 = 0x80000000;
-    t0 = fn_800075AC(v1, 8192, 1);
-    v1 = t0;
-    return v1;
+    return fn_800075AC(0x80000000, 8192, 1);
 }
 /* fzgx:end fn_1_3FCF8 */
 
