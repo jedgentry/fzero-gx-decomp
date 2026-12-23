@@ -2271,7 +2271,7 @@ void fn_1_861B4(void);
 int fn_1_8623C(void);
 uintptr_t fn_1_86244(void);
 void *fn_1_86254(int index);
-uintptr_t fn_1_8627C(s32 index);
+CarProgress *fn_1_8627C(s32 index);
 u32 fn_1_862A8(u32 arg0, struct fn_1_862A8_Arg1 *arg1);
 void fn_1_862D4(int index, Vec3 *out);
 void fn_1_8636C(int index, void *arg);
@@ -6201,14 +6201,8 @@ void *fn_1_86254(int index) {
 /* fzgx:end fn_1_86254 */
 
 /* fzgx:begin fn_1_8627C */
-uintptr_t fn_1_8627C(s32 index) {
-    CarBody *cars;
-
-    cars = lbl_1_bss_6D838;
-    if (cars != 0) {
-        return (uintptr_t)cars[index].unk_49C;
-    }
-    return 0;
+CarProgress *fn_1_8627C(s32 index) {
+    return (lbl_1_bss_6D838 != NULL) ? lbl_1_bss_6D838[index].unk_49C : NULL;
 }
 /* fzgx:end fn_1_8627C */
 
@@ -9047,10 +9041,6 @@ static f64 sign_of(f32 x) {
 /* mathutilData: matrix A in the locked cache (LC_BASE, mathutil_lc.h) */
 
 
-static inline CarProgress *fn_1_8B9B8_progress(s32 seat) {
-    return (lbl_1_bss_6D838 != NULL) ? lbl_1_bss_6D838[seat].unk_49C : NULL;
-}
-
 static inline void fn_1_8B9B8_ports(CarBody *racers) {
     s32 i;
     s8 seat;
@@ -9290,10 +9280,10 @@ void fn_1_8B9B8(struct Race8B9B8 *race) {
             u32 j;
             u32 pair;
 
-            lap = fn_1_8B9B8_progress(0)->unk_FC;
+            lap = fn_1_8627C(0)->unk_FC;
             wrap = 0.5 * lap;
             for (i = 0; i < lbl_1_bss_6D84A; i++) {
-                CarProgress *a = fn_1_8B9B8_progress(i);
+                CarProgress *a = fn_1_8627C(i);
                 f32 dist0;
                 f32 lat0;
                 dist0 = a->unk_100;
@@ -9302,7 +9292,7 @@ void fn_1_8B9B8(struct Race8B9B8 *race) {
                 j = i + 1;
                 pair += j;
                 for (; j < lbl_1_bss_6D84A; j++, pair++) {
-                    CarProgress *b = fn_1_8B9B8_progress(j);
+                    CarProgress *b = fn_1_8627C(j);
                     f32 d = b->unk_100 - dist0;
                     if (d > wrap) {
                         d -= lap;
