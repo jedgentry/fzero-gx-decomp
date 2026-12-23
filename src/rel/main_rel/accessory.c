@@ -6133,7 +6133,6 @@ void fn_1_11677C(void *arg0) {
     struct fn_1_11677C_Rig *v43;
     u32 v44;
     f32 v45, v50, v52;
-    f32 v61, v62, v63, v64, v65, v66, v67, v68;
     Node *v69;
     Node *v72;
     struct fn_1_11677C_Rig *v74;
@@ -6190,14 +6189,7 @@ void fn_1_11677C(void *arg0) {
     f32 loc_74[4];
     Vec3 loc_68;
     Vec3 loc_5C;
-    Vec3 *d = &loc_5C;
     struct { f32 a[3]; } loc_50;
-    struct { f32 a[3]; } loc_44;
-    struct { f32 a[3]; } loc_38;
-    struct { f32 a[3]; } loc_2C;
-    struct { f32 a[3]; } loc_20;
-    struct { f32 a[3]; } loc_14;
-    struct { f32 a[3]; } loc_8;
     i = 0;
     loc_90 = loc_84;
     lbl_8006DBAC((void *)(Vec3 *)&loc_9C);
@@ -6278,97 +6270,29 @@ void fn_1_11677C(void *arg0) {
     while (v9 < ((Obj1091D4 *)arg0)->group_count) {
     lbl_8006DBAC((void *)((Vec3 *)(v46 + 136)));
     lbl_8006E1B0((void *)&v3->local, (void *)((Vec3 *)&loc_50));
-    d->x = v3->pos.x - loc_50.a[0];
-    d->y = v3->pos.y - loc_50.a[1];
-    d->z = v3->pos.z - loc_50.a[2];
-    v50 = mathutil_sum_of_sq_3(d->x, d->y, d->z);
+    v50 = fn_1_110478_measure(&v3->pos, (Vec3 *)&loc_50, &loc_5C);
     if (v50 > v45) {
     v1 = lbl_8006D0B4(v45 / v50);
-    v3->pos.x = loc_50.a[0] + d->x * v1;
-    v3->pos.y = loc_50.a[1] + d->y * v1;
-    v3->pos.z = d->z * v1 + loc_50.a[2];
+    v3->pos.x = loc_50.a[0] + loc_5C.x * v1;
+    v3->pos.y = loc_50.a[1] + loc_5C.y * v1;
+    v3->pos.z = loc_5C.z * v1 + loc_50.a[2];
     v3->prev = v3->pos;
     }
     v9++;
     v3++;
     }
     }
-    v1 = 0.0f;
-    loc_38.a[1] = v1;
-    loc_38.a[0] = 0.12399999797344208f;
-    loc_38.a[2] = v1;
-    v0 = (uintptr_t)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
-    lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
-    lbl_8006E1B0((void *)((Vec3 *)&loc_38), (void *)((Vec3 *)&loc_38));
-    v2 = (Node *)((Obj1091D4 *)arg0)->groups;
-    i = 0;
-    while (i < ((Obj1091D4 *)arg0)->group_count) {
-    if ((v2->flags & 1) == 0) {
-    v1 = mathutil_vec_distance_sq(&v2->pos, (Vec3 *)&loc_38);
-    if (v1 < 0.00774399982765317f) {
-    v1 = lbl_8006D0E8(v1);
-    psvec_sub_scale_add(&v2->pos, &loc_38, 0.08799999952316284f * v1, &loc_44, &v2->pos);
-    }
-    }
-    i++;
-    v2++;
-    }
-    v1 = 0.0f;
-    loc_20.a[1] = v1;
-    loc_20.a[0] = 0.06400000303983688f;
-    loc_20.a[2] = v1;
-    v0 = (uintptr_t)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
-    lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
-    lbl_8006E1B0((void *)((Vec3 *)&loc_20), (void *)((Vec3 *)&loc_20));
-    v2 = (Node *)((Obj1091D4 *)arg0)->groups;
-    i = 0;
-    while (i < ((Obj1091D4 *)arg0)->group_count) {
-    if ((v2->flags & 1) == 0) {
-    v1 = mathutil_vec_distance_sq(&v2->pos, (Vec3 *)&loc_20);
-    if (v1 < 0.006888999603688717f) {
-    v1 = lbl_8006D0E8(v1);
-    psvec_sub_scale_add(&v2->pos, &loc_20, 0.08299999684095383f * v1, &loc_2C, &v2->pos);
-    }
-    }
-    i++;
-    v2++;
-    }
-    v1 = 0.0f;
-    loc_8.a[1] = v1;
-    loc_8.a[0] = 0.01600000075995922f;
-    loc_8.a[2] = v1;
-    v0 = (uintptr_t)((struct fn_1_11677C_Rig *)((Obj1091D4 *)arg0)->rig)->model->base;
-    lbl_8006DBAC((void *)(Vec3 *)(v0 + 532));
-    lbl_8006E1B0((void *)((Vec3 *)&loc_8), (void *)((Vec3 *)&loc_8));
-    v2 = (Node *)((Obj1091D4 *)arg0)->groups;
-    i = 0;
-    while (i < ((Obj1091D4 *)arg0)->group_count) {
-    if ((v2->flags & 1) == 0) {
-    v1 = mathutil_vec_distance_sq(&v2->pos, (Vec3 *)&loc_8);
-    if (v1 < 0.00608400022611022f) {
-    v1 = lbl_8006D0E8(v1);
-    psvec_sub_scale_add(&v2->pos, &loc_8, 0.07800000160932541f * v1, &loc_14, &v2->pos);
-    }
-    }
-    i++;
-    v2++;
-    }
-    v61 = 0.0f;
-    fn_1_108BD0((void *)arg0, 7, 0.04500000178813934f, v61, v61, v61);
-    v62 = 0.0f;
-    fn_1_108BD0((void *)arg0, 7, 0.03700000047683716f, 0.029999999329447746f, v62, v62);
-    v63 = 0.0f;
-    fn_1_108BD0((void *)arg0, 7, 0.03700000047683716f, 0.05999999865889549f, v63, v63);
-    v64 = 0.0f;
-    fn_1_108BD0((void *)arg0, 7, 0.03700000047683716f, 0.09000000357627869f, v64, v64);
-    v65 = 0.0f;
-    fn_1_108BD0((void *)arg0, 12, 0.04500000178813934f, v65, v65, v65);
-    v66 = 0.0f;
-    fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.029999999329447746f, v66, v66);
-    v67 = 0.0f;
-    fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.05999999865889549f, v67, v67);
-    v68 = 0.0f;
-    fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.09000000357627869f, v68, v68);
+    fn_1_10E3B4_sphere(arg0, 532, 0.12399999797344208f, 0.0f, 0.0f, 0.00774399982765317f, 0.08799999952316284f);
+    fn_1_10E3B4_sphere(arg0, 532, 0.06400000303983688f, 0.0f, 0.0f, 0.006888999603688717f, 0.08299999684095383f);
+    fn_1_10E3B4_sphere(arg0, 532, 0.01600000075995922f, 0.0f, 0.0f, 0.00608400022611022f, 0.07800000160932541f);
+    fn_1_108BD0((void *)arg0, 7, 0.04500000178813934f, 0.0f, 0.0f, 0.0f);
+    fn_1_108BD0((void *)arg0, 7, 0.03700000047683716f, 0.029999999329447746f, 0.0f, 0.0f);
+    fn_1_108BD0((void *)arg0, 7, 0.03700000047683716f, 0.05999999865889549f, 0.0f, 0.0f);
+    fn_1_108BD0((void *)arg0, 7, 0.03700000047683716f, 0.09000000357627869f, 0.0f, 0.0f);
+    fn_1_108BD0((void *)arg0, 12, 0.04500000178813934f, 0.0f, 0.0f, 0.0f);
+    fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.029999999329447746f, 0.0f, 0.0f);
+    fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.05999999865889549f, 0.0f, 0.0f);
+    fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.09000000357627869f, 0.0f, 0.0f);
     v69 = (Node *)((Obj1091D4 *)arg0)->groups;
     v0 = 0;
     v70 = 0.8;
