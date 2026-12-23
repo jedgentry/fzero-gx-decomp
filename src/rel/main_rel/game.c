@@ -3103,27 +3103,37 @@ void disp_ticket_message(TicketMessage *box) {
 /* fzgx:end disp_ticket_message */
 
 /* fzgx:begin ticket_control */
-static inline void fn_1_2DB50_transition(TicketMessage *obj, s32 zero, u8 *threshold) {
-    s32 condition;
-    *threshold = obj->part_count + obj->car_count + obj->arcade_count + 4;
-    obj->timer = zero;
-    obj->page++;
-    if (obj->page == 1) {
-        if (obj->staff_ghost == 0xff) {
-            condition = zero;
-        } else if (ghost_test_record_flag0(lbl_1_bss_3C30.unk_6) != 0) {
-            condition = 0;
-        } else {
-            condition = 1;
-        }
-        if (condition == 0) {
-            obj->page = 2;
-        }
+static inline s32 ticket_has_new_ghost(TicketMessage *obj) {
+    if (obj->staff_ghost == 0xff) {
+        return 0;
     }
+    if (ghost_test_record_flag0(lbl_1_bss_3C30.unk_6) != 0) {
+        return 0;
+    }
+    return 1;
+}
+
+static inline s32 ticket_has_new_chapter(TicketMessage *obj) {
+    if (obj->chapter == 0xff) {
+        return 0;
+    }
+    if (fn_1_F9D44(obj->chapter & 0xf) != 0) {
+        return 0;
+    }
+    return 1;
+}
+
+static inline s32 ticket_has_new_music(TicketMessage *obj) {
+    if (obj->music == 0xff) {
+        return 0;
+    }
+    if (fn_1_F8C50(obj->music) != 0) {
+        return 0;
+    }
+    return 1;
 }
 
 void ticket_control(TicketMessage *obj) {
-    s32 condition;
     u8 threshold;
     f32 v;
     f32 t;
@@ -3134,30 +3144,17 @@ void ticket_control(TicketMessage *obj) {
     if (++obj->timer > 0x78) {
         t = (obj->timer - 0x78);
         if (t > 15.0f) {
-            fn_1_2DB50_transition(obj, 0, &threshold);
-            if (obj->page == 2) {
-                if (obj->chapter == 0xff) {
-                    condition = 0;
-                } else if (fn_1_F9D44(obj->chapter & 0xf) != 0) {
-                    condition = 0;
-                } else {
-                    condition = 1;
-                }
-                if (condition == 0) {
-                    obj->page = 3;
-                }
+            threshold = obj->part_count + obj->car_count + obj->arcade_count + 4;
+            obj->timer = 0;
+            obj->page++;
+            if (obj->page == 1 && !ticket_has_new_ghost(obj)) {
+                obj->page = 2;
             }
-            if (obj->page == 3) {
-                if (obj->music == 0xff) {
-                    condition = 0;
-                } else if (fn_1_F8C50(obj->music) != 0) {
-                    condition = 0;
-                } else {
-                    condition = 1;
-                }
-                if (condition == 0) {
-                    obj->page = 4;
-                }
+            if (obj->page == 2 && !ticket_has_new_chapter(obj)) {
+                obj->page = 3;
+            }
+            if (obj->page == 3 && !ticket_has_new_music(obj)) {
+                obj->page = 4;
             }
             if (obj->page >= threshold) {
                 game_message_box_reset();
@@ -9684,49 +9681,20 @@ u32 fn_1_3FCF8(void) {
 
 /* fzgx:begin fn_1_3FDA8 */
 void fn_1_3FDA8(uintptr_t arg0, uintptr_t arg1) {
-    s32 condition;
     uintptr_t value;
 
     if (lbl_1_bss_5138.tickets != 0) {
         lbl_1_bss_5138.page = 0;
+    } else if (ticket_has_new_ghost(&lbl_1_bss_5138)) {
+        lbl_1_bss_5138.page = 1;
+    } else if (ticket_has_new_chapter(&lbl_1_bss_5138)) {
+        lbl_1_bss_5138.page = 2;
+    } else if (ticket_has_new_music(&lbl_1_bss_5138)) {
+        lbl_1_bss_5138.page = 3;
+    } else if (lbl_1_bss_5138.car_count + lbl_1_bss_5138.part_count + lbl_1_bss_5138.arcade_count == 0) {
+        return;
     } else {
-        if (lbl_1_bss_5138.staff_ghost == 0xff) {
-            condition = 0;
-        } else if (ghost_test_record_flag0(lbl_1_bss_3C30.unk_6) != 0) {
-            condition = 0;
-        } else {
-            condition = 1;
-        }
-        if (condition != 0) {
-            lbl_1_bss_5138.page = 1;
-        } else {
-            if (lbl_1_bss_5138.chapter == 0xff) {
-                condition = 0;
-            } else if (fn_1_F9D44(lbl_1_bss_5138.chapter & 0xf) != 0) {
-                condition = 0;
-            } else {
-                condition = 1;
-            }
-            if (condition != 0) {
-                lbl_1_bss_5138.page = 2;
-            } else {
-                if (lbl_1_bss_5138.music == 0xff) {
-                    condition = 0;
-                } else if (fn_1_F8C50(lbl_1_bss_5138.music) != 0) {
-                    condition = 0;
-                } else {
-                    condition = 1;
-                }
-                if (condition != 0) {
-                    lbl_1_bss_5138.page = 3;
-                } else if (lbl_1_bss_5138.car_count + lbl_1_bss_5138.part_count + lbl_1_bss_5138.arcade_count != 0) {
-                    lbl_1_bss_5138.page = 4;
-                } else {
-                    // Skip setup when no state transition is selected.
-                    goto done;
-                }
-            }
-        }
+        lbl_1_bss_5138.page = 4;
     }
 
     value = fn_1_435C(arg0);
@@ -9736,69 +9704,12 @@ void fn_1_3FDA8(uintptr_t arg0, uintptr_t arg1) {
     fn_1_435C(value);
     lbl_1_bss_5138.active = 1;
     fn_1_2D524(&lbl_1_bss_5138);
-
-done:
-    return;
 }
 /* fzgx:end fn_1_3FDA8 */
 
 /* fzgx:begin fn_1_3FF90 */
 void fn_1_3FF90(void) {
-    uintptr_t bss_25b88;
-    uintptr_t bss_25ca4;
-    int flag;
-
-    bss_25ca4 = lbl_1_bss_25CA4;
-    bss_25b88 = lbl_1_bss_25B88;
-    if (lbl_1_bss_5138.tickets != 0) {
-        lbl_1_bss_5138.page = 0;
-    } else {
-        if (lbl_1_bss_5138.staff_ghost == 0xff) {
-            flag = 0;
-        } else if (ghost_test_record_flag0(lbl_1_bss_3C30.unk_6) != 0) {
-            flag = 0;
-        } else {
-            flag = 1;
-        }
-        if (flag != 0) {
-            lbl_1_bss_5138.page = 1;
-        } else {
-            if (lbl_1_bss_5138.chapter == 0xff) {
-                flag = 0;
-            } else if (fn_1_F9D44(lbl_1_bss_5138.chapter & 0xf) != 0) {
-                flag = 0;
-            } else {
-                flag = 1;
-            }
-            if (flag != 0) {
-                lbl_1_bss_5138.page = 2;
-            } else {
-                if (lbl_1_bss_5138.music == 0xff) {
-                    flag = 0;
-                } else if (fn_1_F8C50(lbl_1_bss_5138.music)) {
-                    flag = 0;
-                } else {
-                    flag = 1;
-                }
-                if (flag != 0) {
-                    lbl_1_bss_5138.page = 3;
-                } else if ((lbl_1_bss_5138.car_count + lbl_1_bss_5138.part_count +
-                            lbl_1_bss_5138.arcade_count) == 0) {
-                    return;
-                } else {
-                    lbl_1_bss_5138.page = 4;
-                }
-            }
-        }
-    }
-
-    bss_25b88 = fn_1_435C(bss_25b88);
-    fn_1_3F8C("ticket_control", ticket_control, &lbl_1_bss_5138, 30);
-    fn_1_435C(bss_25ca4);
-    fn_1_3F8C("disp_ticket_message", disp_ticket_message, &lbl_1_bss_5138, 30);
-    bss_25b88 = fn_1_435C(bss_25b88);
-    lbl_1_bss_5138.active = 1;
-    fn_1_2D524(&lbl_1_bss_5138);
+    fn_1_3FDA8(lbl_1_bss_25B88, lbl_1_bss_25CA4);
 }
 /* fzgx:end fn_1_3FF90 */
 
