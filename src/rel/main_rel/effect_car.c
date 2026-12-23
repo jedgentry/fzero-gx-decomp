@@ -349,7 +349,7 @@ extern s16 fn_1_72318();
 extern void fn_1_71D0C();
 extern void fn_1_71024(Fn1_71024Car *car, Vec3 *vel, u32 count, f32 scale);
 extern void fn_1_71768(EffectCarObj *arg0, Vec3 *arg1);
-extern void fn_1_702A0(void *arg0, void *arg1, u8 count_arg, u8 arg3);
+extern void fn_1_702A0(void *arg0, void *arg1, s32 count, u8 arg3);
 extern u32 fn_80008C20(void *, void *, void *);
 extern void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32 arg2, f32 arg3);
 extern void game_camera_set_shake(s16 index, s16 mode, s32 value, const f32 *delta);
@@ -3040,73 +3040,33 @@ struct Car702A0 {
     struct CarData702A0 *unk38;
     Vec3 unk3c, unk48;
 };
-static inline s32 rand702A0(u32 *unused) {
-    u32 *p = &lbl_801A63C0;
-    *p = *p * 0x676A4B6B + 0x33CB;
-    return (*p >> 16) & 0x7fff;
-}
-#define u702(x,bias) ((f32)(u32)(x))
-#define s702(x,bias) ((f32)(s32)(x))
-void fn_1_702A0(void *arg0, void *arg1, u8 count_arg, u8 arg3) {
-    u32 *p_lbl_801A63C0;
+void fn_1_702A0(void *arg0, void *arg1, s32 count, u8 arg3) {
     struct Car702A0 *self = arg0;
     struct CarData702A0 *v0 = self->unk38;
-    u8 arg2 = count_arg;
     EffectObject loc_8;
-    f32 v21;
-    f32 v20;
-    f32 v19;
-    f32 v18;
-    f32 v17;
-    f32 v16;
-    f64 v15;
-    f32 v14;
-    f64 v13;
-    f32 v12;
-    f64 v11;
-    f32 v10;
-    f32 v8;
-    f32 v6;
-    f32 v4;
-    f64 v40;
-    f32 v22;
-    f32 f0;
+    f32 shade;
+    u8 i;
+
     if ((v0->flags & 1) == 0) {
-        memset(&loc_8, 0, 232);
+        memset(&loc_8, 0, sizeof(loc_8));
         loc_8.id = self->unk18;
         loc_8.type = 31;
         loc_8.view_mask = 0xffff;
-        switch (rand702A0(&lbl_801A63C0) % 5) {
+        switch (rand15() % 5) {
         case 0: loc_8.model = lbl_1_bss_38458->entries[EFFECT_MODEL_57].model; break;
         case 1: loc_8.model = lbl_1_bss_38458->entries[EFFECT_MODEL_58].model; break;
         case 2: loc_8.model = lbl_1_bss_38458->entries[EFFECT_MODEL_59].model; break;
         case 3: loc_8.model = lbl_1_bss_38458->entries[EFFECT_MODEL_60].model; break;
         case 4: loc_8.model = lbl_1_bss_38458->entries[EFFECT_MODEL_61].model; break;
         }
-        arg2 = (u8)arg2;
-        v4 = 32767.0f;
-        p_lbl_801A63C0 = &lbl_801A63C0;
-        v6 = 0.5f;
-        v8 = 2.0f;
-        v10 = 60.0f;
-        v11 = 0.5;
-        v12 = 0.4f;
-        v14 = 0.06f;
-        v15 = 0.03;
-        v16 = 0.2f;
-        v17 = 0.8f;
-        v18 = 51.0f;
-        v19 = 1.0f;
-        v20 = 255.0f;
-        v21 = 0.0005f;
-        v22 = 0.003f;
-        while (arg2) {
+        for (i = count; i > 0; i--) {
+            f32 spread = 0.4f;
             loc_8.pos = self->unk3c;
             loc_8.vel = self->unk48;
-            loc_8.timer = (v10 * (v8 + (f32)(v6 * (u702((fn_1_584AC()), v40) / v4))));
-            loc_8.vel.x += (f64)(v12 * (u702((fn_1_584AC()), v40) / v4 - v11));
-            loc_8.vel.y += (f64)(v12 * (u702((fn_1_584AC()), v40) / v4 - v11));
-            loc_8.vel.z += (f64)(v12 * (u702((fn_1_584AC()), v40) / v4 - v11));
+            loc_8.timer = 60.0f * (2.0f + (f32)(0.5f * (fn_1_584AC() / 32767.0f)));
+            loc_8.vel.x += (f64)(spread * (fn_1_584AC() / 32767.0f - 0.5));
+            loc_8.vel.y += (f64)(spread * (fn_1_584AC() / 32767.0f - 0.5));
+            loc_8.vel.z += (f64)(spread * (fn_1_584AC() / 32767.0f - 0.5));
             lbl_8006D5F0(0.7f, arg1, arg1);
             loc_8.vel.x += ((Vec3 *)arg1)->x;
             loc_8.vel.y += ((Vec3 *)arg1)->y;
@@ -3114,25 +3074,21 @@ void fn_1_702A0(void *arg0, void *arg1, u8 count_arg, u8 arg3) {
             loc_8.pos.x -= self->unk48.x;
             loc_8.pos.y -= self->unk48.y;
             loc_8.pos.z -= self->unk48.z;
-            loc_8.rot_vel.x = (v6 * (s702(rand702A0(p_lbl_801A63C0), v13) * (s702(rand702A0(p_lbl_801A63C0), v13) / v4)));
-            loc_8.rot_vel.y = (v6 * (s702(rand702A0(p_lbl_801A63C0), v13) * (s702(rand702A0(p_lbl_801A63C0), v13) / v4)));
-            loc_8.rot_vel.z = (v6 * (s702(rand702A0(p_lbl_801A63C0), v13) * (s702(rand702A0(p_lbl_801A63C0), v13) / v4)));
-            f0 = v14 * (s702(rand702A0(p_lbl_801A63C0), v13) / v4);
-            loc_8.scale = f0 < v15 ? v15 : v14 * (s702(rand702A0(p_lbl_801A63C0), v13) / v4) > v14 ? v14 : v14 * (s702(rand702A0(p_lbl_801A63C0), v13) / v4);
-            f0 = v17 + (f32)(v16 * (u702((fn_1_584AC()), v40) / v4));
-            loc_8.color.x = (v6 * (v19 + f0)) * v18 / v20;
-            loc_8.color.y = v18 * f0 / v20;
-            loc_8.color.z = v20 * f0 / v20;
-            loc_8.drag = v21 * (u702((fn_1_584AC()), v40) / v4);
-            loc_8.drag_target = v22;
+            loc_8.rot_vel.x = 0.5f * (rand15() * (rand15() / 32767.0f));
+            loc_8.rot_vel.y = 0.5f * (rand15() * (rand15() / 32767.0f));
+            loc_8.rot_vel.z = 0.5f * (rand15() * (rand15() / 32767.0f));
+            loc_8.scale = CLAMP(0.06f * (rand15() / 32767.0f), 0.03, 0.06f);
+            shade = 0.8f + (f32)(0.2f * (fn_1_584AC() / 32767.0f));
+            loc_8.color.x = (51.0f * (0.5f * (1.0f + shade))) / 255.0f;
+            loc_8.color.y = (51.0f * shade) / 255.0f;
+            loc_8.color.z = (255.0f * shade) / 255.0f;
+            loc_8.drag = 0.0005f * (fn_1_584AC() / 32767.0f);
+            loc_8.drag_target = 0.003f;
             if (v0->unk475 != -1 && arg3) fn_1_59078(&loc_8);
             else fn_1_58F50(&loc_8);
-            arg2--;
         }
     }
 }
-#undef u702
-#undef s702
 /* LOST CODE (docs/LOST_CODE.md): the function that used these numbers is gone. Nothing shows what it did.
  * STRIPPED-FUNCTION STAND-IN, not original code. Stub for a function retail stripped: it creates the unread literals of .rodata 0x30EC..0x30FC in retail order (strip_allow.txt). */
 static void effect_car_stripped_6(f32 *f) {
