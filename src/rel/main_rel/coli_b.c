@@ -5800,18 +5800,14 @@ void fn_1_2A678(Fn_1_2A678_Source *self, Fn_1_2A678_Dest *dest) {
 
 /* fzgx:begin fn_1_2A694 */
 int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1) {
- Vec3 local; f32 work[4]; ColiState *result; int status; Fn1_2A694Actor *actor;
+ Vec3 local; f32 work[4]; ColiState *result; int status;
  if ((self->flags&2)==0) mask&=0xfffff8ff;
  { psvec_set(&local.x, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3], mathutilData->mtxA[0][3]); } lbl_8006DAEC();
  status=((int)fn_1_15578((void *)&local,(void *)arg1,(void *)&work[0],(void *)&work[1],mask,(void *)&self->field49c->v9c,(s32)((void *)self->field49c->v98),(intptr_t)swap,self->field498,(void *)self)); lbl_8006DB30();
  if(((0) != swap)){u32 t=*(u32 *)swap;*(u32 *)swap=*(((1) + ((u32 *)swap)));*(((1) + ((u32 *)swap)))=t;}
  if(status!=0){result=fn_1_14F04(); if(result->hits[4].flags==0x100){self->flags|=0x800;status=0;}else{
   *out0=result->hits[4].correction; *out1=local;
-  if((result->hits[4].flags&0x600)!=0){actor=(Fn1_2A694Actor *)fn_1_868C0(self->id);if((self->field58c&0x10)==0){if((s8)self->v474!=-1)RumbleSetIfEnabled((s8)self->v474,(void *)2,(void *)30);
-   self->flags|=0x800;self->flags|=0x80;self->flags|=0x00800000;self->flags|=0x40000000;self->field58c|=0x10;
-   self->unk_184=0.0f;self->unk_224=0.0f;
-   self->unk_94=0.0f;self->unk_98=0.0f;self->unk_9c=0.0f;self->unk_a0=0.0f;self->unk_a4=0.0f;self->unk_a8=0.0f;self->unk_17c=0.0f;
-   self->field58c&=~0x80;actor->flags_390&=~0x200000;actor->flags_390|=0x01000000;}} if((result->hits[4].flags&0x100)!=0)self->flags|=0x800;}}
+  if((result->hits[4].flags&0x600)!=0){fn_1_25004((void *)self);} if((result->hits[4].flags&0x100)!=0)self->flags|=0x800;}}
  if(status==0){f32 z=0.0f;out0->x=z;out0->y=z;out0->z=z;out1->x=z;out1->y=z;out1->z=z;} return status;
 }
 /* fzgx:end fn_1_2A694 */
@@ -5825,7 +5821,6 @@ int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, V
     u32 v3;
     int v2;
     ColiState *t4;
-    Fn1_2A694Actor *t5;
     Sig_fn_1_2A694_N *v0;
 
     lbl_8006E1B0(arg1, arg1 + 24);
@@ -5874,29 +5869,7 @@ int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, V
                 v2 = 0;
             } else if (v3 & 0x600) {
                 arg4[2] = t4->hits[4].correction;
-                t5 = (Fn1_2A694Actor *)fn_1_868C0(arg0->id);
-                if (!(arg0->field58c & 0x10)) {
-                    if (arg0->v474 != -1) {
-                        RumbleSetIfEnabled(arg0->v474, (void *)(2), (void *)(30));
-                    }
-                    arg0->flags |= 0x800;
-                    arg0->flags |= 0x80;
-                    arg0->flags |= 0x800000;
-                    arg0->flags |= 0x40000000;
-                    arg0->field58c |= 0x10;
-                    arg0->unk_184 = 0.0f;
-                    arg0->unk_224 = 0.0f;
-                    arg0->unk_94 = 0.0f;
-                    arg0->unk_98 = 0.0f;
-                    arg0->unk_9c = 0.0f;
-                    arg0->unk_a0 = 0.0f;
-                    arg0->unk_a4 = 0.0f;
-                    arg0->unk_a8 = 0.0f;
-                    arg0->unk_17c = 0.0f;
-                    arg0->field58c &= ~0x80;
-                    t5->flags_390 &= ~0x200000;
-                    t5->flags_390 |= 0x1000000;
-                }
+                fn_1_25004((void *)arg0);
             } else {
                 arg4[2] = t4->hits[4].correction;
             }
