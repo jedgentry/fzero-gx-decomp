@@ -2,6 +2,7 @@
 #include "game/scene_models.h"
 #include "rel/main_rel/objput_api.h"
 #include "dol/gxutil.h"
+#include "psvec_set_xyz.h"
 #include "font.h"
 #include "dol/mathutil.h"
 #include "dol/mem_util.h"
@@ -310,6 +311,16 @@ static inline void fn_1_101BC4_copy12(struct fn_1_101BC4_Copy12 *dst, const stru
 /* squared distance between two points */
 static inline f32 cloth_distance_sq(const Vec3 *a, const Vec3 *b) {
     return mathutil_sum_of_sq_3(a->x - b->x, a->y - b->y, a->z - b->z);
+}
+
+/* delta = a - b; returns its squared length */
+static inline f32 cloth_link_delta(const Vec3 *a, const Vec3 *b, Vec3 *delta) {
+    f32 x = a->x - b->x;
+    f32 y = a->y - b->y;
+    f32 z = a->z - b->z;
+
+    vec_set_xyz(delta, x, y, z);
+    return mathutil_sum_of_sq_3(x, y, z);
 }
 
 struct fn_1_101BC4_Vtx { u8 pad_0[0x35]; u8 unk_35; };
@@ -735,33 +746,29 @@ void cloth_update_dangle_mode(void) {
     for (i = 0, e = lbl_1_bss_85270; i < lbl_1_bss_85274; i++, e++) {
         CasNode *a;
         CasNode *b;
-        fn_1_102750_Vec delta;
+        Vec3 delta;
         f32 len;
-        fn_1_102750_Vec *dp = &delta;
         a = e->unk_0;
         b = e->unk_4;
-        dp->x = a->unk_10.x - b->unk_10.x;
-        dp->y = a->unk_10.y - b->unk_10.y;
-        dp->z = a->unk_10.z - b->unk_10.z;
-        len = mathutil_sum_of_sq_3(dp->x, dp->y, dp->z);
+        len = cloth_link_delta(&a->unk_10, &b->unk_10, &delta);
         if (len - 0.0001f > e->unk_8) {
             f32 inv, r, s, k, wa, wb;
             inv = lbl_8006D118(len, &len);
             r = lbl_8006D0B4(e->unk_8);
             s = inv * (len - r);
             len = s;
-            dp->x *= s;
-            dp->y *= s;
-            dp->z *= s;
+            delta.x *= s;
+            delta.y *= s;
+            delta.z *= s;
             k = 1.0f / (a->unk_40 + b->unk_40);
             wa = a->unk_40 * k;
             wb = b->unk_40 * k;
-            a->unk_10.x -= dp->x * wa;
-            a->unk_10.y -= dp->y * wa;
-            a->unk_10.z -= dp->z * wa;
-            b->unk_10.x += dp->x * wb;
-            b->unk_10.y += dp->y * wb;
-            b->unk_10.z += dp->z * wb;
+            a->unk_10.x -= delta.x * wa;
+            a->unk_10.y -= delta.y * wa;
+            a->unk_10.z -= delta.z * wa;
+            b->unk_10.x += delta.x * wb;
+            b->unk_10.y += delta.y * wb;
+            b->unk_10.z += delta.z * wb;
         }
     }
     cam = camera_get_state_object();
@@ -882,33 +889,29 @@ void cloth_update_spin_mode(void) {
     for (i = 0, e = lbl_1_bss_85270; i < lbl_1_bss_85274; i++, e++) {
         CasNode *a;
         CasNode *b;
-        fn_1_102C08_Vec delta;
+        Vec3 delta;
         f32 len;
-        fn_1_102C08_Vec *dp = &delta;
         a = e->unk_0;
         b = e->unk_4;
-        dp->x = a->unk_10.x - b->unk_10.x;
-        dp->y = a->unk_10.y - b->unk_10.y;
-        dp->z = a->unk_10.z - b->unk_10.z;
-        len = mathutil_sum_of_sq_3(dp->x, dp->y, dp->z);
+        len = cloth_link_delta(&a->unk_10, &b->unk_10, &delta);
         if (len - 0.0001f > e->unk_8) {
             f32 inv, r, s, k, wa, wb;
             inv = lbl_8006D118(len, &len);
             r = lbl_8006D0B4(e->unk_8);
             s = inv * (len - r);
             len = s;
-            dp->x *= s;
-            dp->y *= s;
-            dp->z *= s;
+            delta.x *= s;
+            delta.y *= s;
+            delta.z *= s;
             k = 1.0f / (a->unk_40 + b->unk_40);
             wa = a->unk_40 * k;
             wb = b->unk_40 * k;
-            a->unk_10.x -= dp->x * wa;
-            a->unk_10.y -= dp->y * wa;
-            a->unk_10.z -= dp->z * wa;
-            b->unk_10.x += dp->x * wb;
-            b->unk_10.y += dp->y * wb;
-            b->unk_10.z += dp->z * wb;
+            a->unk_10.x -= delta.x * wa;
+            a->unk_10.y -= delta.y * wa;
+            a->unk_10.z -= delta.z * wa;
+            b->unk_10.x += delta.x * wb;
+            b->unk_10.y += delta.y * wb;
+            b->unk_10.z += delta.z * wb;
         }
     }
     for (i = 0, n = lbl_1_bss_85268; i < lbl_1_bss_8526C; i++, n++) {
