@@ -890,24 +890,6 @@ static inline void fx_reset(FogChannel *e) {
     e->key.b = 0;
 }
 
-static inline void fx_lookup(FogChannel *e, s32 key) {
-    const ScreenFxEntry *ent;
-
-    fx_reset(e);
-    for (ent = lbl_1_rodata_3278; ent->key != -1; ent++) {
-        if (ent->key == lbl_1_data_2A7E0.unk_0) {
-            e->key.enabled = 1;
-            e->key.type = ent->type;
-            e->key.start = ent->unk_4;
-            e->key.end = ent->unk_8;
-            e->key.r = ent->unk_C;
-            e->key.g = ent->unk_D;
-            e->key.b = ent->unk_E;
-        }
-    }
-}
-
-
 void fn_1_79948(void) {
     FogChannel *e;
     const ScreenFxEntry *ent;
