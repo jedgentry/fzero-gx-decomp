@@ -716,18 +716,6 @@ u32 MIXSetFader(struct fn_80026FB8_Arg0 *arg0, u32 arg1) {
     return v0;
 }
 
-static inline s32 get_curve(s32 idx) {
-    s32 r;
-    if (idx <= -904) {
-        r = 0;
-    } else if (idx >= 60) {
-        r = 0xFF64;
-    } else {
-        r = __MIXVolumeTable[idx + 904];
-    }
-    return r;
-}
-
 void MIXUpdateSettings(void) {
     SoundEntry *e;
     s32 f6;
@@ -756,7 +744,7 @@ void MIXUpdateSettings(void) {
             if (e->unk_04 & 0x4) {
                 e->unk_3A = 0;
             } else {
-                e->unk_3A = get_curve(e->unk_08);
+                e->unk_3A = __MIXGetVolume(e->unk_08);
             }
             e->unk_04 &= ~0x10000000;
             e->unk_04 |= 0x20000000;
@@ -778,67 +766,67 @@ void MIXUpdateSettings(void) {
         if (e->unk_04 & 0x40000000) {
             switch (lbl_801A6B88) {
             case 0:
-                e->unk_3E = get_curve(e->unk_1C + e->unk_28);
-                e->unk_42 = get_curve(e->unk_1C + e->unk_28);
-                e->unk_46 = get_curve(((((e->unk_1C) + e->unk_2C) + ((-30)))));
+                e->unk_3E = __MIXGetVolume(e->unk_1C + e->unk_28);
+                e->unk_42 = __MIXGetVolume(e->unk_1C + e->unk_28);
+                e->unk_46 = __MIXGetVolume(((((e->unk_1C) + e->unk_2C) + ((-30)))));
                 if (e->unk_04 & 0x1) {
-                    e->unk_4A = get_curve(e->unk_0C + e->unk_28);
-                    e->unk_4E = get_curve(e->unk_0C + e->unk_28);
-                    e->unk_52 = get_curve(((((e->unk_0C) + e->unk_2C) + ((-30)))));
+                    e->unk_4A = __MIXGetVolume(e->unk_0C + e->unk_28);
+                    e->unk_4E = __MIXGetVolume(e->unk_0C + e->unk_28);
+                    e->unk_52 = __MIXGetVolume(((((e->unk_0C) + e->unk_2C) + ((-30)))));
                 } else {
-                    e->unk_4A = get_curve(e->unk_1C + e->unk_0C + e->unk_28);
-                    e->unk_4E = get_curve(e->unk_1C + e->unk_0C + e->unk_28);
-                    e->unk_52 = get_curve(e->unk_1C + e->unk_0C + e->unk_2C - 30);
+                    e->unk_4A = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_28);
+                    e->unk_4E = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_28);
+                    e->unk_52 = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_2C - 30);
                 }
                 if (e->unk_04 & 0x2) {
-                    e->unk_56 = get_curve(e->unk_10 + e->unk_28);
-                    e->unk_5A = get_curve(e->unk_10 + e->unk_28);
-                    e->unk_5E = get_curve(e->unk_10 + e->unk_2C - 30);
+                    e->unk_56 = __MIXGetVolume(e->unk_10 + e->unk_28);
+                    e->unk_5A = __MIXGetVolume(e->unk_10 + e->unk_28);
+                    e->unk_5E = __MIXGetVolume(e->unk_10 + e->unk_2C - 30);
                 } else {
-                    e->unk_56 = get_curve(e->unk_1C + e->unk_10 + e->unk_28);
-                    e->unk_5A = get_curve(e->unk_1C + e->unk_10 + e->unk_28);
-                    e->unk_5E = get_curve(e->unk_1C + e->unk_10 + e->unk_2C - 30);
+                    e->unk_56 = __MIXGetVolume(e->unk_1C + e->unk_10 + e->unk_28);
+                    e->unk_5A = __MIXGetVolume(e->unk_1C + e->unk_10 + e->unk_28);
+                    e->unk_5E = __MIXGetVolume(e->unk_1C + e->unk_10 + e->unk_2C - 30);
                 }
                 break;
             case 1:
             case 2:
-                e->unk_3E = get_curve(e->unk_1C + e->unk_20 + e->unk_28);
-                e->unk_42 = get_curve(e->unk_1C + e->unk_24 + e->unk_28);
-                e->unk_46 = get_curve(e->unk_1C + e->unk_2C - 30);
+                e->unk_3E = __MIXGetVolume(e->unk_1C + e->unk_20 + e->unk_28);
+                e->unk_42 = __MIXGetVolume(e->unk_1C + e->unk_24 + e->unk_28);
+                e->unk_46 = __MIXGetVolume(e->unk_1C + e->unk_2C - 30);
                 if (e->unk_04 & 0x1) {
-                    e->unk_4A = get_curve(e->unk_0C + e->unk_20 + e->unk_28);
-                    e->unk_4E = get_curve(e->unk_0C + e->unk_24 + e->unk_28);
-                    e->unk_52 = get_curve(e->unk_0C + e->unk_2C - 30);
+                    e->unk_4A = __MIXGetVolume(e->unk_0C + e->unk_20 + e->unk_28);
+                    e->unk_4E = __MIXGetVolume(e->unk_0C + e->unk_24 + e->unk_28);
+                    e->unk_52 = __MIXGetVolume(e->unk_0C + e->unk_2C - 30);
                 } else {
-                    e->unk_4A = get_curve(e->unk_1C + e->unk_0C + e->unk_20 + e->unk_28);
-                    e->unk_4E = get_curve(e->unk_1C + e->unk_0C + e->unk_24 + e->unk_28);
-                    e->unk_52 = get_curve(e->unk_1C + e->unk_0C + e->unk_2C - 30);
+                    e->unk_4A = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_20 + e->unk_28);
+                    e->unk_4E = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_24 + e->unk_28);
+                    e->unk_52 = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_2C - 30);
                 }
                 if (e->unk_04 & 0x2) {
-                    e->unk_56 = get_curve(e->unk_10 + e->unk_20 + e->unk_28);
-                    e->unk_5A = get_curve(e->unk_10 + e->unk_24 + e->unk_28);
-                    e->unk_5E = get_curve(e->unk_10 + e->unk_2C - 30);
+                    e->unk_56 = __MIXGetVolume(e->unk_10 + e->unk_20 + e->unk_28);
+                    e->unk_5A = __MIXGetVolume(e->unk_10 + e->unk_24 + e->unk_28);
+                    e->unk_5E = __MIXGetVolume(e->unk_10 + e->unk_2C - 30);
                 } else {
-                    e->unk_56 = get_curve(e->unk_1C + e->unk_10 + e->unk_20 + e->unk_28);
-                    e->unk_5A = get_curve(e->unk_1C + e->unk_10 + e->unk_24 + e->unk_28);
-                    e->unk_5E = get_curve(e->unk_1C + e->unk_10 + e->unk_2C - 30);
+                    e->unk_56 = __MIXGetVolume(e->unk_1C + e->unk_10 + e->unk_20 + e->unk_28);
+                    e->unk_5A = __MIXGetVolume(e->unk_1C + e->unk_10 + e->unk_24 + e->unk_28);
+                    e->unk_5E = __MIXGetVolume(e->unk_1C + e->unk_10 + e->unk_2C - 30);
                 }
                 break;
             case 3:
-                e->unk_3E = get_curve(e->unk_1C + e->unk_20 + e->unk_28);
-                e->unk_42 = get_curve(e->unk_1C + e->unk_24 + e->unk_28);
-                e->unk_56 = get_curve(e->unk_1C + e->unk_30 + e->unk_2C);
-                e->unk_5A = get_curve(e->unk_1C + e->unk_34 + e->unk_2C);
+                e->unk_3E = __MIXGetVolume(e->unk_1C + e->unk_20 + e->unk_28);
+                e->unk_42 = __MIXGetVolume(e->unk_1C + e->unk_24 + e->unk_28);
+                e->unk_56 = __MIXGetVolume(e->unk_1C + e->unk_30 + e->unk_2C);
+                e->unk_5A = __MIXGetVolume(e->unk_1C + e->unk_34 + e->unk_2C);
                 if (e->unk_04 & 0x1) {
-                    e->unk_4A = get_curve(e->unk_0C + e->unk_20 + e->unk_28);
-                    e->unk_4E = get_curve(e->unk_0C + e->unk_24 + e->unk_28);
-                    e->unk_52 = get_curve(e->unk_0C + e->unk_30 + e->unk_2C);
-                    e->unk_5E = get_curve(e->unk_0C + e->unk_34 + e->unk_2C);
+                    e->unk_4A = __MIXGetVolume(e->unk_0C + e->unk_20 + e->unk_28);
+                    e->unk_4E = __MIXGetVolume(e->unk_0C + e->unk_24 + e->unk_28);
+                    e->unk_52 = __MIXGetVolume(e->unk_0C + e->unk_30 + e->unk_2C);
+                    e->unk_5E = __MIXGetVolume(e->unk_0C + e->unk_34 + e->unk_2C);
                 } else {
-                    e->unk_4A = get_curve(e->unk_1C + e->unk_0C + e->unk_20 + e->unk_28);
-                    e->unk_4E = get_curve(e->unk_1C + e->unk_0C + e->unk_24 + e->unk_28);
-                    e->unk_52 = get_curve(e->unk_1C + e->unk_0C + e->unk_30 + e->unk_2C);
-                    e->unk_5E = get_curve(e->unk_1C + e->unk_0C + e->unk_34 + e->unk_2C);
+                    e->unk_4A = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_20 + e->unk_28);
+                    e->unk_4E = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_24 + e->unk_28);
+                    e->unk_52 = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_30 + e->unk_2C);
+                    e->unk_5E = __MIXGetVolume(e->unk_1C + e->unk_0C + e->unk_34 + e->unk_2C);
                 }
                 flags |= 0x4000;
                 break;
