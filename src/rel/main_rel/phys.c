@@ -2723,7 +2723,8 @@ void fn_1_E3324(void) {
 }
 
 /* fzgx-tu: fn_1_E35F0 */
-void fn_1_E35F0(void) {
+/* frees the view of the shadow and all six tables */
+static inline void phys_free_all(void) {
     uintptr_t v0;
     uintptr_t v1;
     uintptr_t v2;
@@ -2773,6 +2774,10 @@ void fn_1_E35F0(void) {
     }
 }
 
+void fn_1_E35F0(void) {
+    phys_free_all();
+}
+
 /* fzgx-tu: fn_1_E3778 */
 #include "game/main_rel/phys_types.h"
 #include "types.h"
@@ -2808,9 +2813,9 @@ typedef struct {
 
 void PhysObjDisp(void) {
     PhysEntry *entry;
+    s16 i;
     s16 group;
     s16 count;
-    s16 i;
 
     fn_1_9C724();
     for (group = 0; group < 6; group++) {
@@ -4119,89 +4124,10 @@ void fn_1_E7764(void) {
 
 /* fzgx-tu: fn_1_E7E00 */
 void fn_1_E7E00(void) {
-    uintptr_t v0;
-    uintptr_t v1;
-    uintptr_t v2;
-    uintptr_t v3;
-    uintptr_t v4;
-    uintptr_t v5;
-    
-    if ((lbl_1_bss_7AEB8.flags & ~0x7FFFFFFF) != 0) {
-    fn_1_8D168(&lbl_1_bss_7AEB8.block.view);
-    lbl_1_bss_7AEB8.flags = (lbl_1_bss_7AEB8.flags & 0x7FFFFFFF);
-    }
-    v0 = lbl_1_bss_7AE88;
-    if (v0 != 0) {
-    fn_1_46B4(__OSCurrHeap, (void *)v0, "phys.c", 2647);
-    lbl_1_bss_7AE88 = 0;
-    lbl_1_bss_7AE8C = 0;
-    }
-    v1 = lbl_1_bss_7AE90;
-    if (v1 != 0) {
-    fn_1_46B4(__OSCurrHeap, (void *)v1, "phys.c", 2648);
-    lbl_1_bss_7AE90 = 0;
-    lbl_1_bss_7AE94 = 0;
-    }
-    v2 = lbl_1_bss_7AE98;
-    if (v2 != 0) {
-    fn_1_46B4(__OSCurrHeap, (void *)v2, "phys.c", 2649);
-    lbl_1_bss_7AE98 = 0;
-    lbl_1_bss_7AE9C = 0;
-    }
-    v3 = lbl_1_bss_7AEA0;
-    if (v3 != 0) {
-    fn_1_46B4(__OSCurrHeap, (void *)v3, "phys.c", 2650);
-    lbl_1_bss_7AEA0 = 0;
-    lbl_1_bss_7AEA4 = 0;
-    }
-    v4 = lbl_1_bss_7AEA8;
-    if (v4 != 0) {
-    fn_1_46B4(__OSCurrHeap, (void *)v4, "phys.c", 2651);
-    lbl_1_bss_7AEA8 = 0;
-    lbl_1_bss_7AEAC = 0;
-    }
-    v5 = lbl_1_bss_7AEB0;
-    if (v5 != 0) {
-    fn_1_46B4(__OSCurrHeap, (void *)v5, "phys.c", 2652);
-    lbl_1_bss_7AEB0 = 0;
-    lbl_1_bss_7AEB4 = 0;
-    }
+    phys_free_all();
 }
 
 /* fzgx-tu: fn_1_E7F88 */
-
-typedef struct {
-    u8 pad_0[0xA];
-    s16 unk_A;
-    u8 pad_C[0x2];
-    s16 unk_E;
-    u8 pad_10[0x128];
-    u64 unk_138;
-    u8 pad_140[0x68];
-} E7F88Entry;
-static inline void E7F88Objects(void) {
-    s16 i;
-    s16 group;
-    E7F88Entry *entry;
-    s16 count;
-
-    fn_1_9C724();
-    for (group = 0; group < 6; group++) {
-        count = fn_1_E5430(group);
-        entry = (E7F88Entry *)fn_1_E54A8(group, 0);
-        if (entry != 0 && entry->unk_A == 4 && (entry->unk_138 & 0x80000000000ULL) == 0) {
-            fn_80077E0C(*(void **)((u8 *)*(void **)((u8 *)*(void **)(lbl_1_bss_3BE0->unk_54 +
-                (entry->unk_E << 6) + 8) + 8) + 8));
-            fn_80076134();
-        }
-        for (i = 0; i < count; i++, entry++) {
-            if ((entry->unk_138 & 0x80000000000ULL) == 0) {
-                fn_1_DD890((PhysObj *)entry);
-            }
-        }
-    }
-    fn_1_9CC40();
-}
 
 void fn_1_E7F88(void) {
     void *obj;
@@ -4225,7 +4151,7 @@ void fn_1_E7F88(void) {
             avline_draw_seg_color( (Vec3 *)(&origin), (Vec3 *)(&lbl_1_bss_7B15C), (u8 *)(E7F88Color *)(color));
         }
     }
-    E7F88Objects();
+    PhysObjDisp();
     if (lbl_1_bss_7AE8C != 0) {
         obj = (void *)lbl_1_bss_7AE88;
     }
