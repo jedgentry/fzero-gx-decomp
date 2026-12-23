@@ -2082,34 +2082,33 @@ void EffectDispAfter(void) {
 /* fzgx:end EffectDispAfter */
 
 /* fzgx:begin fn_1_58E3C */
+/* Claims a free entry of lbl_1_bss_6C848; returns its index, or -1. */
+static inline s32 allocate_5A8DC(void) {
+    EffectObject *p = lbl_1_bss_6C848;
+    s32 i;
+
+    for (i = 0; i < 190; i++, p++) {
+        if (p->state == 0) {
+            p->state = 1;
+            return i;
+        }
+    }
+    return -1;
+}
+
 s16 fn_1_58E3C(const EffectObject *source) {
+    EffectObject *entry;
     s32 i;
 
     if ((s32)fn_1_3FC58() != 0) {
         return -1;
     }
-
-    {
-        EffectObject *scan;
-        scan = lbl_1_bss_6C848;
-        i = 0;
-        for (; i < 0xbe; i++, scan++) {
-            if (!scan->state) {
-                scan->state = 1;
-                /* The shared exit preserves the counted search result. */
-                goto slot_found;
-            }
-        }
-        i = -1;
-    }
-slot_found:
+    i = allocate_5A8DC();
     if (i < 0) {
         return -1;
     }
-    {
-        EffectObject *entry;
-        entry = lbl_1_bss_6C848 + i;
-    memcpy(entry, source, 0xe8);
+    entry = lbl_1_bss_6C848 + i;
+    memcpy(entry, source, sizeof(*entry));
     entry->state = 1;
     entry->index = i;
     lbl_1_data_1D1D8[entry->type](entry);
@@ -2118,8 +2117,7 @@ slot_found:
     if (lbl_1_bss_6C850 < 0) {
         lbl_1_bss_6C850 = 0;
     }
-        return entry->serial;
-    }
+    return entry->serial;
 }
 /* fzgx:end fn_1_58E3C */
 
@@ -2127,45 +2125,10 @@ slot_found:
 /* Allocate an effect entry, initialize it, and return its sequence number. */
 
 s16 fn_1_58F50(const void *source) {
-    EffectObject *entry;
-    s32 index;
-    u8 *cursor;
-
     if ((int)fn_1_3FC8C() != 0) {
         return -1;
     }
-    if ((int)fn_1_3FC58() != 0) {
-        return -1;
-    }
-
-    cursor = (u8 *)lbl_1_bss_6C848;
-    index = 0;
-    for (; index < 0xbe;) {
-        if (*(s8 *)cursor == 0) {
-            *cursor = 1;
-            goto found; /* irreducible split between allocation and failure */
-        }
-        index++;
-        cursor += 0xe8;
-    }
-    index = -1;
-found:
-    if (index < 0) {
-        return -1;
-    }
-
-    entry = lbl_1_bss_6C848 + index;
-    memcpy(entry, source, 0xe8);
-    entry->state = 1;
-    entry->index = index;
-    lbl_1_data_1D1D8[entry->type](entry);
-
-    entry->serial = lbl_1_bss_6C850;
-    lbl_1_bss_6C850++;
-    if (lbl_1_bss_6C850 < 0) {
-        lbl_1_bss_6C850 = 0;
-    }
-    return entry->serial;
+    return fn_1_58E3C(source);
 }
 /* fzgx:end fn_1_58F50 */
 
@@ -2876,14 +2839,6 @@ void fn_1_5A8D0(EffectObject *data) {
 /* fzgx:end fn_1_5A8D0 */
 
 /* fzgx:begin fn_1_5A8DC */
-static inline s32 allocate_5A8DC(void) {
- EffectObject *p = lbl_1_bss_6C848;
- s32 i;
- for (i=0; i<190; i++,p++) {
-  if(p->state == 0) { p->state=1; return i; }
- }
- return -1;
-}
 
 void fn_1_5A8DC(EffectObject *arg0) {
  Vec3 loc_20;
@@ -2891,8 +2846,6 @@ void fn_1_5A8DC(EffectObject *arg0) {
  Vec3 loc_8;
  EffectObject loc_2C;
  f32 dx,dy,dz;
- s32 i;
- EffectObject *p;
  old = arg0->pos;
  fn_1_8645C(arg0->id, lbl_801A6D00->mtxA);
  lbl_8006E1B0(&arg0->unk_94, &loc_20);
@@ -2919,19 +2872,8 @@ void fn_1_5A8DC(EffectObject *arg0) {
  lbl_1_data_1D628 = lbl_1_data_1D628 * 0x41C64E6D + 12345;
  loc_2C.scale_target = 0.3f + (0.2f * (((lbl_1_data_1D628 >> 16)&0x7FFF) / 32767.0f));
  loc_2C.color = arg0->color;
- if ((s32)fn_1_3FC58() == 0) {
-  i = allocate_5A8DC();
-  if(i>=0) {
-   arg0 = &lbl_1_bss_6C848[i];
-   memcpy(arg0,&loc_2C,sizeof(loc_2C));
-   ((EffectObject *)arg0)->state=1;
-   ((EffectObject *)arg0)->index=i;
-   lbl_1_data_1D1D8[((EffectObject *)arg0)->type]((EffectObject *)arg0);
-   ((EffectObject *)arg0)->serial=lbl_1_bss_6C850;
-   lbl_1_bss_6C850++;
-   if(lbl_1_bss_6C850<0) lbl_1_bss_6C850=0;
-  }
- }
+ fn_1_58E3C(&loc_2C);
+
 }
 /* fzgx:end fn_1_5A8DC */
 
@@ -2966,45 +2908,6 @@ void fn_1_5ABCC(EffectObject *out) {
 /* fzgx:end fn_1_5ABCC */
 
 /* fzgx:begin fn_1_5AC48 */
-static inline s16 fn_1_5AC48_spawn(void *source) {
-    s32 i;
-
-    if ((s32)fn_1_3FC58() != 0) {
-        return -1;
-    }
-
-    {
-        EffectObject *scan;
-        scan = lbl_1_bss_6C848;
-        i = 0;
-        for (; i < 0xbe; i++, scan++) {
-            if (!scan->state) {
-                scan->state = 1;
-                /* Skip the exhaustion path when a free slot is found. */
-                goto slot_found;
-            }
-        }
-        i = -1;
-    }
-slot_found:
-    if (i < 0) {
-        return -1;
-    }
-    {
-        EffectObject *entry;
-        entry = lbl_1_bss_6C848 + i;
-        memcpy(entry, source, 0xe8);
-        entry->state = 1;
-        entry->index = i;
-        lbl_1_data_1D1D8[entry->type](entry);
-        entry->serial = lbl_1_bss_6C850;
-        lbl_1_bss_6C850++;
-        if (lbl_1_bss_6C850 < 0) {
-            lbl_1_bss_6C850 = 0;
-        }
-        return entry->serial;
-    }
-}
 
 /* Linear congruential random value in [0, 1]. */
 
@@ -3031,7 +2934,7 @@ void fn_1_5AC48(EffectObject *effect) {
     spawn.scale = 0.25f * effect->scale;
     spawn.scale_target = effect->scale_target * (0.016666668f * (fn_1_584AC() / 32767.0f));
     spawn.color = effect->color;
-    fn_1_5AC48_spawn(&spawn);
+    fn_1_58E3C(&spawn);
 
     if (effect->timer < 15.0f) {
         effect->scale *= 1.0f - 1.0f / (effect->timer + 1);
@@ -7340,36 +7243,6 @@ static inline f32 effect_scale(f32 v, f32 k) {
     return v * k;
 }
 
-static inline s32 effect_slot(void) {
-    s32 i;
-    EffectObject *p = lbl_1_bss_6C848;
-    for (i = 0; i < 190; i++, p++) {
-        if (p->state == 0) {
-            p->state = 1;
-            return i;
-        }
-    }
-    return -1;
-}
-
-static inline void effect_emit(EffectObject *src) {
-    s32 i;
-    EffectObject *dst;
-    if (fn_1_3FC58() == 0) {
-        i = effect_slot();
-        if (i >= 0) {
-            dst = lbl_1_bss_6C848 + i;
-            memcpy(dst, src, 0xE8);
-            dst->state = 1;
-            dst->index = i;
-            lbl_1_data_1D1D8[dst->type](dst);
-            dst->serial = lbl_1_bss_6C850;
-            if (++lbl_1_bss_6C850 < 0) lbl_1_bss_6C850 = 0;
-        }
-    }
-}
-
-
 void fn_1_662D8(EffectObject *arg0) {
     s16 angle_y;
     s16 v0;
@@ -7464,7 +7337,7 @@ void fn_1_662D8(EffectObject *arg0) {
         effect.drag = 0.0003 * effect_random();
         effect.drag_target = (0.02 + t4 / 1000.0f);
         effect.unk_AC = 364;
-        effect_emit(&effect);
+        fn_1_58E3C(&effect);
         memset(&effect, 0, 0xE8);
         effect.type = 22;
         effect.view_mask = 0xFFFF;
@@ -7486,7 +7359,7 @@ void fn_1_662D8(EffectObject *arg0) {
         effect.rot.z = fn_1_584AC();
         effect.color.x = (255.0f * (0.5f * (1.0f + size_factor))) / 255.0f;
         effect.color.y = (136.0f * size_factor) / 255.0f;
-        effect_emit(&effect);
+        fn_1_58E3C(&effect);
         v13--;
     }
     memset(&effect, 0, 0xE8);
@@ -7543,7 +7416,7 @@ void fn_1_662D8(EffectObject *arg0) {
     }
     lbl_8006D668((Sig_fn_8006FA24_Basis *)&effect.dir);
     effect.unk_AC = 24;
-    effect_emit(&effect);
+    fn_1_58E3C(&effect);
 }
 #undef GAME_MAIN_REL_CAR_TEST_TYPES_H
 #undef GAME_MAIN_REL_CAR_TYPES_H
@@ -7690,36 +7563,6 @@ void fn_1_6767C(void) {
 
 #define frand() ((f32)fn_1_584AC() / 32767.0f)
 
-/* claims the first free slot of a 190-entry pool, -1 when full */
-
-static inline s32 alloc_slot(u8 *p) {
-    s32 i;
-    for (i = 0; i < 190; i++, p += 232) {
-        if (B(p,0) == 0) {
-            B(p,0) = 1;
-            return i;
-        }
-    }
-    return -1;
-}
-
-static inline void spawn(EffectObject **pool, void *src) {
-    s32 i;
-    u8 *p;
-    if ((s32)fn_1_3FC8C() != 0) return;
-    if ((s32)fn_1_3FC58() != 0) return;
-    i = alloc_slot((u8 *)*pool);
-    if (i >= 0) {
-        p = (u8 *)*pool + i * 232;
-        memcpy(p, src, 232);
-        B(p,0) = 1;
-        S(p,2) = i;
-        ((void (**)(void *))lbl_1_data_1D1D8)[S(p,12)](p);
-        S(p,4) = lbl_1_bss_6C850;
-        if ((s16)++lbl_1_bss_6C850 < 0) lbl_1_bss_6C850 = 0;
-    }
-}
-
 void fn_1_67680(void *arg0) {
 
     u8 loc_8[232];
@@ -7770,8 +7613,8 @@ void fn_1_67680(void *arg0) {
         F(loc_8,136)=0.003*frand();
         F(loc_8,140)=0.02f;
         S(loc_8,172)=364;
-        if(B(t0,1141)!=-1) spawn(&lbl_1_bss_6C84C,loc_8);
-        else spawn(&lbl_1_bss_6C848,loc_8);
+        if(B(t0,1141)!=-1) fn_1_59078((EffectObject *)loc_8);
+        else fn_1_58F50(loc_8);
     }
 }
 #undef F
