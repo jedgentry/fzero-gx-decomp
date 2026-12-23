@@ -11461,11 +11461,6 @@ fn_1_AA6D8(4, chan, &request);
 }
 }
 
-static inline s32 BA_enabled_state(s32 chan, s32 flags) {
-return flags & (1 << chan);
-}
-
-
 s32 fn_1_BA144(fn_1_EF4F8_Obj_1_bss_7ECB4 *arg0) {
 BAState *st = (BAState *)arg0;
 u32 i;
@@ -11722,7 +11717,7 @@ n = st->unk_30[st->unk_16];
 st->unk_18 = (st->unk_18 + n) % n;
 count = lbl_1_bss_9F8[0].pressed.buttons;
 if (PAD_BIT(count, 9)) { sound_se_play_always(0xA9011000); return 1; }
-if (BA_enabled_state(st->unk_16, st->unk_5) && PAD_BIT(count, 8)) {
+if ((st->unk_5 & (1 << st->unk_16)) && PAD_BIT(count, 8)) {
 if (st->unk_30[st->unk_16] - 1 != st->unk_18 || (st->unk_4 & 1)) {
 sound_se_play_always(0xA9011100);
 st->unk_22 = 6;
