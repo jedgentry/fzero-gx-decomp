@@ -745,16 +745,6 @@ void fn_80045D3C(AdxBasicDecoderExt *decoder) {
     }
 }
 
-static inline void ADXB_Destroy(AdxBasicDecoderExt *decoder) {
-    void *expander;
-    if (decoder != 0) {
-        expander = decoder->base.expander;
-        decoder->base.expander = 0;
-        ADXPD_Destroy(expander);
-        memset(decoder, 0, sizeof(*decoder));
-        decoder->base.used = 0;
-    }
-}
 
 AdxBasicDecoderExt *ADXB_Create(s32 max_channels, s16 *pcm_buffer, s32 pcm_size, s32 pcm_distance) {
     AdxBasicDecoderExt *decoder;
@@ -770,7 +760,7 @@ AdxBasicDecoderExt *ADXB_Create(s32 max_channels, s16 *pcm_buffer, s32 pcm_size,
     decoder->base.used = 1;
     decoder->base.expander = ADXPD_Create();
     if (decoder->base.expander == 0) {
-        ADXB_Destroy(decoder);
+        fn_80045D3C(decoder);
         return 0;
     }
     decoder->base.max_channels = max_channels;
