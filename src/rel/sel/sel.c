@@ -3728,18 +3728,6 @@ s16 fn_10_5E94(RaceSelect *state) {
 
 /* +0x48 90.0 and +0x50 the signed int-to-float constant are compiler literals */
 
-static inline s32 fn_10_6518_busy(void) {
-    u32 flags = lbl_1_bss_8B3A0.flags_140;
-
-    if ((flags & (1U << 31)) && !(flags & 0x40000000) && !(lbl_1_bss_8B3A0.flags & 8)) {
-        return 1;
-    }
-    if (fn_1_4C10() != 0) {
-        return 1;
-    }
-    return 0;
-}
-
 static inline s32 fn_10_6518_limit(void) {
     s32 r = (fn_1_F9FEC());
     s32 n = 2;
@@ -3793,7 +3781,7 @@ void fn_10_6518(void) {
     if (lbl_10_bss_14 == -1) {
         fn_1_4C10();
     }
-    if (fn_10_6518_busy()) {
+    if (is_busy()) {
         return;
     }
     if (((s32)lbl_10_bss_14) != -1) {
@@ -4257,18 +4245,6 @@ static inline u16 fn_10_7A10_input(s16 port) {
     return lbl_1_bss_9F8[port].pressed.buttons;
 }
 
-static inline s32 fn_10_7A10_busy(void) {
-    u32 flags = lbl_1_bss_8B3A0.flags_140;
-
-    if ((flags & (1U << 31)) && !(flags & 0x40000000) && !(lbl_1_bss_8B3A0.flags & 8)) {
-        return 1;
-    }
-    if (fn_1_4C10() != 0) {
-        return 1;
-    }
-    return 0;
-}
-
 void fn_10_7A10(void) {
     s16 count;
     s16 index;
@@ -4300,7 +4276,7 @@ void fn_10_7A10(void) {
     if (lbl_10_bss_14 == -1) {
         fn_1_4C10();
     }
-    if (fn_10_7A10_busy()) {
+    if (is_busy()) {
         return;
     }
     if (((s32)lbl_10_bss_14) != -1) {
