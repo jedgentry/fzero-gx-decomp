@@ -5646,7 +5646,6 @@ void fn_1_11492C(Work *arg0) {
  u8 *model4;
  Node *a;
  Vec3 delta;
- Vec3 *d = &delta;
  Vec3 random;
  Vec3 target1;
  Vec3 target2;
@@ -5700,10 +5699,7 @@ void fn_1_11492C(Work *arg0) {
     a = l->a;
     b = l->b;
     if (a && b) {
-     d->x = a->pos.x - b->pos.x;
-     d->y = a->pos.y - b->pos.y;
-     d->z = a->pos.z - b->pos.z;
-     len = mathutil_sum_of_sq_3(d->x, d->y, d->z);
+     len = fn_1_110478_measure(&a->pos, &b->pos, &delta);
      if (len - 0.0001f > l->length) {
       f32 inv;
       f32 r;
@@ -5714,20 +5710,20 @@ void fn_1_11492C(Work *arg0) {
       inv = lbl_8006D118(len, &len);
       r = lbl_8006D0B4(l->length);
       len = inv * (len - r);
-      d->x *= len;
-      d->y *= len;
-      d->z *= len;
+      delta.x *= len;
+      delta.y *= len;
+      delta.z *= len;
       wa = a->weight;
       wb = b->weight;
       r = 1.0f / (wa + wb);
       ra = wa * r;
       rb = wb * r;
-      a->pos.x -= d->x * ra;
-      a->pos.y -= d->y * ra;
-      a->pos.z -= d->z * ra;
-      b->pos.x += d->x * rb;
-      b->pos.y += d->y * rb;
-      b->pos.z += d->z * rb;
+      a->pos.x -= delta.x * ra;
+      a->pos.y -= delta.y * ra;
+      a->pos.z -= delta.z * ra;
+      b->pos.x += delta.x * rb;
+      b->pos.y += delta.y * rb;
+      b->pos.z += delta.z * rb;
      }
     }
    }
@@ -6005,7 +6001,6 @@ void fn_1_115BE8(Work *arg0) {
   Quat_115B58 q;
   Vec3 tmp;
   Vec3 delta;
-  Vec3 *d = &delta;
   Vec3 target;
   sum = lsum;
   cnt = 0;
@@ -6072,15 +6067,12 @@ void fn_1_115BE8(Work *arg0) {
   for (i = 0, n = arg0->nodes; i < arg0->count; i++, n++) {
    lbl_8006DBAC(model + 136);
    lbl_8006E1B0(&n->local, &target);
-   d->x = n->pos.x - target.x;
-   d->y = n->pos.y - target.y;
-   d->z = n->pos.z - target.z;
-   len = mathutil_sum_of_sq_3(d->x, d->y, d->z);
+   len = fn_1_110478_measure(&n->pos, &target, &delta);
    if (len > 0.0036f) {
     f32 s = lbl_8006D0B4(0.0036f / len);
-    n->pos.x = target.x + d->x * s;
-    n->pos.y = target.y + d->y * s;
-    n->pos.z = target.z + d->z * s;
+    n->pos.x = target.x + delta.x * s;
+    n->pos.y = target.y + delta.y * s;
+    n->pos.z = target.z + delta.z * s;
     n->prev = n->pos;
    }
   }
