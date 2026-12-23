@@ -2042,7 +2042,7 @@ void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3);
 void fn_1_B9BE0(void);
 void fn_1_B9C0C(void);
 void fn_1_B9C38(s32 index);
-void fn_1_B9CCC(s32 index, u32 flags);
+void fn_1_B9CCC(s32 index, s32 flags);
 void fn_1_B9DE8(MemcardArg_B9DE8 *arg0);
 s32 fn_1_BA144(fn_1_EF4F8_Obj_1_bss_7ECB4 *arg0);
 void fn_1_BB974(void *unused);
@@ -11151,47 +11151,41 @@ void fn_1_B9C38(s32 index) {
     }
 }
 
-void fn_1_B9CCC(s32 index, u32 flags) {
-    u8 *table;
+void fn_1_B9CCC(s32 index, s32 flags) {
     MemcardRequest request;
-    s32 bit_27;
-    s32 bit_29;
-    s32 bit_26;
+#if VERSION != VERSION_JPN
     s32 count;
+#endif
 
     if (fn_1_B7EC4(index)) {
 #if VERSION != VERSION_JPN
         count = 0;
-        bit_27 = flags & 0x10;
-        if (bit_27) {
+        if (flags & 0x10) {
             count = 1;
         }
-        bit_26 = flags & 0x20;
-        if (bit_26) {
-            count += 1;
+        if (flags & 0x20) {
+            count++;
         }
-        bit_29 = flags & 0x04;
-        if (bit_29) {
-            count += 1;
+        if (flags & 4) {
+            count++;
         }
 #endif
         fn_80008BEC(&request, 0, sizeof(MemcardRequest));
-        table = (u8 *)lbl_1_bss_77380[index];
-        fn_80008BEC(table, 0, sizeof(McFile));
-        request.buffer = table;
+        fn_80008BEC(&lbl_1_bss_77380[index][0], 0, sizeof(McFile));
+        request.buffer = &lbl_1_bss_77380[index][0];
         request.unk_20 = flags;
 #if VERSION != VERSION_JPN
         if (count == 1) {
-            if (bit_27) {
+            if (flags & 0x10) {
                 request.file = 4;
-            } else if (bit_29) {
+            } else if (flags & 4) {
                 request.file = 2;
-            } else if (bit_26) {
+            } else if (flags & 0x20) {
                 request.file = 5;
             }
         }
 #endif
-        fn_1_AA6D8(4, (u8)index, &request);
+        fn_1_AA6D8(4, index, &request);
     }
 }
 
@@ -11226,15 +11220,12 @@ static inline void card_read_serial(s32 chan, u64 *serial) {
 } while (0)
 
 void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
-    void *data = &lbl_1_data_35AC8;
-    s32 *lang = &lbl_801A66B4;
-    void **flag = &lbl_1_bss_7A380;
     u64 *serial;
     fn_80008BEC((void *)arg0, 0, 0x48);
     arg0->unk_22 = 3;
     arg0->unk_1A = -1;
     arg0->unk_1C = -1;
-    *flag = 0;
+    lbl_1_bss_7A380 = 0;
     fn_1_465D0(((const char **)lbl_1_data_35B5C)[lbl_801A66B4], 1);
     fn_1_465D0(((const char **)lbl_1_data_35B9C)[lbl_801A66B4], 1);
     fn_1_465D0(((const char **)lbl_1_data_35BDC)[lbl_801A66B4], 1);
@@ -11309,32 +11300,6 @@ lbl_1_bss_7A388[chan] = **serialp;
 fn_1_B80F0(chan);
 }
 #endif
-
-static inline void BA_request_flags(s32 chan, u32 *flagsp) {
-s32 flags = *flagsp;
-s32 count;
-MemcardRequest request;
-if (fn_1_B7EC4(chan)) {
-#if VERSION != VERSION_JPN
-count = 0;
-if (flags & 0x10) count = 1;
-if (flags & 0x20) count++;
-if (flags & 4) count++;
-#endif
-fn_80008BEC(&request, 0, sizeof(MemcardRequest));
-fn_80008BEC(&lbl_1_bss_77380[chan][0], 0, sizeof(McFile));
-request.buffer = &lbl_1_bss_77380[chan][0];
-request.unk_20 = flags;
-#if VERSION != VERSION_JPN
-if (count == 1) {
-if (flags & 0x10) request.file = 4;
-else if (flags & 4) request.file = 2;
-else if (flags & 0x20) request.file = 5;
-}
-#endif
-fn_1_AA6D8(4, chan, &request);
-}
-}
 
 s32 fn_1_BA144(fn_1_EF4F8_Obj_1_bss_7ECB4 *arg0) {
 BAState *st = (BAState *)arg0;
@@ -11459,7 +11424,7 @@ BA_mount_into(&serial, 0, 10470, 10474);
 #elif VERSION == VERSION_USA
 BA_mount_into(&serial, 0) ;
 #endif
-BA_request_flags(0, &st->unk_0) ;
+fn_1_B9CCC(0, st->unk_0);
 st->unk_5 |= 1;
 st->unk_16 = 0;
 st->unk_3C = 255;
@@ -11498,7 +11463,7 @@ BA_mount_into(&serial, 1, 10536, 10540);
 #elif VERSION == VERSION_USA
 BA_mount_into(&serial, 1) ;
 #endif
-BA_request_flags(1, &st->unk_0) ;
+fn_1_B9CCC(1, st->unk_0);
 st->unk_5 |= 2;
 st->unk_16 = 1;
 st->unk_3C = 255;
