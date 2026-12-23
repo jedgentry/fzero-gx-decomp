@@ -773,10 +773,6 @@ void fn_1_68B6C(s8 a, s8 b) {
 }
 #undef CLAMP
 
-static inline f32 clamp694A4(f32 x, f32 lo, f32 hi) {
-    return x < lo ? lo : x > hi ? hi : x;
-}
-
 void fn_1_694A4(s32 id, Vec3 *pos, Vec3 *up, f32 scale) {
     static const Vec3 zero = { 0.0f, 0.0f, 0.0f };
     EffectObject effect;
@@ -881,7 +877,7 @@ void fn_1_694A4(s32 id, Vec3 *pos, Vec3 *up, f32 scale) {
         return;
     }
     {
-        f32 k = clamp694A4(scale, 0.1f, 1.0f);
+        f32 k = fn_1_68284_clampf(0.1f, 1.0f, scale);
         if (camera_get_entry_field_0xa4(((Player694A4 *)fn_1_86254(id))->camera) != 0) {
             fn_1_6E140((Vec3 *)&carPos, (Vec3 *)&vel, k);
         }
@@ -919,20 +915,6 @@ static inline f32 camDist69BCC(Vec3 *pos) {
         d = d < dist69BCC(pos, &cam) ? d : dist69BCC(pos, &cam);
     }
     return d;
-}
-
-static inline void reject69BCC(Vec3 *t, Vec3 *n) {
-    f32 d = -mathutil_vec_dot_prod((Vec3 *)t, (Vec3 *)n);
-    t->x = t->x + d * n->x;
-    t->y = t->y + d * n->y;
-    t->z = t->z + d * n->z;
-}
-
-static inline void rejectl69BCC(Vec3 *t, Vec3 *n) {
-    f32 d = -mathutil_vec_dot_prod((Vec3 *)t, (Vec3 *)n);
-    t->x = t->x + d * n->x;
-    t->y = t->y + d * n->y;
-    t->z = t->z + d * n->z;
 }
 
 void fn_1_69BCC(EffectObject *effect) {
@@ -1044,7 +1026,7 @@ void fn_1_69BCC(EffectObject *effect) {
             spark.vel.x += 0.1f * speed * (fn_1_584AC() / 32767.0f - 0.5f);
             spark.vel.y += 0.1f * speed * (fn_1_584AC() / 32767.0f - 0.5f);
             spark.vel.z += 0.1f * speed * (fn_1_584AC() / 32767.0f - 0.5f);
-            rejectl69BCC(&spark.vel, &normal);
+            project68B6C(&spark.vel, &normal);
             spark.unk_94.x = 0.5f * (spark.pos.x + carPos.x);
             spark.unk_94.y = 0.5f * (spark.pos.y + carPos.y);
             spark.unk_94.z = 0.5f * (spark.pos.z + carPos.z);
@@ -1083,7 +1065,7 @@ void fn_1_69BCC(EffectObject *effect) {
         k = 0.03f * (power * speed);
         glow.pos = effect->pos;
         glow.vel = delta;
-        reject69BCC(&glow.vel, &normal);
+        project68B6C(&glow.vel, &normal);
         push = k < 0.0f ? 0.0f : k > 0.5f ? 0.5f : k;
         glow.vel.x = glow.vel.x + push * normal.x;
         glow.vel.y = glow.vel.y + push * normal.y;
