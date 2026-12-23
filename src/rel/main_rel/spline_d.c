@@ -553,7 +553,7 @@ void fn_1_F85A0(GameProgress *save, u8 *dst) {
     u32 tick;
     u32 key;
     u32 i;
-    u32 tmp;  /* u32, not u8: a u8 swaps tmp's and a's registers */
+    s32 tmp;
     u8 a;
     u8 b;
 
