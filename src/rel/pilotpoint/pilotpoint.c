@@ -2869,6 +2869,8 @@ static inline void fn_14_6758_GetActive(s16 *pa, s16 *pb, s16 *pc) {
     }
 }
 
+/* WARNING: compiler-diff device, not original code: a copy of fn_14_316C; calling the real function
+ * changes only registers. */
 static inline void fn_14_6758_GetSelectedLate(s16 *pa, s16 *pb, s16 *pc) {
     s16 quot;
     s16 slot;
